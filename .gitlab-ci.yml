@@ -322,6 +322,48 @@ size:
       when: never
     - when: on_success
 
+# Tree-shaking gate (GitHub #4)
+#
+# Why this exists: the per-component ESM layout is what lets a consumer's
+# bundler drop unused components and keep a lazy route's Radix out of the
+# home page. A regression there breaks nothing — tests pass, the app works,
+# the consumer's entry chunk just grows by ~80 kB — so no other job can see
+# it. Before the split, `import { Button }` shipped the whole library.
+#
+# It packs the working tree and bundles consumer-shaped fixtures against the
+# TARBALL, not dist/: only the tarball carries the real `files`, `exports` and
+# `sideEffects`. It also owns the component-library size budgets that used to
+# be size-limit's `dist/index.js` / `dist/motion.js` lines — after the split
+# those two files are re-export shells and their own size means nothing.
+# Measured bytes and limits for every scenario are printed in the job log.
+#
+# One scenario is not about size: it `require`s `.` and `./motion` in plain
+# Node (jsdom) and fails if the two CommonJS entries stop sharing one toast
+# store and one locale context — shipped broken through 0.23.1, and just as
+# invisible to every other job.
+#
+# Every MR and main, unlike types:mixed-major: it installs nothing from the
+# registry (dependencies are linked from the frozen-lockfile install above),
+# so it costs one build plus a few seconds. A layout regression caught only
+# on main is one that has already merged.
+#
+# No id_tokens, no secrets, never on tags. It must stay a hard gate: if it
+# goes red, fix the layout or — for an intended change — update
+# bundle-isolation.txt in the same MR. Do not add allow_failure.
+#
+# Node script on purpose: node:22-alpine has neither bash nor git.
+treeshake:
+  stage: check
+  <<: *node-setup
+  script:
+    - pnpm run verify:treeshake
+  dependencies: []
+  allow_failure: false
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: on_success
+
 # 有程式碼異動卻沒附 changeset 就擋下 MR。
 # 純內部異動（不影響 consumer）用 `pnpm changeset --empty` 過閘。
 # 前端架構合規檢查（arkite-frontend 附錄 C，issue #23）

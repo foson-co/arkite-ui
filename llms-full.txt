@@ -13,7 +13,7 @@
 ```bash
 pnpm add @arkite-ui/core
 # peer deps: react react-dom tailwindcss zustand lucide-react
-# optional:  framer-motion (Animated* variants)
+# optional:  framer-motion (Animated* variants); more under "Imports and load budget"
 ```
 
 ```css
@@ -36,6 +36,29 @@ pnpm add @arkite-ui/core
 
 Full design rules (color/spacing/typography/layout recipes): DESIGN.md, shipped
 inside this package — also embedded in llms-full.txt.
+
+## Imports and load budget
+
+The ESM build ships one module per component, so a consumer's bundler drops every component a page does not import and puts a lazy route's components in that route's chunk. Nothing has to be configured for this — but it is easy to switch off by accident. Rules:
+
+1. **Always use named imports from `@arkite-ui/core`** — `import { Button, Modal } from '@arkite-ui/core'`. There are no per-component subpaths and none are needed: an entry that imports only `Button` ships `Button`, `cn` and `tailwind-merge`, not the library.
+2. **Split by route with `React.lazy` or a dynamic `import()`.** A component imported only by a lazily loaded route — together with the Radix and floating-ui code behind it — lands in that route's chunk, not in the entry. Import heavy overlays (`Popover`, `DropdownMenu`, `Tooltip`, `Combobox`, the `Command` family) in the route module that renders them, never in a module the entry imports statically. This is verified with Rollup (Vite) and webpack (Next.js); esbuild's own bundler tree-shakes unused components just the same, but in our measurement its code splitting kept a lazy route's Radix in the entry.
+3. **Never override this package's `sideEffects`, and never `import * as X from '@arkite-ui/core'`.** The package declares all of its JavaScript side-effect free (`"sideEffects": ["*.css"]`); that declaration is what allows unused modules to be dropped. A bundler setting that ignores or overrides it for `node_modules` (Rollup/Vite `treeshake.moduleSideEffects`, a webpack rule with `sideEffects: true`) makes any import load the whole library again, silently. A namespace import defeats the same analysis whenever the namespace object escapes.
+4. **Never import from inside `dist/`** — `@arkite-ui/core/dist/…`, `@arkite-ui/core/components/…`. Those paths are not in `exports` (Node and bundlers reject them with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and the chunk file names are content hashes that change with every release. The public entry points are `@arkite-ui/core`, `/motion`, `/theme`, `/tokens`, `/tailwind`, `/styles.css`, `/eslint-config` and `/prettier-config`.
+5. **Know which exports bring an optional peer with them.** Every export not listed here pulls in none of these packages:
+
+| Optional peer                   | Pulled in by                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@radix-ui/react-popover`       | `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverClose`, `Combobox` |
+| `@radix-ui/react-dropdown-menu` | `DropdownMenu` and every `DropdownMenu*` part, `ActionButtons`                             |
+| `@radix-ui/react-tooltip`       | `Tooltip`, `TooltipTrigger`, `TooltipContent`, `TooltipProvider`, `SimpleTooltip`          |
+| `cmdk`                          | `Command` and every `Command*` part, `useCommandPalette`                                   |
+| `@tanstack/react-virtual`       | `VirtualList`, `InfiniteScroll`                                                            |
+| `framer-motion`                 | everything exported from `@arkite-ui/core/motion`                                          |
+
+The table says what a chunk will contain, not what may be left uninstalled: anything that loads the package without a bundler (plain Node ESM, some test runners) still resolves every module, so keep the peers installed.
+
+The library holds itself to this in CI, measured by bundling the packed tarball with Vite (gzip, React excluded): an entry importing only `Button` stays under 15 kB and contains no Radix, floating-ui, cmdk, TanStack, framer-motion or zustand module; adding a `React.lazy` route that uses `Popover`, `DropdownMenu`, `Tooltip`, `Modal` and `Tabs` keeps the entry under 16 kB; the whole library stays under 77 kB and `@arkite-ui/core/motion` under 16.6 kB.
 
 ## Core patterns
 
@@ -307,6 +330,29 @@ Warnings are dev-only (stripped in production), fire once per rule, and read Rea
 - Navigation: data-layer props are **`path`** (router semantics), render-layer receives **`href`** (DOM semantics); custom link rendering is **`renderLink({ href, children, className, active })`** across all nav components
 - Definition objects (table columns, nav items) may use short render-prop names (`cell`, `icon`) — the `renderX` rule applies to component props, not def-object fields
 - Escape hatches: `className` everywhere (merged via `cn`), `renderX` props for custom item rendering. When a component renders more than one region, the extra regions are reachable through **`classNames`** (`AdminLayout.classNames.bottomNav`, `SheetSelect.classNames.sheet` — `className` stays on the primary/trigger element). Reach for `classNames` rather than out-specifying the component from global CSS: those selectors target internals and break silently on any markup change
+
+## Imports and load budget
+
+The ESM build ships one module per component, so a consumer's bundler drops every component a page does not import and puts a lazy route's components in that route's chunk. Nothing has to be configured for this — but it is easy to switch off by accident. Rules:
+
+1. **Always use named imports from `@arkite-ui/core`** — `import { Button, Modal } from '@arkite-ui/core'`. There are no per-component subpaths and none are needed: an entry that imports only `Button` ships `Button`, `cn` and `tailwind-merge`, not the library.
+2. **Split by route with `React.lazy` or a dynamic `import()`.** A component imported only by a lazily loaded route — together with the Radix and floating-ui code behind it — lands in that route's chunk, not in the entry. Import heavy overlays (`Popover`, `DropdownMenu`, `Tooltip`, `Combobox`, the `Command` family) in the route module that renders them, never in a module the entry imports statically. This is verified with Rollup (Vite) and webpack (Next.js); esbuild's own bundler tree-shakes unused components just the same, but in our measurement its code splitting kept a lazy route's Radix in the entry.
+3. **Never override this package's `sideEffects`, and never `import * as X from '@arkite-ui/core'`.** The package declares all of its JavaScript side-effect free (`"sideEffects": ["*.css"]`); that declaration is what allows unused modules to be dropped. A bundler setting that ignores or overrides it for `node_modules` (Rollup/Vite `treeshake.moduleSideEffects`, a webpack rule with `sideEffects: true`) makes any import load the whole library again, silently. A namespace import defeats the same analysis whenever the namespace object escapes.
+4. **Never import from inside `dist/`** — `@arkite-ui/core/dist/…`, `@arkite-ui/core/components/…`. Those paths are not in `exports` (Node and bundlers reject them with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and the chunk file names are content hashes that change with every release. The public entry points are `@arkite-ui/core`, `/motion`, `/theme`, `/tokens`, `/tailwind`, `/styles.css`, `/eslint-config` and `/prettier-config`.
+5. **Know which exports bring an optional peer with them.** Every export not listed here pulls in none of these packages:
+
+| Optional peer                   | Pulled in by                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@radix-ui/react-popover`       | `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverClose`, `Combobox` |
+| `@radix-ui/react-dropdown-menu` | `DropdownMenu` and every `DropdownMenu*` part, `ActionButtons`                             |
+| `@radix-ui/react-tooltip`       | `Tooltip`, `TooltipTrigger`, `TooltipContent`, `TooltipProvider`, `SimpleTooltip`          |
+| `cmdk`                          | `Command` and every `Command*` part, `useCommandPalette`                                   |
+| `@tanstack/react-virtual`       | `VirtualList`, `InfiniteScroll`                                                            |
+| `framer-motion`                 | everything exported from `@arkite-ui/core/motion`                                          |
+
+The table says what a chunk will contain, not what may be left uninstalled: anything that loads the package without a bundler (plain Node ESM, some test runners) still resolves every module, so keep the peers installed.
+
+The library holds itself to this in CI, measured by bundling the packed tarball with Vite (gzip, React excluded): an entry importing only `Button` stays under 15 kB and contains no Radix, floating-ui, cmdk, TanStack, framer-motion or zustand module; adding a `React.lazy` route that uses `Popover`, `DropdownMenu`, `Tooltip`, `Modal` and `Tabs` keeps the entry under 16 kB; the whole library stays under 77 kB and `@arkite-ui/core/motion` under 16.6 kB.
 
 ## Theming
 

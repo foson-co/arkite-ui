@@ -148,7 +148,7 @@ Components are controlled or uncontrolled — they never manage global state. Th
 ## Build & Bundle
 
 - **Bundler:** tsup (ESM + CJS + DTS)
-- **Entry Points:** five, split into two tsup configs by whether they carry the `"use client"` banner.
+- **Entry Points:** five public ones, built by four tsup configs: the component entries as ESM, the same entries as CJS, the two shared-state modules as CJS (`dist/shared/`), and the pure-data entries without the `"use client"` banner.
 
   | Entry                    | Import                     | Contents                                              | Banner         |
   | ------------------------ | -------------------------- | ----------------------------------------------------- | -------------- |
@@ -160,21 +160,25 @@ Components are controlled or uncontrolled — they never manage global state. Th
 
   The banner split is load-bearing: a `"use client"` banner on the pure-data entries would turn token values into client references and break Server Component imports. `theme` exists separately from `index` so the `theme apply` CLI and build scripts can generate CSS in plain Node, where resolving the React entry would require `react` on the path.
 
-- **Bundle Budget:** < 300 KB `index.js`, < 10 KB `motion.js`, < 10 KB `tailwind-preset.js`, < 5 KB `tokens.js`, < 10 KB `theme.js` (enforced by `pnpm size`)
-- **Tree-shakeable:** Each component is independently importable via barrel exports
-- **Side effects:** Only CSS files are marked as side effects
+- **ESM layout — one module per component:** the ESM config takes `src/index.ts`, `src/motion.ts`, `src/theme/index.ts`, `src/locale/index.ts`, `src/utils/cn.ts` and every `src/components/*/index.ts` as entries, with code splitting. `dist/index.js` and `dist/motion.js` come out as re-exports only; the implementation lives in `dist/chunk-*.js`, and `dist/components/<name>/index.js` exists to force a module boundary per component. All of it carries `"use client"`. Only the five entry points above are in `exports` — everything else under `dist/` is internal, and chunk names are content hashes: stable for the same source, different whenever the content changes, so with any release. A re-export added to `src/index.ts` from a module that is not an entry gets inlined into `dist/index.js` and evaluated by every consumer, so new re-export sources outside `src/components/*` must be added to the entry list in `tsup.config.ts`.
+- **CJS layout — one file per entry, plus shared-state files:** `dist/index.cjs` and `dist/motion.cjs` are one bundle each, not one per component — esbuild cannot split CJS, and per-component CJS entries would each carry their own copy of every context and of the deprecation ledger. The same problem exists between the two entries: a module bundled into both exists twice at run time. So every module that holds module-level state _and_ is reachable from both entries is built once into `dist/shared/` (`locale.cjs` for the `LocaleContext`, `toast-store.cjs` for the zustand toast store), and an esbuild `onResolve` plugin makes `index.cjs` and `motion.cjs` `require('./shared/…')` instead of bundling the source. One file per module, not one merged file: `src/index.ts` re-exports `./locale` with `export *`, and a merged file would leak the store's names into the public API. `dist/shared/` is internal and not in `exports`. `motion.cjs` deliberately does not `require('./index.cjs')` — that would make every optional peer of the main entry mandatory for `./motion`. A new stateful module shared by both entries must be added to `cjsSharedState` in `tsup.config.ts`. Declarations are emitted for the public entries only.
+- **Tree-shaking:** consumers import by name from `@arkite-ui/core`; their bundler drops every component module they do not use and places a lazily loaded route's components (and the Radix code behind them) in that route's chunk — measured with Rollup (Vite) and webpack (Next.js); esbuild's own bundler tree-shakes the same way but did not move a lazy route's Radix out of the entry. This relies on two things together: the per-component ESM modules, and `"sideEffects": ["*.css"]` in `package.json`. `sideEffects` only lets a bundler drop whole unused _modules_ — while every component lived in one `index.js` the declaration had nothing to act on, and importing `Button` alone shipped the entire library.
+- **Side effects:** only CSS files are marked as side effects. The declaration is load-bearing: without it every re-export in `dist/index.js` is loaded again.
+- **Size gates:** two, with different jobs.
+  - `pnpm verify:treeshake` (CI job `treeshake`, every MR and `main`) packs the tarball and bundles consumer-shaped fixtures against it with Vite, judging by Rollup's chunk graph. Budgets in gzip bytes, React external: an entry importing only `Button` ≤ 15,000 and free of Radix, floating-ui, cmdk, TanStack, framer-motion and zustand; the same entry plus a `React.lazy` route ≤ 16,000 with the route's Radix outside the entry; the whole library ≤ 77,000; `@arkite-ui/core/motion` ≤ 16,600. It also checks, for every runtime export, which optional peers it pulls in against the committed `bundle-isolation.txt`, and the published shape (`exports`, `sideEffects`, resolvable imports, `"use client"` placement, `dist/index.js` being re-exports only, deep imports rejected). Its one scenario without a bundler, `cjs-shared-state`, `require`s `.` and `./motion` in plain Node with jsdom and fails unless a `toast()` from one shows in the `AnimatedToastContainer` of the other, `LocaleProvider` reaches motion components, `motion.cjs` creates no context or store of its own, and `require()` and `import()` expose the same export names (for `.`, exactly the runtime exports in `api-report.txt`).
+  - `pnpm size` (size-limit) covers the three single-file pure-data entries: `tailwind-preset.js` < 10 kB, `tokens.js` < 5 kB, `theme.js` < 10 kB. It no longer measures `dist/index.js` or `dist/motion.js`: those are re-export shells whose own size says nothing.
 
 ## Testing Strategy
 
 - **Unit tests:** Vitest + @testing-library/react (617 tests, 61 files)
 - **Visual regression:** Chromatic (CI-integrated)
 - **Accessibility:** Storybook addon-a11y (error-based mode)
-- **Bundle size:** size-limit checks on every push
+- **Bundle size:** tree-shaking gate (`pnpm verify:treeshake`) and size-limit (`pnpm size`) on every push
 
 ## CI/CD Pipeline
 
 ```
-Push/MR → lint → typecheck → test → keyboard:browser → smoke:next → size → changeset:check
+Push/MR → lint → typecheck → test → keyboard:browser → smoke:next → size → treeshake → changeset:check
           + React 19 matrix: typecheck:react19 → test:react19
 main    → the above, plus keyboard:browser:react19
 Tag     → build → build-storybook → pages (deploy) → publish:gitlab → publish:npm (manual)

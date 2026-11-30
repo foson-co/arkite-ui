@@ -80,9 +80,11 @@ print_header "Build"
 BUILD_OUTPUT=$(pnpm run build 2>&1)
 BUILD_EXIT=$?
 if [ "$BUILD_EXIT" -eq 0 ]; then
-    # Show output sizes
-    INDEX_SIZE=$(du -sh dist/index.js 2>/dev/null | cut -f1 || echo "?")
-    print_status 0 "Build: OK (index.js: $INDEX_SIZE)"
+    # dist/index.js is a re-export shell since the per-component ESM split, so
+    # its own size says nothing. Real bundle sizes are measured below.
+    ESM_FILES=$(find dist -name '*.js' 2>/dev/null | wc -l | tr -d ' ')
+    DIST_SIZE=$(du -sh dist 2>/dev/null | cut -f1 || echo "?")
+    print_status 0 "Build: OK ($ESM_FILES ESM files, dist/: $DIST_SIZE)"
 else
     print_status 1 "Build: Failed"
     echo "$BUILD_OUTPUT" | grep -i "error" | head -5
@@ -97,6 +99,19 @@ if [ "$SIZE_EXIT" -eq 0 ]; then
 else
     print_status 1 "Size limit: Exceeded"
     echo "$SIZE_OUTPUT" | tail -5
+fi
+
+# 5b. Tree-shaking gate — what a consumer's bundler actually ships. Owns the
+# component-library budgets that used to be size-limit's dist/index.js line.
+# Reuses the dist/ built in step 4.
+TREESHAKE_OUTPUT=$(node scripts/verify-tree-shaking.mjs 2>&1)
+TREESHAKE_EXIT=$?
+if [ "$TREESHAKE_EXIT" -eq 0 ]; then
+    print_status 0 "Tree-shaking gate: Within budget"
+    echo "$TREESHAKE_OUTPUT" | sed -n '/sizes (gzip bytes)/,/^$/p' | sed '1d;/^$/d'
+else
+    print_status 1 "Tree-shaking gate: Failed"
+    echo "$TREESHAKE_OUTPUT" | grep "✗" | cut -c1-200 | head -10
 fi
 
 # 6. Storybook Build

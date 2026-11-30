@@ -1,0 +1,52 @@
+# Optional-peer isolation snapshot for @arkite-ui/core.
+#
+# One line per (optional peer, runtime export) pair where bundling
+#   export { <export> } from '@arkite-ui/core'
+# pulls a module of that peer into the entry. Every runtime export in
+# api-report.txt is checked; an export with no line here pulls in no
+# optional peer.
+#
+# Generated — do not edit by hand. A new line means every consumer that
+# imports that export now ships that peer. If that is intended, run
+#   pnpm build && node scripts/verify-tree-shaking.mjs --update-snapshot
+# and review the diff.
+
+@radix-ui/react-popover Combobox
+@radix-ui/react-popover Popover
+@radix-ui/react-popover PopoverAnchor
+@radix-ui/react-popover PopoverClose
+@radix-ui/react-popover PopoverContent
+@radix-ui/react-popover PopoverTrigger
+@radix-ui/react-dropdown-menu ActionButtons
+@radix-ui/react-dropdown-menu DropdownMenu
+@radix-ui/react-dropdown-menu DropdownMenuCheckboxItem
+@radix-ui/react-dropdown-menu DropdownMenuContent
+@radix-ui/react-dropdown-menu DropdownMenuGroup
+@radix-ui/react-dropdown-menu DropdownMenuItem
+@radix-ui/react-dropdown-menu DropdownMenuLabel
+@radix-ui/react-dropdown-menu DropdownMenuPortal
+@radix-ui/react-dropdown-menu DropdownMenuRadioGroup
+@radix-ui/react-dropdown-menu DropdownMenuRadioItem
+@radix-ui/react-dropdown-menu DropdownMenuSeparator
+@radix-ui/react-dropdown-menu DropdownMenuShortcut
+@radix-ui/react-dropdown-menu DropdownMenuSub
+@radix-ui/react-dropdown-menu DropdownMenuSubContent
+@radix-ui/react-dropdown-menu DropdownMenuSubTrigger
+@radix-ui/react-dropdown-menu DropdownMenuTrigger
+@radix-ui/react-tooltip SimpleTooltip
+@radix-ui/react-tooltip Tooltip
+@radix-ui/react-tooltip TooltipContent
+@radix-ui/react-tooltip TooltipProvider
+@radix-ui/react-tooltip TooltipTrigger
+cmdk Command
+cmdk CommandDialog
+cmdk CommandEmpty
+cmdk CommandGroup
+cmdk CommandInput
+cmdk CommandItem
+cmdk CommandList
+cmdk CommandSeparator
+cmdk CommandShortcut
+cmdk useCommandPalette
+@tanstack/react-virtual InfiniteScroll
+@tanstack/react-virtual VirtualList
