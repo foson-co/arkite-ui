@@ -175,7 +175,7 @@ if (existsSync(themePath)) {
  * values, and call setupTheme() in your app's entry point (e.g. main.tsx or
  * layout.tsx).
  *
- * @see https://arkite-ui.dev/docs/theming
+ * @see https://ui.foson.co/storybook/?path=/docs/foundation-theme-system--docs
  */
 
 // import { createTheme, applyTheme, applyDarkTheme, type ThemePreset } from '@arkite-ui/core'

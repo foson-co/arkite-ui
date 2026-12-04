@@ -13,11 +13,21 @@ while ensuring all projects share a unified data visualization palette.
 
 | Token | CSS Variable | Light | Dark | Use Case |
 |-------|-------------|-------|------|----------|
-| `chart-1` | `--chart-1` | Primary purple | Lighter purple | Primary metric |
+| `chart-1` | `--chart-1` | Ochre | Lighter ochre | Primary metric |
 | `chart-2` | `--chart-2` | Teal | Lighter teal | Secondary metric |
-| `chart-3` | `--chart-3` | Amber | Lighter amber | Tertiary metric |
+| `chart-3` | `--chart-3` | Olive | Lighter olive | Tertiary metric |
 | `chart-4` | `--chart-4` | Violet | Lighter violet | Fourth metric |
 | `chart-5` | `--chart-5` | Blue | Lighter blue | Fifth metric |
+
+`chart-1` is ochre and `chart-3` is olive so that the first series is not mistaken for `warning`
+(amber): any two of the five are at least ΔE00 15 apart in both modes, and `chart-1` keeps that
+distance from `warning` and `destructive`.
+
+The chart palette belongs to the stylesheet, not to the theme presets. The five built-in presets
+(`default`, `violet`, `neutral`, `ocean`, `forest`), `createTheme()` and `applyTheme()` do not touch
+`--chart-N`, so switching presets at runtime — including with the Storybook toolbar — keeps these
+colors. `@arkite-ui/core/themes/violet.css` is the exception: it restores the `chart-1` (purple)
+and `chart-3` (amber) of the previous default.
 
 ## Usage with Recharts
 

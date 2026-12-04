@@ -81,6 +81,25 @@ describe('init CLI (smoke)', () => {
     expect(stripComments(css).match(/@import/g)).toHaveLength(3)
   })
 
+  it('links only to the public docs site or the public repository', () => {
+    // The generated files are read by people outside the project. A link to a
+    // domain we do not own shipped here once; public links go to ui.foson.co
+    // or the GitHub repository, nowhere else.
+    for (const file of ['src/styles/arkite.css', 'src/lib/theme.ts']) {
+      const content = readFileSync(join(dir, file), 'utf-8')
+      const urls = content.match(/https?:\/\/[^\s)'"]+/g) ?? []
+      for (const url of urls) {
+        expect(url, `${file} links to ${url}`).toMatch(
+          /^https:\/\/(ui\.foson\.co|github\.com\/foson-co\/arkite-ui)(\/|$)/
+        )
+      }
+    }
+    const theme = readFileSync(join(dir, 'src/lib/theme.ts'), 'utf-8')
+    expect(theme).toContain(
+      'https://ui.foson.co/storybook/?path=/docs/foundation-theme-system--docs'
+    )
+  })
+
   it('is idempotent — a second run skips existing files and still exits 0', () => {
     const second = execFileSync('node', [CLI, 'init', '--dry-run', '--pm', 'pnpm'], {
       cwd: dir,

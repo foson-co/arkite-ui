@@ -14,6 +14,8 @@ Design philosophy:
 - **Semantic, not literal** — every color/radius/shadow flows through named tokens; nothing is hardcoded
 - **Composable** — compound components (Card + CardHeader…), slots and render-props over configuration flags
 
+The default theme is **ink on white**: a warm near-black `primary`, warm-grey neutrals, a 2px corner radius, and cards separated by a hairline border instead of a shadow. Saturated color is kept for status, data series and the focus ring, so a colored element on the page always means something.
+
 ## Hard rules (for AI agents)
 
 1. **Import UI from `@arkite-ui/core`** (styles: `@arkite-ui/core/styles.css`). Never rebuild primitives that exist — check the component inventory below first.
@@ -33,11 +35,17 @@ Colors are HSL triplets in CSS variables (`:root` light, `.dark` dark), exposed 
 | `background` / `foreground`          | `bg-background text-foreground`      | Page base                      |
 | `card` / `card-foreground`           | `bg-card`                            | Elevated surfaces              |
 | `muted` / `muted-foreground`         | `text-muted-foreground`              | Secondary text, subtle fills   |
-| `primary` / `primary-foreground`     | `bg-primary text-primary-foreground` | Brand actions (violet)         |
+| `primary` / `primary-foreground`     | `bg-primary text-primary-foreground` | Main actions (ink by default)  |
 | `primary-hover`, `destructive-hover` | `hover:bg-primary-hover`             | Solid-fill hover (darkened)    |
 | `secondary` / `secondary-foreground` | `bg-secondary`                       | Low-emphasis actions           |
-| `accent` / `accent-foreground`       | `bg-accent`                          | Highlights (teal)              |
+| `accent` / `accent-foreground`       | `bg-accent`                          | Hover / highlighted-row fill   |
 | `border`, `input`, `ring`            | `border-border`, `ring-ring`         | Hairlines, form borders, focus |
+
+Three things follow from the default values:
+
+- **`primary` is not a signal color.** It is close to the text color, so `text-primary` or `bg-primary/10` alone does not make something stand out. For "needs attention" use a status token; for a data series use `chart-*`.
+- **`accent` is a neutral fill** in the default theme (the same warm grey as `secondary`). Components use it as the hover background of menu items and tree rows. Do not reach for it as a second brand color — it is only colored when a preset or a brand theme makes it so.
+- **`ring` may differ from `primary`.** In the default theme the focus ring is ochre while `primary` is ink; in the other four presets, and in anything `createTheme()` produces, `ring` equals `primary`. Style focus with `ring-ring`, never with `ring-primary`.
 
 ### Status (solid + soft layer)
 
@@ -50,15 +58,18 @@ Naming rule: the "dangerous/negative" semantic is always **`destructive`** (neve
 
 ### Contrast (WCAG AA)
 
-- Every built-in fg/bg pair — tokens, all four presets, light and dark, solid and soft — meets **WCAG AA (4.5:1)**, enforced by regression tests (`tokens.test.ts`, `presets.test.ts`). This is why rule 2 exists: paired tokens are guaranteed readable; hand-picked palette classes are not.
+- Every built-in fg/bg pair — tokens, all five presets, light and dark, solid and soft — meets **WCAG AA (4.5:1)**, enforced by regression tests (`tokens.test.ts`, `presets.test.ts`). This is why rule 2 exists: paired tokens are guaranteed readable; hand-picked palette classes are not.
 - Foreground follows **background luminance, not semantics**: light backgrounds get dark text, dark backgrounds get light text (e.g. dark-mode `info` is black-on-blue, not white). Never re-pair a `-foreground` onto a different background.
 - `createTheme()` picks black/white foregrounds by real contrast ratio — any brand color yields AA-passing pairs automatically.
-- Custom palettes (raw CSS variable overrides): validate with the Storybook **Foundation / Design Tokens → Contrast Audit** page.
-- **Solid-fill hover darkens, never fades.** Use `hover:bg-primary-hover` / `hover:bg-destructive-hover`, not `hover:bg-primary/90`: on a white page the opacity form lightens the fill and drops white text below AA (default primary 5.11 → 4.31:1, #27). The `-hover` tokens are `color-mix(in oklab, <color> 88%, black)`, so they follow any `--primary` / `--destructive` override automatically and only raise text contrast; the hover pair is part of the `presets.test.ts` guard. Tune the shade by overriding `--color-primary-hover` / `--color-destructive-hover`.
+- The opaque `ring` color meets the 3:1 non-text minimum against `background`, `card`, `muted` and `secondary` in every preset (`presets.test.ts`). That covers the token only: most components draw the ring 1px wide at 30–40% opacity, which lands below 3:1 once composited — true of every preset, and not something this guarantee extends to.
+- Custom palettes (raw CSS variable overrides): compute the ratios yourself, or generate the palette with `createTheme()`, which guarantees its own pairs. The Storybook **Foundation / Design Tokens → Contrast Audit** page audits the hex values of `@arkite-ui/core/tokens` (the JS tokens for non-DOM targets), **not** the CSS theme — it does not change when you override CSS variables, and it does not show the default theme's colors.
+- **Solid-fill hover darkens, never fades.** Use `hover:bg-primary-hover` / `hover:bg-destructive-hover`, not `hover:bg-primary/90`: on a white page the opacity form lightens the fill and drops white text below AA (the violet primary went 5.11 → 4.31:1, #27). The `-hover` tokens are `color-mix(in oklab, <color> 88%, black)`, so they follow any `--primary` / `--destructive` override automatically and only raise text contrast; the hover pair is part of the `presets.test.ts` guard. Tune the shade by overriding `--color-primary-hover` / `--color-destructive-hover`.
 
 ### Charts & presence
 
-`chart-1`…`chart-5` for data series (use in order). `status-online/offline/busy/away` for presence dots (use `StatusDot`).
+`chart-1`…`chart-5` for data series (use in order). In the default theme they are ochre, teal, olive, violet and blue; any two are at least ΔE00 15 apart in both modes, and `chart-1` keeps that distance from `warning` and `destructive` (`chart-palette.test.ts`). Chart colors are not part of `ThemeTokens`: `createTheme()`, `applyTheme()` and `arkite.theme.json` leave them alone, so override `--chart-N` in CSS when a brand needs its own series colors.
+
+`status-online/offline/busy/away` for presence dots (use `StatusDot`).
 
 ## Typography
 
@@ -69,8 +80,8 @@ Naming rule: the "dangerous/negative" semantic is always **`destructive`** (neve
 ## Spacing, radius, elevation
 
 - **Spacing**: 4px grid (Tailwind scale). Cards: compound children pad `p-4`; the root's `padding` prop defaults to `none` (`padding="lg"` = `p-6`). `density="compact"` for dashboard widgets. Forms stack on `gap-4`; sections on `gap-6`.
-- **Radius**: everything derives from one `--radius` (0.5rem): `rounded-lg` = var, `md` = −2px, `sm` = −4px. Pills/avatars use `rounded-full`. Changing `--radius` rethemes the whole library.
-- **Elevation**: soft low-alpha shadow scale `shadow-xs` → `shadow-2xl`. Cards sit at `xs/sm`; popovers `md/lg`; modals `xl`. Special: `shadow-sticky-left`, `shadow-sticky-right`, `shadow-sticky-header` for sticky table edges.
+- **Radius**: everything derives from one `--radius`, which is `0.125rem` (2px) in the default theme. `rounded-lg` = `--radius`; `rounded-md` = `--radius` − 2px and `rounded-sm` = `--radius` − 4px, each floored at `min(--radius, 2px)` so a small radius never collapses a step to 0. In the default theme all three are therefore 2px; at 8px they are 8 / 6 / 4px. Pills/avatars use `rounded-full`. Always write a step (`rounded-sm`, `rounded-md`, `rounded-lg`): a bare `rounded` is Tailwind's fixed 4px and ignores the theme. Set `--radius` on `:root` to retheme the whole library — `md` and `sm` are resolved there, so overriding `--radius` on a subtree only moves `rounded-lg`.
+- **Elevation**: layers on the page are separated by a 1px `border`, not by a shadow. `Card` has no shadow by default (`bordered` is on; pass `shadow="sm" | "md" | "lg"` when a card really has to lift, and hoverable/clickable cards still lift on hover). Shadows are for things that float above the page: tooltips `shadow-md`; popovers, menus and toasts `shadow-lg`; modals and drawers `shadow-xl`; the command palette `shadow-2xl`. A few controls use `shadow-xs/sm` as a state cue rather than as elevation — the selected option of `Tabs` (default variant), `SegmentedControl` and `ViewToggle`, the `Switch` thumb. Special: `shadow-sticky-left`, `shadow-sticky-right`, `shadow-sticky-header` for sticky table edges. Shadow values are compiled into the utilities at build time, so a theme cannot switch them at runtime.
 - **Motion**: durations `fast` 100ms / `normal` 150ms / `slow` 300ms; easing tokens incl. `bounce`. Optional framer-motion components live in `@arkite-ui/core/motion`.
 
 ## Component inventory — what to reach for
@@ -174,7 +185,18 @@ The library holds itself to this in CI, measured by bundling the packed tarball 
 
 ## Theming
 
-Brand retheme = override CSS variables (or `createTheme()` from a hex, `applyTheme()` at runtime). Four built-in presets: Default, Neutral, Ocean, Forest.
+Brand retheme = override CSS variables (or `createTheme()` from a hex, `applyTheme()` at runtime). Five built-in presets in `themePresets`: `default` (ink on white, ochre focus ring, 2px radius), `violet` (the previous default), `neutral`, `ocean`, `forest`.
+
+To get the previous default back, import the violet stylesheet **after** the library styles:
+
+```css
+@import '@arkite-ui/core/styles.css';
+@import '@arkite-ui/core/themes/violet.css';
+```
+
+That restores every theme token, the 8px radius, and `--chart-1` / `--chart-3`, in light and dark. It cannot restore the card shadow, which is a component default rather than a token: pass `shadow="sm"` on the cards that need it. `applyTheme(themePresets.violet)` is the weaker runtime route — light tokens only (`applyDarkTheme` for dark), and it leaves the chart colors as they are.
+
+`createTheme()` — and therefore `arkite.theme.json` and `theme apply` — builds on the **violet** preset's neutrals, not on the default theme's: borders, `muted`, `secondary` and text come out cool grey, `radius` defaults to `0.5rem`, and `ring` equals `primary`. Its output for a given input is the same as in v0.23.x, so an existing brand theme does not shift when the library's default does.
 
 Prefer committing the brand as **`arkite.theme.json`** (`name`, `primary`, `accent`, `radius`) and generating from it — `npx arkite-ui theme apply`, or `themeFileToCSS(parseThemeFile(json))` from `@arkite-ui/core/theme` (server-safe, no components). Hand-copied CSS variables drift silently across projects; four values in a file diff. Because components consume only tokens, a future `[data-style="…"]` preset can restyle the entire library (radius, shadows, palette, density) with zero component changes.
 

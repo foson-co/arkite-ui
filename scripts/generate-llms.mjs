@@ -151,10 +151,25 @@ catch (err) { toast.fromError(err, { prefix: 'Failed to save' }) }
 
 ### Theming
 
+The default theme needs no code: importing \`${pkg.name}/styles.css\` gives an
+ink-colored \`primary\` on white, warm-grey neutrals, an ochre focus ring, a 2px
+radius, and cards separated by a border (no shadow unless \`shadow\` is passed).
+The previous (violet) default is one import away, placed after the library styles:
+
+\`\`\`css
+@import "${pkg.name}/styles.css";
+@import "${pkg.name}/themes/violet.css";
+\`\`\`
+
+For a brand color:
+
 \`\`\`tsx
 import { createTheme, applyTheme } from '${pkg.name}'
 applyTheme(createTheme({ primary: '#7c3aed' })) // HSL tokens from one hex
 \`\`\`
+
+\`createTheme\` builds on the violet preset's cool-grey neutrals (not the default
+theme's), with \`radius\` defaulting to \`0.5rem\` and \`ring\` equal to \`primary\`.
 
 A project's brand belongs in a committed \`arkite.theme.json\`
 (\`{ name, primary, accent, radius }\`) rather than hand-copied CSS variables.

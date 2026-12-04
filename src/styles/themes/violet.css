@@ -1,6 +1,6 @@
 /*
- * Violet theme — the default look of @arkite-ui/core up to v0.23.x, kept as an
- * opt-in stylesheet.
+ * Violet theme — the previous default look of @arkite-ui/core (what styles.css
+ * shipped before the ink-on-white default), kept as an opt-in stylesheet.
  *
  * Import it AFTER the main stylesheet:
  *
@@ -13,7 +13,14 @@
  *
  * It restores every theme token plus --chart-1 and --chart-3 (the two chart
  * colors the default theme changed). It holds variables only — no @theme, no
- * @import — so it cannot restore anything that is not a variable.
+ * @import — so it cannot restore anything that is not a variable. In
+ * particular, Card no longer has a shadow by default; that is a prop, so pass
+ * shadow="sm" on the cards that should keep one.
+ *
+ * `.dark` repeats --radius (the main stylesheet only sets it on `:root`). If
+ * you override --radius yourself, do it after this file and on both `:root`
+ * and `.dark`: with the override on `:root` alone, an element that carries the
+ * `dark` class below <html> gets this file's 0.5rem back.
  *
  * Hand-written, not generated. Every value mirrors `violetTheme` in
  * theme/presets.ts, and theme/violet-sync.test.ts fails if the two drift —

@@ -11,7 +11,7 @@ requires a human.
 
 | Guarantee | Enforcement |
 |---|---|
-| Every built-in color pair meets **WCAG AA (4.5:1)** — tokens, all four presets, light and dark, solid and soft | Contrast regression tests (`tokens.test.ts`, `presets.test.ts`); `createTheme()` picks foregrounds by real contrast ratio, so custom brand colors are guaranteed too |
+| Every built-in color pair meets **WCAG AA (4.5:1)** — tokens, all five presets, light and dark, solid and soft | Contrast regression tests (`tokens.test.ts`, `presets.test.ts`); `createTheme()` picks foregrounds by real contrast ratio, so custom brand colors are guaranteed too |
 | **APG keyboard interaction** for the compound components — DataTable, Combobox, DatePicker, Calendar, TagInput, Modal, CommandPalette | 74 keyboard specs written against the WAI-ARIA APG patterns, run **twice**: in jsdom for fast feedback and in real Chromium (`keyboard-browser` project) for real focus/key semantics |
 | **Focus management**: Modal/Drawer/CommandDialog trap focus, restore it to the opener on close, and close on Escape | Keyboard specs above + unit tests |
 | No static-analysis violations (roles, names, labels, structure) | axe runs error-based against every story; `eslint-plugin-jsx-a11y` at lint time |

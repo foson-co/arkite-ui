@@ -192,7 +192,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 3. Add a changeset: `pnpm changeset`
 4. Ensure `pnpm lint && pnpm typecheck && pnpm test` pass
 5. Open a merge request on GitLab
-6. CI runs lint, typecheck, test, size check, changeset check, and Chromatic
+6. CI runs lint, typecheck, test, format, audit, the browser projects (keyboard and computed styles), the Next.js smoke test, the React 19 matrix, size check, the tree-shaking gate, and changeset check. There is no automated visual regression — Chromatic was removed on 2026-08-15 (see `ROADMAP.md`)
 
 ## Bundle Size Budget
 

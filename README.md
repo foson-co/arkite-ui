@@ -32,7 +32,7 @@ Arkite UI is not another generic component library. It focuses on the components
 - **TypeScript** — Full type safety with exported types and JSDoc on all components
 - **Accessible** — Focus traps, ARIA attributes, keyboard navigation, a11y-tested
 - **Framer Motion** — Optional animation system for Modal, Drawer, Toast
-- **Theme System** — 4 built-in presets + `createTheme()` utility with CSS Variables
+- **Theme System** — 5 built-in presets + `createTheme()` utility with CSS Variables
 - **Density System** — Consistent `sm/md/lg` sizing across all interactive components
 - **Tested** — 1,200+ unit tests with Vitest + Testing Library, plus real-Chromium keyboard specs and a Next.js RSC smoke test in CI
 - **Tree-shakeable** — one ESM module per component: importing `Button` ships `Button`, and a lazy route keeps its Radix in its own chunk (Vite/Rollup and webpack). Enforced in CI against the packed tarball (Button-only entry ≤ 15 kB gzip, whole library ≤ 77 kB gzip)
@@ -75,6 +75,8 @@ A new project usually runs all three in order: `init` to wire the package up, `t
 ```
 
 Author it interactively in **Foundation → Theme Playground** (live preview, WCAG readouts), then `theme apply` to generate the CSS. Hand-copied CSS variables drift between projects; four values in a file diff.
+
+The hex values above are an example brand, not the library's default. A project with no theme file gets the default theme; `init` no longer writes a brand color into new projects.
 
 ## Installation
 
@@ -381,14 +383,29 @@ import { Database, Activity } from 'lucide-react'
 
 ## Theming
 
+The default theme needs no setup: import `@arkite-ui/core/styles.css` and you have it — ink-colored primary on white, warm-grey neutrals, an ochre focus ring, a 2px corner radius, and cards separated by a border rather than a shadow. Light and dark.
+
 ### Built-in Presets
 
-4 theme presets: **Default** (Stripe-inspired), **Neutral** (Zinc), **Ocean** (Blue), **Forest** (Green).
+5 theme presets: **Default** (ink on white), **Violet** (Stripe-inspired purple, the previous default), **Neutral** (Zinc), **Ocean** (Blue), **Forest** (Green).
 
 ```tsx
 import { applyTheme, themePresets } from '@arkite-ui/core'
 applyTheme(themePresets.ocean)
 ```
+
+`applyTheme` writes the light tokens as inline styles on `<html>`; call `applyDarkTheme` for dark mode. Presets carry colors and radius only — not the chart palette, and not shadows.
+
+### Keeping the previous (violet) look
+
+Import the violet stylesheet **after** the library styles. One line restores the colors, the 8px radius and the two chart colors that changed, in light and dark, with no JavaScript:
+
+```css
+@import '@arkite-ui/core/styles.css';
+@import '@arkite-ui/core/themes/violet.css';
+```
+
+Imported before `styles.css` it has no effect. It does not bring back the card shadow — that is now a `Card` default, not a token: pass `shadow="sm"` where you want it. See [MIGRATION.md](./MIGRATION.md) for the full list of what changed.
 
 ### Custom Theme
 
@@ -405,6 +422,8 @@ applyTheme(myTheme)
 ```
 
 Foregrounds are picked by actual WCAG contrast (black or white, whichever contrasts more), so every generated pair meets AA (4.5:1) for any brand color — in light and dark mode alike.
+
+`createTheme()` takes its neutrals (borders, muted surfaces, text) from the **Violet** preset, defaults `radius` to `0.5rem`, and sets the focus ring to `primary`. For the same input it returns what it returned in v0.23.x, so an existing brand theme — including a committed `arkite-theme.css` — is not affected by the new default.
 
 ## API Stability
 
@@ -425,11 +444,13 @@ Partial locales fall back to English per key, and explicit component props alway
 
 ### CSS Variables Override
 
+Any token can be overridden in your own CSS, after the library styles. Colors are HSL triplets without the `hsl()` wrapper. The values below are an example brand, not the defaults:
+
 ```css
 :root {
-  --primary: 250 100% 65%;
-  --accent: 168 80% 45%;
-  --radius: 0.5rem;
+  --primary: 217 91% 45%;
+  --ring: 217 91% 45%;
+  --radius: 0.375rem;
   --status-online: 145 65% 42%;
   --status-offline: 220 9% 46%;
   --status-busy: 0 72% 51%;
