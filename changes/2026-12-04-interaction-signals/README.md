@@ -3,7 +3,7 @@
 ```yaml
 title: 互動訊號（focus 指示達 3:1、墨色主色的 hover、目前位置與連結的非顏色訊號）
 status: implementing
-revision: 1
+revision: 2
 lifecycle: full
 owner: arkite-ui
 depends_on: [2026-12-04-default-theme-soot]
@@ -13,24 +13,40 @@ implementation_commits: []
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-04：「都依照你的建議處理」）。D1 到 D19 全數採納建議；待問 Q1 到 Q5 採建議：Q1 先以方向 A（墨色標記）實作，S4 後出 A 與 A′（導覽用赭色）的真實截圖再定；Q2 `createTheme()` 主題的 focus 對比接受並文件化，自動加深另案；Q3 接受 `violet.css` 不還原互動訊號；Q4 另開 MR；Q5 七個既有問題已開在 GitHub（#9 到 #15）。跨 change 確認：D8 取代松煙 AC-29 的一部分、D17 使松煙 AC-39 之後不再逐元素成立，均已同意。
 
+**revision 2（2026-12-05）**：Wilson 裁決「都依照你的建議處理」——Q1 定案方向 A；Navbar 的目前位置標記改貼 Navbar 底緣；主要按鈕 hover 放棄自適應公式，改為只修預設主題 light、其他主題逐字不變（機制經實證選定為 container style query 加內部探針屬性，見 Proposal D8 與附錄 A.5）；AC-04、AC-05、AC-10、AC-30、AC-33 的措辭依各切片回報修訂；目標版本 0.24.0。Proposal、Design、Plan 都升為 revision 2。新的待問 Q6 到 Q12 **尚未裁決**（見下）。
+
 **發版裁決（2026-12-04）**：松煙 MR !21 已先合併進 `main`（另有 !20、!22）。Wilson 決定不單獨發 !20，等本 change 完成後一次發 **0.24.0**（tree-shaking＋松煙＋互動訊號＋CopyButton 修正）。因此 Plan／Design 中凡寫 `v0.24.x → v0.25.0`、「預計 0.25.0」之處，一律以 `v0.23.x → v0.24.0` 為準；`MIGRATION.md` 現有的松煙段落標題也要在 S6 一併改正。分支 `feat/interaction-signals` 已 rebase 到含松煙的 `main`（`8de6c96`）。
 
-來源：Wilson 於松煙 change 閘門 B 的裁決（2026-12-04）——選中、連結、focus、hover 訊號合成一個 change 處理；松煙不單獨發版，等本 change 完成後用同一個 minor（預計 0.25.0）一起發。
+來源：Wilson 於松煙 change 閘門 B 的裁決（2026-12-04）——選中、連結、focus、hover 訊號合成一個 change 處理；松煙不單獨發版，等本 change 完成後用同一個 minor 一起發（當時寫「預計 0.25.0」，已由上面的發版裁決改為 0.24.0）。
 
-分級為 Full path 的理由：`@arkite-ui/core` 是所有 Ark 前端共用的套件；本 change 改的是公開的視覺與無障礙契約（全部 preset 的 focus 外觀、`--color-primary-hover` 的語意、多個元件的選中外觀與 `aria-current`），會隨套件發版並需要 consumer 採用，屬 lifecycle 所列的「shared package、公開契約、production rollout」。不新增任何匯出或 token。
+分級為 Full path 的理由：`@arkite-ui/core` 是所有 Ark 前端共用的套件；本 change 改的是公開的視覺與無障礙契約（全部 preset 的 focus 外觀、`--color-primary-hover` 的語意、多個元件的選中外觀與 `aria-current`），會隨套件發版並需要 consumer 採用，屬 lifecycle 所列的「shared package、公開契約、production rollout」。不新增任何匯出或 token（revision 2 的 hover 機制在樣式表新增一個內部註冊屬性，見 Q11）。
 
 `related_issues` 留空：GitHub issue #5、#6、#7、#8 是松煙驗證時記下的既有問題，僅供對照，明確不在本 change 範圍。
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態                 | 備註                                                                           |
-| -------- | ---------------- | -------------------- | ------------------------------------------------------------------------------ |
-| Proposal | `00-proposal.md` | revision 1，待閘門 A | 問題與量測、盤點結果、三個設計方向、19 個決策點、AC-01 到 AC-45、待問 Q1 到 Q5 |
-| Design   | `01-design.md`   | revision 1，待確認   | 依 Proposal revision 1；假設決策表的建議全數採納                               |
-| Plan     | `02-plan.md`     | revision 1，待確認   | 依 Design revision 1；8 個切片與 readiness check                               |
-| Build    | `03-build.md`    | S0、S1 完成          | hover 公式有四點待上游裁決（見 `03-build.md`「需要上游決定的事」），S3 暫緩    |
-| Verify   | `04-verify/`     | 尚未建立             | 獨立驗證；視覺證據重用松煙的 harness 作法，但放在本目錄，不覆寫松煙的證據      |
-| Release  | `05-release.md`  | 尚未建立             | 與松煙同一個 minor；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權   |
+| 階段     | 文件             | 狀態                               | 備註                                                                                                                 |
+| -------- | ---------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 2，Q6 到 Q12 待裁決       | 問題與量測、盤點、三個方向（已定 A）、決策點 D1 到 D19、AC-01 到 AC-46、待問 Q1 到 Q12、hover 機制的實證（附錄 A.5） |
+| Design   | `01-design.md`   | revision 2                         | 依 Proposal revision 2；3.2 hover 改為 container style query、3.3 Navbar 貼底緣                                      |
+| Plan     | `02-plan.md`     | revision 2                         | 依 Design revision 2；S0 到 S7 加 S4b、S5b，readiness check 與建議順序                                               |
+| Build    | `03-build.md`    | S0、S1、S2、S4、S5 完成；S3 待重做 | `based_on_*` 仍為 revision 1，需重新確認；S3 依 revision 2 重做，S4b、S5b 新增                                       |
+| Verify   | `04-verify/`     | Q1 對照頁（`q1-marker/`）已完成    | 獨立驗證；視覺證據重用松煙的 harness 作法，但放在本目錄，不覆寫松煙的證據                                            |
+| Release  | `05-release.md`  | 尚未建立                           | 與松煙同一個 minor 0.24.0；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權                                  |
+
+## 待裁決（revision 2 新增，尚未裁決）
+
+證據與完整選項見 Proposal 第 7 節。建議只是建議。
+
+| #   | 問題                                                                                                                                                                         | 證據                                                                     | 建議                                          | 擋住       |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------- | ---------- |
+| Q6  | Tree 選取標記在 violet／neutral／ocean／forest 對 `accent` 底只有 1.02 到 2.89:1（預設 13.92／12.37）。(a) 對比只限預設主題；(b) 標記改 `accent-foreground` 色；(c) 接受現狀 | `03-build.md` S5；`accent-foreground` 對 `accent` 十個主題 4.65 到 14.25 | (b)                                           | S5b、AC-29 |
+| Q7  | 三個「今天」文字鈕要不要加 focus 外框（附錄 B／D7 與 Design 3.4 revision 1 矛盾）                                                                                            | `03-build.md` S5 偏差 2                                                  | 依 D7 不加；Design 3.4 已改正                 | S5b        |
+| Q8  | `link` 文字色在部分 preset 不到 4.5:1（violet dark 3.84／3.57、ocean light 4.46、forest light 4.41／4.49），既有性質                                                         | `03-build.md` S5                                                         | 另開 GitHub issue（需授權）                   | 無         |
+| Q9  | `CopyButton` 的 `link` variant 仍有按鈕的高度與內距（40px、16px）                                                                                                            | `03-build.md` S5                                                         | 併入本 change，新增 AC-47                     | S5b        |
+| Q10 | AdminLayout classic 搭配 `renderLink` 時內層按鈕已有 `aria-current`，consumer 再設會有兩層                                                                                   | `03-build.md` S4                                                         | AC-20 不改，Design 3.3 的文件說明依版面分開寫 | S6 的文件  |
+| Q11 | hover 機制需要內部註冊屬性 `--arkite-primary-hover-probe`（不是 token），是否接受                                                                                            | Proposal 附錄 A.5：沒有它，Next 的壓縮會讓修正無聲失效，或要放棄 AC-16   | 接受                                          | S3         |
+| Q12 | `createTheme()` 品牌色在松煙基準就有 hover 文字對比不到 4.5:1（1187／8192，ark-crm dark 4.04、mutant-go dark 4.41），AC-13 已縮到五個 preset                                 | Proposal 附錄 A.7                                                        | 另開 GitHub issue（需授權），不在本 change    | 無         |
 
 ## 與松煙 change 的關係
 
@@ -39,6 +55,7 @@ implementation_commits: []
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響下游 |
-| -------- | ---------- | ---- | ---------- |
-| 1        | 2026-12-04 | 初版 | —          |
+| revision | 日期       | 內容                                                                                                                                                                                                                                        | 受影響下游                                                                                                                                                   |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1        | 2026-12-04 | 初版                                                                                                                                                                                                                                        | —                                                                                                                                                            |
+| 2        | 2026-12-05 | Wilson 2026-12-05 裁決：Q1＝A；Navbar 標記貼底緣；hover 只修預設主題 light（新機制，AC-11 到 AC-18 重寫、新增 AC-46、D9 取消）；AC-04、AC-05、AC-10、AC-30、AC-33 措辭修訂；AC-13 縮小範圍（基準就不成立）；版本 0.24.0；新增待問 Q6 到 Q12 | Design、Plan → revision 2；Build：S3 重做、S4 的 Navbar 部分重做（S4b）、S5 視 Q6／Q7／Q9 補做（S5b）、S6／S7 調整；`03-build.md` 的 `based_on_*` 需重新確認 |

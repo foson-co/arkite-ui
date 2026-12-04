@@ -4,6 +4,8 @@ based_on_proposal_revision: 1
 based_on_design_revision: 1
 based_on_plan_revision: 1
 
+> **需重新確認（2026-12-05）：** Proposal、Design、Plan 已升為 revision 2，本檔的 `based_on_*` 仍是 1，視為 stale。已完成的 S1、S2、S4、S5 與 revision 2 的差異只有 AC 措辭（AC-04、AC-05、AC-10、AC-30、AC-33）與 Navbar 標記的位置；S3 的「需要上游決定的事」第 1 到 4 點由 Design 3.2 revision 2 換機制取代，不再適用；Navbar 由 Plan 的 S4b 重做；S5 的「請 orchestrator 決定」1、2、4 與 S4 的待裁決 3 轉為 Proposal 待問 Q6、Q7、Q9、Q10。下一個切片開工前，由該切片的開發者確認後把三個 `based_on_*` 改為 2。
+
 - Repository：`arkite-ui`，分支 `feat/interaction-signals`（已 rebase 到含松煙的 `main`，`8de6c96`）
 - 發版目標是 **0.24.0**（README 的發版裁決）；上游文件寫 `0.25.0` 之處以 README 為準
 - 工作樹：S0、S1 在 repository 主工作樹進行
