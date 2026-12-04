@@ -268,7 +268,9 @@ function Form() {
             placeholder="Error state"
             data-ev-target="input-error"
           />
-          <Select options={FRUIT} placeholder="Pick a fruit" />
+          <div data-ev-target="select">
+            <Select options={FRUIT} placeholder="Pick a fruit" />
+          </div>
         </div>
       </Section>
       <Section title="Clear buttons">
@@ -281,19 +283,21 @@ function Form() {
         <div className="flex flex-col gap-3">
           <Checkbox label="Unchecked" />
           <Checkbox label="Checked" defaultChecked />
-          <RadioGroup
-            name="plan"
-            value="pro"
-            onChange={noop}
-            options={[
-              { value: 'basic', label: 'Basic' },
-              { value: 'pro', label: 'Pro' },
-            ]}
-          />
+          <div data-ev-target="radio">
+            <RadioGroup
+              name="plan"
+              value="pro"
+              onChange={noop}
+              options={[
+                { value: 'basic', label: 'Basic' },
+                { value: 'pro', label: 'Pro' },
+              ]}
+            />
+          </div>
         </div>
       </Section>
       <Section title="Switch">
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3" data-ev-target="switch">
           <Switch label="Off" />
           <Switch label="On" defaultChecked />
         </div>
@@ -356,7 +360,9 @@ function RangePage() {
   return (
     <div className="grid max-w-5xl grid-cols-2 gap-8" data-ev-content>
       <Section title="DateRangePicker — input variant, open">
-        <DateRangePicker defaultOpen defaultValue={{ start: new Date(2026, 11, 2), end: null }} />
+        <div data-ev-target="range-input">
+          <DateRangePicker defaultOpen defaultValue={{ start: new Date(2026, 11, 2), end: null }} />
+        </div>
       </Section>
       <Section title="DateRangePicker — calendar variant, open">
         <DateRangePicker

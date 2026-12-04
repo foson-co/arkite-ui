@@ -37,7 +37,7 @@ node changes/2026-12-04-interaction-signals/04-verify/evidence/compare.mjs
 python3 -I changes/2026-12-04-interaction-signals/04-verify/evidence/shrink-screenshots.py
 ```
 
-- 全程約 25 分鐘（1,596 張截圖）。最後一步把截圖重新壓成 256 色調色盤 PNG（需要 Pillow），約 17 MB → 7.9 MB；這一步有損（median cut、無 dither），只影響人工目視用的檔案，機器判定與像素自我檢查都在壓縮前完成。
+- 全程約 25 分鐘（1,812 張截圖）。最後一步把截圖重新壓成 256 色調色盤 PNG（需要 Pillow），約 18.7 MB → 8.6 MB；這一步有損（median cut、無 dither），只影響人工目視用的檔案，機器判定與像素自我檢查都在壓縮前完成。
 - 候選版是 `capture.mjs` 對目前工作樹 `pnpm pack` 的結果；要指定別的 tarball 用 `--candidate`。三組的 `package.json` 版本號都是 `0.23.1`（發版前），以「來源」與「commit」區分。
 - 只跑一部分：`--only <package>`、`--theme <name>`、`--page <id>`（都可重複）。`compare.mjs` 需要 `soot` 與 `candidate` 兩組紀錄；`v0231` 沒有時只少一列資訊。
 - 不需要安裝任何東西：套件解開成拋棄式 app 裡的 `node_modules/@arkite-ui/core`，peer 以 symlink 指向本 repo 的 `node_modules`。拋棄式 app 建在系統暫存目錄，結束時刪除；`--keep` 保留。
@@ -61,25 +61,25 @@ dark 是 `<html>` 上的 `dark` class。視窗 1440×900，只有 Chromium。
 
 ## 畫面清單（AC-44）
 
-| 截圖            | 類別 | 內容                                                                                                                                                                                                                                                                       |
-| --------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `01-sidebar`    | 靜態 | Sidebar 作用中項；收合；`dir="rtl"`                                                                                                                                                                                                                                        |
-| `02-rail`       | 靜態 | AdminLayout rail 的作用中群組                                                                                                                                                                                                                                              |
-| `03-navbar`     | 靜態 | Navbar：作用中連結、`NavbarItem` 包連結、圖示加文字；48px 無邊線                                                                                                                                                                                                           |
-| `04-buttons`    | 靜態 | `Button` 七個 variant、disabled；`CopyButton` link 三個 size                                                                                                                                                                                                               |
-| `05-links`      | 靜態 | link 放在一段內文與表格儲存格                                                                                                                                                                                                                                              |
-| `06-form`       | 靜態 | `Input`、錯誤 `Input`、`Select`、兩個清除鈕、`Checkbox`、`Radio`、`Switch`                                                                                                                                                                                                 |
-| `07-tabs`       | 靜態 | `Tabs` 三個 variant、`SegmentedControl`                                                                                                                                                                                                                                    |
-| `08-calendar`   | 靜態 | `Calendar`；開啟的 `DatePicker`（今天固定為 2026-12-04）                                                                                                                                                                                                                   |
-| `09-range`      | 靜態 | 開啟的 `DateRangePicker`，`input` 與 `calendar` 兩個 variant                                                                                                                                                                                                               |
-| `10-tree`       | 靜態 | `Tree` 選取列；`showLines`                                                                                                                                                                                                                                                 |
-| `11-data-table` | 靜態 | `DataTable` 選取列                                                                                                                                                                                                                                                         |
-| `12-modal`      | 狀態 | 開啟的 `Modal`（開啟時焦點移到關閉鈕，所以不算靜態）                                                                                                                                                                                                                       |
-| `f-*`           | 狀態 | 真鍵盤聚焦：Sidebar 另一項、Navbar 作用中連結、七個按鈕、`Input`、錯誤 `Input`、兩個清除鈕、`Checkbox`、`Tabs`、`SegmentedControl`、`DatePicker` 日期格、`DataTable` 表頭勾選框、`Modal` 關閉鈕；沿用瀏覽器預設外框的 `Breadcrumb` 連結、`ViewToggle` 選項、`Toast` 關閉鈕 |
-| `h-*`           | 狀態 | 真指標 hover：七個按鈕、內文裡的連結、`Tree` 未選取列與選取列                                                                                                                                                                                                              |
-| `x-forced-*`    | 狀態 | `forced-colors: active`（只在 default 主題）：主要按鈕與 `Input` 聚焦                                                                                                                                                                                                      |
+| 截圖            | 類別 | 內容                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `01-sidebar`    | 靜態 | Sidebar 作用中項；收合；`dir="rtl"`                                                                                                                                                                                                                                                                                                                                              |
+| `02-rail`       | 靜態 | AdminLayout rail 的作用中群組                                                                                                                                                                                                                                                                                                                                                    |
+| `03-navbar`     | 靜態 | Navbar：作用中連結、`NavbarItem` 包連結、圖示加文字；48px 無邊線                                                                                                                                                                                                                                                                                                                 |
+| `04-buttons`    | 靜態 | `Button` 七個 variant、disabled；`CopyButton` link 三個 size                                                                                                                                                                                                                                                                                                                     |
+| `05-links`      | 靜態 | link 放在一段內文與表格儲存格                                                                                                                                                                                                                                                                                                                                                    |
+| `06-form`       | 靜態 | `Input`、錯誤 `Input`、`Select`、兩個清除鈕、`Checkbox`、`Radio`、`Switch`                                                                                                                                                                                                                                                                                                       |
+| `07-tabs`       | 靜態 | `Tabs` 三個 variant、`SegmentedControl`                                                                                                                                                                                                                                                                                                                                          |
+| `08-calendar`   | 靜態 | `Calendar`；開啟的 `DatePicker`（今天固定為 2026-12-04）                                                                                                                                                                                                                                                                                                                         |
+| `09-range`      | 靜態 | 開啟的 `DateRangePicker`，`input` 與 `calendar` 兩個 variant                                                                                                                                                                                                                                                                                                                     |
+| `10-tree`       | 靜態 | `Tree` 選取列；`showLines`                                                                                                                                                                                                                                                                                                                                                       |
+| `11-data-table` | 靜態 | `DataTable` 選取列                                                                                                                                                                                                                                                                                                                                                               |
+| `12-modal`      | 狀態 | 開啟的 `Modal`（開啟時焦點移到關閉鈕，所以不算靜態）                                                                                                                                                                                                                                                                                                                             |
+| `f-*`           | 狀態 | 真鍵盤聚焦：Sidebar 另一項、Navbar 作用中連結、七個按鈕、`Input`、錯誤 `Input`、兩個清除鈕、`Checkbox`、`Radio`、`Switch`、原生 `Select`、`Tabs` 三個 variant、`SegmentedControl`、`DatePicker` 日期格、`DateRangePicker`（input variant 開啟）浮層內的日期格、`DataTable` 表頭勾選框、`Modal` 關閉鈕；沿用瀏覽器預設外框的 `Breadcrumb` 連結、`ViewToggle` 選項、`Toast` 關閉鈕 |
+| `h-*`           | 狀態 | 真指標 hover：七個按鈕、內文裡的連結、`Tree` 未選取列與選取列                                                                                                                                                                                                                                                                                                                    |
+| `x-forced-*`    | 狀態 | `forced-colors: active`（只在 default 主題）：主要按鈕與 `Input` 聚焦                                                                                                                                                                                                                                                                                                            |
 
-每個狀態畫面在截圖前檢查狀態真的成立（聚焦的元素符合 `:focus-visible`、hover 的元素符合 `:hover`），不成立就中止。
+每個狀態畫面在截圖前檢查狀態真的成立（聚焦的元素符合 `:focus-visible`、hover 的元素符合 `:hover`）。靜態畫面不成立就中止；狀態畫面在某組套件上無法產生時，記入 `meta.json.gz` 的 `unavailable`（含原因）、不截圖，報告另列一節。本次 0 個。
 
 ## 怎麼讀 `computed-style-diff.md`
 
@@ -91,19 +91,20 @@ dark 是 `<html>` 上的 `dark` class。視窗 1440×900，只有 Chromium。
 - **資訊用**：`v0231` 對 `candidate` 的差異數（顏色、圓角等松煙的改變全部算在內，所以很大，不做判定）。
 - **候選版的像素自我檢查**：每張鍵盤聚焦畫面在 1:1 截圖上取外框四邊中點（外框筆畫的中心）的像素，必須是 `outline-color`（每個 channel 差 ≤ 24，容許反鋸齒），這是 AC-03 的截圖驗法；每條標記在中心取樣，必須是標記色。
 
-## 第一版結果（S7，候選版 `acd2de0`，2026-12-05）
+## 第一版結果（S7，候選版 `acd2de0`，2026-12-05；補上 AC-44 缺的三種畫面後重跑）
 
 | 項目                                          | 結果                                                                                                                                         |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | AC-33 判定                                    | **PASS**                                                                                                                                     |
-| 靜態畫面（五個 preset × light／dark × 11 張） | 110 張全部配對，8,830 個元素                                                                                                                 |
+| 靜態畫面（五個 preset × light／dark × 11 張） | 110 張全部配對，8,860 個元素                                                                                                                 |
 | 允許的差異                                    | 620：marker 90、link 120、copy-link 120、today 210、active-frame 80                                                                          |
 | 不允許的差異                                  | 0                                                                                                                                            |
-| 無法配對                                      | 畫面 0 張；元素 60 個（候選版 `NavbarLink` 內的 `<span>`，每張 `03-navbar` 6 個）                                                            |
+| 無法配對                                      | 畫面 0 張；元素 60 個，全是候選版 `NavbarLink` 內的 `<span>`（每張 `03-navbar` 6 個）                                                        |
 | 品牌主題（`#2563eb`）                         | 124 個差異，0 個不允許                                                                                                                       |
-| 對照組（AC-45）：聚焦與 hover 畫面            | 4,233 個差異；280 張聚焦畫面中 36 張為 0，全是沿用瀏覽器預設外框的 `Breadcrumb`、`ViewToggle`、`Toast` 關閉鈕（兩邊都是 `auto`，AC-06 後半） |
-| 資訊用：0.23.1 對候選版                       | 35,369 個差異（含松煙的顏色、圓角等全部改變）                                                                                                |
-| 外框四邊中點（AC-03，候選版）                 | 240／240 張聚焦畫面四邊都是 `outline-color`                                                                                                  |
+| 對照組（AC-45）：聚焦與 hover 畫面            | 4,833 個差異；352 張聚焦畫面中 36 張為 0，全是沿用瀏覽器預設外框的 `Breadcrumb`、`ViewToggle`、`Toast` 關閉鈕（兩邊都是 `auto`，AC-06 後半） |
+| 無法產生的狀態畫面                            | 0（三組套件都產生了全部畫面）                                                                                                                |
+| 資訊用：0.23.1 對候選版                       | 42,660 個差異（含松煙的顏色、圓角等全部改變），604 張全部配對                                                                                |
+| 外框四邊中點（AC-03，候選版）                 | 312／312 張聚焦畫面四邊都是 `outline-color`                                                                                                  |
 | 標記像素（候選版）                            | 108／108 條標記中心是標記色                                                                                                                  |
 | `forced-colors`（AC-07）                      | 候選版 `x-forced-button`、`x-forced-input` × light／dark：被聚焦元素 `solid 2px`；松煙基準同一畫面 `none 0px`                                |
 
@@ -111,7 +112,7 @@ dark 是 `<html>` 上的 `dark` class。視窗 1440×900，只有 Chromium。
 
 機器只判定「靜態畫面的差異都在允許清單內」與「聚焦、hover 確實有變化」。以下要人看：
 
-1. **focus 外框看不看得見**：`gallery-default.html` 的 `f-button-*`、`f-input`、`f-input-error`、兩個清除鈕、`f-checkbox`、`f-tab-default`、`f-segmented`、`f-datepicker-day`、`f-modal-close`、`f-navbar-active`（外框只框文字、上緣沒有被切掉），每個主題各看一次，dark 尤其看 violet。
+1. **focus 外框看不看得見**：`gallery-default.html` 的 `f-button-*`、`f-input`、`f-input-error`、兩個清除鈕、`f-checkbox`、`f-radio`、`f-switch`、`f-select`、`f-tab-default`／`f-tab-pills`／`f-tab-underline`、`f-segmented`、`f-datepicker-day`、`f-range-day`、`f-modal-close`、`f-navbar-active`（外框只框文字、上緣沒有被切掉），每個主題各看一次，dark 尤其看 violet。
 2. **錯誤欄位聚焦**：`f-input-error`，外框赭色、邊線維持紅色。
 3. **目前位置**：`01-sidebar`（展開、收合、RTL 的右緣）、`02-rail`、`03-navbar`（貼 Navbar 底緣、巢狀只有一條、圖示與文字之間有空白）。
 4. **Tree**：`10-tree`、`h-tree-selected`（hover 中的選取列，neutral dark 是已知的 2.95:1）。

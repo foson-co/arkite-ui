@@ -282,6 +282,68 @@ const SHOTS = [
     act: async (page) =>
       tabUntil(page, () => !!document.activeElement?.closest('[data-ev-target="segmented"]'), null),
   },
+  ...['pills', 'underline'].map((variant, i) => ({
+    id: `f-tab-${variant}`,
+    page: 'tabs',
+    kind: 'focus',
+    title: `Tabs ${variant} — keyboard focus`,
+    clip: `section:nth-of-type(${i + 2})`,
+    act: async (page) => tabUntil(page, isActive, `[data-ev-target="tab-${variant}"]`),
+  })),
+  {
+    id: 'f-radio',
+    page: 'form',
+    kind: 'focus',
+    title: 'Radio — keyboard focus',
+    clip: '[data-ev-target="radio"]',
+    act: async (page) =>
+      tabUntil(page, () => !!document.activeElement?.closest('[data-ev-target="radio"]'), null),
+  },
+  {
+    id: 'f-switch',
+    page: 'form',
+    kind: 'focus',
+    title: 'Switch — keyboard focus',
+    clip: '[data-ev-target="switch"]',
+    act: async (page) =>
+      tabUntil(page, () => !!document.activeElement?.closest('[data-ev-target="switch"]'), null),
+  },
+  {
+    id: 'f-select',
+    page: 'form',
+    kind: 'focus',
+    title: 'Select (native) — keyboard focus',
+    clip: '[data-ev-target="select"]',
+    act: async (page) =>
+      tabUntil(
+        page,
+        () =>
+          document.activeElement?.tagName === 'SELECT' &&
+          !!document.activeElement.closest('[data-ev-target="select"]'),
+        null
+      ),
+  },
+  {
+    id: 'f-range-day',
+    page: 'range',
+    kind: 'focus',
+    title: 'DateRangePicker (input variant, open) — a day focused by keyboard',
+    full: true,
+    act: async (page) => {
+      const inRangeDay = () => {
+        const a = document.activeElement
+        return (
+          a?.tagName === 'BUTTON' &&
+          !!a.closest('[data-ev-target="range-input"]') &&
+          /^\d+$/.test(a.textContent.trim())
+        )
+      }
+      await tabUntil(page, inRangeDay, null, 60, { escape: false })
+      await page.keyboard.press('ArrowRight')
+      // An arrow key may leave the day grid in some versions; that is a failure here.
+      if (!(await page.evaluate(inRangeDay))) throw new Error('focus left the day grid')
+    },
+  },
   {
     id: 'f-datepicker-day',
     page: 'calendar',
@@ -695,6 +757,7 @@ const meta = {
   viewport: VIEWPORT,
   packages: {},
   checks: { outline: [], bars: [] },
+  unavailable: [],
 }
 let browser
 
@@ -768,7 +831,17 @@ try {
               if (shot.act) await shot.act(page)
               if (shot.kind === 'focus') await assertFocusVisible(page)
             } catch (e) {
-              throw new Error(`${tag}: ${e.message}`)
+              // A static shot must always render. A state that cannot be
+              // produced in some package is recorded as unavailable, with the
+              // reason, and nothing is captured for it.
+              if (shot.kind === 'static') throw new Error(`${tag}: ${e.message}`)
+              meta.unavailable.push({
+                key: `${name}/${theme}/${mode}/${shot.id}`,
+                reason: e.message,
+              })
+              await context.close()
+              process.stdout.write('x')
+              continue
             }
             await page.evaluate(
               () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))

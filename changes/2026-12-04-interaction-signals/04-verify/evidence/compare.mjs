@@ -261,6 +261,7 @@ const lines = [
   `| Candidate self-check: outline drawn on all four edges (AC-03) | ${outlineEdgesOk.length} of ${outlineDrawn.length} focus shots; ${outline.length - outlineDrawn.length} shots with no library outline (browser default) |`,
   `| forced-colors (AC-07): focused element's outline, candidate | ${forcedCand.map((f) => `${f.key} ${f.style} ${f.width}`).join('; ')} (${forcedOk ? 'all solid, ≥ 2px' : 'NOT all solid ≥ 2px'}) |`,
   `| forced-colors, soot baseline for comparison | ${forcedSoot.map((f) => `${f.key} ${f.style} ${f.width}`).join('; ')} |`,
+  `| State shots that could not be produced (recorded, not captured) | ${(meta?.unavailable ?? []).length}${(meta?.unavailable ?? []).length ? ` — see the list below` : ''} |`,
   `| Candidate self-check: bar pixels in the bar color | ${bars.length - barsBad.length} of ${bars.length} |`,
   '',
   '## Per static shot (five presets)',
@@ -303,6 +304,12 @@ const lines = [
   ...focusShots.map(
     (s) => `| ${s.key} | ${s.unpaired ? `unpaired: ${s.unpaired}` : s.diffs.length} |`
   ),
+  '',
+  '## State shots that could not be produced',
+  '',
+  (meta?.unavailable ?? []).length ? '| Package/theme/mode/shot | Reason |' : '_None._',
+  ...((meta?.unavailable ?? []).length ? ['| --- | --- |'] : []),
+  ...(meta?.unavailable ?? []).map((u) => `| ${u.key} | ${code(u.reason)} |`),
   '',
   '## Candidate self-checks that failed',
   '',
