@@ -2,7 +2,7 @@
 
 ```yaml
 title: 互動訊號（focus 指示達 3:1、墨色主色的 hover、目前位置與連結的非顏色訊號）
-status: planned
+status: implementing
 revision: 1
 lifecycle: full
 owner: arkite-ui
@@ -28,7 +28,7 @@ implementation_commits: []
 | Proposal | `00-proposal.md` | revision 1，待閘門 A | 問題與量測、盤點結果、三個設計方向、19 個決策點、AC-01 到 AC-45、待問 Q1 到 Q5 |
 | Design   | `01-design.md`   | revision 1，待確認   | 依 Proposal revision 1；假設決策表的建議全數採納                               |
 | Plan     | `02-plan.md`     | revision 1，待確認   | 依 Design revision 1；8 個切片與 readiness check                               |
-| Build    | `03-build.md`    | 尚未建立             | 閘門 A 與 Plan Gate 通過後才開始                                               |
+| Build    | `03-build.md`    | S0 完成              | hover 公式有四點待上游裁決（見 `03-build.md`「需要上游決定的事」），S3 暫緩    |
 | Verify   | `04-verify/`     | 尚未建立             | 獨立驗證；視覺證據重用松煙的 harness 作法，但放在本目錄，不覆寫松煙的證據      |
 | Release  | `05-release.md`  | 尚未建立             | 與松煙同一個 minor；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權   |
 

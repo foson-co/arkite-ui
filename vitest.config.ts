@@ -9,6 +9,8 @@ import { playwright } from '@vitest/browser-playwright'
 
 import tailwindcss from '@tailwindcss/vite'
 
+import { emulateMedia, interactionBaselineSource } from './src/test-commands.style'
+
 const dirname =
   typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url))
 
@@ -84,8 +86,13 @@ export default defineConfig({
             headless: true,
             provider: playwright({}),
             instances: [{ browser: 'chromium' }],
+            // `forced-colors` can only be switched from outside the page.
+            commands: { emulateMedia },
           },
           setupFiles: ['./src/test-setup.ts', './src/test-setup.style.ts'],
+          // Empty unless UPDATE_INTERACTION_BASELINE=1: see
+          // src/theme/interaction-baseline.style.test.tsx.
+          provide: { interactionBaselineSource: interactionBaselineSource() },
         },
       },
       // Storybook browser tests

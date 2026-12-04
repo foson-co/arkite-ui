@@ -1,0 +1,311 @@
+# 03 Build：互動訊號
+
+based_on_proposal_revision: 1
+based_on_design_revision: 1
+based_on_plan_revision: 1
+
+- Repository：`arkite-ui`，分支 `feat/interaction-signals`（已 rebase 到含松煙的 `main`，`8de6c96`）
+- 發版目標是 **0.24.0**（README 的發版裁決）；上游文件寫 `0.25.0` 之處以 README 為準
+- 工作樹：S0 在 repository 主工作樹進行
+- 未 push；每個切片一個本機 commit
+
+## 進度
+
+| 切片 | 狀態     | Commit            | 備註                                                                     |
+| ---- | -------- | ----------------- | ------------------------------------------------------------------------ |
+| S0   | 完成     | 本節所在的 commit | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」） |
+| S1   | 未開始   |                   | 可立即開始，不受 hover 公式的未決事項影響                                |
+| S2   | 未開始   |                   | 相依 S1                                                                  |
+| S3   | 建議暫停 |                   | 等 Design 3.2 與 AC-17 的修訂（「需要上游決定的事」第 1 到 4 點）        |
+| S4   | 未開始   |                   | 相依 S1                                                                  |
+| S5   | 未開始   |                   | 相依 S1、S2                                                              |
+| S6   | 未開始   |                   |                                                                          |
+| S7   | 未開始   |                   |                                                                          |
+
+## 開工前 baseline
+
+2026-12-04，於 `69a26c1`（工作樹乾淨）。本 change 尚未動任何產品程式碼，所以這個 commit 的套件內容就是「松煙基準」。
+
+| 指令                                                                 | 結果                                                                                                                              |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`                                                          | 通過（0 warning）                                                                                                                 |
+| `pnpm typecheck`                                                     | 通過                                                                                                                              |
+| `pnpm test`（`unit`）                                                | 通過：101 個檔、1492 個測試                                                                                                       |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 通過：13 個檔、126 個測試，3.6 秒                                                                                                 |
+| `pnpm format:check`                                                  | 通過                                                                                                                              |
+| `pnpm verify:treeshake`（含 `pnpm build`）                           | PASS：button-only 10,834／15,000、lazy-route 11,524／16,000、full 66,587／77,000、motion 13,466／16,600（gzip bytes）             |
+| `pnpm size`                                                          | 通過：`tailwind-preset.js` 965 B、`tokens.js` 1.29 kB、`theme.js` 3.01 kB（brotli）                                               |
+| `pnpm build` 後 `git status`                                         | 乾淨；`llms.txt`、`llms-full.txt`、`api-report.txt` 無差異                                                                        |
+| `pnpm smoke:next`                                                    | PASS（Next 15.5.23、React 19.2.8、Tailwind 4.3.3）。這一次是在暫時加了 hover 探測區塊的工作樹上跑的；收尾時在還原後的工作樹又跑過 |
+
+沒有既有失敗。之後任何紅燈都是本 change 造成的回歸。`pnpm smoke:next` 每次都會改到 `smoke/next/pnpm-lock.yaml`，跑完已還原。
+
+## S0 可行性與測試基礎
+
+### 結論摘要
+
+| 前置                                                 | 結論                                                                                                                                                                                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. hover 公式的建置可行性                            | **建置面可行**：三條建置路徑都原樣保留 `@supports` 區塊，Chromium 145 算出預期的顏色，AC-16 的 consumer 覆寫也成立。**但照 Design 3.2 的字面實作會有四個問題**，都要回上游，S3 在那之前不要開始（見「需要上游決定的事」1 到 4） |
+| 2. `forced-colors` 能否成為常駐測試                  | **可以。** Playwright 的 `page.emulateMedia({ forcedColors: 'active' })` 透過 vitest 的 browser command 可用，已是 `style-browser` 的常駐測試，不需要 Design 9.2 的退路                                                         |
+| 3. 真鍵盤量測（Plan 的可行性 2）                     | **可以。** `vitest/browser` 的 `userEvent.tab()` 送出真正的 Tab 鍵，元素符合 `:focus-visible`；`outline-*` 的 computed 值與對比都量得到                                                                                         |
+| Design 3.1 的四組 class 能否被 Tailwind 4.2.1 編出來 | 可以：`focus-visible:`、`peer-focus-visible:`、`has-[:focus-visible]:` 搭配 `outline-2`／`outline-offset-2`／`outline-offset-0`／`outline-ring` 都有規則，computed 值是 `solid`、`2px`、`2px` 或 `0px`、`--ring` 的顏色         |
+
+### 前置 1：hover 自適應公式
+
+**做法。** 把 Design 3.2 的區塊暫時加在 `src/styles/index.css` 檔尾（`@supports (color: oklab(from red l a b)) { @layer theme { :root, :host { --color-primary-hover: oklab(from var(--color-primary) calc(l * 0.88 + 0.12 * clamp(0, (0.35 - l) * 1000, 1)) calc(a * 0.88) calc(b * 0.88)); } } }`），在三條建置路徑各量一次，量完以 `git checkout` 還原。**`index.css` 在本 commit 沒有任何變動**，公式留給 S3。探測用的 spec 與腳本沒有提交。
+
+套件沒有 `dist/styles.css`：`exports` 的 `./styles.css` 指向 `src/styles/index.css`，樣式表以原始碼出貨，由 consumer 自己的 Tailwind 編譯。所以「打包後的樣式」指的是 tarball 裡的 `src/styles/index.css` 經 consumer 建置後的結果，下表第 2、3 列就是這條路徑。
+
+| 建置路徑                                                                                                                     | 區塊是否保留                                                                                                  | Chromium 145.0.7632.6 的結果                                   |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `style-browser`（`@tailwindcss/vite` 4.2.1，dev，未壓縮）                                                                    | 是                                                                                                            | 見下表                                                         |
+| `pnpm smoke:next`（Next 15.5.23、`@tailwindcss/postcss` 4.3.3、Next 的 CSS 壓縮），`smoke/next/.next/static/css/*.css`       | 是：`@supports (color:oklab(from red l a b)){@layer theme{:host,:root{--color-primary-hover:oklab(from var(…` | 與下表逐值相同；真的把指標移到 `Button` 上讀到同一個值         |
+| `pnpm pack` 的 tarball 解開成拋棄式 app 的 `node_modules/@arkite-ui/core`，Vite 7.3.1 production build（`@tailwindcss/vite`) | 是；`build.cssMinify` 為預設的 esbuild 與 `lightningcss` 各建一次，都保留                                     | 與下表逐值相同；真的把指標移到打包後的 `Button` 上讀到同一個值 |
+
+第三條路徑 Plan 寫的是「松煙的證據 harness」。松煙的 `capture.mjs` 會把截圖寫回松煙的證據目錄，而那個目錄不得變動，所以改用同一種 consumer 形狀的一次性腳本（tarball 解開、peer 以 symlink 指向本 repo 的 `node_modules`、`vite build` 加 `@tailwindcss/vite`），沒有執行 `capture.mjs`。
+
+三條路徑量到的值相同（左：token 解析出的 computed 值；右：同一主色套松煙基準公式 `color-mix(in oklab, <主色> 88%, black)`；方括號是畫到 canvas 讀回的 8-bit sRGB）：
+
+| `--primary`                          | 新公式                                                    | 基準公式                                             | 比較                       |
+| ------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------- | -------------------------- |
+| default light `24 10% 13%`           | `oklab(0.339177 0.00386954 0.00572634)` [59,55,52]        | `oklab(0.219177 0.00386954 0.00572634)` [29,26,23]   | 提亮（預期）               |
+| default dark `40 15% 94%`            | `oklab(0.842033 0.000405245 0.00387028)` [204,203,200]    | 同左                                                 | 逐字相同                   |
+| violet light `250 100% 65%`          | `oklab(0.495396 0.0474097 -0.213945)` [88,63,215]         | 同左                                                 | 逐字相同                   |
+| violet dark `250 100% 67%`           | `oklab(0.513722 0.0501143 -0.202412)` [96,72,215]         | `oklab(0.513722 0.0501144 -0.202412)` [96,72,215]    | **字串差一位**，8-bit 相同 |
+| neutral light `220 9% 20%`           | `oklab(0.396728 -0.000996917 -0.0102751)` [68,71,77]      | `oklab(0.276728 -0.000996917 -0.0102751)` [37,40,45] | 提亮（預期）               |
+| neutral dark `0 0% 98%`              | `oklab(0.866623 0.0000392604 0.0000173616)` [211,211,211] | 同左                                                 | 逐字相同                   |
+| ocean light `210 100% 45%`           | `oklab(0.500273 -0.0412474 -0.166035)` [0,96,194]         | 同左                                                 | 逐字相同                   |
+| ocean dark `210 100% 60%`            | `oklab(0.594428 -0.0472948 -0.147889)` [41,128,215]       | 同左                                                 | 逐字相同                   |
+| forest light `152 60% 33%`           | `oklab(0.487097 -0.095332 0.038575)` [27,113,73]          | 同左                                                 | 逐字相同                   |
+| forest dark `152 60% 48%`            | `oklab(0.640662 -0.127826 0.0527255)` [40,165,106]        | 同左                                                 | 逐字相同                   |
+| ark-crm `#2563eb`（`221 83% 53%`）   | `oklab(0.479475 -0.0239316 -0.188001)` [28,82,198]        | 同左                                                 | 逐字相同                   |
+| mutant-go `#4263EB`（`228 81% 59%`)  | `oklab(0.490831 -0.00583595 -0.182643)` [54,83,198]       | 同左                                                 | 逐字相同                   |
+| ark-shield `#10b981`（`160 84% 39%`) | `oklab(0.607366 -0.12414 0.0394743)` [11,154,106]         | 同左                                                 | 逐字相同                   |
+
+其他在 `style-browser` 量到的：
+
+- `dark` class 掛在 `<html>` 時，token 以 dark 的主色計算：`oklab(0.842033 0.000405245 0.00387028)`，與基準公式逐字相同（Design 第 1 節的事實 2 成立）。
+- AC-16 的形狀：在樣式表之後加不分層的 `:root { --color-primary-hover: rgb(1, 2, 3) }`，token 與真的被 hover 的 `Button` 都是 `rgb(1, 2, 3)`。覆寫寫在 `@layer theme` 內時，consumer 不分層的規則勝出。Next 與 Vite 兩條 consumer 路徑也各量過一次，結果相同。
+- 真的把指標移到 `Button` 上、等轉場結束後讀到的 `background-color` 等於 token 的值（三條路徑都是 `oklab(0.339177 0.00386954 0.00572634)`）。
+
+**範圍掃描**（`createTheme()` 對 4096 個三位 hex 的 light 與 dark 主色，共 8192 個；`style-browser`）：
+
+| 項目                                                        | 結果                                                              |
+| ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| OKLab L ≥ 0.35 的主色                                       | 7887 個                                                           |
+| 其中新公式與基準公式的 8-bit sRGB 最大差距                  | **0**（AC-11、AC-34 的容許值是 1）                                |
+| 其中 computed 字串不同的                                    | **110 個**（1.4%），都是某一個分量的最後一位有效數字差 1          |
+| OKLab L < 0.35 的主色                                       | 305 個（與 Proposal 附錄 A.2 的數字一致）                         |
+| 其中新公式與「往白混 12%」（AC-12 的定義）的 8-bit 最大差距 | **35**（AC-12 的容許值是 1）；超出的全部落在 L 0.349 到 0.35 之間 |
+| 落在 L 0.349 到 0.35 之間的主色                             | 4 個：`228 56% 30%`、`240 33% 30%`、`340 60% 25%`、`12 71% 23%`   |
+
+### 前置 1 的四個發現（要回上游）
+
+**發現 1：門檻不是開關，是一段寬 0.001 的斜坡。** `clamp(0, (0.35 - l) * 1000, 1)` 在 L 介於 0.349 與 0.35 之間時是 0 到 1 之間的值，不是 Design 3.2 說的「0 或 1 的開關」。這一段裡的主色得到的是「加深 12% 再提亮一部分」：
+
+- `340 60% 25%`（L 0.349948）：hover 的 L 是 0.3142。基準公式是 0.3080（比常態暗 0.042），新公式只暗 0.036——**比現行弱**，與 Proposal D9「沒有任何一個的 hover 回饋比原本弱」不符。
+- 以 hsl 明度每 0.0005% 一步掃過灰階（4001 個取樣，L 約 0.341 到 0.361）：202 個落在斜坡上，其中 13 個的 hover 色與常態色的 L 相差不到 0.004，等於沒有 hover 回饋。
+- AC-12 是 `[property]`（「L < 0.35 的任意顏色」），在這一段不成立。
+- 把乘數 `1000` 換成 `1000000` 或 `1000000000`，同一組 4001 個取樣落在斜坡上的是 **0 個**，判錯邊的也是 0 個；兩種寫法 Chromium 145 的 `CSS.supports()` 都是 true。單精度浮點數在 0.35 附近的間隔約 3e-8，乘上 `1000000000` 之後任何不等於 0.35 的 L 都會被 `clamp` 夾到 0 或 1，所以它在實務上就是真正的階梯；這一句是推算，實測只有上面那組取樣。
+- `contrast.ts` 的 TS 複本若寫成 `L < 0.35` 的硬階梯（Design 3.2 的描述），在斜坡上會與 CSS 不一致：L 最多差 0.12，換成亮度約差 0.05，是 AC-18 容許值 0.005 的十倍。
+- 應回退的層：**Design 3.2**（公式裡的常數）。AC 不必改，前提是常數改到斜坡窄於顏色的解析度。
+
+**發現 2：「門檻以上逐字相同」不成立，成立的是「8-bit 相同」。** Design 3.2 與 Proposal D8、附錄 A.2 寫「連 computed 的 `oklab(...)` 字串都相同」，取樣剛好沒有碰到會差的顏色。實測 7887 個門檻以上的主色有 110 個字串不同，**內建 preset 的 violet dark 就是其中之一**（`0.0501143` 對 `0.0501144`）。原因是兩條運算路徑（`color-mix` 與 relative color 的 `calc`）的浮點捨入不同；畫出來的 8-bit 顏色在全部 7887 個上完全相同。
+
+- AC-11、AC-34 寫的是「8-bit sRGB 每個 channel 相差 ≤ 1」，實測最大差距 0，**兩條 AC 都成立**。
+- 受影響的是敘述與測試寫法：S3 與驗證者的測試要比 8-bit，不能比 computed 字串。
+- 若一定要逐字相同，量過一個替代寫法：`color-mix(in oklab, var(--color-primary) 88%, oklab(from var(--color-primary) clamp(0, (0.35 - l) * 1000, 1) 0 0))`（混色的另一端依主色明度是黑或白，門檻以上與基準走同一條 `color-mix` 路徑）。同一組 7887 個主色字串不同的是 **0 個**，門檻以下的 8-bit 結果與 Design 的公式相同。這是換公式，屬 Design 的決定；**本切片沒有採用**，只提供數字。
+- 應回退的層：**Design 3.2**（一句敘述），連帶 Proposal D8 與附錄 A.2 的同一句。
+
+**發現 3：AC-17 的字面在編譯後的樣式表上本來就不成立。** AC-17 要求「編譯後的樣式表裡，基準公式的宣告不在任何 `@supports` 之內」。Tailwind 會替 `color-mix(in oklab, …)` 自動產生 fallback（Design 第 1 節的事實 3），所以松煙基準的編譯產物就已經是：
+
+```css
+--color-primary-hover: color-mix(in srgb, hsl(var(--primary)) 88%, black);
+@supports (color: color-mix(in lab, red, red)) {
+  --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, black);
+}
+```
+
+`@supports` 之外的是 Tailwind 產生的 sRGB 版本，基準公式（oklab）本身在 `@supports (color: color-mix(in lab, red, red))` 之內。三條建置路徑都一樣，與本 change 無關。
+
+- AC-17 的後半（「新公式只出現在 `@supports (color: oklab(from red l a b))` 之內」）在三條路徑都成立。
+- AC-17 的前半要改成對「原始碼的 `index.css`」斷言，或改成「基準公式不在 relative color 的 `@supports` 之內」。Design 9.1 的「樣式表結構」測試讀的是 `index.css` 原始碼，那樣寫是成立的。
+- 應回退的層：**Proposal AC-17**（措辭）。
+
+**發現 4：舊瀏覽器的 fallback 只對「完全不支援」的瀏覽器成立，對「部分支援」的沒有證據。** 查證來源是 MDN 的 `@mdn/browser-compat-data` 8.1.12（2026-12-04 取自 GitHub `mdn/browser-compat-data` 的 `css/types/color.json`；MDN 頁面上的相容表由這份資料產生）：
+
+| 功能                             | Chrome／Edge                                                                              | Firefox | Safari       |
+| -------------------------------- | ----------------------------------------------------------------------------------------- | ------- | ------------ |
+| `oklab()`                        | 111                                                                                       | 113     | 15.4         |
+| `color-mix()`                    | 111                                                                                       | 113     | 16.2         |
+| `oklab()` 的 relative color 語法 | **122**；119 到 121 標為 partial：「`l` 解析成 0 到 100 而不是 0 到 1」（crbug 40940488） | 128     | 16.4（見下） |
+| `clamp()`                        | 79                                                                                        | 75      | 13.1         |
+| `@layer`                         | 99                                                                                        | 97      | 15.4         |
+
+- Proposal 第 6 節寫的「Chrome 119、Safari 16.4、Firefox 128」是語法第一次出現的版本，查證屬實。但這條公式對 `l` 做運算，**算得對的最低版本是 Chrome 122、Firefox 128**。
+- Safari：資料對 `oklab()` 的 relative 語法只寫 16.4、沒有附註；但同一份資料對 `rgb()`、`hsl()`、`hwb()`、`lch()`、`oklch()`、`color()` 的 relative 語法都標了「16.4 到 18 之前是依舊版規格實作，channel 值的運算不正確，需要帶單位」，對應 WebKit bug 267647「Relative color syntax should be unitless」，18 修正。`oklab()` 在那一段版本是否也受影響，資料沒有寫，本機也沒有那些版本可以量。
+- Design 第 6 節的「不支援 relative color → `@supports` 不成立 → 維持現行公式」對 Chrome ≤ 118、Firefox ≤ 127、Safari ≤ 16.3 成立：條件式是語法層的判斷，那些版本不認得 `from`。
+- **缺口**是 Chrome 119 到 121 與（可能的）Safari 16.4 到 17.x：`@supports (color: oklab(from red l a b))` 在這些版本會成立，但公式裡的運算不一定照規格算。
+  - Chrome 119 到 121：依資料的描述，`l` 在 0 到 100 的尺度上。推論是門檻 `0.35 - l` 幾乎永遠是負的，結果等同基準公式的加深——**這是推論，沒有實測**。
+  - Safari 16.4 到 17.x：如果 `l` 在那裡是百分比型別，`0.35 - l` 是不合法的 `calc`，自訂屬性代入 `background-color` 後整個宣告失效，**hover 時主要按鈕的底色會變成透明**。這也是推論，沒有實測；但若屬實是比「沒有改善」嚴重得多的退步。
+- 一個可以縮小缺口的作法：把整條公式寫進 `@supports` 的條件裡（Chromium 145 的 `CSS.supports('color: oklab(from red calc(l * 0.88 + 0.12 * clamp(0, (0.35 - l) * 1000, 1)) calc(a * 0.88) calc(b * 0.88))')` 是 true）。會在解析階段拒絕這個運算的瀏覽器就會落回基準公式。它擋不住「解析通過但尺度不同」的情況，而且 AC-17 把條件式的字串寫死了，所以這是 Design 與 Proposal 的決定，**本切片沒有採用**。
+- 應回退的層：**Design 3.2 與第 6 節**（條件式與 fallback 的涵蓋範圍），**Proposal AC-17**（條件式字串）、第 6 節的瀏覽器版本。
+
+### 前置 2：`forced-colors`
+
+- `src/test-commands.style.ts` 定義 browser command `emulateMedia`，內容就是 Playwright 的 `page.emulateMedia(options)`；在 `vitest.config.ts` 的 `style-browser` project 以 `browser.commands` 註冊。spec 端以 `vitest/browser` 的 `commands.emulateMedia({ forcedColors: 'active' })` 呼叫。
+- 實測（`src/theme/interaction-harness.style.test.tsx` 的 `forced-colors emulation`）：模擬開啟後 `matchMedia('(forced-colors: active)').matches` 為 true；以 `focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none` 畫的框（元件目前的寫法）computed `box-shadow` 變成 `none`、`outline-style` 是 `none`，也就是沒有任何指示（Proposal 坑 2 屬實）；以 `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` 畫的框仍是 `solid`、`2px`、offset `2px`。還原後 `matches` 回到 false。
+- 模擬是設在 Playwright 的 page 上，不是測試的 iframe，而且會留到下一個測試檔。`withForcedColors()` 在 `finally` 還原。vitest 的 Playwright provider 每個平行 session 各有自己的 page，同一個 session 內的測試檔依序執行，所以不會影響同時在跑的其他檔。
+- AC-07 因此可以由 S1、S2、S4 的常駐 spec 直接涵蓋，不必留給 S7；S7 仍要出 `forced-colors` 的截圖（AC-44）。
+
+### 建立的測試基礎
+
+都是測試專用：不在 tsup 的 entry 清單、不從 `src/index.ts` 匯出、不在 `package.json` 的 `files`。`npm pack --dry-run` 仍是 399 個檔，沒有任何測試或 fixture。
+
+| 檔案                                               | Project         | 內容                                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/theme/__fixtures__/browser-color.ts`          | `style-browser` | 對比計算：`resolveColor()`（任何 computed 顏色，含 `oklab(…)`，轉 8-bit sRGB 與 alpha）、`tokenColor()`、`compositeOver()`（半透明色先合成到底色）、`luminance()`／`contrast()`（用 `contrast.ts` 的公式）、`paintedBackground()`（元素自己的，或它周圍的實際底色）、`channelDistance()`、`rgbString()` |
+| `src/theme/__fixtures__/interaction.ts`            | `style-browser` | focus 量測：`tabTo()`（真的按 Tab 直到目標取得焦點，並確認 `:focus-visible`）、`readOutline()`（`outline-style`／`width`／`offset`／顏色／alpha／對周圍底色的對比）。hover：`whileHovered()`、`settle()`、`parkPointer()`、`clickAndPark()`。`forced-colors`：`withForcedColors()`                      |
+| `src/theme/__fixtures__/theme-matrix.tsx`          | `style-browser` | 主題切換：`PRESET_CASES`（五個 preset × 兩個模式）、`brandCases(hex)`、`SURFACES`（四種底色）、`setTheme()`／`resetTheme()`（套在 `<html>`）、`SurfaceBlock`                                                                                                                                            |
+| `src/theme/__fixtures__/focus-source-scan.ts`      | `unit`          | 原始碼掃描：`componentSources()`、`scanFocusSource()`、`scanComponents()`、`splitClass()`。三條規則對應 AC-08 的 (a)(b)(c)：`translucent-ring`、`focus-shadow`、`outline-removed`                                                                                                                       |
+| `src/theme/__fixtures__/selected-states.tsx`       | `style-browser` | AC-35 清單的 13 個場景與 `recordComputed()`                                                                                                                                                                                                                                                             |
+| `src/theme/__fixtures__/interaction-baseline.json` | `style-browser` | 基準 fixture，從 `69a26c1` 產生：14 個主題的主要按鈕常態色與 hover 色（AC-34）；13 個場景 × light／dark 的每個元素的 `color`、`background-color`、四邊 `border-color`、`box-shadow`（AC-35）                                                                                                            |
+| `src/test-commands.style.ts`                       | Node 端         | `emulateMedia` command；`interactionBaselineSource()`（決定基準 spec 是比對還是重寫 fixture）                                                                                                                                                                                                           |
+| `src/theme/interaction-harness.style.test.tsx`     | `style-browser` | 18 條，檢查上面的量測工具本身，不檢查任何元件：真 Tab 與 `:focus-visible`、滑鼠點按鈕不出框而點文字輸入會出框、`peer-`／`has-` 的指示元素、半透明 1px 框讀到 1.70:1、40 格主題與底色矩陣量到的對比等於 `contrast.ts` 的算術值（差距 < 1%）、真 hover 與指標歸位、`forced-colors`                        |
+| `src/theme/interaction-baseline.style.test.tsx`    | `style-browser` | 40 條：14 個主題的 hover（順帶斷言 hover 時 `opacity` 是 1、底色 alpha 是 1）；26 個場景比對 fixture                                                                                                                                                                                                    |
+| `src/theme/focus-source.test.ts`                   | `unit`          | 9 條：掃描器自身 5 條；對元件原始碼 4 條（棘輪，見下）                                                                                                                                                                                                                                                  |
+| `vitest.config.ts`                                 |                 | `style-browser` 加 `browser.commands: { emulateMedia }` 與 `provide: { interactionBaselineSource }`                                                                                                                                                                                                     |
+
+**fixture 的產生指令**（只能在工作樹的產品檔案與 HEAD 相同時執行，否則直接報錯）：
+
+```bash
+UPDATE_INTERACTION_BASELINE=1 pnpm vitest run --project style-browser \
+  src/theme/interaction-baseline.style.test.tsx
+```
+
+產出的 JSON 不需要再過 Prettier（`prettier --check` 通過）。`_source.commit` 是 `69a26c1`。**只能在本 change 的分出點重產**；分支 rebase 到新的 `main` 之後，要在還沒有任何產品變更的 commit 上重產，否則會把本 change 自己的輸出凍結成基準。
+
+**原始碼掃描的現況**（`focus-source.test.ts` 的起點）：
+
+- 80 個元件檔裡 39 個有命中：`translucent-ring` 34 處、`focus-shadow` 142 處、`outline-removed` 58 處。
+- 39 個檔 ＝ 含 `ring-ring` 的 35 個 ＋ `Alert` ＋ 只有例外的 3 個（`DropdownMenu`、`CommandPalette`、`Popover`），與 Proposal 附錄 B、C 的數字吻合。
+- 58 處 `outline-removed` 裡，11 處是附錄 C 的例外（9 ＋ 2），已逐檔寫進測試的 `NO_OUTLINE_BY_DESIGN` 與 `OUTLINE_ON_WRAPPER` 兩張表，數量寫死。
+- 其餘 36 個檔列在 `PENDING`，依 Plan 的切片分組：S1 18 個、S2 16 個、S4 2 個。
+
+定向突變（都已還原）：在 `Badge.tsx` 加 `focus-visible:ring-1 ring-ring/40 outline-none` → 掃描測試 1 條轉紅並列出三筆；把一個沒有問題的檔加進 `PENDING` → 「過期項目」那條轉紅；把 `Tabs` pills 的作用中樣式改成 `bg-primary/90` → 基準 spec 2 條轉紅。
+
+### 與 Plan／Design 的偏差（S0）
+
+| #   | 偏差                                                                                                 | 原因                                                                                                                                                                                                      | 是否需回修上游                      |
+| --- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| 1   | focus 原始碼掃描測試在 S0 就建立（Plan 放在 S1），以「尚未處理的檔案」清單的形式                     | S1、S2、S4 之後會在各自的 worktree 並行，各自從同一張清單刪掉自己的檔案；清單先存在、按切片分組，合併時不會互踩。規則與例外表依附錄 C 寫定，S1 可以直接用                                                 | 否                                  |
+| 2   | 基準 spec 現在就是常駐的比對測試（Plan：AC-35 的 spec 在 S6、hover 的 spec 在 S3）                   | 產生 fixture 與比對 fixture 是同一段程式碼；讓它從現在就跑，可以證明 fixture 可重現（連跑三次相同），也讓 S1 到 S5 改到不該改的選中狀態時當下就紅。這是實作者的回歸測試，**不是 AC-34、AC-35 的驗收測試** | 否                                  |
+| 3   | `vitest.config.ts` 有改動（Plan 的受影響檔案只列 `src/` 下的測試輔助與 `03-build.md`）               | `forced-colors` 只能從頁面外切換，必須註冊 browser command；fixture 的重寫模式需要 `provide`                                                                                                              | 否                                  |
+| 4   | 可行性 1 的第三條路徑沒有執行松煙的 `capture.mjs`                                                    | 它會覆寫松煙的證據目錄。改用同一種 consumer 形狀的一次性腳本，並多驗了 `cssMinify: 'lightningcss'`                                                                                                        | 否                                  |
+| 5   | AC-35 的 fixture 記錄場景裡**每一個**元素，而不是只記選中的那一個；主題只有 default 的 light 與 dark | 不必逐一指定「哪個元素算選中」，結構改變（元素數不同）也會被抓到。主題維度 AC-35 沒有規定；需要更多主題時由 S6 擴充                                                                                       | 否                                  |
+| 6   | hover 的 fixture 記了 14 個主題，但比對時跳過 default light 與 neutral light                         | 這兩個是 D8 要改的（主色 L < 0.35），其餘 12 個就是 AC-34 的清單。fixture 仍保留這兩筆基準值供 S3 對照                                                                                                    | 否                                  |
+| 7   | 測試輔助放在 `src/theme/__fixtures__/`                                                               | Plan 沒有指定位置；比照松煙的 `css-vars.ts`、`computed-shadow.ts`。`*.style.test.tsx` 放在 `src/theme/`，沒有放進 `src/styles/`（松煙 S1 的提醒）                                                         | 否                                  |
+| 8   | 舊瀏覽器的行為沒有實測                                                                               | 見「沒有驗證的事項」第 1 點                                                                                                                                                                               | 是（見「需要上游決定的事」第 4 點） |
+
+### 給後續切片的提醒
+
+1. **`transition-all` 與 `transition-colors` 都會讓 focus 外框不是立即完整的**（S1、S2、S4；Design 3.1 只點名了 `transition-all`）。以 `duration-200` 的探測按鈕、真 Tab 之後立刻讀：
+
+   | 元素上的轉場 class                                                                  | 立刻讀到的 `outline`                                               |
+   | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+   | `transition-all`                                                                    | 寬 0px、offset 0px、顏色是文字色——寬度、間距、顏色都在轉場         |
+   | `transition-colors`                                                                 | 寬 2px、offset 2px，但顏色是文字色 `rgb(34, 30, 28)`，還沒變成赭色 |
+   | `transition-[color,background-color,border-color,box-shadow,transform]`（不含外框） | 寬 2px、offset 2px、顏色 `rgb(173, 102, 31)`——立即完整             |
+
+   Tailwind 4.2.1 的 `transition-colors` 含 `outline-color`。`Checkbox`、`Radio`、`Toggle`、`CheckboxCard`、`Input` 等用的都是 `transition-colors`，所以只處理 `Button` 的 `transition-all` 不夠。`tabTo()` 之後直接 `readOutline()`（不要先 `settle()`）就會抓到；AC-01 是「聚焦後立即量測」。
+
+2. **真指標會留在原地。** Playwright 的指標位置跨測試、跨測試檔保留；停在之後某個測試渲染元件的位置上，那個元件就會處於 `:hover`，「靜止」的樣式會讀錯（例如 `Card` 的 hover 陰影）。用 `whileHovered()`、`clickAndPark()`，或在裸的 `userEvent.hover()`／`click()` 之後呼叫 `parkPointer()`。
+
+3. **hover 要等轉場結束才讀，focus 不能等。** `whileHovered()` 內部已經 `settle()`；`readOutline()` 刻意不等。
+
+4. **主題要套在 `<html>`。** `--color-*` 在 `:root` 解析後才往下繼承（松煙 F-1），套在包裝的 `<div>` 上不會改變 `bg-primary` 與 `--color-primary-hover`。`setTheme()` 就是這樣做的，`afterEach` 要呼叫 `resetTheme()`。
+
+5. **比顏色用 8-bit，不要比 computed 字串。** 經過 `color-mix(in oklab, …)` 或 relative color 的值，computed 是 `oklab(…)` 而且最後一位會因運算路徑不同而差 1（發現 2）。`resolveColor()`／`paintedBackground()` 回傳 8-bit。期望值若來自 token，用 `tokenColor()`：canvas 對某些 `hsl()` 的捨入與元素的 computed 值差一階（ocean dark 的 `background` 是 `[15, 20, 26]` 對 `[15, 20, 25]`）。
+
+6. **對比的期望值不要用絕對容許值。** 8-bit 捨入在高對比時移動比較多（neutral dark 的 17.7:1 差到 0.07）。門檻型的斷言（≥ 3:1）不受影響；等值型的用相對差距。
+
+7. **原始碼掃描的兩個邊界**（S1 接手 `focus-source.test.ts` 時要知道）：(a) 只看得到寫在字串裡的完整 class，執行期拼出來的看不到；(b) 「`outline-none` 有沒有搭配 focus 外框」是以**同一個字串常值**判斷的——把 `outline-none` 與 `focus-visible:outline-2` 寫在 `cn()` 的兩個不同字串裡會被判為沒有搭配。Design 3.1 本來就規定不再寫 `outline-none`，所以修好的檔案除了附錄 C 的例外不該有任何 `outline-none`。
+
+8. **`PENDING` 清單是棘輪。** 修好一個檔就從清單刪掉那一行，同一個 commit；留著會讓「過期項目」那條測試轉紅。S4 做完時三組都應該是空的，屆時把 `PENDING` 與相關說明一併移除，AC-08 才算完整生效。
+
+9. **`ColorPicker` 的 `hover:ring-ring hover:ring-2` 與已選色票的 `ring-ring ring-2`** 不是 focus 前綴、也不帶透明度，掃描不會標它；Design 3.1 要求改成 `primary` 色的 `outline`（AC-10），S1 要自己記得。`Toggle` 在 `error` 時的 `ring-destructive ring-1` 同樣不會被標，它是錯誤標示而不是 focus，Design 沒有要求改。
+
+10. **`*.style.test.tsx` 只在 `style-browser` 跑**，`pnpm test` 不會跑到；用到 `vitest/browser` 或 `node:fs` 的輔助不能混用（`css-vars.ts` 與 `focus-source-scan.ts` 只能給 `unit`，其餘四個只能給 `style-browser`）。
+
+11. **`style-browser` 的時間**：兩個 browser project 合計由 3.6 秒變成約 10.5 秒（13 → 15 個檔、126 → 184 個測試），其中基準 spec 約 7 秒（14 次真 hover 各等一次 200ms 轉場）。Design 第 10 節要求記錄矩陣的實測時間，後續切片接著記。
+
+### 並行建議（給 orchestrator 排 worktree）
+
+| 切片 | 何時可以開始        | 會動到的檔案                                                                                                                                                                                                                        | 與誰重疊                                                                                              |
+| ---- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| S1   | 現在                | 新增 `src/utils/focus.ts`；`PENDING.S1` 的 18 個元件檔；新增 focus 的 style spec；`focus-source.test.ts`（刪 `S1` 那一組）                                                                                                          | S5 之後會再改 `Button.tsx`、`CopyButton.tsx`（`variantStyles.link`）——S5 排在 S1 之後即可             |
+| S3   | Design 3.2 修訂之後 | `src/styles/index.css`、`src/theme/contrast.ts`、`src/theme/presets.test.ts`、`src/theme/create-theme.test.ts`、新增樣式表結構測試與 hover 的 style spec；可能動到 `interaction-baseline.style.test.tsx` 的 `HOVER_REDEFINED_BY_D8` | 不碰任何元件檔，與 S1、S2、S4、S5 都不重疊                                                            |
+| S2   | S1 合併之後         | `PENDING.S2` 的 16 個元件檔；`focus-source.test.ts`（刪 `S2` 那一組）                                                                                                                                                               | 與 S4 不重疊，可並行。與 S5 重疊：`DatePicker.tsx`、`DateRangePicker.tsx`、`Calendar.tsx`、`Tree.tsx` |
+| S4   | S1 合併之後         | `sidebar/Sidebar.tsx`、`admin-layout/AdminLayout.tsx`、`navbar/Navbar.tsx` 與三者的測試、story；`focus-source.test.ts`（刪 `S4` 那一組）                                                                                            | 與 S2、S3、S5 都不重疊                                                                                |
+| S5   | S1、S2 合併之後     | `Button.tsx`、`CopyButton.tsx`（link）、`DatePicker.tsx`、`DateRangePicker.tsx`、`Calendar.tsx`、`Tree.tsx` 與各自的測試、`Button` 的 story                                                                                         | 與 S4、S3 不重疊，可並行                                                                              |
+
+- 可同時進行的組合：**S1 ∥ S3**；S1 之後 **S2 ∥ S4（∥ S3）**；S2 之後 **S5 ∥ S4（∥ S3）**。
+- 每個切片都會動的共用檔：`focus-source.test.ts` 的 `PENDING`（各刪各的陣列，不同區段）、本檔（各自追加一節）。
+- `interaction-baseline.json` 任何切片都不該改。
+
+## 收斂比對（S0）
+
+S0 不滿足任何 AC，是 AC-01、AC-02、AC-07、AC-11、AC-34、AC-35 的前置。對照 Plan 的 S0 項目：
+
+| Plan 的 S0 項目           | 狀態   | 依據                                                                                           |
+| ------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
+| 開工前 baseline           | 已實作 | 上表。`pnpm smoke:next` 的第一次是在帶探測區塊的工作樹上跑的，收尾時在乾淨的工作樹重跑通過     |
+| 可行性 1：hover 公式      | 已實作 | 三條建置路徑的結果與四個發現；瀏覽器版本已查證並註明來源。**舊瀏覽器的實際行為沒有量**（見下） |
+| 可行性 2：真鍵盤量測      | 已實作 | `interaction-harness.style.test.tsx`，在 CI 用的指令下通過                                     |
+| 可行性 3：`forced-colors` | 已實作 | 同上檔；常駐測試，不需退路                                                                     |
+| 測試輔助                  | 已實作 | `__fixtures__/` 下四個新模組與 `test-commands.style.ts`                                        |
+| 基準 fixture              | 已實作 | `interaction-baseline.json`；產生指令見上                                                      |
+| 不改任何元件              | 已實作 | `git diff 69a26c1 -- src/components src/styles src/utils src/index.ts package.json` 為空       |
+
+## 收尾檢查（S0）
+
+2026-12-04，探測區塊已還原、`src/styles/index.css` 與 `69a26c1` 相同：
+
+| 指令                                                                 | 結果                                                                                               |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `pnpm lint`                                                          | 通過                                                                                               |
+| `pnpm typecheck`                                                     | 通過                                                                                               |
+| `pnpm test`                                                          | 通過：102 個檔、1501 個測試（多 1 個檔、9 條）                                                     |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 通過：15 個檔、184 個測試（多 2 個檔、58 條）；連跑三次都通過，約 10.5 秒                          |
+| `pnpm build` 後 `git status`                                         | `llms.txt`、`llms-full.txt`、`api-report.txt` 無差異                                               |
+| `pnpm verify:treeshake`                                              | PASS；四個數字與 baseline 相同，門檻未調                                                           |
+| `pnpm size`                                                          | 通過；三個數字與 baseline 相同                                                                     |
+| `pnpm smoke:next`                                                    | PASS；`smoke/next/pnpm-lock.yaml` 已還原                                                           |
+| `pnpm format:check`                                                  | 通過                                                                                               |
+| `check-changes changes/`                                             | 錯誤 0                                                                                             |
+| `npm pack --dry-run`                                                 | 399 個檔；沒有測試、fixture 或 `changes/` 下的檔案；`src/styles/` 下只有 `index.css`、`violet.css` |
+
+## 沒有驗證的事項
+
+1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
+2. **Firefox 與 Safari 的現行版本。** 本機的 Playwright 1.58.2 只裝了 Chromium；WebKit 與 Firefox 沒有安裝，沒有另外下載。所有 computed 值都只在 Chromium 145.0.7632.6 量過。
+3. **MR pipeline。** 沒有 push。React 19 矩陣（`keyboard:browser:react19` 也會跑 `style-browser`）、`types:mixed-major`、`frontend-compliance` 本機沒有跑。新的 spec 用到真指標與 `emulateMedia`，在 CI 的 Playwright image 上還沒跑過；版本與本機相同（`v1.58.2`）。
+4. **`storybook` vitest project** 沒有跑（不在 CI；松煙記錄有 7 個既有 axe 失敗）。
+5. **Tailwind 4.3.x 的 `@tailwindcss/vite`。** `style-browser` 與 Vite consumer 路徑用的是本 repo 的 4.2.1；4.3.3 只經過 Next 的 `@tailwindcss/postcss` 路徑。
+
+## 需要上游決定的事
+
+S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
+
+1. **門檻的常數（發現 1）。** Design 3.2 的 `* 1000` 是斜坡，建議改成 `* 1000000000`（或至少 `1000000`），其餘不變。屬 Design 修訂。
+2. **「逐字相同」的說法（發現 2）。** 改成「8-bit 相同」，或改用發現 2 量過的替代公式以取得真正的逐字相同。屬 Design 修訂（後者是換公式）。
+3. **AC-17 的前半（發現 3）。** 改為對 `index.css` 原始碼斷言，或改成「基準公式不在 relative color 的 `@supports` 之內」。屬 Proposal 修訂。
+4. **部分支援的瀏覽器（發現 4）。** 需要決定：(a) 是否把整條公式放進 `@supports` 的條件（要改 AC-17 的條件式字串）；(b) 是否要求在 Chrome 119 到 121 與 Safari 16.4 到 17.x 實測之後才放行 S3，以及由誰、用什麼環境量；(c) 文件裡的最低版本改寫為 Chrome 122、Firefox 128、Safari 待確認。屬 Design 與 Proposal 修訂。
+5. **README 的 `implementation_commits`。** 本 commit 的 hash 無法寫進自己，README 的這一欄留給 orchestrator 補。
+
+## 下一步
+
+1. Orchestrator 裁決「需要上游決定的事」第 1 到 4 點，修訂 Design 3.2（與 Proposal 的 AC-17 措辭）後再派 S3。
+2. 派 S1（可立即開始）。S1 完成並合併後派 S2 與 S4。
+3. S1 接手 `focus-source.test.ts`：每修好一個檔就從 `PENDING.S1` 刪掉。
