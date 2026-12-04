@@ -45,6 +45,7 @@ afterEach(() => {
 })
 
 const primaryOf = (themed: ThemeCase) => tokenColor(themed.tokens.primary)
+const accentInkOf = (themed: ThemeCase) => tokenColor(themed.tokens['accent-foreground'])
 const colorOf = (value: string): Rgb => resolveColor(value).rgb
 const box = (element: Element) => {
   const { left, top, width, height } = element.getBoundingClientRect()
@@ -248,31 +249,50 @@ function expectRowBar(element: Element, color: Rgb, edge: 'left' | 'right' = 'le
 }
 
 describe('Tree: the selected row', () => {
-  // The bar is `primary`; the row under it is `accent`. In the default theme
-  // `accent` is a quiet neutral and the bar is what carries the selection. The
-  // other presets fill the row with a saturated `accent` instead — there the
-  // fill is the signal and the bar, lying on it, does not reach 3:1.
-  const BAR_ON_ACCENT_AT_LEAST_3 = ['default light', 'default dark']
+  // The bar lies on the row's `accent` fill, so it takes the color each theme
+  // pairs with that fill, `accent-foreground` (Proposal revision 3, Q6). In
+  // the default theme that is the same ink as `primary`; in the other presets
+  // `accent` is saturated and a `primary` bar on it fell to 1.02–2.89:1.
+  it.each(PRESET_CASES)(
+    '$id: a 2px bar in the accent-foreground color, as tall as the row',
+    (themed) => {
+      setTheme(themed)
+      render(<TreeFixture />)
+      const selected = row('Guide')
+      const ink = accentInkOf(themed)
 
-  it.each(PRESET_CASES)('$id: a 2px bar in the primary color, as tall as the row', (themed) => {
+      expectRowBar(selected, ink)
+      expect(selected.getAttribute('aria-selected')).toBe('true')
+      // The fill it already had is untouched.
+      expect(
+        channelDistance(paintedBackground(selected), tokenColor(themed.tokens.accent))
+      ).toBeLessThanOrEqual(1)
+      expect(contrast(ink, paintedBackground(selected))).toBeGreaterThanOrEqual(3)
+    }
+  )
+
+  // Hovering the selected row repaints it at half the `accent` (an existing
+  // `hover:bg-accent/50`, outside this change). The bar is measured on that
+  // too. Half a light `accent` over a dark `card` is a mid tone, and in
+  // neutral dark the bar on it stays just under 3:1 (2.95) — while hovered
+  // only; at rest it is 7.07. Pinned both ways, like the lists above.
+  const HOVERED_BELOW_3 = ['neutral dark']
+
+  it.each(PRESET_CASES)('$id: the bar on the hovered selected row', async (themed) => {
     setTheme(themed)
     render(<TreeFixture />)
     const selected = row('Guide')
-    const primary = primaryOf(themed)
-
-    expectRowBar(selected, primary)
-    expect(selected.getAttribute('aria-selected')).toBe('true')
-    // The fill it already had is untouched.
-    expect(
-      channelDistance(paintedBackground(selected), tokenColor(themed.tokens.accent))
-    ).toBeLessThanOrEqual(1)
-
-    const ratio = contrast(primary, paintedBackground(selected))
-    if (BAR_ON_ACCENT_AT_LEAST_3.includes(themed.id)) {
-      expect(ratio).toBeGreaterThanOrEqual(3)
-    } else {
-      expect(ratio).toBeLessThan(3)
-    }
+    const ink = accentInkOf(themed)
+    await whileHovered(selected, () => {
+      expectRowBar(selected, ink)
+      const ratio = contrast(ink, paintedBackground(selected))
+      if (HOVERED_BELOW_3.includes(themed.id)) {
+        expect(ratio).toBeLessThan(3)
+        expect(ratio).toBeGreaterThanOrEqual(2.9)
+      } else {
+        expect(ratio).toBeGreaterThanOrEqual(3)
+      }
+    })
   })
 
   it('sits on the row edge, not at the indented content', () => {
@@ -280,7 +300,7 @@ describe('Tree: the selected row', () => {
     const selected = row('Guide')
     // A second-level row: its content starts 24px further in than the root's.
     expect(parseFloat(getComputedStyle(selected).paddingLeft)).toBe(32)
-    expectRowBar(selected, primaryOf(DEFAULT_LIGHT))
+    expectRowBar(selected, accentInkOf(DEFAULT_LIGHT))
     expect(box(selected).left).toBe(box(row('Docs')).left)
   })
 
@@ -301,21 +321,21 @@ describe('Tree: the selected row', () => {
   it('stays under hover and keyboard focus', async () => {
     render(<TreeFixture />)
     const selected = row('Guide')
-    const primary = primaryOf(DEFAULT_LIGHT)
+    const ink = accentInkOf(DEFAULT_LIGHT)
     await whileHovered(selected, () => {
-      expectRowBar(selected, primary)
+      expectRowBar(selected, ink)
       // Hover repaints the row at half the `accent`.
-      expect(contrast(primary, paintedBackground(selected))).toBeGreaterThanOrEqual(3)
+      expect(contrast(ink, paintedBackground(selected))).toBeGreaterThanOrEqual(3)
     })
     await tabTo(selected)
-    expectRowBar(selected, primary)
+    expectRowBar(selected, ink)
     // The row keeps the browser's own focus outline (Proposal D7).
     expect(getComputedStyle(selected).outlineStyle).not.toBe('none')
   })
 
   it('puts the bar on the right edge under dir="rtl"', () => {
     render(<TreeFixture dir="rtl" />)
-    expectRowBar(row('Guide'), primaryOf(DEFAULT_LIGHT), 'right')
+    expectRowBar(row('Guide'), accentInkOf(DEFAULT_LIGHT), 'right')
   })
 
   it('stands next to the connecting line of showLines', () => {

@@ -300,6 +300,8 @@ describe('Tree', () => {
 
     expect(hasBar(selected)).toBe(true)
     expect(selected.className).toContain('bg-accent')
+    // The bar takes the ink paired with the `accent` fill it lies on.
+    expect(selected.className.split(' ')).toContain('before:border-accent-foreground')
     expect(rows.filter(hasBar)).toEqual([selected])
   })
 

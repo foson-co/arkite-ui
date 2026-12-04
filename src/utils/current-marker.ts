@@ -29,9 +29,15 @@ export const currentMarkerStart =
  * As `currentMarkerStart`, but as tall as the row — for rows stacked without a
  * gap, where the selected row's fill already spans the full height. The
  * selected row of a Tree.
+ *
+ * Its color is `accent-foreground`, not `primary`: the bar lies on the row's
+ * `accent` fill, and `accent-foreground` is the color each theme pairs with
+ * that fill (≥ 4.5:1 in every preset), while `primary` on a saturated
+ * `accent` can all but vanish. In the default theme the two are near-identical
+ * inks.
  */
 export const selectedMarkerStart =
-  'relative before:absolute before:inset-y-0 before:start-0 before:border-s-2 before:border-primary'
+  'relative before:absolute before:inset-y-0 before:start-0 before:border-s-2 before:border-accent-foreground'
 
 /**
  * A bar along the item's bottom edge, as wide as the item. Navbar items, which
