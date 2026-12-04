@@ -1,0 +1,31 @@
+{
+  "verified_commit": "c871b9a",
+  "round": "round-01-ship.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "verify-header-offset.mjs 於重新 build 的產物 8 個情境通過（工具列按鈕 top 62、頁首 bottom 56）；04-verify/acceptance/manager-layouts.mjs（round-01）全部情境「nothing under the header」成立；突變（拿掉 position: fixed、top 改 48px）兩支腳本皆失敗"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "verify-header-offset.mjs 8 個情境以真實點擊切到 Violet，選項在頁首下方；04-verify/acceptance/manager-layouts.mjs「desktop theme menu open」通過（round-01）"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "04-verify/evidence/manager-layouts.after.jsonl（round-01）：全部情境 #root 與版面 top 56，側欄 top 56、寬 299，預覽區 top 96（工具列隱藏時 56）"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "verify-header-offset.mjs 8 個情境 #root、版面、各區塊 bottom 等於視窗高，文件不捲動，行動版面導覽列 760 到 800；04-verify/acceptance/manager-layouts.mjs 於 AC 量測條件內的頁面皆通過；突變（拿掉 #root > div 規則）兩支腳本皆失敗。400px 的 /settings/shortcuts 為修正前即有的現象（round-01 觀察 O-1）"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "全部情境頁首在 0 到 56；git diff origin/main..HEAD -- .storybook/manager-head.html 只動 #root 規則、#root > div 規則與註解；c871b9a 不含 src、dist、package.json（round-01）"
+    }
+  ]
+}

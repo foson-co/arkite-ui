@@ -1,0 +1,82 @@
+[
+  {
+    "stylesheet": "styles.css + themes/violet.css",
+    "theme": "light",
+    "menu": "columns",
+    "surface": [255, 255, 255],
+    "texts": [
+      "Name: rgb(43,48,59) 13.22:1",
+      "Role: rgb(43,48,59) 13.22:1",
+      "Team: rgb(43,48,59) 13.22:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css + themes/violet.css",
+    "theme": "light",
+    "menu": "columns",
+    "contrastBeforeAfter": ["Name: 13.22 -> 13.22", "Role: 13.22 -> 13.22", "Team: 13.22 -> 13.22"]
+  },
+  {
+    "stylesheet": "styles.css + themes/violet.css",
+    "theme": "light",
+    "menu": "filter",
+    "surface": [255, 255, 255],
+    "texts": [
+      "Admin: rgb(43,48,59) 13.22:1",
+      "Editor: rgb(43,48,59) 13.22:1",
+      "Viewer: rgb(43,48,59) 13.22:1",
+      "Clear: rgb(93,99,111) 6.03:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css + themes/violet.css",
+    "theme": "light",
+    "menu": "filter",
+    "contrastBeforeAfter": [
+      "Admin: 6.03 -> 13.22",
+      "Editor: 6.03 -> 13.22",
+      "Viewer: 6.03 -> 13.22",
+      "Clear: 6.03 -> 6.03"
+    ]
+  },
+  {
+    "stylesheet": "styles.css + themes/violet.css",
+    "theme": "dark",
+    "menu": "columns",
+    "surface": [27, 31, 39],
+    "texts": [
+      "Name: rgb(242,242,242) 14.75:1",
+      "Role: rgb(242,242,242) 14.75:1",
+      "Team: rgb(242,242,242) 14.75:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css + themes/violet.css",
+    "theme": "dark",
+    "menu": "columns",
+    "contrastBeforeAfter": ["Name: 14.75 -> 14.75", "Role: 14.75 -> 14.75", "Team: 14.75 -> 14.75"]
+  },
+  {
+    "stylesheet": "styles.css + themes/violet.css",
+    "theme": "dark",
+    "menu": "filter",
+    "surface": [27, 31, 39],
+    "texts": [
+      "Admin: rgb(242,242,242) 14.75:1",
+      "Editor: rgb(242,242,242) 14.75:1",
+      "Viewer: rgb(242,242,242) 14.75:1",
+      "Clear: rgb(144,150,162) 5.56:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css + themes/violet.css",
+    "theme": "dark",
+    "menu": "filter",
+    "contrastBeforeAfter": [
+      "Admin: 5.56 -> 14.75",
+      "Editor: 5.56 -> 14.75",
+      "Viewer: 5.56 -> 14.75",
+      "Clear: 5.56 -> 5.56"
+    ]
+  }
+]
