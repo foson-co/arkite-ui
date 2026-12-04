@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, it, expect } from 'vitest'
 import { AdminLayout, type AdminLayoutProps } from '../components/admin-layout/AdminLayout'
 import { Navbar, NavbarContent, NavbarItem, NavbarLink } from '../components/navbar/Navbar'
+import { cn } from '../utils/cn'
 import {
   Sidebar,
   SidebarContent,
@@ -66,18 +67,6 @@ function expectStartBar(item: Element, color: Rgb, edge: 'left' | 'right' = 'lef
   expect(bar.height).toBeGreaterThanOrEqual(host.height / 2)
   expect(bar.height).toBeLessThanOrEqual(host.height)
   expect(bar.top).toBeCloseTo((host.height - bar.height) / 2, 1)
-  return bar
-}
-
-/** 2px high, along the item's bottom edge, as wide as the item. */
-function expectBottomBar(item: Element, color: Rgb) {
-  const bar = readBar(item)
-  expectSolid(bar, color)
-  const host = box(item)
-  expect(bar.height).toBe(2)
-  expect(bar.top).toBeCloseTo(host.height - 2, 1)
-  expect(bar.left).toBe(0)
-  expect(bar.width).toBeCloseTo(host.width, 1)
   return bar
 }
 
@@ -300,14 +289,78 @@ describe('AdminLayout rail: the active group', () => {
 
 // --- Navbar -----------------------------------------------------------------
 
-const NavbarFixture = ({ children }: { children: ReactNode }) => (
-  <Navbar>
+/**
+ * 2px high, as wide as the item, its lower edge on the Navbar's lower edge
+ * (the outside of the border box) — tab style, whatever the Navbar's height.
+ * In a bordered Navbar it covers the 1px bottom border.
+ */
+function expectNavbarBar(item: Element, navbar: Element, color: Rgb) {
+  const bar = readBar(item)
+  expectSolid(bar, color)
+  const host = box(item)
+  expect(bar.height).toBe(2)
+  expect(bar.left).toBe(0)
+  expect(bar.width).toBeCloseTo(host.width, 1)
+  // The AC allows 1px; the bar is drawn exactly on the edge.
+  expect(host.top + bar.top + bar.height).toBeCloseTo(navbar.getBoundingClientRect().bottom, 1)
+  return bar
+}
+
+/** The box of an element's first line of text — where the text is painted. */
+function textBox(element: Element) {
+  const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!
+  const range = document.createRange()
+  range.selectNodeContents(text)
+  const { left, top, bottom } = range.getBoundingClientRect()
+  return { left, top, bottom }
+}
+
+const navbar = () => screen.getByRole('banner')
+
+const NavbarFixture = ({
+  children,
+  height,
+  bordered,
+}: {
+  children: ReactNode
+  height?: string
+  bordered?: boolean
+}) => (
+  <Navbar height={height} bordered={bordered}>
     <NavbarContent>{children}</NavbarContent>
   </Navbar>
 )
 
+/**
+ * The soot baseline's Navbar, written out: before the bar moved to the
+ * Navbar's edge, NavbarContent and the links in it were only as tall as their
+ * text, centered in the bar. Text must still be painted where it was here.
+ */
+const SootNavbarReference = ({ height, bordered }: { height: string; bordered: boolean }) => (
+  <div
+    data-testid="reference"
+    className={cn('bg-background flex items-center px-4', bordered && 'border-b')}
+    style={{ height }}
+  >
+    <div className="flex items-center gap-4">
+      <a href="#a" className="text-muted-foreground text-sm font-medium">
+        Dashboard
+      </a>
+      <a href="#b" className="text-foreground text-sm font-medium">
+        Projects
+      </a>
+    </div>
+  </div>
+)
+
+const GEOMETRY = ['64px', '48px', '80px'].flatMap((height) =>
+  [true, false].flatMap((bordered) =>
+    (['link', 'item around link'] as const).map((shape) => ({ height, bordered, shape }))
+  )
+)
+
 describe('Navbar: the active link or item', () => {
-  it.each(PRESET_CASES)('$id: NavbarLink has a 2px bar along its bottom', (themed) => {
+  it.each(PRESET_CASES)('$id: a 2px bar in the primary color on the Navbar edge', (themed) => {
     setTheme(themed)
     render(
       <NavbarFixture>
@@ -319,10 +372,57 @@ describe('Navbar: the active link or item', () => {
     )
     const active = screen.getByRole('link', { name: 'Dashboard' })
     const primary = primaryOf(themed)
-    expectBottomBar(active, primary)
-    expect(contrast(primary, paintedBackground(active))).toBeGreaterThanOrEqual(3)
+    expectNavbarBar(active, navbar(), primary)
+    // Against the Navbar's own surface, which is what the bar lies on.
+    expect(contrast(primary, paintedBackground(navbar()))).toBeGreaterThanOrEqual(3)
     expect(readBar(screen.getByRole('link', { name: 'Projects' }))).toBeNull()
   })
+
+  it.each(GEOMETRY)(
+    'height $height, bordered $bordered, $shape: on the edge, text where it was',
+    ({ height, bordered, shape }) => {
+      const link = (
+        <NavbarLink href="#b" active>
+          Projects
+        </NavbarLink>
+      )
+      render(
+        <>
+          <NavbarFixture height={height} bordered={bordered}>
+            <NavbarLink href="#a">Dashboard</NavbarLink>
+            {shape === 'link' ? (
+              link
+            ) : (
+              <NavbarItem active data-testid="item">
+                {link}
+              </NavbarItem>
+            )}
+          </NavbarFixture>
+          <SootNavbarReference height={height} bordered={bordered} />
+        </>
+      )
+      const nav = navbar()
+      const reference = screen.getByTestId('reference')
+      const active = within(nav).getByRole('link', { name: 'Projects' })
+      const marked = shape === 'link' ? active : screen.getByTestId('item')
+      expectNavbarBar(marked, nav, primaryOf(DEFAULT_LIGHT))
+
+      // The Navbar keeps its height.
+      expect(box(nav).height).toBe(parseFloat(height))
+      // Text is painted where the soot baseline painted it, relative to the bar.
+      const offset = box(reference).top - box(nav).top
+      for (const name of ['Dashboard', 'Projects']) {
+        const now = textBox(within(nav).getByRole('link', { name }))
+        const then = textBox(within(reference).getByText(name))
+        expect(Math.abs(now.top - (then.top - offset)), `${name} top`).toBeLessThanOrEqual(1)
+        expect(Math.abs(now.left - then.left), `${name} left`).toBeLessThanOrEqual(1)
+      }
+      if (height === '64px') {
+        const barTop = box(marked).top + readBar(marked)!.top
+        expect(barTop - textBox(active).bottom).toBeGreaterThanOrEqual(8)
+      }
+    }
+  )
 
   it('NavbarItem has the same bar', () => {
     render(
@@ -333,7 +433,7 @@ describe('Navbar: the active link or item', () => {
         <NavbarItem data-testid="other">Billing</NavbarItem>
       </NavbarFixture>
     )
-    expectBottomBar(screen.getByTestId('item'), primaryOf(DEFAULT_LIGHT))
+    expectNavbarBar(screen.getByTestId('item'), navbar(), primaryOf(DEFAULT_LIGHT))
     expect(readBar(screen.getByTestId('other'))).toBeNull()
   })
 
@@ -347,8 +447,10 @@ describe('Navbar: the active link or item', () => {
         </NavbarItem>
       </NavbarFixture>
     )
-    expectBottomBar(screen.getByTestId('item'), primaryOf(DEFAULT_LIGHT))
+    expectNavbarBar(screen.getByTestId('item'), navbar(), primaryOf(DEFAULT_LIGHT))
     expect(readBar(screen.getByRole('link', { name: 'Dashboard' }))).toBeNull()
+    const bars = [...navbar().querySelectorAll('*')].filter((el) => readBar(el) !== null)
+    expect(bars).toHaveLength(1)
   })
 
   it('an active link inside an item that is not active draws its own bar', () => {
@@ -362,7 +464,11 @@ describe('Navbar: the active link or item', () => {
       </NavbarFixture>
     )
     expect(readBar(screen.getByTestId('item'))).toBeNull()
-    expectBottomBar(screen.getByRole('link', { name: 'Dashboard' }), primaryOf(DEFAULT_LIGHT))
+    expectNavbarBar(
+      screen.getByRole('link', { name: 'Dashboard' }),
+      navbar(),
+      primaryOf(DEFAULT_LIGHT)
+    )
   })
 
   it('takes no room, and inactive links have no bar — also hovered or focused', async () => {
@@ -375,7 +481,9 @@ describe('Navbar: the active link or item', () => {
     )
     const link = screen.getByRole('link', { name: 'Dashboard' })
     const measure = () => ({
+      navbar: box(navbar()),
       link: box(link),
+      text: textBox(link),
       next: box(screen.getByRole('link', { name: 'Projects' })),
       item: box(screen.getByTestId('item')),
     })
@@ -399,6 +507,25 @@ describe('Navbar: the active link or item', () => {
     )
     expect(readBar(link)).not.toBeNull()
     expect(measure()).toEqual(inactive)
+  })
+
+  it('outside a NavbarContent the items do not reach the edge (documented limit)', () => {
+    render(
+      <Navbar>
+        <div className="flex items-center">
+          <NavbarLink href="#a" active>
+            Dashboard
+          </NavbarLink>
+        </div>
+      </Navbar>
+    )
+    const active = screen.getByRole('link', { name: 'Dashboard' })
+    const bar = readBar(active)!
+    // Still a bar, on the link's own bottom edge — above the Navbar's edge.
+    expect(bar.top + bar.height).toBeCloseTo(box(active).height + 1, 1)
+    expect(box(active).top + bar.top + bar.height).toBeLessThan(
+      navbar().getBoundingClientRect().bottom - 1
+    )
   })
 })
 

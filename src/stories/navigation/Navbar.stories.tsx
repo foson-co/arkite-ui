@@ -40,8 +40,10 @@ export const Default: Story = {
 }
 
 /**
- * The current page carries a 2px bar under it. An active `NavbarItem` around an
- * active `NavbarLink` draws one bar, not two.
+ * The current page carries a 2px bar on the Navbar's bottom edge, tab style,
+ * over the bottom border. Items in a `NavbarContent` fill the Navbar's height
+ * for this, so the whole height of a link is clickable. An active `NavbarItem`
+ * around an active `NavbarLink` draws one bar, not two.
  */
 export const CurrentPage: Story = {
   render: () => (

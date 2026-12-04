@@ -1,10 +1,16 @@
 import './app.css'
+import { applyDarkTheme, applyTheme, themePresets } from '@arkite-ui/core'
 import { createRoot } from 'react-dom/client'
 import { PAGES } from './pages.jsx'
 
 const params = new URLSearchParams(location.search)
 const id = params.get('page') ?? ''
-if (params.get('mode') === 'dark') document.documentElement.classList.add('dark')
+const dark = params.get('mode') === 'dark'
+if (dark) document.documentElement.classList.add('dark')
+// `?preset=violet` etc.: a built-in preset applied the way a consumer does.
+// Without it the page shows the stylesheet's own (default) theme.
+const preset = themePresets[params.get('preset') ?? '']
+if (preset) (dark ? applyDarkTheme : applyTheme)(preset)
 
 const Page = PAGES[id]
 

@@ -25,14 +25,14 @@ implementation_commits: []
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態                               | 備註                                                                                                                 |
-| -------- | ---------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 2，Q6 到 Q12 待裁決       | 問題與量測、盤點、三個方向（已定 A）、決策點 D1 到 D19、AC-01 到 AC-46、待問 Q1 到 Q12、hover 機制的實證（附錄 A.5） |
-| Design   | `01-design.md`   | revision 2                         | 依 Proposal revision 2；3.2 hover 改為 container style query、3.3 Navbar 貼底緣                                      |
-| Plan     | `02-plan.md`     | revision 2                         | 依 Design revision 2；S0 到 S7 加 S4b、S5b，readiness check 與建議順序                                               |
-| Build    | `03-build.md`    | S0、S1、S2、S4、S5 完成；S3 待重做 | `based_on_*` 仍為 revision 1，需重新確認；S3 依 revision 2 重做，S4b、S5b 新增                                       |
-| Verify   | `04-verify/`     | Q1 對照頁（`q1-marker/`）已完成    | 獨立驗證；視覺證據重用松煙的 harness 作法，但放在本目錄，不覆寫松煙的證據                                            |
-| Release  | `05-release.md`  | 尚未建立                           | 與松煙同一個 minor 0.24.0；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權                                  |
+| 階段     | 文件             | 狀態                                    | 備註                                                                                                                 |
+| -------- | ---------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 2，Q6 到 Q12 待裁決            | 問題與量測、盤點、三個方向（已定 A）、決策點 D1 到 D19、AC-01 到 AC-46、待問 Q1 到 Q12、hover 機制的實證（附錄 A.5） |
+| Design   | `01-design.md`   | revision 2                              | 依 Proposal revision 2；3.2 hover 改為 container style query、3.3 Navbar 貼底緣                                      |
+| Plan     | `02-plan.md`     | revision 2                              | 依 Design revision 2；S0 到 S7 加 S4b、S5b，readiness check 與建議順序                                               |
+| Build    | `03-build.md`    | S0、S1、S2、S4、S5、S4b 完成；S3 待重做 | `based_on_*` 已於 S4b 開工前重新確認為 revision 2；S3 依 revision 2 重做，S5b 等 Q6、Q7、Q9                          |
+| Verify   | `04-verify/`     | Q1 對照頁（`q1-marker/`）已完成         | 獨立驗證；視覺證據重用松煙的 harness 作法，但放在本目錄，不覆寫松煙的證據                                            |
+| Release  | `05-release.md`  | 尚未建立                                | 與松煙同一個 minor 0.24.0；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權                                  |
 
 ## 待裁決（revision 2 新增，尚未裁決）
 

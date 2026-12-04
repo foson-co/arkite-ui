@@ -1,10 +1,20 @@
 import { createContext, forwardRef, useContext, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
-import { currentMarkerBottom } from '../../utils/current-marker'
+import { currentMarkerBottom, currentMarkerBottomOverBorder } from '../../utils/current-marker'
 
 // True inside an active NavbarItem. An active NavbarLink in there leaves the
 // "you are here" bar to the item, so the pair shows one bar, not two.
 const NavbarItemActiveContext = createContext(false)
+
+// True inside a bordered Navbar. The "you are here" bar sits on the Navbar's
+// bottom edge: NavbarContent and the items in it stretch to the Navbar's
+// content box, whose bottom is the top of the 1px `border-b`, so the bar is
+// moved down 1px to cover that border instead of resting on it.
+const NavbarBorderedContext = createContext(false)
+
+/** The bar class for an active item, given whether the Navbar is bordered. */
+const useCurrentMarker = () =>
+  useContext(NavbarBorderedContext) ? currentMarkerBottomOverBorder : currentMarkerBottom
 
 export interface NavbarProps extends HTMLAttributes<HTMLElement> {
   /** Sticky navbar */
@@ -32,7 +42,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
       style={{ height, ...style }}
       {...props}
     >
-      {children}
+      <NavbarBorderedContext.Provider value={bordered}>{children}</NavbarBorderedContext.Provider>
     </header>
   )
 )
@@ -101,7 +111,11 @@ export interface NavbarContentProps extends HTMLAttributes<HTMLDivElement> {
   align?: 'left' | 'center' | 'right'
 }
 
-/** Flexible content area within the navbar with configurable alignment. */
+/**
+ * Flexible content area within the navbar with configurable alignment. It
+ * fills the navbar's height, so the bar under an active item lands on the
+ * navbar's bottom edge; its children stay vertically centered.
+ */
 export const NavbarContent = forwardRef<HTMLDivElement, NavbarContentProps>(
   ({ className, align = 'left', ...props }, ref) => {
     const alignStyles = {
@@ -113,7 +127,7 @@ export const NavbarContent = forwardRef<HTMLDivElement, NavbarContentProps>(
     return (
       <div
         ref={ref}
-        className={cn('flex items-center gap-4', alignStyles[align], className)}
+        className={cn('flex items-center gap-4 self-stretch', alignStyles[align], className)}
         {...props}
       />
     )
@@ -128,24 +142,27 @@ export interface NavbarItemProps extends HTMLAttributes<HTMLDivElement> {
   active?: boolean
 }
 
-/** Individual item wrapper within the navbar. */
+/** Individual item wrapper within the navbar. Fills the height of a NavbarContent. */
 export const NavbarItem = forwardRef<HTMLDivElement, NavbarItemProps>(
-  ({ className, active, children, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn(
-        'flex items-center',
-        active && 'text-primary',
-        active && currentMarkerBottom,
-        className
-      )}
-      {...props}
-    >
-      <NavbarItemActiveContext.Provider value={active === true}>
-        {children}
-      </NavbarItemActiveContext.Provider>
-    </div>
-  )
+  ({ className, active, children, ...props }, ref) => {
+    const currentMarker = useCurrentMarker()
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          'flex items-center self-stretch',
+          active && 'text-primary',
+          active && currentMarker,
+          className
+        )}
+        {...props}
+      >
+        <NavbarItemActiveContext.Provider value={active === true}>
+          {children}
+        </NavbarItemActiveContext.Provider>
+      </div>
+    )
+  }
 )
 
 NavbarItem.displayName = 'NavbarItem'
@@ -165,14 +182,18 @@ export interface NavbarLinkProps extends HTMLAttributes<HTMLAnchorElement> {
   }) => ReactNode
 }
 
-/** Styled anchor link for use within the navbar. */
+/**
+ * Styled anchor link for use within the navbar. Inside a NavbarContent it
+ * fills the navbar's height (the whole height is clickable), text centered.
+ */
 export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
   ({ className, href, active, renderLink, children, ...props }, ref) => {
     const markedByItem = useContext(NavbarItemActiveContext)
+    const currentMarker = useCurrentMarker()
     const linkClassName = cn(
-      'text-sm font-medium transition-colors hover:text-foreground',
+      'inline-flex items-center self-stretch text-sm font-medium transition-colors hover:text-foreground',
       active ? 'text-foreground' : 'text-muted-foreground',
-      active && !markedByItem && currentMarkerBottom,
+      active && !markedByItem && currentMarker,
       className
     )
 

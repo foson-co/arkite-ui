@@ -290,3 +290,83 @@ describe('Navbar current location', () => {
     expect(screen.getByTestId('custom-link').className).toContain('before:border-primary')
   })
 })
+
+describe('Navbar current location: the bar on the Navbar edge', () => {
+  it('stretches NavbarContent, NavbarItem and NavbarLink to the Navbar height', () => {
+    render(
+      <Navbar>
+        <NavbarContent data-testid="content">
+          <NavbarItem data-testid="item">
+            <NavbarLink href="/a">Docs</NavbarLink>
+          </NavbarItem>
+        </NavbarContent>
+      </Navbar>
+    )
+    expect(screen.getByTestId('content').className).toContain('self-stretch')
+    expect(screen.getByTestId('item').className).toContain('self-stretch')
+    // Text stays vertically centered in the taller link.
+    expect(screen.getByRole('link').className).toMatch(/\binline-flex items-center self-stretch\b/)
+  })
+
+  it('draws the bar over the bottom border of a bordered Navbar', () => {
+    render(
+      <Navbar>
+        <NavbarContent>
+          <NavbarLink href="/a" active>
+            Link
+          </NavbarLink>
+          <NavbarItem active data-testid="item">
+            Item
+          </NavbarItem>
+        </NavbarContent>
+      </Navbar>
+    )
+    for (const marked of [screen.getByRole('link'), screen.getByTestId('item')]) {
+      expect(marked.className).toContain('before:-bottom-px')
+      expect(marked.className).not.toContain('before:bottom-0')
+    }
+  })
+
+  it('draws the bar on the bottom edge of a Navbar without a border, and outside a Navbar', () => {
+    render(
+      <>
+        <Navbar bordered={false}>
+          <NavbarLink href="/a" active>
+            Inside
+          </NavbarLink>
+        </Navbar>
+        <NavbarLink href="/b" active>
+          Outside
+        </NavbarLink>
+      </>
+    )
+    for (const name of ['Inside', 'Outside']) {
+      const link = screen.getByRole('link', { name })
+      expect(link.className).toContain('before:bottom-0')
+      expect(link.className).not.toContain('before:-bottom-px')
+    }
+  })
+
+  it('hands the bordered bar to renderLink, and keeps aria-current on a native link', () => {
+    render(
+      <Navbar>
+        <NavbarLink
+          href="/docs"
+          active
+          renderLink={({ href, children, className }) => (
+            <a href={href} className={className} data-testid="custom-link">
+              {children}
+            </a>
+          )}
+        >
+          Docs
+        </NavbarLink>
+        <NavbarLink href="/native" active>
+          Native
+        </NavbarLink>
+      </Navbar>
+    )
+    expect(screen.getByTestId('custom-link').className).toContain('before:-bottom-px')
+    expect(screen.getByRole('link', { name: 'Native' })).toHaveAttribute('aria-current', 'page')
+  })
+})

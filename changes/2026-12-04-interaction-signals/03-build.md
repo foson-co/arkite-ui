@@ -1,10 +1,10 @@
 # 03 Build：互動訊號
 
-based_on_proposal_revision: 1
-based_on_design_revision: 1
-based_on_plan_revision: 1
+based_on_proposal_revision: 2
+based_on_design_revision: 2
+based_on_plan_revision: 2
 
-> **需重新確認（2026-12-05）：** Proposal、Design、Plan 已升為 revision 2，本檔的 `based_on_*` 仍是 1，視為 stale。已完成的 S1、S2、S4、S5 與 revision 2 的差異只有 AC 措辭（AC-04、AC-05、AC-10、AC-30、AC-33）與 Navbar 標記的位置；S3 的「需要上游決定的事」第 1 到 4 點由 Design 3.2 revision 2 換機制取代，不再適用；Navbar 由 Plan 的 S4b 重做；S5 的「請 orchestrator 決定」1、2、4 與 S4 的待裁決 3 轉為 Proposal 待問 Q6、Q7、Q9、Q10。下一個切片開工前，由該切片的開發者確認後把三個 `based_on_*` 改為 2。
+> **已重新確認（2026-12-05，S4b 開工前）：** `based_on_*` 由 1 改為 2。S4b 的開發者讀過 Proposal、Design、Plan 的 revision 2 與 README 的修訂紀錄，確認的範圍見 S4b 一節「開工前重新確認」。摘要：已完成的 S1、S2、S4、S5 與 revision 2 的差異只有 AC 措辭（AC-04、AC-05、AC-10、AC-30、AC-33）與 Navbar 標記的位置；Navbar 由 S4b 重做（本次）；S3 的「需要上游決定的事」第 1 到 4 點由 Design 3.2 revision 2 換機制取代，不再適用，S3 依 revision 2 重做（尚未開始）；S5 的「請 orchestrator 決定」1、2、4 與 S4 的待裁決 3 轉為 Proposal 待問 Q6、Q7、Q9、Q10（尚未裁決，S5b 等裁決）。本檔 S0 到 S5 各節是當時依 revision 1 寫的紀錄，內容不改寫。
 
 - Repository：`arkite-ui`，分支 `feat/interaction-signals`（已 rebase 到含松煙的 `main`，`8de6c96`）
 - 發版目標是 **0.24.0**（README 的發版裁決）；上游文件寫 `0.25.0` 之處以 README 為準
@@ -13,16 +13,17 @@ based_on_plan_revision: 1
 
 ## 進度
 
-| 切片 | 狀態     | Commit               | 備註                                                                                            |
-| ---- | -------- | -------------------- | ----------------------------------------------------------------------------------------------- |
-| S0   | 完成     | `89a602f`            | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）。rebase 前是 `4e5137e` |
-| S1   | 完成     | `394d815`            | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節）                      |
-| S2   | 完成     | `ff5aee3`            | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節）                      |
-| S3   | 建議暫停 |                      | 等 Design 3.2 與 AC-17 的修訂（「需要上游決定的事」第 1 到 4 點）                               |
-| S4   | 完成     | `cba5b55`            | 目前位置標記；Q1、Navbar 標記位置、`renderLink` 的 `aria-current` 待裁決（見 S4 一節）          |
-| S5   | 完成     | S5 一節所在的 commit | 連結底線、Tree 標記、今天的外框；AC-29 部分實作，有四點請 orchestrator 裁決（見 S5 一節）       |
-| S6   | 未開始   |                      |                                                                                                 |
-| S7   | 未開始   |                      |                                                                                                 |
+| 切片 | 狀態   | Commit                | 備註                                                                                               |
+| ---- | ------ | --------------------- | -------------------------------------------------------------------------------------------------- |
+| S0   | 完成   | `89a602f`             | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）。rebase 前是 `4e5137e`    |
+| S1   | 完成   | `394d815`             | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節）                         |
+| S2   | 完成   | `ff5aee3`             | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節）                         |
+| S3   | 未開始 |                       | revision 2 換了機制（Design 3.2），依 Plan revision 2 重做；原本暫停的理由已不適用                 |
+| S4   | 完成   | `cba5b55`             | 目前位置標記；Q1、Navbar 標記位置、`renderLink` 的 `aria-current` 待裁決（見 S4 一節）             |
+| S5   | 完成   | S5 一節所在的 commit  | 連結底線、Tree 標記、今天的外框；AC-29 部分實作，有四點請 orchestrator 裁決（見 S5 一節）          |
+| S4b  | 完成   | S4b 一節所在的 commit | Navbar 標記改貼 Navbar 底緣（revision 2）；有兩個連帶的可見改變請 orchestrator 決定（見 S4b 一節） |
+| S6   | 未開始 |                       |                                                                                                    |
+| S7   | 未開始 |                       |                                                                                                    |
 
 ## 開工前 baseline
 
@@ -733,6 +734,135 @@ Chromium 145，8-bit 顏色，`contrast.ts` 的公式。
 3. **「五個 preset 下連結文字對比 ≥ 4.5:1」不成立**：violet dark（3.84／3.57）、ocean light 對 `background`（4.46）、forest light（4.41／4.49）。這是 preset 的 `primary` 當文字色的既有性質，基準相同，AC-26 到 AC-28 也沒有對比條件；S5 沒有、也不能處理。是否另開 issue 由 orchestrator 決定。
 4. **`CopyButton` 的 `link` variant 仍有按鈕的盒子（既有問題，不在本 change）。** `buttonVariantStyles.link` 裡的 `h-auto p-0 rounded-none` 寫在 `buttonSizeStyles[size]` 之前，被 `cn()` 的合併蓋掉：實測高 40px、左右內距 16px（`Button` 的 link 是高 20px、內距 0，因為它把這三個 class 放在 size 之後）。S5 沒有改它——AC-26 到 AC-28 不涉及盒子尺寸，修它會改變版面。現在常態有底線，這顆「連結」周圍的空白會比以前顯眼。建議另開 issue 或併入本次的 CopyButton 修正。
 
+## S4b Navbar 標記改貼 Navbar 底緣（revision 2）
+
+2026-12-05，在 `0324c7e`（revision 2 的文件 commit）之上，於 repository 主工作樹、分支 `feat/interaction-signals` 進行，沒有其他切片並行。
+
+### 開工前重新確認（revision 2）
+
+- 讀過 README 的修訂紀錄與待問 Q6 到 Q12、Proposal revision 2（D10、AC-24、AC-25、AC-33、3.3 節第 6 項）、Design revision 2（3.3、3.6、第 5 節第 8 點）、Plan revision 2（S4b、S5b 的排序）。
+- S4b 的內容與三份文件一致：作法照 Design 3.3（`NavbarContent` 撐滿、項目撐滿、內容垂直置中、`bordered` 時往下延伸 1px 疊在 `border-b` 上），點擊範圍延伸是 Proposal 3.3 第 6 項已列的可見改變，沒有需要回上游的矛盾。
+- Q6 到 Q12 都不擋 S4b。Q10（`renderLink` 的 `aria-current` 說明）只影響 S6 的文件；S5b 要改的 `selectedMarkerStart` 本切片沒動。
+- S1、S2、S4、S5 的差異沿用檔頭的判斷（措辭修訂、行為已實作）；本切片沒有逐條重驗那些切片。
+
+### Baseline（`0324c7e`，工作樹乾淨）
+
+`pnpm lint`、`pnpm typecheck`、`pnpm format:check` 通過；`pnpm test` 103 個檔、1531 個測試；`keyboard-browser` 加 `style-browser` 21 個檔、474 個測試。沒有既有失敗。
+
+### 做了什麼
+
+- **`navbar/Navbar.tsx`**
+  - `NavbarContent` 加 `self-stretch`（保留 `items-center`）：撐滿 Navbar 的內容高度，裡面不是 Navbar 項目的子元素（例如 AdminLayout 的使用者區塊、按鈕、`NavbarDivider`）仍垂直置中、位置不變。
+  - `NavbarItem` 加 `self-stretch`（原本就是 `flex items-center`）；`NavbarLink` 加 `inline-flex items-center self-stretch`。在 `NavbarContent` 裡兩者都撐滿高度、文字垂直置中。
+  - 新增模組內的 `NavbarBorderedContext`（未匯出）：`Navbar` 以 `bordered` 提供；作用中的項目在 `bordered` 時用 `currentMarkerBottomOverBorder`，否則用 `currentMarkerBottom`。`renderLink` 路徑一樣經由傳出去的 `className` 拿到。
+  - `aria-current` 的邏輯與 `NavbarItemActiveContext` 的巢狀去重不動。
+- **`utils/current-marker.ts`**：`currentMarkerBottom` 的 class 不變（`before:bottom-0`，貼項目盒底部，項目盒現在就到 Navbar 內容的底），註解改寫；新增 `currentMarkerBottomOverBorder`（`before:-bottom-px`，往下 1px 蓋住 Navbar 的 1px 底邊線）。`currentMarkerStart`、`selectedMarkerStart` 不動。都不是公開匯出。
+- **測試**：`src/theme/current-marker.style.test.tsx` 的 Navbar 一節改寫，`src/components/navbar/Navbar.test.tsx` 新增一組（見下面「改了哪些斷言」）。
+- **Story**：`Navbar.stories.tsx` 的 `CurrentPage` 說明改為標記在 Navbar 底緣、整個高度可點。
+- **證據**：重跑 `04-verify/q1-marker/capture.mjs`，見「量到的數字」。
+
+### 實作層決策
+
+| #   | 決策                                                                              | 原因                                                                                                                                                                                                                             |
+| --- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `NavbarLink` 用 `inline-flex`，不用 `flex`                                        | 撐高後要讓文字垂直置中，必須是 flex 容器。用 `inline-flex`：放在 flex 容器裡時與 `flex` 相同（flex item 一律 blockify）；放在一般區塊或行內文字裡時仍是行內元素，不會變成獨占一行的區塊                                          |
+| 2   | 撐高寫在項目自己（`self-stretch`），`NavbarContent` 仍是 `items-center`           | 若改成 `NavbarContent` 的 `items-stretch`，consumer 放在裡面的任意元素（純文字的 `span`、使用者區塊）都會被撐高、文字跑到頂端。這樣只有 Navbar 自己的項目撐高                                                                    |
+| 3   | `bordered` 由 React context 傳給項目，往下 1px 另成一個常數                       | 標記要蓋住底邊線，就必須知道有沒有底邊線；沒有底邊線時往下 1px 會畫到 Navbar 外面。CSS 從項目看不到 Navbar 的 `bordered`；用 context 不必在 DOM 上加屬性或 class。不在 `Navbar` 裡的項目（context 預設 `false`）標記在項目盒底部 |
+| 4   | 標記仍是 `::before` 的 border（S4 決策 1 不變）                                   | AC-33 的比對屬性看不到它；`forced-colors` 保留 border                                                                                                                                                                            |
+| 5   | 證據 harness 加 `?preset=`，以 `applyTheme()`／`applyDarkTheme()` 套用內建 preset | 任務要求五個 preset × light／dark 的真瀏覽器量測；原本的 harness 只有預設主題。A′ 仍照舊產出，頁面與腳本都標成「已不採用」；新的 preset 畫面只出 A                                                                               |
+
+### 量到的數字
+
+**版面（style-browser，Chromium 145，修改前後同一個暫時 spec 量，spec 未提交）**：預設字型，Navbar 內放 `NavbarBrand`、兩個 `NavbarLink`，第二個作用中。
+
+| Navbar           | 文字 y（前 → 後）     | Navbar 高（前 → 後） | 連結盒子 寬×高（前 → 後） | 標記 y（前 → 後） | 標記下緣距 Navbar 底緣（後） |
+| ---------------- | --------------------- | -------------------- | ------------------------- | ----------------- | ---------------------------- |
+| 64px，`bordered` | 22.5–39.5 → 22.5–39.5 | 64 → 64              | 54.27×20 → 54.27×63       | 39.5–41.5 → 62–64 | 0                            |
+| 64px，無邊線     | 23–40 → 23–40         | 64 → 64              | 54.27×20 → 54.27×64       | 40–42 → 62–64     | 0                            |
+| 48px，`bordered` | 14.5–31.5 → 14.5–31.5 | 48 → 48              | 54.27×20 → 54.27×47       | 31.5–33.5 → 46–48 | 0                            |
+| 48px，無邊線     | 15–32 → 15–32         | 48 → 48              | 54.27×20 → 54.27×48       | 32–34 → 46–48     | 0                            |
+| 80px，`bordered` | 30.5–47.5 → 30.5–47.5 | 80 → 80              | 54.27×20 → 54.27×79       | 47.5–49.5 → 78–80 | 0                            |
+| 80px，無邊線     | 31–48 → 31–48         | 80 → 80              | 54.27×20 → 54.27×80       | 48–50 → 78–80     | 0                            |
+
+- `NavbarItem` 包 `NavbarLink` 的版本數字相同（項目盒與連結盒一樣大）。文字的 x 不變；連結與項目的寬度不變。
+- 預設高度下標記上緣（62）與文字下緣（39.5）相距 22.5px（AC-24 要求 ≥ 8）。
+- AdminLayout 的 Navbar（`navbarLeft` 是一段 `span` 文字）：高 64，文字 22.5–40.5，前後相同。
+- **點擊範圍**：Navbar 連結的盒子由 20px 高變成 Navbar 的內容高度（`bordered` 64px 時 63px），寬度不變。
+
+**像素（`04-verify/q1-marker/capture.mjs`，Playwright 1:1 後 2 倍像素，`pnpm pack` 的 tarball）**：Navbar 兩條（`NavbarLink` 直接放、`NavbarItem` 包 `NavbarLink`），在截圖的像素上量。
+
+| preset                  | light：標記色，對 Navbar 底色 | dark：標記色，對 Navbar 底色 |
+| ----------------------- | ----------------------------- | ---------------------------- |
+| default（樣式表本身）   | `rgb(36, 32, 30)`，16.15      | `rgb(242, 240, 237)`，16.14  |
+| default（`applyTheme`） | 同上，16.15                   | 同上，16.14                  |
+| violet                  | `rgb(106, 76, 255)`，5.13     | `rgb(115, 87, 255)`，3.84    |
+| neutral                 | `rgb(46, 49, 56)`，13.02      | `rgb(250, 250, 250)`，17.81  |
+| ocean                   | `rgb(0, 115, 230)`，4.46      | `rgb(51, 153, 255)`，6.30    |
+| forest                  | `rgb(34, 135, 88)`，4.41      | `rgb(49, 196, 127)`，8.03    |
+
+全部 2px 粗、長 54px（等於項目寬）；畫出來的標記最後一列與 Navbar border box 的下緣相差 0px；Navbar 高 64；文字 y 22.5–39.5（相對 Navbar 上緣）；`aria-current="page"`；巢狀那一條只有外層畫（`noBar` 與「其他元素沒有 `::before`」兩個檢查都過）。Sidebar、AdminLayout 的截圖與上次逐位元組相同（git 沒有差異），表示本切片沒有改到它們。
+
+### 改了哪些斷言、為什麼
+
+`current-marker.style.test.tsx`（S4 寫的實作者測試）：
+
+| 原本的斷言                                                             | 改成                                                                                                                                                                                                          | 為什麼                                                                                                                                                                                      |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `expectBottomBar`：標記在**項目盒**底部（`bar.top ≈ host.height - 2`） | `expectNavbarBar`：標記下緣等於 **Navbar 根元素 border box 的下緣**（以絕對座標比，差 < 0.05px）                                                                                                              | revision 2 把 AC-24 的位置從項目底部改為 Navbar 底緣。`bordered` 時標記超出項目盒 1px，原本的相對判斷會錯                                                                                   |
+| 五個 preset 的標記對**連結自己**的底色 ≥ 3:1                           | 對 **Navbar** 的底色 ≥ 3:1                                                                                                                                                                                    | 標記現在畫在 Navbar 的底緣，AC-24 寫的是對 Navbar 底色                                                                                                                                      |
+| 「takes no room」比較連結、相鄰連結、項目的盒子                        | 另外比較 Navbar 的盒子與連結文字的位置                                                                                                                                                                        | 原本的性質（作用中與否盒子相同）仍成立；加上 Navbar 高度與文字位置，因為撐高後這兩者才是會被改到的東西                                                                                      |
+| （新增）                                                               | 64／48／80px × `bordered` 是否 × 直接放／包在 `NavbarItem`：標記貼齊底緣、Navbar 高度等於 `height`、兩個連結的文字與「松煙版面的手寫複本」（`SootNavbarReference`）相差 ≤ 1px、預設高度下標記與文字相距 ≥ 8px | AC-24 的幾何。「修改前」的版面無法在同一次執行裡渲染，所以把松煙的 Navbar 結構（`flex items-center` 的 header、`flex items-center gap-4` 的內容、`text-sm font-medium` 的連結）寫成一個參照 |
+| （新增）                                                               | 巢狀時整個 Navbar 只有一個元素畫標記                                                                                                                                                                          | AC-24 的「只有一條」，原本只檢查內層沒有                                                                                                                                                    |
+| （新增）                                                               | 不在 `NavbarContent` 裡的連結：仍有標記，但在連結自己的底部、不貼 Navbar 底緣                                                                                                                                 | Design 3.3 寫明的限制，釘住目前的行為                                                                                                                                                       |
+
+這份 spec 在修改前的實作上跑是 26 條失敗、40 條通過（確認新斷言量得到這次的改變）。
+
+`Navbar.test.tsx`：既有斷言都沒改（`before:border-primary`、`aria-current` 的斷言照舊通過）；新增一組 4 條：三個元件有 `self-stretch`、連結是 `inline-flex items-center`；`bordered`（預設）時兩種項目都是 `before:-bottom-px`；`bordered={false}` 與不在 `Navbar` 裡時是 `before:bottom-0`；`renderLink` 拿到 `before:-bottom-px`、原生連結仍輸出 `aria-current="page"`。
+
+### 收斂比對（S4b）
+
+| AC                                                                         | 狀態                         | 依據                                                                                                       |
+| -------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| AC-24 高 2px、實心、寬等於項目                                             | 已實作                       | style spec；像素量 2×54                                                                                    |
+| AC-24 下緣與 Navbar border box 下緣差 ≤ 1px，64／48／80px、`bordered` 是否 | 已實作（差 0）               | style spec 12 組；像素量 0px                                                                               |
+| AC-24 顏色等於 `--primary`、對 Navbar 底色 ≥ 3:1                           | 已實作                       | style spec 十個 preset × 模式；像素量最小 3.84（violet dark）                                              |
+| AC-24 文字位置與松煙相同（≤ 1px）、預設高度標記與文字相距 ≥ 8px            | 已實作（差 0；22.5px）       | style spec 對照手寫參照；暫時 spec 修改前後實量                                                            |
+| AC-24 巢狀只有一條                                                         | 已實作                       | style spec（整個 Navbar 只有一個 `::before`）；`capture.mjs` 的 `noBar` 與 stray 檢查                      |
+| AC-24 原生 `<a>` 輸出 `aria-current="page"`、consumer 的值優先             | 已實作（未改動）             | `Navbar.test.tsx` 既有斷言                                                                                 |
+| AC-25 Navbar 非作用中項目（含 hover、聚焦）沒有標記                        | 已實作                       | style spec                                                                                                 |
+| AC-33 允許清單只多 Navbar 相關元素的盒子尺寸                               | 依設計成立，未以證據腳本驗證 | 本切片只改了 `display`、`align-self` 與盒子尺寸（都不在 AC-33 的比對屬性內）和 `::before`；逐元素比對是 S7 |
+
+### 收尾檢查（S4b）
+
+| 指令                                                                 | 結果                                                                                         |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `pnpm lint`                                                          | 通過                                                                                         |
+| `pnpm typecheck`                                                     | 通過                                                                                         |
+| `pnpm test`                                                          | 通過：103 個檔、1535 個測試（多 4 條）；含 `color-utilities.test.ts`、`focus-source.test.ts` |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 通過：21 個檔、487 個測試（多 13 條），約 12 秒；`interaction-baseline` spec 未改、通過      |
+| `pnpm build` 後 `git status`                                         | 生成檔（`llms.txt`、`llms-full.txt`、`api-report.txt`）無差異                                |
+| `pnpm verify:treeshake`                                              | PASS：button-only 10,844、lazy-route 11,552、full 66,469（+52，對 S5）、motion 13,483        |
+| `pnpm size`                                                          | 通過：965 B、1.29 kB、3.01 kB，不變                                                          |
+| `pnpm format:check`                                                  | 通過                                                                                         |
+| `check-changes changes/`                                             | 錯誤 0（`based_on_*` 的 stale 警告已消除）                                                   |
+
+`pnpm smoke:next` 這個切片沒有跑。
+
+### 沒有驗證的事項（S4b）
+
+1. Firefox、Safari：只在 Chromium 145 量過。`inline-flex` 與 `align-self: stretch` 是舊特性，沒有預期差異，但沒有實測。
+2. RTL 的 Navbar 沒有量（標記是 `inset-x-0`，與方向無關）。
+3. `forced-colors` 下的 Navbar 標記沒有量（S4 只對 Sidebar 量過；同樣是 border）。
+4. Storybook 沒有開來看；`storybook` vitest project 沒有跑。
+5. `sticky` 的 Navbar 捲動時、以及 consumer 用 `className` 改 Navbar 底邊線粗細（例如 `border-b-2`）時的標記位置沒有量；後者標記只往下 1px，會留 1px 邊線在標記下方之外。
+
+### 請 orchestrator 決定
+
+1. **`NavbarLink` 裡混用元素與文字時，元素之間的空白會消失。** 連結變成 flex 容器後，`<Icon /> Docs` 這種子元素會變成各自的 flex item，元素與文字之間的空白不再渲染。實測（`<span 16px/> Docs <b>3</b>`）：連結寬 66.16 → 58.80px，圖示與文字、文字與粗體之間各少一個空白。只有純文字的連結（本 repository 的用法、story、harness 都是）完全不變。這是 Design 3.3 作法（項目撐滿、內容垂直置中）的連帶結果，Proposal 3.3 沒有列。選項：(a) 接受，在 `MIGRATION.md`／`DESIGN.md` 寫「圖示加文字請用 `className="gap-1.5"` 之類補間距」；(b) 連結內部包一層 `<span>` 保留行內排版（DOM 改變，consumer 以 `getByText` 取到的元素會變成 `span`）；(c) 改用 block 容器上的 `align-content: center`（Chrome 123、Firefox 125、Safari 17.4 起才支援，更舊的瀏覽器文字會跑到頂端）。目前實作是 (a) 但還沒寫文件。應回退的層：Proposal 3.3 第 6 項補一句（若採 (a)），或 Design 3.3 換作法（(b)、(c)）。
+2. **Navbar 連結的 focus 外框跟著變成 Navbar 高。** Navbar 連結沿用瀏覽器預設外框（Proposal D7），預設外框畫在元素盒子外緣，所以現在是包住整個 Navbar 高度的細長框（見 `05-navbar-focus.png`；Navbar 在頁面頂端時外框上緣會被視窗切掉）。這不影響 AC（D7 本來就不保證這個外框），但外觀改變 Proposal 3.3 沒有列。選項：接受並在 3.3 第 6 項補一句；或給 Navbar 連結套用元件庫的 `focusRing`（附錄 B 加一列、改 D7 的範圍）。
+3. `NavbarContent`、`NavbarItem` 的 `self-stretch` 在 consumer 把它們放進直向 flex 容器（例如自己做的行動版選單）時，會讓它們撐滿寬度（原本若父層是 `items-center` 會置中）。屬 Design 3.3／第 5 節第 8 點的延伸，建議 S6 的文件一併寫。
+4. README 的 `implementation_commits` 與 Build 列由 orchestrator 補（本 commit 的 hash 無法寫進自己）。
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -759,3 +889,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 3. S2、S4 各自從 `focus-source.test.ts` 的 `PENDING` 刪掉自己的陣列；S4 做完時把 `PENDING` 與相關說明一併移除。
 4. S2 已完成：裁決 S2 一節「請 orchestrator 決定」的四點。S2 與 S4 合併時，本檔的進度表與 `focus-source.test.ts` 的 `PENDING` 兩邊都有改動（各自的列與陣列）；S5 可在 S2 合併後開始。
 5. S4、S5 已完成：裁決 S4 一節「待上游裁決」的三點與 S5 一節「請 orchestrator 決定」的四點（第 1 點影響 AC-29 的判定）。剩下 S3（等 hover 公式的修訂）、S6、S7。
+6. （revision 2）S4b 已完成：裁決 S4b 一節「請 orchestrator 決定」的第 1、2 點（影響 Proposal 3.3 第 6 項與 S6 的文件）。剩下 S3（依 revision 2 重做）、S5b（等 Q6、Q7、Q9）、S6、S7。

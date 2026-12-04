@@ -9,6 +9,13 @@
  *                   here by one CSS rule added to the page after load
  *                   (A_PRIME_CSS below).
  *
+ * Q1 was decided for A (revision 2, 2026-12-05); A′ is still produced so the
+ * page keeps the comparison it was decided on, labelled as not adopted. Since
+ * S4b the Navbar's bar lies on the Navbar's bottom edge (tab style): for the
+ * Navbar the script also checks, in the pixels, that the bar ends on that
+ * edge, and records where the text and the link box are. The Navbar is also
+ * photographed in the five built-in presets, light and dark (A only).
+ *
  * Builds one small consumer app (harness/) once and photographs each page in
  * the default theme, light and dark, in both directions — at rest and with
  * keyboard focus on the active item.
@@ -66,10 +73,19 @@ const A_PRIME_CSS = '[class~="before:border-primary"]::before{border-color:hsl(v
 
 const VARIANTS = {
   a: { label: 'A', token: 'primary', css: null },
-  'a-prime': { label: 'A′', token: 'ring', css: A_PRIME_CSS },
+  'a-prime': { label: 'A′（已不採用）', token: 'ring', css: A_PRIME_CSS },
 }
 
 const CURRENT = '[aria-current="page"]'
+
+/** Built-in presets for the Navbar-only shots (`applyTheme()` in the harness). */
+const PRESETS = ['default', 'violet', 'neutral', 'ocean', 'forest']
+
+/** The two Navbar bars; `navbar` asks for the edge, text and link-box checks. */
+const NAVBAR_BARS = [
+  { selector: `[data-ev-navbar="links"] ${CURRENT}`, edge: 'bottom', navbar: true },
+  { selector: '[data-ev-active-item]', edge: 'bottom', navbar: true },
+]
 
 /**
  * `bars` lists the elements that must draw a bar and on which edge. `focus`
@@ -113,10 +129,7 @@ const SHOTS = [
     page: 'navbar',
     title: 'Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條）',
     viewport: { width: 720, height: 152 },
-    bars: [
-      { selector: `[data-ev-navbar="links"] ${CURRENT}`, edge: 'bottom' },
-      { selector: '[data-ev-active-item]', edge: 'bottom' },
-    ],
+    bars: NAVBAR_BARS,
     noBar: [`[data-ev-navbar="items"] ${CURRENT}`],
   },
 ].flatMap((shot) => [
@@ -128,6 +141,20 @@ const SHOTS = [
     focus: shot.bars[0].selector.replace('[data-ev-active-item]', CURRENT),
   },
 ])
+
+/** The Navbar page in each built-in preset, applied with `applyTheme()`. A only. */
+const PRESET_SHOTS = PRESETS.map((preset, i) => ({
+  id: `${String(6 + i).padStart(2, '0')}-navbar-${preset}`,
+  page: 'navbar',
+  preset,
+  title: `Navbar，preset ${preset}（applyTheme）`,
+  viewport: { width: 720, height: 152 },
+  bars: NAVBAR_BARS,
+  noBar: [`[data-ev-navbar="items"] ${CURRENT}`],
+  variants: ['a'],
+}))
+
+const ALL_SHOTS = [...SHOTS, ...PRESET_SHOTS]
 
 // ---------------------------------------------------------------------------
 // Throwaway consumer app
@@ -230,7 +257,7 @@ function serve(dir) {
 // ---------------------------------------------------------------------------
 
 /** Runs in the page: where the bar of `selector` is, and what color it should be. */
-function describeBar({ selector, edge }) {
+function describeBar({ selector, edge, navbar }) {
   const rgb = (color) => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 1
@@ -255,9 +282,29 @@ function describeBar({ selector, edge }) {
   const host = element.getBoundingClientRect()
   const px = parseFloat
   const outline = getComputedStyle(element)
+  // Navbar: where the bar ends against the Navbar's border box, where the
+  // link's text is painted and how big the link (its click target) is.
+  let geometry
+  if (navbar) {
+    const header = element.closest('header').getBoundingClientRect()
+    const link = element.matches('a') ? element : element.querySelector('a')
+    const range = document.createRange()
+    range.selectNodeContents(document.createTreeWalker(link, NodeFilter.SHOW_TEXT).nextNode())
+    const text = range.getBoundingClientRect()
+    const linkBox = link.getBoundingClientRect()
+    geometry = {
+      navbarHeight: header.height,
+      navbarBottom: header.bottom,
+      // Relative to the Navbar's top edge.
+      textTop: text.top - header.top,
+      textBottom: text.bottom - header.top,
+      link: { top: linkBox.top - header.top, width: linkBox.width, height: linkBox.height },
+    }
+  }
   return {
     selector,
     edge,
+    geometry,
     host: { x: host.x, y: host.y, width: host.width, height: host.height },
     bar: {
       x: host.x + px(pseudo.left),
@@ -326,13 +373,23 @@ async function measurePixels({ base64, bar, host, edge, scale }) {
     return n
   }
   // Beside the bar: 4 CSS px into the item for an edge bar (clear of its
-  // content), 6 CSS px below for a bottom bar (the navbar surface, clear of
-  // a focus outline).
+  // content); for a bottom bar 4 CSS px above it — the Navbar's own surface,
+  // clear of the text. (Below the bar is no longer the Navbar: the bar is on
+  // its bottom edge.)
   const beside =
     edge === 'bottom'
-      ? at(cx, Math.floor((bar.y + bar.height + 6) * scale))
+      ? at(cx, Math.floor((bar.y - 4) * scale))
       : at(Math.floor((bar.x + bar.width + 4) * scale), cy)
-  return { center, across: runLength(1, 0), along: runLength(0, 1), beside }
+  // The bar's last painted row, going down from its center (device px).
+  let lastRow = cy
+  while (lastRow + 1 < bitmap.height && same(at(cx, lastRow + 1), center)) lastRow++
+  return {
+    center,
+    across: runLength(1, 0),
+    along: runLength(0, 1),
+    beside,
+    paintedBottom: (lastRow + 1) / scale,
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -379,6 +436,16 @@ function checkBar(where, described, pixels, variant) {
   const ratio = contrast(pixels.center, pixels.beside)
   if (ratio < 3) fail(`contrast ${ratio.toFixed(2)}:1 against ${css(pixels.beside)}`)
   if (described.ariaCurrent !== 'page') fail(`aria-current is ${described.ariaCurrent}`)
+  const g = described.geometry
+  if (g) {
+    const laidOutGap = g.navbarBottom - (described.bar.y + described.bar.height)
+    const paintedGap = g.navbarBottom - pixels.paintedBottom
+    if (Math.abs(laidOutGap) > 1) fail(`bar ends ${laidOutGap}px above the Navbar's bottom edge`)
+    if (Math.abs(paintedGap) > 1) fail(`bar is painted ${paintedGap}px above the Navbar's edge`)
+    if (described.bar.y - (g.textBottom + g.navbarBottom - g.navbarHeight) < 8) {
+      fail('bar is less than 8px below the text')
+    }
+  }
   return {
     element: described.selector,
     edge: described.edge,
@@ -388,6 +455,15 @@ function checkBar(where, described, pixels, variant) {
     itemSize: `${described.host.width}×${described.host.height}`,
     surface: css(pixels.beside),
     contrast: Number(ratio.toFixed(2)),
+    ...(g
+      ? {
+          navbarHeight: g.navbarHeight,
+          edgeGap: Number((g.navbarBottom - pixels.paintedBottom).toFixed(2)),
+          textTop: g.textTop,
+          textBottom: g.textBottom,
+          link: `${g.link.width}×${g.link.height} at y ${g.link.top}`,
+        }
+      : {}),
     ...(described.focused ? { outline: described.outline } : {}),
   }
 }
@@ -439,7 +515,8 @@ try {
       for (const mode of MODES) {
         const shotDir = path.join(HERE, 'screenshots', variantId, mode)
         fs.mkdirSync(shotDir, { recursive: true })
-        for (const shot of SHOTS) {
+        for (const shot of ALL_SHOTS) {
+          if (shot.variants && !shot.variants.includes(variantId)) continue
           const where = `${variantId}/${mode}/${shot.id}`
           const context = await browser.newContext({
             viewport: shot.viewport,
@@ -455,7 +532,10 @@ try {
             sheet.replaceSync(still)
             document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
           }, STILL_CSS)
-          await page.goto(`http://127.0.0.1:${port}/index.html?page=${shot.page}&mode=${mode}`)
+          const preset = shot.preset ? `&preset=${shot.preset}` : ''
+          await page.goto(
+            `http://127.0.0.1:${port}/index.html?page=${shot.page}&mode=${mode}${preset}`
+          )
           await page.waitForSelector(`[data-ev-page="${shot.page}"] ${CURRENT}`)
           await page.evaluate(() => document.fonts.ready)
           if (variant.css) await page.addStyleTag({ content: variant.css })
@@ -537,17 +617,27 @@ async function writeOutputs() {
   const escape = (text) =>
     text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const cell = (variantId, mode, shot) => {
+    if (shot.variants && !shot.variants.includes(variantId)) {
+      return '<figure><figcaption>（只出 A）</figcaption></figure>'
+    }
     const src = `screenshots/${variantId}/${mode}/${shot.id}.png`
     const { width } = shot.clip ?? shot.viewport
     const measured = meta.shots[`${variantId}/${mode}/${shot.id}`]
-      .map((m) => `${m.color}，${m.thickness}×${m.length}px，對旁邊底色 ${m.contrast}:1`)
+      .map(
+        (m) =>
+          `${m.color}，${m.thickness}×${m.length}px，對旁邊底色 ${m.contrast}:1` +
+          (m.navbarHeight
+            ? `；下緣距 Navbar 底緣 ${m.edgeGap}px，Navbar 高 ${m.navbarHeight}px，` +
+              `文字 y ${m.textTop}–${m.textBottom}，連結 ${m.link}`
+            : '')
+      )
       .join('<br />')
     return `<figure>
       <a href="${src}"><img src="${src}" width="${width}" alt="${escape(shot.title)}，${VARIANTS[variantId].label}，${mode}" loading="lazy" /></a>
       <figcaption>${measured}</figcaption>
     </figure>`
   }
-  const sections = SHOTS.map(
+  const sections = ALL_SHOTS.map(
     (shot) => `<section id="${shot.id}">
       <h2>${escape(shot.title)}</h2>
       ${MODES.map(
@@ -568,7 +658,7 @@ async function writeOutputs() {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>互動訊號 Q1：目前位置標記 A 對 A′</title>
+    <title>互動訊號：目前位置標記（Q1 已定 A；Navbar 標記貼底緣）</title>
     <style>
       body { margin: 0; padding: 24px 32px 64px; font: 14px/1.6 system-ui, sans-serif; color: #222; background: #f3f3f1; }
       h1 { font-size: 20px; margin: 0 0 8px; }
@@ -586,7 +676,14 @@ async function writeOutputs() {
     </style>
   </head>
   <body>
-    <h1>互動訊號 Q1：「目前位置」標記用墨色（A）還是赭色（A′）</h1>
+    <h1>互動訊號：「目前位置」標記（Q1 已定案為 A；A′ 不採用）</h1>
+    <p>
+      <strong>revision 2（2026-12-05）</strong>：Wilson 裁決 Q1 採方向 A（墨色），A′
+      已不採用，右欄只保留作為當時裁決的對照。Navbar 的標記改貼 Navbar 底緣（tab 式，S4b）：
+      <code>NavbarContent</code> 與其中的項目撐滿 Navbar 高度，標記疊在底邊線上；文字位置不變，
+      連結的點擊範圍延伸到 Navbar 的內容高度。Navbar 另以 <code>applyTheme()</code> 在五個內建 preset
+      各拍 light 與 dark（只出 A）。
+    </p>
     <p>
       預設主題（松煙），light 與 dark。左欄 <strong>A</strong> 是套件現在的行為：2px 標記用
       <code>primary</code> 色。右欄 <strong>A′</strong> 是同一份套件，截圖前在頁面加一條 CSS 把標記改成
@@ -594,12 +691,12 @@ async function writeOutputs() {
     </p>
     <ul>
       <li>每個畫面有「靜止」與「鍵盤聚焦在作用中項」兩種狀態；聚焦是真的按 Tab。A′ 聚焦時標記與 focus 外框同色。</li>
-      <li>Navbar 的連結沿用瀏覽器預設的 focus 外框（Proposal D7，不在本 change 範圍），所以那一張的外框不是赭色。</li>
-      <li>圖片是 2 倍像素密度，點圖可看原檔。圖下的數字是從該截圖的像素量出來的：標記顏色、粗細 × 長度、對緊鄰底色的對比。</li>
+      <li>Navbar 的連結沿用瀏覽器預設的 focus 外框（Proposal D7，不在本 change 範圍），所以那一張的外框不是赭色；S4b 之後連結撐滿 Navbar 高度，這個外框也跟著變成 Navbar 高。</li>
+      <li>圖片是 2 倍像素密度，點圖可看原檔。圖下的數字是從該截圖的像素量出來的：標記顏色、粗細 × 長度、對緊鄰底色的對比（Navbar 取標記上方 4px 的 Navbar 底色）。Navbar 另記標記下緣與 Navbar 底緣的距離（像素）、Navbar 高度、文字的 y 範圍與連結盒子（相對 Navbar 上緣，CSS px）。</li>
       <li>${meta.package}，${meta.commit}；Chromium ${meta.chromium}；${meta.captured}。重跑方式見 <code>capture.mjs</code> 檔頭。</li>
     </ul>
-    <nav>${SHOTS.map((shot) => `<a href="#${shot.id}">${shot.id}</a>`).join('\n')}</nav>
-    <div class="head"><div></div><div>A：<code>primary</code>（墨色）</div><div>A′：<code>ring</code>（赭色）</div></div>
+    <nav>${ALL_SHOTS.map((shot) => `<a href="#${shot.id}">${shot.id}</a>`).join('\n')}</nav>
+    <div class="head"><div></div><div>A：<code>primary</code>（墨色）</div><div>A′：<code>ring</code>（赭色，已不採用）</div></div>
     ${sections}
   </body>
 </html>

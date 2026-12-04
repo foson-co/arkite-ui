@@ -33,6 +33,18 @@ export const currentMarkerStart =
 export const selectedMarkerStart =
   'relative before:absolute before:inset-y-0 before:start-0 before:border-s-2 before:border-primary'
 
-/** A bar along the item's bottom edge, as wide as the item. Navbar. */
+/**
+ * A bar along the item's bottom edge, as wide as the item. Navbar items, which
+ * stretch to the Navbar's height, so the bar lies on the Navbar's bottom edge
+ * (tab style) rather than under the item's text.
+ */
 export const currentMarkerBottom =
   'relative before:absolute before:inset-x-0 before:bottom-0 before:border-b-2 before:border-primary'
+
+/**
+ * As `currentMarkerBottom`, 1px lower: in a bordered Navbar the item's bottom
+ * is the top of the Navbar's 1px bottom border, and the bar covers that border
+ * so that it meets the Navbar's outer edge.
+ */
+export const currentMarkerBottomOverBorder =
+  'relative before:absolute before:inset-x-0 before:-bottom-px before:border-b-2 before:border-primary'
