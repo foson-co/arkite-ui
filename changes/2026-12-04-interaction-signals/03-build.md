@@ -18,7 +18,7 @@ based_on_plan_revision: 3
 | S0   | 完成   | `89a602f`             | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）。rebase 前是 `4e5137e`    |
 | S1   | 完成   | `394d815`             | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節）                         |
 | S2   | 完成   | `ff5aee3`             | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節）                         |
-| S3   | 未開始 |                       | revision 2 換了機制（Design 3.2），依 Plan revision 2 重做；原本暫停的理由已不適用                 |
+| S3   | 完成   | S3 一節所在的 commit  | revision 2 機制（V6）：只修預設主題 light 的主要按鈕 hover；AC-46 以 tarball 重驗五條路徑          |
 | S4   | 完成   | `cba5b55`             | 目前位置標記；Q1、Navbar 標記位置、`renderLink` 的 `aria-current` 待裁決（見 S4 一節）             |
 | S5   | 完成   | S5 一節所在的 commit  | 連結底線、Tree 標記、今天的外框；AC-29 部分實作，有四點請 orchestrator 裁決（見 S5 一節）          |
 | S4b  | 完成   | S4b 一節所在的 commit | Navbar 標記改貼 Navbar 底緣（revision 2）；有兩個連帶的可見改變請 orchestrator 決定（見 S4b 一節） |
@@ -863,6 +863,128 @@ Chromium 145，8-bit 顏色，`contrast.ts` 的公式。
 3. `NavbarContent`、`NavbarItem` 的 `self-stretch` 在 consumer 把它們放進直向 flex 容器（例如自己做的行動版選單）時，會讓它們撐滿寬度（原本若父層是 `items-center` 會置中）。屬 Design 3.3／第 5 節第 8 點的延伸，建議 S6 的文件一併寫。
 4. README 的 `implementation_commits` 與 Build 列由 orchestrator 補（本 commit 的 hash 無法寫進自己）。
 
+## S3 主要按鈕 hover（revision 2 重做）
+
+2026-12-05，在 `b48fb53`（revision 3 的文件 commit）之上，於 repository 主工作樹、分支 `feat/interaction-signals` 進行。另一位開發者同時在獨立 worktree 做 S5b；本切片沒有碰 `tree/`、`copy-button/`、`navbar/`、`src/utils/current-marker.ts`、`src/utils/link-text.ts`。
+
+### 開工前確認
+
+- 讀過 README（revision 2、3）、Proposal（D8、D16、坑 4／15／16、AC-11 到 AC-18、AC-34、AC-46、附錄 A.5、A.7、revision 3 的 Q11 裁決）、Design 3.2／第 5 到 9 節、Plan S3。Q11 已裁決接受內部探針屬性，Plan S3 的前提成立。
+- 本檔「需要上游決定的事」第 1 到 4 點是 revision 1 公式的問題，Design 3.2 revision 2 換機制後不再適用（檔頭已註記）。
+
+### Baseline（`b48fb53`，工作樹乾淨）
+
+`pnpm lint`、`pnpm typecheck`、`pnpm format:check` 通過；`pnpm test` 103 個檔、1535 個測試；`keyboard-browser` 加 `style-browser` 21 個檔、487 個測試，11.8 秒。沒有既有失敗。
+
+### 做了什麼
+
+- **`src/styles/index.css`**：在 `.dark` 區塊之後、`/* Base styles */` 之前加入 Design 3.2 的區塊，逐字照寫：頂層的 `@property --arkite-primary-hover-probe`（`<color>`、`inherits: true`、`initial-value: transparent`），與 `@layer base` 內的 `:root, :host { --arkite-primary-hover-probe: var(--color-primary-hover) }` 和 `@container style(--primary: 24 10% 13%) and style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, black)) { body > * { --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, white) } }`。區塊前的註解寫明內部用途、兩個條件的理由、container 為何是 `<body>`、三處要同步。`@theme` 內兩個 hover 宣告、`:root`、`.dark` 沒動；只在 `@theme` 那段既有註解補兩行，指向預設主題 light 的例外。
+- **`src/theme/contrast.ts`**：新增 `primaryHoverLightens(primary)`（只對 `defaultTheme.light.primary` 字串完全相同時為 true，與 CSS 逐 token 比對的行為一致）與 `mixLuminance(hsl, keep, 'black' | 'white')`（原本的運算，L 往 0 或 1 移同一比例）。`hoverLuminance()` 的簽名不變，改為依 `primaryHoverLightens()` 選方向；往黑混的算術與原本逐位元相同（多加 0）。`HOVER_MIX` 註解同步。`contrast.ts` 匯入 `presets.ts`：`presets.ts` 沒有任何 import，不會循環。
+- **`src/theme/presets.test.ts`**：既有的兩組 hover 斷言（五個 preset × 兩模式的前景 ≥ 4.5:1、#27 的量測）一字未改，照舊通過。新增：default light 亮度比 ≥ 1.3 且等於往白混、松煙基準的加深 < 1.1；其餘九個 preset 模式等於往黑混且比常態暗；`fast-check` 對任意其他 `H S% L%` 主色等於往黑混；`24deg 10% 13%` 等四種寫法不提亮。
+- **新增 `src/theme/primary-hover-stylesheet.test.ts`**（`unit`，6 條）：讀 `index.css` 原始碼（先去掉註解）。`@theme` 兩個 hover 宣告等於基準字串；全檔只有一個 `@container`，在 `.dark` 之後的 `@layer base` 內；條件的主色等於 `defaultTheme.light.primary` 也等於 `:root` 的 `--primary`；第二個條件逐字是探針對 `@theme` 的運算式、查詢裡沒有寫死的顏色函式；往白混只出現一次、只在 `@container` 內、選擇器是 `body > *`、裡面只宣告 `--color-primary-hover`；`--color-destructive-hover` 全檔只宣告一次；`@property` 的三個描述子；探針只在 `@layer base { :root, :host` 賦值一次；沒有 relative color 語法。
+- **新增 `src/theme/primary-hover.style.test.tsx`**（`style-browser`，56 條）：真指標 hover 打包前的 `Button`，同時讀 `<body>` 深層後代與 `<body>` 直接子元素（模擬 portal）上的 `bg-primary-hover`，並在同一頁以 inline `background-color: color-mix(in oklab, var(--color-primary) 88%, black)`（`@theme` 的原運算式）與往白混的運算式各畫一個參照元素。提亮的情境：樣式表本身、`applyTheme(defaultTheme)`、預設 light 下的巢狀 `.dark`；hover 的 computed 字串等於往白混的參照，8-bit 與 `[59, 55, 52]` 相差 ≤ 1，亮度比 ≥ 1.3，前景對比 ≥ 4.5。不變的情境（computed 字串逐字等於往黑混的參照，三個位置都是）：九個 preset 模式與 `#2563eb`、`#4263EB`、`#10b981` 兩模式以 `applyTheme()`；四個 preset 與三個品牌色的 `themeToCSS()` `:root` 規則兩模式；三個品牌色的 `themeFileToCSS()` 兩模式；預設 dark、`applyTheme(violet)`、`themeToCSS(violet)` 之下的巢狀 `.dark`；`24deg 10% 13%` 寫法。AC-16：預設 light 與 violet 下 consumer 在 `:root` 覆寫成 `rgb(1, 2, 3)`，按鈕與 portal 位置都是 `rgb(1, 2, 3)`。`destructive` hover 在預設 light／dark 等於原運算式。AC-18：十個 preset 模式，畫出的 hover 亮度與 `hoverLuminance()` 差 ≤ 0.005。檔內以 `<style>` 關掉轉場（只看終值；spec 由約 20 秒降到約 5 秒）。
+- **新增 `src/theme/primary-hover-violet.style.test.tsx`**（`style-browser`，4 條）：比照 `violet-theme.style.test.tsx` 在檔內 import `violet.css`（每個 spec 檔是獨立 iframe）。light、`<html class="dark">`、巢狀 `.dark` 的 hover 逐字等於往黑混的參照；consumer 在 `:root` 覆寫仍勝出。
+- **`src/theme/interaction-baseline.style.test.tsx`**：`HOVER_REDEFINED_BY_D8` 只留 `default light`（neutral light 回到比對）；比對由「8-bit 相差 ≤ 1」收緊為 `rgbString(hover)` 與 fixture 的字串完全相同（AC-34 revision 2）。`interaction-baseline.json` 沒有改。
+
+沒有改 `ThemeTokens`、`createTheme()`、`themeToCSS()`、`theme-file`、CLI、`violet.css`、`--color-destructive-hover`，沒有新增匯出。
+
+### 實作層決策
+
+| #   | 決策                                                                                                        | 原因                                                                                                                                                                                                                                                                                 |
+| --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | `hoverLuminance()` 本身依主色分支（Design 3.2 的字面），另拆出 `mixLuminance()` 與 `primaryHoverLightens()` | 驗證者依 AC-18 會直接呼叫 `hoverLuminance()`。代價：`presets.test.ts` 也用它算 `destructive` 的 hover；若某主題的 `destructive` 恰為 `24 10% 13%`，TS 會誤算成提亮。五個 preset 都不是，已寫在函式註解。拆出的兩個函式是 `contrast.ts` 的模組匯出，不在 `src/index.ts`／`theme` 入口 |
+| 2   | 松煙 light 值以 `defaultTheme.light.primary` 取得，不另寫字串                                               | Design 3.2 的要求；三處（`:root`、`defaultTheme`、`@container`）由 `default-sync.test.ts` 與新的結構測試釘住                                                                                                                                                                         |
+| 3   | 「逐字相同」在 style spec 以同頁參照元素的 computed 字串比對                                                | 基準 fixture 只存 8-bit；同一頁、同一個瀏覽器以 `@theme` 原運算式畫出的值就是「沒有這次覆寫時」的值，比得到 `oklab(…)` 的每一位。8-bit 的逐字比對留在 `interaction-baseline` spec                                                                                                    |
+| 4   | `violet.css` 另開一個 spec 檔                                                                               | 匯入的樣式表會套用到整個 iframe，放進主 spec 會讓其他情境都變成 violet；比照既有 `violet-theme.style.test.tsx`                                                                                                                                                                       |
+
+### AC-46：以打包後的套件重驗五條建置路徑
+
+**做法。** `pnpm build` 後 `pnpm pack`，tarball 解到 session scratch 的兩個拋棄式 consumer（不在 repository）：候選版原樣；基準版是同一個 tarball 但 `src/styles/index.css` 換成 `b48fb53` 的檔案（本切片的套件差異只有這個檔會進到 CSS；JS 只有 `contrast.ts`，不影響樣式）。consumer 的 `node_modules` 以 symlink 指向本 repo 的依賴，套件本身是實體目錄。頁面以 `react-dom` 渲染打包後 `@arkite-ui/core` 的 `Button`，加上 `bg-primary-hover` 探針（`<body>` 直接子元素、深層後代、巢狀容器內）與 inline 的 `@theme` 原運算式參照。主題資料由 tarball 的 `dist/theme.js`（`themePresets`、`createTheme()`、`themeToCSS()`、`themeFileToCSS()`）與 `src/styles/themes/violet.css` 產生。
+
+| 路徑                                                                                                       | 產物裡的 `@container` 條件與 `@property`                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vite 7.3.1＋`@tailwindcss/vite` 4.2.1，`cssMinify: false`                                                  | 保留，條件原樣；`@property` 的 `initial-value` 寫成 `#0000`；覆寫宣告多一層 Tailwind 的 sRGB fallback 與 `@supports (color: color-mix(in lab, red, red))`                                                                                                                                                                    |
+| 同上，esbuild                                                                                              | 保留：`@container style(--primary:24 10% 13%) and style(--arkite-primary-hover-probe:color-mix(in oklab, var(--color-primary) 88%, black))`；`@property --arkite-primary-hover-probe{syntax:"<color>";inherits:true;initial-value:#0000}`                                                                                    |
+| 同上，lightningcss                                                                                         | 與 esbuild 相同                                                                                                                                                                                                                                                                                                              |
+| `@tailwindcss/postcss` 4.3.3＋Next 15.5.23 內建 `cssnano-simple`（`colormin: false`，附錄 A.5 的模擬管線） | 保留；條件保留 `--primary: 24 10% 13%` 的空白，`initial-value: transparent`；fallback 以巢狀 `@supports` 輸出                                                                                                                                                                                                                |
+| 真的 `pnpm smoke:next`（`smoke/next/.next/static/css/*.css`）                                              | 保留：`@container style(--primary:24 10% 13%) and style(--arkite-primary-hover-probe:color-mix(in oklab, var(--color-primary) 88%, black)){body>*{…}}`、`@property --arkite-primary-hover-probe{syntax:"<color>";inherits:true;initial-value:#0000}`、`:host,:root{--arkite-primary-hover-probe:var(--color-primary-hover)}` |
+
+基準版的四條產物裡沒有 `arkite-primary-hover-probe`。
+
+**60 個情境**（附錄 A.5 的 44 個，另加 ocean／forest 的 `themeToCSS()` 兩模式、三個品牌色加 `#635bff` 的 `themeFileToCSS()` 兩模式、`themeToCSS(createTheme(#2563eb))` 下的巢狀 `.dark`、consumer 覆寫 hover 加上 `applyTheme(defaultTheme)` 與 `<html class="dark">` 兩種）。每個情境讀 4 個探針位置與按鈕常態色的 computed 字串，再把真指標移到打包後的 `Button` 上讀 hover 的 computed 字串、`opacity`、alpha。
+
+| 瀏覽器                                                                    | 路徑                                             | 與基準版不同的情境（computed 字串，6 個欄位）                                                                                          | 其餘情境 hover 是否等於同頁的原運算式 | consumer 覆寫（4 種） |
+| ------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------- |
+| Chromium 145.0.7632.6（Playwright 1.58.2）                                | 四條（不壓縮、esbuild、lightningcss、Next 模擬） | **4／60，四條相同**：預設 light、`applyTheme(defaultTheme)`、預設 light 下的巢狀 `.dark`、預設 light 下的 `applyTheme(violet, 子容器)` | 是（56 個全部）                       | 全部 `rgb(1, 2, 3)`   |
+| WebKit（Playwright 快取的 `webkit-2359`，回報 26.0，不等於出貨的 Safari） | lightningcss、Next 模擬                          | 同上 4 個                                                                                                                              | 是                                    | 全部 `rgb(1, 2, 3)`   |
+| Chromium 145，`next start` 真實的 smoke 建置（只有候選版）                | Next 15.5.23 真實管線                            | 與 Chromium 基準版（Next 模擬路徑）比：同上 4 個                                                                                       | 是                                    | 全部 `rgb(1, 2, 3)`   |
+
+全部 hover 讀數都確認 `:hover` 成立、`opacity` 為 1、alpha 為 255。後兩個改變的情境（巢狀 `.dark`、子容器的 `applyTheme`）按鈕的填色仍是松煙 light 的 `rgb(36, 32, 30)`，hover 跟著提亮與填色一致（Design 3.2、附錄 A.5 已列）。
+
+真實 smoke 建置的 Tailwind 沒有生成獨立的 `bg-primary-hover` 工具類（套件只用到 `hover:` 變體），所以那一輪的探針改用 inline `background-color: var(--color-primary-hover)`；按鈕用的是與 `Button` primary 相同的 class。
+
+預設主題 light（每條路徑、兩種套用方式都相同）：
+
+| 版本             | 常態           | hover                                                   | 亮度比   | `primary-foreground` 對 hover |
+| ---------------- | -------------- | ------------------------------------------------------- | -------- | ----------------------------- |
+| 基準（Chromium） | `[36, 32, 30]` | `oklab(0.219177 0.00386954 0.00572634)`，`[29, 26, 23]` | 1.07     | 16.32                         |
+| S3（Chromium）   | 同上           | `oklab(0.339176 0.00387501 0.00572875)`，`[59, 55, 52]` | **1.37** | **11.10**                     |
+| S3（WebKit）     | 同上           | `oklab(0.339178 0.00386 0.005722)`，`[59, 55, 52]`      | 1.37     | 11.10                         |
+
+與附錄 A.5 的拋棄式頁面逐值相同。**機制在真實套件上成立，不需要回上游。**
+
+### 定向突變（都已還原）
+
+- 拿掉第二個條件（變成附錄 A.5 的 V2）：`primary-hover.style.test.tsx` 的「consumer 覆寫，預設 light」轉紅，其餘通過。
+- 把 `index.css` 換回 `b48fb53`：提亮的 3 條與 AC-18 的 `default light` 共 4 條轉紅（後者表示 `contrast.ts` 的分支只有在 CSS 也提亮時才與瀏覽器一致）。
+
+### 收斂比對（S3）
+
+| AC    | 狀態   | 依據                                                                                                                                                                               |
+| ----- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-11 | 已實作 | style spec：非松煙主色的全部情境，按鈕、深層、portal 三個位置的 computed 字串等於原運算式；tarball 60 個情境中 56 個與基準版逐字相同（Chromium 四條路徑、WebKit 兩條、真實 Next）  |
+| AC-12 | 已實作 | `[59, 55, 52]`（差 0），亮度比 1.37，前景 11.10；`applyTheme(defaultTheme)` 相同                                                                                                   |
+| AC-13 | 已實作 | `presets.test.ts` 既有斷言未改、通過：五個 preset 兩模式的 primary 與 destructive hover 前景 ≥ 4.5（預設 light 改為 11.10）                                                        |
+| AC-14 | 已實作 | 預設 light 1.37；其餘九個 preset 模式逐字等於基準（neutral light 維持 1.14）                                                                                                       |
+| AC-15 | 已實作 | style spec 與 tarball 量測：hover 時 `opacity` 1、alpha 1（primary 與 destructive）                                                                                                |
+| AC-16 | 已實作 | style spec（預設 light、violet、`violet.css`）；tarball 四種覆寫情境、五條路徑都是 consumer 的值                                                                                   |
+| AC-17 | 已實作 | 結構測試：`@theme` 宣告與基準逐字相同、往白混只在 `@container` 內、無 `from`。不支援 style query 的瀏覽器的實際行為沒有實測（見下）                                                |
+| AC-18 | 已實作 | `hoverLuminance()` 分支；`presets.test.ts` 的 `fast-check`；style spec 十個 preset 模式差 ≤ 0.005；`--color-destructive-hover` 宣告不變（結構測試）                                |
+| AC-34 | 已實作 | `interaction-baseline` spec：13 個主題 8-bit 字串與 fixture 完全相同（neutral light 回到清單）；`#10b981`、`themeFileToCSS()`、`violet.css` 由新的 style spec 以 computed 字串比對 |
+| AC-46 | 已實作 | 上節：五條路徑（另加真實 Next）的產物保留 `@container` 條件與 `@property`，AC-11、AC-12、AC-16 在每一條都成立                                                                      |
+
+松煙的 `default-sync.test.ts`、`violet-sync.test.ts`、`create-theme.test.ts` 未修改、通過（AC-31、AC-36）。
+
+### 收尾檢查（S3）
+
+| 指令                                                                 | 結果                                                                                     |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm lint`                                                          | 通過                                                                                     |
+| `pnpm typecheck`                                                     | 通過                                                                                     |
+| `pnpm test`                                                          | 通過：104 個檔、1552 個測試（多 1 個檔、17 條）                                          |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 通過：23 個檔、547 個測試（多 2 個檔、60 條），約 18 秒（baseline 11.8 秒）              |
+| `pnpm build` 後 `git status`                                         | 生成檔（`llms.txt`、`llms-full.txt`、`api-report.txt`）無差異                            |
+| `pnpm verify:treeshake`                                              | PASS：button-only 10,844、lazy-route 11,552、full 66,469、motion 13,483，與 S4b 相同     |
+| `pnpm size`                                                          | 通過：965 B、1.29 kB、3.01 kB，不變                                                      |
+| `pnpm format:check`                                                  | 通過                                                                                     |
+| `pnpm smoke:next`                                                    | PASS；之後 `git checkout -- smoke/next/pnpm-lock.yaml`                                   |
+| `npm pack --dry-run`                                                 | 405 個檔，與 `b48fb53` 相同；`src/` 下只有既有的 configs、recipes 與兩個樣式表，沒有測試 |
+| `check-changes changes/`                                             | 錯誤 0                                                                                   |
+
+### 沒有驗證的事項（S3）
+
+1. **不支援自訂屬性 style query 的瀏覽器**（Chrome ≤ 110、Firefox ≤ 150、Safari ≤ 17.x）：沒有實測，退回行為依 MDN 相容資料與規格推論（附錄 A.5）。
+2. **出貨的 Firefox 與 Safari**：只跑了 Chromium 145 與 Playwright 快取的 WebKit trunk 建置。Firefox 沒有跑。
+3. **Tailwind 4.3.x 的 `@tailwindcss/vite`**：Vite 三條路徑用的是本 repo 的 4.2.1；4.3.3 只經過 `@tailwindcss/postcss`（Next）。
+4. **Shadow DOM 內的元件**（Design 第 6 節）：沒有量。
+5. **`style-browser` 在 CI**：新 spec 用真指標，在 CI 的 Playwright image 上還沒跑過。
+
+### 給驗證者的提醒
+
+- 「逐字相同」要比 computed 字串時，基準 fixture 不夠（只有 8-bit）。同一頁以 inline `color-mix(in oklab, var(--color-primary) 88%, black)` 畫出的值就是基準運算式的值，可以當參照；拋棄式 consumer 則可以像本節一樣，把 tarball 的 `index.css` 換回分出點的版本做基準版。
+- 真實 Next 建置沒有 `bg-primary-hover` 獨立工具類；要量 `--color-primary-hover` 請用 inline `var()` 或真的 hover 按鈕。
+- 預設 light 下的巢狀 `.dark` 與子容器 `applyTheme()` 會提亮，這是依設計（填色仍是松煙 light），不是漏網。
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -890,3 +1012,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 4. S2 已完成：裁決 S2 一節「請 orchestrator 決定」的四點。S2 與 S4 合併時，本檔的進度表與 `focus-source.test.ts` 的 `PENDING` 兩邊都有改動（各自的列與陣列）；S5 可在 S2 合併後開始。
 5. S4、S5 已完成：裁決 S4 一節「待上游裁決」的三點與 S5 一節「請 orchestrator 決定」的四點（第 1 點影響 AC-29 的判定）。剩下 S3（等 hover 公式的修訂）、S6、S7。
 6. （revision 2）S4b 已完成：裁決 S4b 一節「請 orchestrator 決定」的第 1、2 點（影響 Proposal 3.3 第 6 項與 S6 的文件）。剩下 S3（依 revision 2 重做）、S5b（等 Q6、Q7、Q9）、S6、S7。
+7. （revision 3）S3 已完成，沒有需要回上游的事。README 的 `implementation_commits` 與 Build 列由 orchestrator 補。S6 的 `DESIGN.md` 不列出探針屬性（Q11）；`MIGRATION.md` 要寫 Design 第 5 節第 7 點（在 `<body>` 覆寫 hover 會被蓋掉）。剩下 S5b、S6、S7。

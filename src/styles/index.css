@@ -31,7 +31,9 @@
      the fill on a white page and dropped white text below WCAG AA (default primary
      5.11 -> 4.31:1). Mixing 12% black in oklab only raises text contrast, and follows
      any brand override of --primary / --destructive automatically. Override these two
-     tokens to tune the hover shade; keep HOVER_MIX in theme/contrast.ts in sync. */
+     tokens (on :root) to tune the hover shade; keep HOVER_MIX in theme/contrast.ts in
+     sync. The default light theme's primary hover is the one exception: it lightens,
+     see the @container block after the .dark tokens. */
   --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, black);
   --color-destructive-hover: color-mix(in oklab, var(--color-destructive) 88%, black);
 
@@ -295,6 +297,39 @@
   --status-offline: 220 9% 60%;
   --status-busy: 0 72% 55%;
   --status-away: 38 92% 55%;
+}
+
+/* Default light theme only: its ink primary barely darkens (hover 1.07x the
+   resting luminance), so there the primary hover lightens instead. The
+   override applies only while <body> sees the exact default light primary
+   AND --color-primary-hover is still the library's own value; any other
+   primary (dark mode, presets, applyTheme(), themeToCSS(), violet.css) and any
+   consumer override on :root keep the darkening in @theme above. Browsers
+   without container style queries also keep it.
+   Internal: --arkite-primary-hover-probe is not a token — do not set it. It is
+   registered as <color> so the second condition compares colors, not text
+   (minifiers rewrite the declaration's whitespace). The container is <body>,
+   not <html> (Safari cannot query the document element); body > * inherits.
+   Keep the condition's primary in sync with :root above and defaultTheme in
+   theme/presets.ts, and the lighten rule with hoverLuminance() in
+   theme/contrast.ts (test-enforced). */
+@property --arkite-primary-hover-probe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer base {
+  :root,
+  :host {
+    --arkite-primary-hover-probe: var(--color-primary-hover);
+  }
+
+  @container style(--primary: 24 10% 13%) and style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, black)) {
+    body > * {
+      --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, white);
+    }
+  }
 }
 
 /* Base styles */

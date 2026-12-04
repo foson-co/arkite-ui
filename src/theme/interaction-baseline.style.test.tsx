@@ -56,12 +56,11 @@ const captured: Baseline = { hover: {}, selected: {} }
 const HOVER_CASES = [...PRESET_CASES, ...brandCases('#2563eb'), ...brandCases('#4263EB')]
 
 /**
- * The two themes whose primary is darker than OKLab L 0.35. D8 turns their
- * hover from a darker shade into a lighter one, so they are recorded for
- * reference and deliberately not compared. Every other case is the AC-34 list:
- * its hover fill must not move.
+ * D8 (revision 2) lightens the primary hover of the default light theme only,
+ * so that one case is recorded for reference and deliberately not compared.
+ * Every other case is the AC-34 list: its hover fill must not move at all.
  */
-const HOVER_REDEFINED_BY_D8 = ['default light', 'neutral light']
+const HOVER_REDEFINED_BY_D8 = ['default light']
 
 afterEach(() => {
   resetTheme()
@@ -102,7 +101,10 @@ describe('primary button hover fill', () => {
     const expected = frozen.hover[themed.id]
     expect(expected, `no baseline for "${themed.id}"`).toBeDefined()
     expect(rgbString(rest)).toBe(expected.rest)
-    expect(channelDistance(hover, resolveColor(expected.hover).rgb)).toBeLessThanOrEqual(1)
+    // AC-34 (revision 2): identical, not within one step. The fixture holds the
+    // painted 8-bit color; the computed string is compared against the @theme
+    // expression in primary-hover.style.test.tsx.
+    expect(rgbString(hover)).toBe(expected.hover)
   })
 })
 

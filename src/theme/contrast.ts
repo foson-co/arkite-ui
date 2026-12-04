@@ -6,6 +6,8 @@
  * "Foundation / Design Tokens" audit page.
  */
 
+import { defaultTheme } from './presets'
+
 function channelToLinear(v: number): number {
   return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
 }
@@ -50,21 +52,48 @@ export function hslLuminance(hsl: string): number {
  * `--color-primary-hover` / `--color-destructive-hover` in styles/index.css:
  * `color-mix(in oklab, <color> 88%, black)`. Black is the oklab origin, so the
  * mix simply scales L, a and b by this factor.
+ *
+ * The default light primary is the one exception: its hover mixes the same
+ * share with white instead (the `@container` block in styles/index.css).
  */
 export const HOVER_MIX = 0.88
 
 /**
+ * Whether the primary hover of an `"H S% L%"` primary lightens rather than
+ * darkens. True only for the default light primary written exactly as the
+ * stylesheet writes it — the CSS condition compares the value token by token,
+ * so `24deg 10% 13%` or extra spaces keep the darkening there too.
+ */
+export function primaryHoverLightens(primary: string): boolean {
+  return primary === defaultTheme.light.primary
+}
+
+/**
  * Luminance of the hover shade of an `"H S% L%"` color, computed exactly like the
- * CSS `color-mix(in oklab, color 88%, black)` (#27: hover must darken, not fade).
+ * browser resolves the hover tokens: `color-mix(in oklab, color 88%, black)`
+ * (#27: hover must not fade), except that the default light primary mixes with
+ * white (`primaryHoverLightens()`). No preset's destructive equals that value,
+ * so the same function serves `--color-destructive-hover`, which never lightens.
  */
 export function hoverLuminance(hsl: string, keep: number = HOVER_MIX): number {
+  return mixLuminance(hsl, keep, primaryHoverLightens(hsl) ? 'white' : 'black')
+}
+
+/**
+ * Luminance of `color-mix(in oklab, <hsl> <keep>, <toward>)`. In oklab black is
+ * L 0 and white is L 1, both with a = b = 0, so the mix scales a and b by
+ * `keep` and moves L by the same share toward 0 or 1.
+ */
+export function mixLuminance(hsl: string, keep: number, toward: 'black' | 'white'): number {
   const lin = hslToRgb(hsl).map(channelToLinear)
   const lms = [
     0.4122214708 * lin[0] + 0.5363325363 * lin[1] + 0.0514459929 * lin[2],
     0.2119034982 * lin[0] + 0.6806995451 * lin[1] + 0.1073969566 * lin[2],
     0.0883024619 * lin[0] + 0.2817188376 * lin[1] + 0.6299787005 * lin[2],
   ].map(Math.cbrt)
-  const L = (0.2104542553 * lms[0] + 0.793617785 * lms[1] - 0.0040720468 * lms[2]) * keep
+  const L =
+    (0.2104542553 * lms[0] + 0.793617785 * lms[1] - 0.0040720468 * lms[2]) * keep +
+    (toward === 'white' ? 1 - keep : 0)
   const A = (1.9779984951 * lms[0] - 2.428592205 * lms[1] + 0.4505937099 * lms[2]) * keep
   const B = (0.0259040371 * lms[0] + 0.7827717662 * lms[1] - 0.808675766 * lms[2]) * keep
   const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
