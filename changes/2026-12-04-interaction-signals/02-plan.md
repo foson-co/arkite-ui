@@ -1,7 +1,7 @@
 # 02 Plan：互動訊號
 
-revision: 2
-based_on_design_revision: 2
+revision: 3
+based_on_design_revision: 3
 
 全部切片都在 repository `arkite-ui`，分支 `feat/interaction-signals`（自 `feat/default-theme-soot` 的 `ea1832a` 開出，之後已 rebase 到含松煙的 `main`）。本計畫依 Proposal 與 Design revision 2；改判時依 Proposal → Design → 本文件的順序修訂。
 
@@ -238,3 +238,5 @@ revision 1 列的四項：閘門 A 已過；Q1 到 Q5 已裁決；hover 的建�
 3. **Q10 擋 S6** 的 `DESIGN.md` `renderLink` 段落，不擋程式。
 4. **Q8、Q12** 只決定是否開 issue（對外動作），不擋任何切片。
 5. `03-build.md` 的 `based_on_*` 仍是 revision 1，下一個切片開工前要重新確認並更新。
+
+> **revision 3**（2026-12-05）：依 Proposal revision 3（Q6 到 Q14 裁決）。實作細節由對應切片（S3、S5b）落實並記錄於 `03-build.md`。

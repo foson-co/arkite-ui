@@ -1,7 +1,7 @@
 # 01 Design：互動訊號
 
-revision: 2
-based_on_proposal_revision: 2
+revision: 3
+based_on_proposal_revision: 3
 
 本文件依 Proposal revision 2：閘門 A 採納的 D1 到 D19，加上 2026-12-05 的裁決（Q1 定案方向 A、Navbar 標記貼底緣、hover 只修預設主題 light）。Proposal 的待問 Q6 到 Q12 尚未裁決，受影響的段落在文中註明。
 
@@ -341,3 +341,5 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
 | `style-browser` 的矩陣拖慢 CI                                                       | 9.2 的矩陣上限；實測時間記在 `03-build.md`                                                                                |
 | 標記用 pseudo-element 時，consumer 傳的 `className` 含 `relative`／`before:` 會衝突 | Build 選實作手段時檢查 `cn` 的合併結果；必要時改用 inset `box-shadow`                                                     |
 | 松煙分支變動                                                                        | rebase 後以新的分出點重產 fixture 與證據                                                                                  |
+
+> **revision 3**（2026-12-05）：依 Proposal revision 3（Q6 到 Q14 裁決）。實作細節由對應切片（S3、S5b）落實並記錄於 `03-build.md`。

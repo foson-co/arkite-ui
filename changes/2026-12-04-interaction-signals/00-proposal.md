@@ -1,6 +1,6 @@
 # 00 Proposal：互動訊號
 
-revision: 2
+revision: 3
 
 - 來源：Wilson 於松煙 change 閘門 B 的裁決（2026-12-04）
 - 套件：`@arkite-ui/core`，分支 `feat/interaction-signals`（自 `feat/default-theme-soot` 的 `ea1832a` 開出）
@@ -587,3 +587,16 @@ revision 2 補充：`DateRangePicker` 的 `calendar` variant 的 trigger 歸在�
 **不以外框表示焦點的 9 處**（維持現狀，D6）：`DropdownMenu` 的 `Item`、`CheckboxItem`、`RadioItem`、`SubTrigger`（以 `bg-secondary` 高亮）；`Combobox` 的選項（同上）與浮層內的搜尋輸入（游標）；`CommandPalette` 的項目（高亮）與輸入（游標）；`Popover` 的內容容器（開啟時焦點落在容器上，不畫框）。
 
 **指示畫在外層的 2 處**（符合 AC-01，只是內層輸入本身 `outline-none`）：`TagInput` 的內層輸入、`ColorPicker` 的色碼欄。
+
+> **Proposal revision 3**（2026-12-05）：Wilson 裁決待問 Q6 到 Q14，全數採建議（「都照建議」）。
+>
+> - Q6：Tree 選取列標記改用 `accent-foreground` 色（AC-29 對比條件適用十個主題）。
+> - Q7：三個「今天」文字鈕不加 focus 外框，依 D7 沿用瀏覽器預設。
+> - Q8：另開 GitHub issue #16，不在本 change。
+> - Q9：`CopyButton` 的 `link` variant 盒子（高度與內距）併入本 change，新增 AC-47（文字同 Q9 所列）。
+> - Q10：AC-20 不改；文件依版面分開說明 `aria-current` 的寫法。
+> - Q11：接受內部探針屬性 `--arkite-primary-hover-probe` 與 `@container` 規則（不是 token、不進 `ThemeTokens`、不從 JS 匯出）；D16 的「不新增 token 或 CSS utility」維持成立，另註明此例外。
+> - Q12：另開 GitHub issue #17，不在本 change。
+> - Q13（S4b 新發現）：Navbar 連結改為 flex 後「圖示＋文字」間距消失——在連結內包一層 `<span>` 保留行內排版；DOM 多一層，列入 Proposal 3.3 可見改變與 `MIGRATION.md`。
+> - Q14（S4b 新發現）：Navbar 連結的 focus 外框隨連結撐高、在頁面頂端會被視窗切掉——Navbar 連結改用元件庫的緊貼（內縮）focus 外框；附錄 B 新增一列，D7 的例外清單相應縮小。
+>   受影響下游：Design 3.3／3.4（Tree 標記色、Navbar 連結結構與 focus）、Plan S3（可開工）、S5b（Q6、Q9、Q13、Q14）、S6（Q10、Q13 文件）。
