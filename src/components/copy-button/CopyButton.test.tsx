@@ -27,6 +27,18 @@ describe('CopyButton', () => {
     expect(screen.getByLabelText('Copy to clipboard')).toBeInTheDocument()
   })
 
+  it('clears the feedback timer on unmount', async () => {
+    const clear = vi.spyOn(globalThis, 'clearTimeout')
+    const { unmount } = render(<CopyButton value="test-value" feedbackDuration={60_000} />)
+    await userEvent.click(screen.getByText('Copy'))
+    expect(screen.getByText('Copied!')).toBeInTheDocument()
+
+    const before = clear.mock.calls.length
+    unmount()
+    expect(clear.mock.calls.length).toBeGreaterThan(before)
+    clear.mockRestore()
+  })
+
   it('calls clipboard API on click', async () => {
     render(<CopyButton value="test-value" />)
     await userEvent.click(screen.getByText('Copy'))

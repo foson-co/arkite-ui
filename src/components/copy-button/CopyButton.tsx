@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useCallback,
+  useEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -55,6 +56,15 @@ const iconSizeMap: Record<ButtonSize, number> = {
 function useCopyToClipboard(value: string, feedbackDuration: number, onCopy?: () => void) {
   const [copied, setCopied] = useState(false)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // The reset timer outlives the component unless it is cleared: unmounting
+  // within `feedbackDuration` of a copy left a pending setState behind.
+  useEffect(
+    () => () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    },
+    []
+  )
 
   const copy = useCallback(async () => {
     try {
