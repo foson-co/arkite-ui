@@ -1,6 +1,6 @@
 # 00 Proposal：預設主題改為「松煙」
 
-revision: 1
+revision: 2
 
 - 來源：Wilson 於 2026-12-04 決定方向（原型候選 C「松煙」）
 - 套件：`@arkite-ui/core` 0.23.1，分支 `feat/default-theme-soot`（自 `main` `4868a7c`）
@@ -207,7 +207,7 @@ MR !20（分支 `feat/per-component-esm-split`，change `2026-11-30-per-componen
 
 ### A. 預設 token
 
-- **AC-01** WHEN consumer 處於預設主題 THE SYSTEM SHALL 在 `:root` 提供附錄 A「light」欄的每一個 CSS 變數值、在 `.dark` 提供「dark」欄的每一個值，字串逐字相等。
+- **AC-01** WHEN consumer 處於預設主題 THE SYSTEM SHALL 使 `:root` 下每一個附錄 A「light」欄 CSS 變數的值、以及 `.dark` 下每一個「dark」欄變數的 computed 值，與附錄 A 逐字相等；`--radius` 只在 `:root` 宣告、於 `.dark` 經繼承取得（與 0.23.1 結構相同），不在 `.dark` 重複宣告。
 - **AC-02** `[property]` WHEN 比對 `themePresets.default` 與 `src/styles/index.css` THE SYSTEM SHALL 使 `ThemeTokens` 的每一個 key 在 light 與 dark 的值，與 `:root`／`.dark` 的同名變數逐字相等。
 - **AC-03** WHEN consumer 處於預設主題的 light 模式 THE SYSTEM SHALL 使 `--background` 與 `--card` 都是 `0 0% 100%`（白底，不做米色底）。
 - **AC-04** WHEN 比對預設主題與基準 THE SYSTEM SHALL 使以下變數逐字相同：`success`、`warning`、`destructive`、`info` 四組的 solid、foreground、soft、soft-foreground、border；`status-online／offline／busy／away`；`chart-2`、`chart-4`、`chart-5`；`--font-sans`、`--font-mono`；`--shadow-xs` 到 `--shadow-2xl` 與三個 `--shadow-sticky-*`。
@@ -263,7 +263,7 @@ MR !20（分支 `feat/per-component-esm-split`，change `2026-11-30-per-componen
 
 ### G. 視覺證據（閘門 B 需人工目視）
 
-- **AC-38** WHEN change 進入閘門 B THE SYSTEM SHALL 在 `changes/2026-12-04-default-theme-soot/04-verify/evidence/` 提供對照截圖集與可重跑的腳本及指令：固定頁面清單 ×｛基準、預設主題、預設主題加 `violet.css`｝×｛light、dark｝，視窗 1440×900。清單至少含：原型的訂單頁；`Card` 與 `StatCard` 各 variant；`Button` 全部 variant 的常態、hover、focus-visible；表單（`Input` focus、`Checkbox`、`Toggle`、開啟的 `Select`）；`DataTable`（選取列、欄位選單 hover）；`Tabs` 三個 variant；`SegmentedControl`；`Alert`、`Badge`、`Toast` 的四種狀態；`Modal`；`Popover` 與 `DropdownMenu`；`Sidebar` 的作用中項；`Calendar` 與 `DatePicker`；五色圖表；`StatusDot`。
+- **AC-38** WHEN change 進入閘門 B THE SYSTEM SHALL 在 `changes/2026-12-04-default-theme-soot/04-verify/evidence/` 提供對照截圖集與可重跑的腳本及指令：固定頁面清單 ×｛基準、預設主題、預設主題加 `violet.css`｝×｛light、dark｝，視窗 1440×900。清單至少含：依原型元件清單重組的訂單頁；`Card` 與 `StatCard` 各 variant；`Button` 全部 variant 的常態、hover、focus-visible；表單（`Input` focus、`Checkbox`、`Toggle`、收合的 `Select` 與開啟的 `Combobox`——原生 `<select>` 的展開清單由作業系統繪製，無法截圖也不吃 token）；`DataTable`（選取列、欄位選單 hover）；`Tabs` 三個 variant；`SegmentedControl`；`Alert`、`Badge`、`Toast` 的四種狀態；`Modal`；`Popover` 與 `DropdownMenu`；`Sidebar` 的作用中項；`Calendar` 與 `DatePicker`；五色圖表；`StatusDot`。
 - **AC-39** WHEN 對 AC-38 的頁面清單，比對「預設主題加 `violet.css`」與「基準」THE SYSTEM SHALL 使每個元素的 computed `color`、`background-color`、四邊 `border-color`、四角 `border-radius`、`outline-color` 相同；computed `box-shadow` 的差異只出現在未傳 `shadow` 的 `Card` 根元素。
 
 ## 5. 資安觸發標注
@@ -374,3 +374,5 @@ Design 可以在維持觀感下微調這張表，但每次微調都要修訂本�
 | `chart-1..5` 任兩色最小 ΔE00                                     | 28.8                   | 26.4                        |
 | `chart-1` 對 `warning`／`destructive` 的 ΔE00                    | 18.7／22.1             | 17.4／22.1                  |
 | `chart-1`、`chart-3` 對 `background`                             | 4.10、3.67             | 5.33、9.17                  |
+
+> **Proposal revision 2**（2026-12-04）：閘門 B 裁決（Wilson：「都依照你的建議處理」）。行為不變的措辭修訂兩處：AC-01 明訂 dark 的 `--radius` 以繼承取得（round 01 H-1）；AC-38 的「原型的訂單頁」改為依原型元件清單重組、「開啟的 `Select`」改為收合的 `Select` 加開啟的 `Combobox`（round 01 H-3）。不改變任何實作或其他 AC；受影響下游：`ac-status.json` 的 AC-38。

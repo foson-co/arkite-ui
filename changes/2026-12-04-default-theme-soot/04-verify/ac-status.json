@@ -189,8 +189,8 @@
     },
     {
       "id": "AC-38",
-      "passes": false,
-      "evidence": "round-02（e0aa407）：除待閘門 B 裁決的兩項外已滿足。重跑 capture.mjs 產生 174 張截圖（1440×900）與對照頁，與已提交的檔案位元組相同；round-01 F-2 已解：04-verify/acceptance/r02-evidence-check.py 在六張 13-charts 上量到五個圖表色各自成塊、面積與 64/48/80/36/56 成比例。尚未照字面滿足、驗證者不代為裁決的兩項（round-01 H-3）：「開啟的 Select」以開啟的 Combobox 代替（Select 為原生控制項）；「原型的訂單頁」為依元件清單重組。整體觀感屬人工目視"
+      "passes": true,
+      "evidence": "round-02（e0aa407）：除待閘門 B 裁決的兩項外已滿足。重跑 capture.mjs 產生 174 張截圖（1440×900）與對照頁，與已提交的檔案位元組相同；round-01 F-2 已解：04-verify/acceptance/r02-evidence-check.py 在六張 13-charts 上量到五個圖表色各自成塊、面積與 64/48/80/36/56 成比例。尚未照字面滿足、驗證者不代為裁決的兩項（round-01 H-3）：「開啟的 Select」以開啟的 Combobox 代替（Select 為原生控制項）；「原型的訂單頁」為依元件清單重組。整體觀感屬人工目視 閘門 B（2026-12-04）接受兩項措辭落差，AC-38 已於 Proposal revision 2 修訂為實際做法。"
     },
     {
       "id": "AC-39",
