@@ -18,14 +18,14 @@ implementation_commits:
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態                  | 備註                                                                                                       |
-| -------- | ---------------- | --------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 1，已核准    | 問題、現況證據、19 個決策點、AC-01 到 AC-40、資安與公開門面標注                                            |
-| Design   | `01-design.md`   | revision 1，已確認    | 依 Proposal revision 1；閘門 A 全數採納建議，無改判                                                        |
-| Plan     | `02-plan.md`     | revision 1，已確認    | 依 Design revision 1；8 個切片與 readiness check                                                           |
-| Build    | `03-build.md`    | S0 到 S8 完成，待驗證 | 已 rebase 到含 !20 的 `main`；未 push、MR pipeline 未跑；收斂比對 38 已實作、2 部分實作（AC-36、AC-38）    |
-| Verify   | `04-verify/`     | 尚未開始              | `04-verify/evidence/` 已有實作者準備的腳本與第一版截圖、比對報告；正式證據由獨立驗證者重跑，截圖需人工目視 |
-| Release  | `05-release.md`  | 尚未建立              | 切版、npm 暫存核准、GitHub mirror、starter 金絲雀，各自需另行授權                                          |
+| 階段     | 文件             | 狀態                        | 備註                                                                                                    |
+| -------- | ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 1，已核准          | 問題、現況證據、19 個決策點、AC-01 到 AC-40、資安與公開門面標注                                         |
+| Design   | `01-design.md`   | revision 1，已確認          | 依 Proposal revision 1；閘門 A 全數採納建議，無改判                                                     |
+| Plan     | `02-plan.md`     | revision 1，已確認          | 依 Design revision 1；8 個切片與 readiness check                                                        |
+| Build    | `03-build.md`    | S0 到 S8 完成，待驗證       | 已 rebase 到含 !20 的 `main`；未 push、MR pipeline 未跑；收斂比對 38 已實作、2 部分實作（AC-36、AC-38） |
+| Verify   | `04-verify/`     | round-01 FIX、round-02 SHIP | F-1、F-2 已解；AC-36 待 MR pipeline、AC-38 兩項措辭待閘門 B                                             |
+| Release  | `05-release.md`  | 尚未建立                    | 切版、npm 暫存核准、GitHub mirror、starter 金絲雀，各自需另行授權                                       |
 
 ## 後續階段（不在 Build 範圍）
 

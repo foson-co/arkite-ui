@@ -1,6 +1,6 @@
 {
-  "verified_commit": "54dcf6a",
-  "round": "round-01-fix.md",
+  "verified_commit": "e0aa407",
+  "round": "round-02-ship.md",
   "criteria": [
     {
       "id": "AC-01",
@@ -155,12 +155,12 @@
     {
       "id": "AC-31",
       "passes": true,
-      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01） 加人工閱讀 DESIGN.md：AC 所列各項皆成立。DESIGN.md 另有一句與實際行為不符的敘述（round-01 FIX F-1），不在 AC-31 的清單內"
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01；round-02 在 e0aa407 重跑 29/29 通過）加人工閱讀 DESIGN.md：AC 所列各項皆成立。round-01 F-1 指出的那一句已於 e793e4e 更正，round-02 以 04-verify/acceptance/verify-r02-default.style.test.tsx（Chromium，fast-check 300 次）確認新敘述與實際行為一致"
     },
     {
       "id": "AC-32",
       "passes": true,
-      "evidence": "round-01：pnpm build 兩次與 pnpm test（含 api-surface.test.ts）後 git status 對 llms.txt、llms-full.txt、api-report.txt 無差異；tarball 內的副本與工作樹相同。在 HEAD 的本機工作樹驗證，不是全新 clone"
+      "evidence": "round-02（e0aa407）：pnpm build、pnpm test（含 api-surface.test.ts）、verify:treeshake、smoke:next 之後 git status 對 llms.txt、llms-full.txt、api-report.txt 無差異；llms-full.txt 第 280 行與 DESIGN.md 第 83 行同為更正後的文字。在 HEAD 的本機工作樹驗證，不是全新 clone"
     },
     {
       "id": "AC-33",
@@ -170,7 +170,7 @@
     {
       "id": "AC-34",
       "passes": true,
-      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：(a)–(e) 皆有。標題 v0.24.x → v0.25.0 取決於發版順序（round-01 待裁決 H-2）；該節另有兩句不實敘述（FIX F-1）"
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01；round-02 在 e0aa407 重跑通過）：(a)–(e) 皆有。標題 v0.24.x → v0.25.0 取決於發版順序（round-01 待裁決 H-2，未變）；round-01 F-1 的兩句已更正，round-02 以 04-verify/acceptance/verify-r02-violet.style.test.tsx（Chromium）確認與實際行為一致"
     },
     {
       "id": "AC-35",
@@ -180,7 +180,7 @@
     {
       "id": "AC-36",
       "passes": false,
-      "evidence": "未驗證：分支未 push，MR pipeline 未執行。round-01 本機重跑 lint、typecheck、test（101 檔 1491 測試）、format:check、audit --prod、size、smoke:next、keyboard-browser＋style-browser（13 檔 122 測試）、verify-changesets、verify:treeshake（門檻未調）皆通過；React 19 矩陣、types:mixed-major、frontend-compliance 未執行"
+      "evidence": "未驗證：分支未 push，MR pipeline 未執行。round-02（e0aa407）本機重跑 lint、typecheck、test（101 檔 1491 測試）、keyboard-browser＋style-browser（13 檔 126 測試）、verify:treeshake（門檻未調）、size、format:check、verify-changesets、smoke:next 皆通過；React 19 矩陣、types:mixed-major、frontend-compliance 未執行"
     },
     {
       "id": "AC-37",
@@ -190,12 +190,12 @@
     {
       "id": "AC-38",
       "passes": false,
-      "evidence": "round-01：在 54dcf6a 重跑 capture.mjs 產生 174 張截圖與對照頁，腳本可重現。未通過原因：13-charts 的長條圖六張截圖都沒有畫出長條（FIX F-2）；另有兩項無法照字面滿足（原生 Select、訂單頁為重組），待閘門 B 裁決（H-3）。整體觀感屬人工目視"
+      "evidence": "round-02（e0aa407）：除待閘門 B 裁決的兩項外已滿足。重跑 capture.mjs 產生 174 張截圖（1440×900）與對照頁，與已提交的檔案位元組相同；round-01 F-2 已解：04-verify/acceptance/r02-evidence-check.py 在六張 13-charts 上量到五個圖表色各自成塊、面積與 64/48/80/36/56 成比例。尚未照字面滿足、驗證者不代為裁決的兩項（round-01 H-3）：「開啟的 Select」以開啟的 Combobox 代替（Select 為原生控制項）；「原型的訂單頁」為依元件清單重組。整體觀感屬人工目視"
     },
     {
       "id": "AC-39",
       "passes": true,
-      "evidence": "round-01：在 54dcf6a 重跑 capture.mjs＋compare.mjs：58 個畫面、2572 個元素、不允許的差異 0、無法配對 0；允許的 14 筆皆為未傳 shadow 的 Card 根元素。驗證者以獨立腳本重算原始紀錄得到相同數字（對照組 15283），竄改一筆紀錄後 compare.mjs exit 1"
+      "evidence": "round-02：在 e0aa407 重跑 capture.mjs＋compare.mjs：58 個畫面、2582 個元素、不允許的差異 0、無法配對 0；允許的 14 筆皆為未傳 shadow 的 Card 根元素。04-verify/acceptance/r02-evidence-check.py 直接讀原始紀錄重算得到相同數字（對照組 15333）。元素數較 round-01 多 10：13-charts 每個模式多 5 個長條軌道 div。比對器的竄改測試見 round-01"
     },
     {
       "id": "AC-40",

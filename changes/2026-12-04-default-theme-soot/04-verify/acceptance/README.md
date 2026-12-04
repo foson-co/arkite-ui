@@ -1,4 +1,4 @@
-# 獨立驗收測試（驗證者，round 01）
+# 獨立驗收測試（驗證者，round 01、round 02）
 
 這個目錄是獨立驗證者依 `00-proposal.md` 的 AC 寫的驗收檢查，不是產品測試套件的一部分，也不進 npm 套件（`files` 不含 `changes/`）。期望值的來源刻意避開實作者的 fixture：
 
@@ -34,3 +34,25 @@ node changes/2026-12-04-default-theme-soot/04-verify/acceptance/ac40-storybook.m
 `run-browser-acceptance.sh` 會暫時建立 `src/__verify__/`，結束時（含失敗）以 `trap` 刪除；跑完後 `git status` 不應出現該目錄。兩個 `.style.test.tsx` 的 import 路徑是以 `src/__verify__/` 為基準寫的，放在本目錄時無法直接解析，這是刻意的。
 
 round 01 的結果見 `../round-01-fix.md`。
+
+## Round 02 新增
+
+| 檔案                                | 用途                                                                                                                                           | 執行環境                    |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `verify-r02-default.style.test.tsx` | F-1 重驗：預設樣式下巢狀覆寫 `--radius` 對 `rounded-lg`／`md`／`sm` 無效（`fast-check`）、對真實元件無效、設在 `:root` 有效                    | `style-browser`（Chromium） |
+| `verify-r02-violet.style.test.tsx`  | F-1 重驗：`violet.css` 之後的 `:root` 覆寫在 light／dark 皆生效；放在之前無效；巢狀 `.dark` 的行為；一併覆寫 `.dark` 的建議確實有效            | `style-browser`（Chromium） |
+| `r02-evidence-check.py`             | F-2 重驗：六張 `13-charts` 的五色長條像素（顏色由樣式表文字算出）；直接讀 `evidence/computed/*.json.gz` 重算元素數與 AC-39                     | Python 3 與 Pillow          |
+| `r02-preset-probe.mjs`              | 觀察 O-9：只用 `@config` 載入 JS preset（不 import `styles.css`）時 `rounded-*` 編譯成什麼。路徑寫死 pnpm store 裡的 `@tailwindcss/node@4.2.1` | Node（需先 `pnpm build`）   |
+
+`run-browser-acceptance.sh` 會一併複製並執行兩個 `verify-r02-*.style.test.tsx`（四個 spec 共 43 個測試）。另外兩支：
+
+```bash
+# 先依 ../evidence/README.md 重跑 capture.mjs（會產生 evidence/computed/）
+python3 -I changes/2026-12-04-default-theme-soot/04-verify/acceptance/r02-evidence-check.py \
+  changes/2026-12-04-default-theme-soot/04-verify/evidence \
+  src/styles/index.css /tmp/arkite-baseline/package/src/styles/index.css
+
+node changes/2026-12-04-default-theme-soot/04-verify/acceptance/r02-preset-probe.mjs "$PWD"
+```
+
+round 02 的結果見 `../round-02-ship.md`。
