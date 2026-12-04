@@ -3,7 +3,7 @@
 revision: 3
 based_on_proposal_revision: 3
 
-本文件依 Proposal revision 2：閘門 A 採納的 D1 到 D19，加上 2026-12-05 的裁決（Q1 定案方向 A、Navbar 標記貼底緣、hover 只修預設主題 light）。Proposal 的待問 Q6 到 Q12 尚未裁決，受影響的段落在文中註明。
+本文件依 Proposal revision 3：閘門 A 採納的 D1 到 D19，加上 2026-12-05 的兩次裁決——revision 2（Q1 定案方向 A、Navbar 標記貼底緣、hover 只修預設主題 light）與 revision 3（Q6 到 Q14 全數採建議）。
 
 ## 修訂紀錄
 
@@ -11,6 +11,7 @@ based_on_proposal_revision: 3
 | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | 1        | 2026-12-04 | 初版                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | —                                                                                 |
 | 2        | 2026-12-05 | 3.2 改寫：hover 改為 container style query 加內部探針屬性，只在預設主題 light 生效（取代 relative color 公式與門檻）；2.1、2.2 的 hover 模型與不變量 I-5 到 I-7 改寫，新增 I-12；3.1 補上靜止時的 `outline-ring`（S1 決策 1）、AC-04 的分類與例外、第三個擬似 focus（`calendar` trigger）；3.3 Navbar 標記改貼 Navbar 底緣，`renderLink` 的 `aria-current` 說明依 Q10 待定；3.4 「今天」文字鈕的 focus 依 Proposal D7（Q7 待定）；3.5 澄清外框取代 `bg-muted`；第 5 到 10 節同步；版本改為 0.24.0 | Plan revision 2：S3 重做、新增 S4b（Navbar）、S5b（視 Q6、Q7、Q9）、S6 與 S7 調整 |
+| 3        | 2026-12-05 | 依 Proposal revision 3（Q6 到 Q14 裁決），把 S3、S5b 已實作的行為寫回：3.1 常數表補 `focusRingWithinTight`、`focusGroup`、`focusRingInGroupTight`；3.3 Tree 標記改 `accent-foreground` 色、Navbar 連結內包 `<span>` 並由它畫緊貼 focus 外框、`renderLink` 的 `aria-current` 依版面分開寫（Q10 定案）；3.4 「今天」文字鈕依 D7（Q7 定案）、`CopyButton` `link` 盒子（Q9、AC-47）；3.6 DOM 列補 `NavbarLink` 的 `<span>`；第 5 節補三點                                                             | Plan revision 3：S5b 補 Q13、Q14 兩列；S6 的文件內容                              |
 
 ## 1. 現行架構
 
@@ -46,7 +47,7 @@ hover      src/styles/index.css  @theme
 - **Focus 指示**＝一個共用的定義，兩種幾何。畫法是 `outline`：2px、實線、不透明、`ring` 色，只在 `:focus-visible` 出現，不參與轉場。顏色永遠是 `ring`，包含錯誤狀態。
 - **主要按鈕 hover**（revision 2）＝現行的往黑混 12%，唯一的例外是預設主題 light：`<body>` 上的 `--primary` 恰為 `24 10% 13%` 且 `--color-primary-hover` 仍是元件庫的預設值時，`<body>` 的後代改為往白混 12%。`@theme` 內的宣告不變。
 - **目前位置**＝一條 2px 的 `primary` 色標記，加上 `aria-current`。用在 Sidebar 項目、AdminLayout 收合導覽列、Navbar。
-- **選取列**（Tree）＝同一種行首標記，加上既有的 `aria-selected`。
+- **選取列**（Tree）＝同一種行首標記，但顏色是 `accent-foreground`（它畫在列的 `accent` 底色上，revision 3），加上既有的 `aria-selected`。
 - **連結外觀**＝常態底線，hover 加粗。
 - **赭色（預設主題的 `ring`）只出現在 focus 指示。**
 
@@ -75,17 +76,20 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
 
 內部模組（暫名 `src/utils/focus.ts`，與 `cn` 同層；**不從 `src/index.ts` 匯出**）提供 class 字串常數。Tailwind 透過 `@source '../../dist'` 掃到打包後的字串，不需要額外設定。
 
-| 常數（暫名）      | 幾何   | 等價的 class                                                                        | 用在哪                                                       |
-| ----------------- | ------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `focusRing`       | 外推   | `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` | 被聚焦的元素自己畫框，周圍有空間                             |
-| `focusRingTight`  | 緊貼   | `focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring` | 文字輸入類；排在窄容器或彼此相鄰的項目                       |
-| `focusRingPeer`   | 外推   | 同 `focusRing`，前綴為 `peer-focus-visible:`                                        | `Checkbox`、`Radio`：原生輸入隱藏，框畫在相鄰元素            |
-| `focusRingWithin` | 依元件 | 同上，前綴為 `has-[:focus-visible]:`                                                | `CheckboxCard`、`Toggle`、`TagInput`、`ColorPicker` 的色碼欄 |
+| 常數（暫名）            | 幾何   | 等價的 class                                                                        | 用在哪                                                                                              |
+| ----------------------- | ------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `focusRing`             | 外推   | `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` | 被聚焦的元素自己畫框，周圍有空間                                                                    |
+| `focusRingTight`        | 緊貼   | `focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring` | 文字輸入類；排在窄容器或彼此相鄰的項目                                                              |
+| `focusRingPeer`         | 外推   | 同 `focusRing`，前綴為 `peer-focus-visible:`                                        | `Checkbox`、`Radio`：原生輸入隱藏，框畫在相鄰元素                                                   |
+| `focusRingWithin`       | 依元件 | 同上，前綴為 `has-[:focus-visible]:`                                                | `CheckboxCard`、`Toggle`（外推）                                                                    |
+| `focusRingWithinTight`  | 緊貼   | 同 `focusRingTight`，前綴為 `has-[:focus-visible]:`                                 | `TagInput` 的外層框、`ColorPicker` 色碼欄的外層（S1 新增）                                          |
+| `focusGroup`            | —      | `group/focus`（具名 group，不畫任何東西）                                           | 標記「外框由後代代畫」的被聚焦元素：`NavbarLink`（revision 3，S5b）                                 |
+| `focusRingInGroupTight` | 緊貼   | 同 `focusRingTight`，前綴為 `group-focus-visible/focus:`                            | `NavbarLink` 內包住內容的 `<span>`：連結撐滿 Navbar 高，外框改畫在文字的 span 上（revision 3，Q14） |
 
 規則：
 
 - 不再寫 `outline-none`。未聚焦時元素本來就沒有 `outline`；拿掉它只會讓 `forced-colors` 失去指示。
-- （revision 2 記錄 S1 決策 1）每個常數開頭多一個沒有前綴的 `outline-ring`：靜止時 `outline-color` 就是 `ring` 色（`outline-style` 是 `none`，不畫任何東西），聚焦前後顏色相同，`transition-colors` 就沒有東西可以轉場。S1 另有第五個常數 `focusRingWithinTight`（`has-[:focus-visible]:`、緊貼）。
+- （revision 2 記錄 S1 決策 1）每個常數開頭多一個沒有前綴的 `outline-ring`：靜止時 `outline-color` 就是 `ring` 色（`outline-style` 是 `none`，不畫任何東西），聚焦前後顏色相同，`transition-colors` 就沒有東西可以轉場。S1 另有第五個常數 `focusRingWithinTight`（`has-[:focus-visible]:`、緊貼）；S5b 再加 `focusGroup` 與 `focusRingInGroupTight`（revision 3）。`focusGroup` 用具名 group（`group/focus`），consumer 自己包在外面的 `group` 不會誤觸發外框。
 - `outline-style` 由 `outline-2` 帶出 `solid`。`forced-colors` 下瀏覽器會把顏色換成系統色，寬度與樣式保留（AC-07）。
 - `Button` 等元件的 `transition-all` 會把 `outline` 一起納入轉場。定義裡要讓外框立即出現（例如把轉場屬性限縮到顏色、陰影與 transform，或在 focus 時不轉場），實作方式由 Build 選擇，結果以 AC-01 在聚焦後立即量測為準。
 - `ColorPicker` 的色碼欄目前用 `focus-within:`；改用 `has-[:focus-visible]:` 以符合 I-4。
@@ -158,33 +162,40 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
 
 ### 3.3 目前位置標記
 
-共同規格：2px 寬、實心、`primary` 色（D1，revision 2 已裁決為方向 A；Tree 的顏色待 Q6）；以邏輯方向定位（`start`），RTL 自動鏡射；不佔版面，不改變項目的內容位置。Sidebar、導覽列、Tree 的項目寬高也不變；Navbar 的項目依下文撐高（revision 2）。
+共同規格：2px 寬、實心；目前位置是 `primary` 色（D1，方向 A），Tree 選取列是 `accent-foreground` 色（revision 3，Q6：標記畫在 `accent` 底色上，用該主題配給 `accent` 的前景色）；以邏輯方向定位（`start`），RTL 自動鏡射；不佔版面，不改變項目的內容位置。Sidebar、導覽列、Tree 的項目寬高也不變；Navbar 的項目依下文撐高（revision 2）。
 
-| 元件                         | 標記位置                                                                                          | 尺寸                               | 其他                                                                                                                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `SidebarItem`                | 項目盒內，行首邊緣，垂直置中                                                                      | 寬 2px、高為項目高度的 50% 到 100% | `active` 時輸出 `aria-current="page"`，放在 `{...props}` 之前，所以 consumer 傳的值會蓋過。既有的 `bg-primary/5 text-primary` 不動                                 |
-| `AdminLayout` 收合導覽列群組 | 同上                                                                                              | 同上                               | 既有的 `bg-primary/10`、`aria-current` 不動。`renderLink` 路徑只能把標記寫進傳出去的 `className`                                                                   |
-| `NavbarLink`、`NavbarItem`   | **Navbar 的底緣**（revision 2，tab 式）：標記的下緣與 `Navbar` 根元素 border box 的下緣相差 ≤ 1px | 高 2px、寬等於該項目               | `NavbarLink` 以原生 `<a>` 渲染時輸出 `aria-current="page"`。作用中的 `NavbarItem` 內含作用中的 `NavbarLink` 時，只有外層畫標記（S4 以模組內的 React context 去重） |
-| `Tree` 選取節點列            | 列的行首邊緣（不是縮排後的內容起點）                                                              | 寬 2px、高等於列高                 | 既有的 `bg-accent`、`aria-selected` 不動。`showLines` 的 `border-l` 與標記並存                                                                                     |
+| 元件                         | 標記位置                                                                                          | 尺寸                               | 其他                                                                                                                                                                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SidebarItem`                | 項目盒內，行首邊緣，垂直置中                                                                      | 寬 2px、高為項目高度的 50% 到 100% | `active` 時輸出 `aria-current="page"`，放在 `{...props}` 之前，所以 consumer 傳的值會蓋過。既有的 `bg-primary/5 text-primary` 不動                                                                                                            |
+| `AdminLayout` 收合導覽列群組 | 同上                                                                                              | 同上                               | 既有的 `bg-primary/10`、`aria-current` 不動。`renderLink` 路徑只能把標記寫進傳出去的 `className`                                                                                                                                              |
+| `NavbarLink`、`NavbarItem`   | **Navbar 的底緣**（revision 2，tab 式）：標記的下緣與 `Navbar` 根元素 border box 的下緣相差 ≤ 1px | 高 2px、寬等於該項目               | `NavbarLink` 以原生 `<a>` 渲染時輸出 `aria-current="page"`。作用中的 `NavbarItem` 內含作用中的 `NavbarLink` 時，只有外層畫標記（S4 以模組內的 React context 去重）。`NavbarLink` 的內容包在一個 `<span>` 裡，focus 外框由這個 span 畫（見下） |
+| `Tree` 選取節點列            | 列的行首邊緣（不是縮排後的內容起點）                                                              | 寬 2px、高等於列高                 | 顏色 `accent-foreground`（revision 3）。既有的 `bg-accent`、`aria-selected` 不動。`showLines` 的 `border-l` 與標記並存。hover 中的選取列底色是 `accent/50`（既有），標記對它在 neutral dark 只有 2.95:1，是已知限制                           |
 
 **Navbar 的作法（revision 2）。** 標記要貼 Navbar 底緣，項目盒就必須延伸到那裡：`NavbarContent` 改為撐滿 Navbar 的內容高度（`self-stretch`），其中的 `NavbarItem`、`NavbarLink` 也撐滿、內容仍垂直置中，標記畫在項目盒底部；`bordered` 時往下延伸 1px，疊在 `border-b` 上。結果：文字位置不變；Navbar 連結的點擊範圍延伸到內容高度（Proposal 3.3 第 6 項）；`height` 是任意值都成立。限制：項目不在 `NavbarContent` 裡、而是包在 consumer 自己沒有撐高的容器裡時，標記退回項目盒的底部（等於 revision 1 的位置），不在 AC-24 的保證內，`DESIGN.md` 要寫明。Build 若找到不改點擊範圍、又滿足 AC-24 的作法可以替換，但要在 `03-build.md` 記錄並同步 Proposal 3.3 第 6 項。
 
+**Navbar 連結的內層 `<span>` 與 focus 外框（revision 3，Q13、Q14）。** 連結撐高後是 `inline-flex` 容器，帶來兩個連帶結果，S5b 以同一個結構處理：
+
+- Q13：圖示與文字變成各自的 flex item，兩者之間的空白消失。`NavbarLink` 把 `children` 包進一個 `<span>`，讓它成為連結唯一的 flex item，內容維持行內排版；純文字連結的寬度與文字位置不變。`renderLink` 路徑收到的 `children` 就是這個 span（`className` 相同）。
+- Q14：瀏覽器預設外框畫在撐滿 Navbar 高的連結外緣，Navbar 在頁面頂端時上緣被視窗切掉。連結加 `focusGroup` 並拿掉自己的外框（`focus-visible:outline-none`），由 span 以 `focusRingInGroupTight` 畫 2px、實線、`ring` 色、offset 0 的外框（條件是連結符合 `:focus-visible`）。外框的高度是文字行高，可點擊範圍仍是整個 Navbar 高。外框不畫在連結本身的原因：連結撐滿高度時，`focusRingTight` 的上緣仍落在 y = −2 被切掉；改成內縮又會壓到文字。原始碼掃描把這一處列為附錄 C 的「指示畫在內層」（`OUTLINE_ON_CONTENT`，恰 1 處）。
+
 實作手段（pseudo-element 或 inset `box-shadow`）由 Build 決定，但有兩個限制：`SidebarItem` 與 `Tree` 列的 `box-shadow` 在松煙基準是 `none`，若用 inset `box-shadow`，AC-33 的允許差異清單就必須含這些元素的 `box-shadow`；用 pseudo-element 則逐元素比對看不到它，要靠截圖取樣（AC-19 的驗法）。兩者擇一後在 `03-build.md` 記錄。
 
-`renderLink` 路徑的 `aria-current` 無法由元件庫設定（連結由 consumer 渲染）。revision 2（依 Q10 的建議，待裁決）：`DESIGN.md` 依版面分開寫——`AdminLayout` 收合導覽列與 `NavbarLink` 的 `renderLink`，`active` 為 true 時請 consumer 在連結上設 `aria-current="page"`；`AdminLayout` classic 版面的 `renderLink`，內層 `SidebarItem` 的按鈕已經有 `aria-current`，consumer 不要再設。Q10 改判時只改這段文件說明與 AC-20。
+`renderLink` 路徑的 `aria-current` 無法由元件庫設定（連結由 consumer 渲染）。revision 3（Q10 已裁決採建議，AC-20 不改）：`DESIGN.md` 依版面分開寫——`AdminLayout` 收合導覽列與 `NavbarLink` 的 `renderLink`，`active` 為 true 時請 consumer 在連結上設 `aria-current="page"`；`AdminLayout` classic 版面的 `renderLink`，內層 `SidebarItem` 的按鈕已經有 `aria-current`，consumer 不要再設。這段只影響文件說明。
 
 ### 3.4 連結外觀
 
 `Button` 與 `CopyButton` 的 `link` variant、`DatePicker` 的「今天」、`DateRangePicker` 的兩個「今天」（共 5 處）：
 
-| 狀態     | 樣式                                                                                                                                                                                                   |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 常態     | `text-primary underline underline-offset-4`                                                                                                                                                            |
-| hover    | 加上 `decoration-2`                                                                                                                                                                                    |
-| focus    | `Button`、`CopyButton` 的 `link` variant：`focusRing`（S1 已實作）。三個「今天」文字鈕：沿用瀏覽器預設外框（Proposal D7；revision 1 這裡寫 `focusRing` 與 D7 矛盾，revision 2 依 D7 改正，待 Q7 裁決） |
-| disabled | 底線保留，`opacity-50`                                                                                                                                                                                 |
+| 狀態     | 樣式                                                                                                                                                                                                               |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 常態     | `text-primary underline underline-offset-4`                                                                                                                                                                        |
+| hover    | 加上 `decoration-2`                                                                                                                                                                                                |
+| focus    | `Button`、`CopyButton` 的 `link` variant：`focusRing`（S1 已實作）。三個「今天」文字鈕：沿用瀏覽器預設外框（Proposal D7；revision 1 這裡寫 `focusRing` 與 D7 矛盾，revision 2 依 D7 改正，revision 3 Q7 定案不加） |
+| disabled | 底線保留，`opacity-50`                                                                                                                                                                                             |
 
 `DateRangePicker` 頁尾的「清除」是 `text-muted-foreground` 的文字鈕，不是連結外觀，本 change 不動。
+
+**連結沒有按鈕的盒子（revision 3，Q9、AC-47）。** `Button` 的 `link` variant 把 `h-auto rounded-none p-0` 寫在 size class 之後，所以只留 size 的字級。`CopyButton` 原本把這三個 class 放在 variant 字串裡、size 之前，被 `cn()` 以 size 的高度、內距、圓角蓋掉（md 高 40px、左右內距 16px）。S5b 比照 `Button`，在 size 之後以 `variant === 'link'` 條件加上這三個 class；`buttonVariantStyles.link` 只剩 `linkText`。
 
 ### 3.5 日期選擇器的今天
 
@@ -192,15 +203,15 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
 
 ### 3.6 公開契約
 
-| 面向                                                         | 變動                                                                                                                                                                                                                        |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 匯出、型別、Props（`api-report.txt`）                        | 無                                                                                                                                                                                                                          |
-| `ThemeTokens`、`themePresets`、`createTheme()`、`theme-file` | 無                                                                                                                                                                                                                          |
-| CLI（`init`、`theme apply`）                                 | 無                                                                                                                                                                                                                          |
-| `themes/violet.css`、`package.json` 的 `exports`             | 無                                                                                                                                                                                                                          |
-| CSS 變數                                                     | `@theme` 內的 `--color-primary-hover` 宣告不變；revision 2 新增一段 `@container` 規則與一個內部註冊屬性 `--arkite-primary-hover-probe`（不是 token，見 Proposal Q11）；預設主題 light 下 `<body>` 的後代得到不同的 hover 值 |
-| DOM                                                          | `SidebarItem`、`NavbarLink` 新增 `aria-current`；月曆的今天新增 `aria-current="date"`；`NavbarContent` 與其中的項目撐滿 Navbar 內容高度（revision 2）                                                                       |
-| 視覺                                                         | Proposal 3.3 節的十項                                                                                                                                                                                                       |
+| 面向                                                         | 變動                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 匯出、型別、Props（`api-report.txt`）                        | 無                                                                                                                                                                                                                                                  |
+| `ThemeTokens`、`themePresets`、`createTheme()`、`theme-file` | 無                                                                                                                                                                                                                                                  |
+| CLI（`init`、`theme apply`）                                 | 無                                                                                                                                                                                                                                                  |
+| `themes/violet.css`、`package.json` 的 `exports`             | 無                                                                                                                                                                                                                                                  |
+| CSS 變數                                                     | `@theme` 內的 `--color-primary-hover` 宣告不變；revision 2 新增一段 `@container` 規則與一個內部註冊屬性 `--arkite-primary-hover-probe`（不是 token，見 Proposal Q11）；預設主題 light 下 `<body>` 的後代得到不同的 hover 值                         |
+| DOM                                                          | `SidebarItem`、`NavbarLink` 新增 `aria-current`；月曆的今天新增 `aria-current="date"`；`NavbarContent` 與其中的項目撐滿 Navbar 內容高度（revision 2）；`NavbarLink` 的內容包一層 `<span>`，`renderLink` 收到的 `children` 是這個 span（revision 3） |
+| 視覺                                                         | Proposal 3.3 節的各項（revision 3 為第 1 到 17 項，第 9 項已刪除）                                                                                                                                                                                  |
 
 ## 4. 身分、授權、資源邊界
 
@@ -218,6 +229,9 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
   6. （revision 2）在 `Button`、`CopyButton`、`TabsTrigger` 上以 `className` 轉場寬、高、內距等版面屬性：`transition-all` 已改為 `transition`，這些屬性不再有動畫；需要時自己加 `transition-[…]`。
   7. （revision 2）在 `<body>` 上覆寫 `--color-primary-hover`：預設主題 light 下會被 `body > *` 的覆寫蓋掉；請改寫在 `:root`。
   8. （revision 2）把 `NavbarLink`／`NavbarItem` 包在自己的容器裡而不是 `NavbarContent`：標記退回項目底部，不貼 Navbar 底緣。
+  9. （revision 3）`renderLink` 依賴 `children` 是字串（例如拿來當 `title` 或做字串處理）：`children` 現在是包住內容的 `<span>` 元素；以 `getByText` 取 Navbar 連結的測試會取到這個 span，要改用 `getByRole('link')`。
+  10. （revision 3）`NavbarContent`／`NavbarItem` 放進直向 flex 容器（例如自製的行動版選單）：`self-stretch` 會讓它們撐滿寬度。
+  11. （revision 3）用 `CopyButton variant="link"` 的地方：盒子由按鈕大小縮為文字大小，周圍版面會變緊。
 - **`violet.css` 不還原這些改變**（D17）。`MIGRATION.md` 松煙那一段的「切回」說明要加上這個但書。
 - **松煙的保證繼續成立**：AC-31 與 AC-36 把松煙的 token、輸出與常駐測試釘住。
 
@@ -272,7 +286,7 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
 
 | 測試                                             | 內容                                                                                                                                                                                                                                                                                                        | 對應                               |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| focus 原始碼掃描（新）                           | 掃 `src/components/` 的非 story、非 test 檔：禁止帶透明度的 `ring-ring`／`outline-ring`；禁止 focus 前綴的 `ring-*`；每個 `outline-none`／`outline-hidden` 必須在例外表內；例外表恰 9 加 2 項，逐項寫明檔案與理由                                                                                           | I-3、AC-08                         |
+| focus 原始碼掃描（新）                           | 掃 `src/components/` 的非 story、非 test 檔：禁止帶透明度的 `ring-ring`／`outline-ring`；禁止 focus 前綴的 `ring-*`；每個 `outline-none`／`outline-hidden` 必須在例外表內；例外表恰 9 加 2 項（revision 3 再加「指示畫在內層」1 項），逐項寫明檔案與理由                                                    | I-3、AC-08                         |
 | hover 算法（改寫 `presets.test.ts` 的 hover 段） | 五個 preset × 兩個模式：hover 上的前景 ≥ 4.5:1；default light 的亮度比 ≥ 1.3、其餘與 `HOVER_MIX` 往黑混的結果相同；`hoverLuminance()` 只對 `defaultTheme.light.primary` 往白混（`fast-check` 產生任意其他主色：結果等於往黑混）                                                                             | I-5、I-6、I-7、AC-13、AC-14、AC-18 |
 | ~~`createTheme()` 的 hover~~                     | revision 2 刪除：任意 hex 的 hover 前景對比在松煙基準就不成立（Proposal 附錄 A.7、Q12），本 change 不改其他主題的 hover                                                                                                                                                                                     | —                                  |
 | 樣式表結構（新）                                 | 讀 `index.css` 原始碼：`@theme` 內兩個 hover 宣告與基準字串相同；往白混只出現在 `@container style(...)` 內；`@container` 條件裡的主色值等於 `defaultTheme.light.primary`；`@property --arkite-primary-hover-probe` 的 `syntax` 是 `<color>`；不含 relative color 語法；`:root`／`.dark` 區塊與 fixture 相同 | AC-17、AC-18、AC-31                |
@@ -330,16 +344,14 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
 
 ## 10. 風險
 
-| 風險                                                                                | 緩解                                                                                                                      |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| （revision 2）`@container`／`@property` 在某條 consumer 建置路徑被改寫或刪除        | 失敗方向是維持加深（安全）；S3 以 tarball 重驗 AC-46 的五條路徑，S7 再驗一次                                              |
-| 覆寫的條件或層級寫錯，蓋掉 consumer 的覆寫                                          | AC-16 的瀏覽器測試（預設主題 light 下也要測）                                                                             |
-| `outline` 在 Safari 的圓角、在 `<tr>` 等元素上的呈現不同                            | 附錄 B 沒有把框畫在 `<tr>` 上；Safari 未驗證，列入 Verify 的未驗證範圍                                                    |
-| `transition-all` 讓外框淡入                                                         | 3.1 的規則；AC-01 聚焦後立即量測                                                                                          |
-| 外推的框在元件庫自己的容器裡被裁掉                                                  | 附錄 B 逐一指定幾何；AC-03 以截圖驗四邊                                                                                   |
-| 掃描式測試被例外表架空                                                              | 例外表固定為 9 加 2 項，數量寫死在測試裡；Verify 做定向突變（新增一個 `outline-none`、把一處改回 `ring-ring/40`）確認會紅 |
-| `style-browser` 的矩陣拖慢 CI                                                       | 9.2 的矩陣上限；實測時間記在 `03-build.md`                                                                                |
-| 標記用 pseudo-element 時，consumer 傳的 `className` 含 `relative`／`before:` 會衝突 | Build 選實作手段時檢查 `cn` 的合併結果；必要時改用 inset `box-shadow`                                                     |
-| 松煙分支變動                                                                        | rebase 後以新的分出點重產 fixture 與證據                                                                                  |
-
-> **revision 3**（2026-12-05）：依 Proposal revision 3（Q6 到 Q14 裁決）。實作細節由對應切片（S3、S5b）落實並記錄於 `03-build.md`。
+| 風險                                                                                | 緩解                                                                                                                                         |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| （revision 2）`@container`／`@property` 在某條 consumer 建置路徑被改寫或刪除        | 失敗方向是維持加深（安全）；S3 以 tarball 重驗 AC-46 的五條路徑，S7 再驗一次                                                                 |
+| 覆寫的條件或層級寫錯，蓋掉 consumer 的覆寫                                          | AC-16 的瀏覽器測試（預設主題 light 下也要測）                                                                                                |
+| `outline` 在 Safari 的圓角、在 `<tr>` 等元素上的呈現不同                            | 附錄 B 沒有把框畫在 `<tr>` 上；Safari 未驗證，列入 Verify 的未驗證範圍                                                                       |
+| `transition-all` 讓外框淡入                                                         | 3.1 的規則；AC-01 聚焦後立即量測                                                                                                             |
+| 外推的框在元件庫自己的容器裡被裁掉                                                  | 附錄 B 逐一指定幾何；AC-03 以截圖驗四邊                                                                                                      |
+| 掃描式測試被例外表架空                                                              | 例外表固定為 9 加 2 加 1 項（revision 3），數量寫死在測試裡；Verify 做定向突變（新增一個 `outline-none`、把一處改回 `ring-ring/40`）確認會紅 |
+| `style-browser` 的矩陣拖慢 CI                                                       | 9.2 的矩陣上限；實測時間記在 `03-build.md`                                                                                                   |
+| 標記用 pseudo-element 時，consumer 傳的 `className` 含 `relative`／`before:` 會衝突 | Build 選實作手段時檢查 `cn` 的合併結果；必要時改用 inset `box-shadow`                                                                        |
+| 松煙分支變動                                                                        | rebase 後以新的分出點重產 fixture 與證據                                                                                                     |

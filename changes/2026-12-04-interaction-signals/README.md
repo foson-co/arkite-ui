@@ -8,7 +8,20 @@ lifecycle: full
 owner: arkite-ui
 depends_on: [2026-12-04-default-theme-soot]
 related_issues: []
-implementation_commits: []
+implementation_commits:
+  [
+    89a602f,
+    394d815,
+    ff5aee3,
+    cba5b55,
+    4fa1ec2,
+    bf6bbee,
+    c610e1b,
+    4f9baab,
+    5a5ff20,
+    421c33d,
+    0fbf12f,
+  ]
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-04：「都依照你的建議處理」）。D1 到 D19 全數採納建議；待問 Q1 到 Q5 採建議：Q1 先以方向 A（墨色標記）實作，S4 後出 A 與 A′（導覽用赭色）的真實截圖再定；Q2 `createTheme()` 主題的 focus 對比接受並文件化，自動加深另案；Q3 接受 `violet.css` 不還原互動訊號；Q4 另開 MR；Q5 七個既有問題已開在 GitHub（#9 到 #15）。跨 change 確認：D8 取代松煙 AC-29 的一部分、D17 使松煙 AC-39 之後不再逐元素成立，均已同意。
@@ -25,18 +38,18 @@ implementation_commits: []
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態                                    | 備註                                                                                                                 |
-| -------- | ---------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 2，Q6 到 Q12 待裁決            | 問題與量測、盤點、三個方向（已定 A）、決策點 D1 到 D19、AC-01 到 AC-46、待問 Q1 到 Q12、hover 機制的實證（附錄 A.5） |
-| Design   | `01-design.md`   | revision 2                              | 依 Proposal revision 2；3.2 hover 改為 container style query、3.3 Navbar 貼底緣                                      |
-| Plan     | `02-plan.md`     | revision 2                              | 依 Design revision 2；S0 到 S7 加 S4b、S5b，readiness check 與建議順序                                               |
-| Build    | `03-build.md`    | S0、S1、S2、S4、S5、S4b 完成；S3 待重做 | `based_on_*` 已於 S4b 開工前重新確認為 revision 2；S3 依 revision 2 重做，S5b 等 Q6、Q7、Q9                          |
-| Verify   | `04-verify/`     | Q1 對照頁（`q1-marker/`）已完成         | 獨立驗證；視覺證據重用松煙的 harness 作法，但放在本目錄，不覆寫松煙的證據                                            |
-| Release  | `05-release.md`  | 尚未建立                                | 與松煙同一個 minor 0.24.0；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權                                  |
+| 階段     | 文件             | 狀態                            | 備註                                                                                                                                             |
+| -------- | ---------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Proposal | `00-proposal.md` | revision 3，Q1 到 Q14 全數裁決  | 問題與量測、盤點、三個方向（已定 A）、決策點 D1 到 D19、AC-01 到 AC-47、待問 Q1 到 Q14、hover 機制的實證（附錄 A.5）                             |
+| Design   | `01-design.md`   | revision 3                      | 依 Proposal revision 3；3.2 hover 改為 container style query、3.3 Navbar 貼底緣、Tree 標記 `accent-foreground`、Navbar 連結的 span 與 focus 外框 |
+| Plan     | `02-plan.md`     | revision 3                      | 依 Design revision 3；S0 到 S7 加 S4b、S5b（含 Q13、Q14），readiness check 與建議順序                                                            |
+| Build    | `03-build.md`    | S0 到 S5b 完成；S6、S7 見各節   | `based_on_*` 為 revision 3；S3（`4f9baab`）與 S5b（`5a5ff20` 到 `ba4ecd7`）已合入，合併後本機全閘門通過                                          |
+| Verify   | `04-verify/`     | Q1 對照頁（`q1-marker/`）已完成 | 獨立驗證；視覺證據重用松煙的 harness 作法，但放在本目錄，不覆寫松煙的證據                                                                        |
+| Release  | `05-release.md`  | 尚未建立                        | 與松煙同一個 minor 0.24.0；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權                                                              |
 
-## 待裁決（revision 2 新增，尚未裁決）
+## 待問 Q6 到 Q12（revision 2 新增；revision 3 已全數採建議裁決）
 
-證據與完整選項見 Proposal 第 7 節。建議只是建議。
+證據與完整選項見 Proposal 第 7 節。下表保留提問當時的文字；裁決結果見修訂紀錄 revision 3 與 Proposal 文末摘要。Q13、Q14 是 S4b 的新發現，同時裁決。
 
 | #   | 問題                                                                                                                                                                         | 證據                                                                     | 建議                                          | 擋住       |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------- | ---------- |

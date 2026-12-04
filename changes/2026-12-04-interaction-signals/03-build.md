@@ -13,17 +13,18 @@ based_on_plan_revision: 3
 
 ## 進度
 
-| 切片 | 狀態   | Commit                | 備註                                                                                               |
-| ---- | ------ | --------------------- | -------------------------------------------------------------------------------------------------- |
-| S0   | 完成   | `89a602f`             | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）。rebase 前是 `4e5137e`    |
-| S1   | 完成   | `394d815`             | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節）                         |
-| S2   | 完成   | `ff5aee3`             | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節）                         |
-| S3   | 完成   | S3 一節所在的 commit  | revision 2 機制（V6）：只修預設主題 light 的主要按鈕 hover；AC-46 以 tarball 重驗五條路徑          |
-| S4   | 完成   | `cba5b55`             | 目前位置標記；Q1、Navbar 標記位置、`renderLink` 的 `aria-current` 待裁決（見 S4 一節）             |
-| S5   | 完成   | S5 一節所在的 commit  | 連結底線、Tree 標記、今天的外框；AC-29 部分實作，有四點請 orchestrator 裁決（見 S5 一節）          |
-| S4b  | 完成   | S4b 一節所在的 commit | Navbar 標記改貼 Navbar 底緣（revision 2）；有兩個連帶的可見改變請 orchestrator 決定（見 S4b 一節） |
-| S6   | 未開始 |                       |                                                                                                    |
-| S7   | 未開始 |                       |                                                                                                    |
+| 切片 | 狀態   | Commit                                     | 備註                                                                                                                                       |
+| ---- | ------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| S0   | 完成   | `89a602f`                                  | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）。rebase 前是 `4e5137e`                                            |
+| S1   | 完成   | `394d815`                                  | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節）                                                                 |
+| S2   | 完成   | `ff5aee3`                                  | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節）                                                                 |
+| S3   | 完成   | `4f9baab`                                  | revision 2 機制（V6）：只修預設主題 light 的主要按鈕 hover；AC-46 以 tarball 重驗五條路徑                                                  |
+| S4   | 完成   | `cba5b55`                                  | 目前位置標記；Q1、Navbar 標記位置、`renderLink` 的 `aria-current` 待裁決（見 S4 一節）                                                     |
+| S5   | 完成   | `bf6bbee`                                  | 連結底線、Tree 標記、今天的外框；AC-29 部分實作，有四點請 orchestrator 裁決（見 S5 一節）                                                  |
+| S4b  | 完成   | `c610e1b`                                  | Navbar 標記改貼 Navbar 底緣（revision 2）；有兩個連帶的可見改變請 orchestrator 決定（見 S4b 一節）                                         |
+| S5b  | 完成   | `5a5ff20`、`421c33d`、`0fbf12f`、`ba4ecd7` | Q6（Tree 標記 `accent-foreground`）、Q9（AC-47）、Q13、Q14（Navbar 連結的 span 與 focus 外框）；在獨立 worktree 做，本節由 S6 的開發者補記 |
+| S6   | 未開始 |                                            |                                                                                                                                            |
+| S7   | 未開始 |                                            |                                                                                                                                            |
 
 ## 開工前 baseline
 
@@ -984,6 +985,99 @@ Chromium 145，8-bit 顏色，`contrast.ts` 的公式。
 - 「逐字相同」要比 computed 字串時，基準 fixture 不夠（只有 8-bit）。同一頁以 inline `color-mix(in oklab, var(--color-primary) 88%, black)` 畫出的值就是基準運算式的值，可以當參照；拋棄式 consumer 則可以像本節一樣，把 tarball 的 `index.css` 換回分出點的版本做基準版。
 - 真實 Next 建置沒有 `bg-primary-hover` 獨立工具類；要量 `--color-primary-hover` 請用 inline `var()` 或真的 hover 按鈕。
 - 預設 light 下的巢狀 `.dark` 與子容器 `applyTheme()` 會提亮，這是依設計（填色仍是松煙 light），不是漏網。
+
+## S5b 依 revision 3 補做（Q6、Q9、Q13、Q14）
+
+2026-12-05，基底 `b48fb53`（revision 3 的文件 commit），在**獨立 worktree** 進行，與 S3（主工作樹）並行；當時沒有寫本檔。本節由 S6 的開發者依四個 commit 的內容與 orchestrator 轉來的量測補記，沒有重做量測。合入本分支後的 commit（hash 以 `git log` 為準）：
+
+| Commit    | 內容                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| `5a5ff20` | `feat(tree)`：`selectedMarkerStart` 改 `before:border-accent-foreground`（Q6）                                |
+| `421c33d` | `fix(copy-button)`：`link` variant 的 `h-auto rounded-none p-0` 移到 size class 之後（Q9、AC-47）             |
+| `0fbf12f` | `feat(navbar)`：`NavbarLink` 內容包 `<span>`，span 畫緊貼 focus 外框（Q13、Q14）                              |
+| `ba4ecd7` | `docs(changes)`：Proposal 附錄 B／C 與 D7 補 `NavbarLink`；`q1-marker/capture.mjs` 改讀畫外框的元素並重跑截圖 |
+
+Q7 裁決為不加（依 D7），沒有程式變動。
+
+### 做了什麼
+
+- **Tree（Q6）**：`src/utils/current-marker.ts` 的 `selectedMarkerStart` 顏色由 `primary` 改為 `accent-foreground`，註解寫明理由。`Tree.test.tsx` 加一個 class 斷言；`link-selected.style.test.tsx` 的 Tree 區塊改為十個主題都斷言標記色等於 `accent-foreground`、對列底色 ≥ 3，原本的 `BAR_ON_ACCENT_AT_LEAST_3` 清單刪除；新增「hover 中的選取列」十個主題的量測，以 `HOVERED_BELOW_3 = ['neutral dark']` 雙向斷言（清單內 < 3 且 ≥ 2.9，清單外 ≥ 3）。
+- **CopyButton（Q9、AC-47）**：`buttonVariantStyles.link` 只剩 `linkText`；`h-auto rounded-none p-0` 以 `variant === 'link'` 條件寫在 `buttonSizeStyles[size]` 之後（比照 `Button`）。`CopyButton.test.tsx` 四個 size 的 class 斷言；`link-selected.style.test.tsx` 新增四個 size 與 `Button variant="link"` 逐值比較 computed `height`、四邊 `padding`、四角 `border-radius`（`icon` 以同樣的 16px 圖示比較）。
+- **Navbar（Q13、Q14）**：`NavbarLink` 把 `children` 包進 `<span className={focusRingInGroupTight}>`，原生 `<a>` 與 `renderLink` 路徑都用這個 span（`renderLink` 收到的 `children` 就是它）；連結加 `focus-visible:outline-none` 與 `focusGroup`。`src/utils/focus.ts` 新增 `focusGroup`（`group/focus`）與 `focusRingInGroupTight`（`group-focus-visible/focus:` 前綴的緊貼外框，開頭同樣有無前綴的 `outline-ring`）。`focus-source.test.ts` 新增 `OUTLINE_ON_CONTENT` 表（`navbar/Navbar.tsx`，1 處），例外總數的測試改為 9／2／1。`Navbar.test.tsx` 新增兩條（span 的 class、`renderLink` 收到同一個 span 與 `group/focus`）；`current-marker.style.test.tsx` 新增「content keeps inline layout」與「the focus frame」兩組。
+
+### 量到的數字
+
+**Q6：Tree 標記（`accent-foreground`）對列底色 `accent`**（Chromium 145，8-bit，light／dark）：
+
+| Preset  | light | dark  |
+| ------- | ----- | ----- |
+| default | 14.25 | 12.37 |
+| violet  | 10.54 | 13.10 |
+| neutral | 4.65  | 7.07  |
+| ocean   | 8.88  | 11.51 |
+| forest  | 8.23  | 9.18  |
+
+十個主題都 ≥ 3:1（S5 用 `primary` 時其他四個 preset 是 1.02 到 2.89）。被 hover 中的選取列（底色 `accent/50`，既有的 `hover:bg-accent/50`）只有 **neutral dark 2.95** 不到 3，其餘 ≥ 3；這不在 AC-29 範圍內（Proposal revision 3），記為已知限制。
+
+**AC-47：`CopyButton variant="link"` 的盒子**（computed，與同 size 的 `Button variant="link"` 逐值相等）：
+
+| size | 高度（前 → 後） | 四邊內距 | 四角圓角 |
+| ---- | --------------- | -------- | -------- |
+| sm   | 32 → 16px       | → 0      | → 0      |
+| md   | 40 → 20px       | → 0      | → 0      |
+| lg   | 48 → 24px       | → 0      | → 0      |
+| icon | 40 → 16px       | → 0      | → 0      |
+
+**Q13：Navbar 連結的內容排版**：圖示加文字的連結（`<svg 16px/> Docs`）寬度 58.80px（S4b 之後）→ **66.14px**，等於同樣內容的行內參照（S4b 之前的排版）；純文字連結 Dashboard 72.02px，前後不變，文字位置不變。
+
+**Q14：Navbar 連結的 focus 外框**（Navbar 位於頁面 y = 0，預設 64px）：外框畫在 span 上，2px、實線、`ring` 色、offset 0，外緣 y 19.5–43.5，四邊都在視窗內；連結本身 `outline-style: none`（瀏覽器預設外框也沒有）。對 Navbar 底色：default light 4.47:1，十個主題都 ≥ 3（常駐測試）。滑鼠點擊不出框；`forced-colors` 下仍是 `solid`、2px。`renderLink` 路徑相同。
+
+**為什麼畫在 span 上**：連結撐滿 Navbar 高時，把 `focusRingTight` 套在連結本身，外框上緣在 y = −2 仍被視窗切掉；改用負的 offset 往內縮，外框會壓到文字。span 的高度是文字行高，與 S4b 之前的連結盒子相同。
+
+### 實作層決策
+
+| #   | 決策                                                                                        | 原因                                                                                      |
+| --- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1   | `focusGroup` 用具名 group（`group/focus`），不用裸 `group`                                  | consumer 若在 Navbar 外面包了自己的 `group`，裸 `group-focus-visible:` 會被外層觸發       |
+| 2   | `focusRingInGroupTight` 開頭有無前綴的 `outline-ring`                                       | 與其他常數一致（S1 決策 1）：連結有 `transition-colors`，外框顏色要在聚焦前就是 `ring` 色 |
+| 3   | span 的例外以新表 `OUTLINE_ON_CONTENT` 記錄，不併進 `OUTLINE_ON_WRAPPER`                    | 語意相反（外框由後代畫，不是由外層畫）；附錄 C 也分開列。數量寫死為 1                     |
+| 4   | Tree 的 hover 中選取列以 `HOVERED_BELOW_3` 清單雙向斷言                                     | 不在 AC 範圍，但把現況釘住；之後任何一邊變動都會紅（比照 S5 決策 5）                      |
+| 5   | `CopyButton` 的盒子修正以條件 class 寫在 size 之後，而不是調整 `buttonVariantStyles` 的順序 | 與 `Button.tsx` 的寫法相同；variant 字串只留外觀，盒子尺寸由一處決定                      |
+
+### 附錄 C 的掃描表（S5b 之後）
+
+| 表                     | 內容                                             | 數量 |
+| ---------------------- | ------------------------------------------------ | ---- |
+| `NO_OUTLINE_BY_DESIGN` | 不以外框表示焦點（選單高亮、游標、`Popover`）    | 9    |
+| `OUTLINE_ON_WRAPPER`   | 指示畫在外層（`TagInput`、`ColorPicker` 色碼欄） | 2    |
+| `OUTLINE_ON_CONTENT`   | 指示畫在內層（`NavbarLink` 的 span）             | 1    |
+
+### 定向突變（都已還原）
+
+- `CopyButton.tsx` 換回 S5b 之前的版本：4 條轉紅（AC-47 的四個 size）。
+- `Navbar.tsx` 換回 S4b 的版本：15 條轉紅（內容排版與 focus 外框兩組）。
+
+### 收斂比對（S5b）
+
+| AC                             | 狀態     | 依據                                                                                                                     |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| AC-29（revision 3）            | 已實作   | 十個主題：2px、列高、`accent-foreground` 色、對 `accent` ≥ 3（最低 neutral light 4.65）、`aria-selected`；未選取列無標記 |
+| AC-47                          | 已實作   | 四個 size 逐值相等（style spec），class 斷言（unit）                                                                     |
+| AC-01 到 AC-04（`NavbarLink`） | 已實作   | 「the focus frame」：十個主題結構與對比、四邊在視窗內、滑鼠點擊不出框；`renderLink` 相同                                 |
+| AC-07（`NavbarLink`）          | 已實作   | `forced-colors` 案例                                                                                                     |
+| AC-08                          | 已實作   | 例外表 9／2／1，數量寫死                                                                                                 |
+| AC-24、AC-25                   | 未受影響 | 標記測試照舊通過；span 不影響項目盒                                                                                      |
+
+### 沒有驗證的事項（S5b）
+
+1. **Tree 沒有截圖**：標記只量了 computed 值與版面幾何，沒有人看過畫面。
+2. **Navbar 只有 default light／dark 的截圖**（`04-verify/q1-marker/` 的 `05-navbar-focus.png`），其他 preset 只有常駐測試的數字。
+3. Firefox、Safari、RTL、`sticky` 的 Navbar、Storybook 都沒有跑。
+4. **依賴 `renderLink` 的 `children` 是字串的 consumer** 沒有驗證（例如拿 `children` 當 `title`、做字串處理）：`children` 現在是 React 元素。
+
+## 整合：S3 與 S5b 合入（2026-12-05）
+
+S3（主工作樹）與 S5b（獨立 worktree）都從 `b48fb53` 開出，檔案不重疊；S5b 的四個 commit 接在 S3 的 `4f9baab` 之後，hash 改為 `5a5ff20`、`421c33d`、`0fbf12f`、`ba4ecd7`。合併後在本機：`pnpm lint`、`pnpm typecheck` 通過；`pnpm test` 104 個檔、1,558 個測試；`keyboard-browser` 加 `style-browser` 23 個檔、577 個測試；`pnpm format:check` 通過；`check-changes changes/` 錯誤 0。
 
 ## 沒有驗證的事項
 
