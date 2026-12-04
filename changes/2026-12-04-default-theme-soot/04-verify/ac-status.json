@@ -179,8 +179,8 @@
     },
     {
       "id": "AC-36",
-      "passes": false,
-      "evidence": "未驗證：分支未 push，MR pipeline 未執行。round-02（e0aa407）本機重跑 lint、typecheck、test（101 檔 1491 測試）、keyboard-browser＋style-browser（13 檔 126 測試）、verify:treeshake（門檻未調）、size、format:check、verify-changesets、smoke:next 皆通過；React 19 矩陣、types:mixed-major、frontend-compliance 未執行"
+      "passes": true,
+      "evidence": "MR !21 的 merge request pipeline 3152623729（commit ea1832a，2026-12-04）15 個 job 全部 success，含 treeshake、size，以及首次在 CI 執行 style-browser 的 keyboard:browser。"
     },
     {
       "id": "AC-37",
