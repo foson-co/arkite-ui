@@ -208,7 +208,7 @@ function Playground() {
                   type="color"
                   value={customPrimary}
                   onChange={(e) => setCustomPrimary(e.target.value)}
-                  className="h-9 w-9 cursor-pointer rounded border"
+                  className="h-9 w-9 cursor-pointer rounded-sm border"
                   aria-label="Primary color picker"
                 />
                 <Input
@@ -232,7 +232,7 @@ function Playground() {
                   type="color"
                   value={customAccent}
                   onChange={(e) => setCustomAccent(e.target.value)}
-                  className="h-9 w-9 cursor-pointer rounded border"
+                  className="h-9 w-9 cursor-pointer rounded-sm border"
                   aria-label="Accent color picker"
                 />
                 <Input

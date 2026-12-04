@@ -33,7 +33,7 @@ const auditItems: TimelineItem[] = [
     title: 'API key created',
     description: (
       <div className="mt-1 flex items-center gap-2">
-        <code className="bg-muted rounded px-1.5 py-0.5 text-xs">sk-prod-***</code>
+        <code className="bg-muted rounded-sm px-1.5 py-0.5 text-xs">sk-prod-***</code>
         <Badge variant="success">Active</Badge>
       </div>
     ),

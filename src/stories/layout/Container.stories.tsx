@@ -38,7 +38,7 @@ export const AllSizes: Story = {
     <div className="space-y-4">
       {(['sm', 'md', 'lg', 'xl', '2xl'] as const).map((size) => (
         <Container key={size} size={size}>
-          <div className="bg-muted text-muted-foreground rounded p-4 text-center text-sm">
+          <div className="bg-muted text-muted-foreground rounded-sm p-4 text-center text-sm">
             {size}
           </div>
         </Container>

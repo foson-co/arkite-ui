@@ -157,7 +157,7 @@ const CreateThemeDemo = () => {
               type="color"
               value={primary}
               onChange={(e) => setPrimary(e.target.value)}
-              className="h-10 w-10 cursor-pointer rounded border"
+              className="h-10 w-10 cursor-pointer rounded-sm border"
             />
             <Input
               value={primary}
@@ -177,7 +177,7 @@ const CreateThemeDemo = () => {
               type="color"
               value={accent}
               onChange={(e) => setAccent(e.target.value)}
-              className="h-10 w-10 cursor-pointer rounded border"
+              className="h-10 w-10 cursor-pointer rounded-sm border"
             />
             <Input
               value={accent}

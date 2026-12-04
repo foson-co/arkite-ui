@@ -69,6 +69,11 @@ export default defineConfig({
       {
         extends: true,
         plugins: [tailwindcss()],
+        // CI caches node_modules/ per branch, .vite included. A spec that
+        // imports a dependency the cached pre-bundle has not seen makes Vite
+        // re-optimize and reload mid-run ("Vite unexpectedly reloaded a
+        // test"), failing that file. Re-bundling every run costs seconds.
+        optimizeDeps: { force: true },
         test: {
           name: 'style-browser',
           include: ['src/**/*.style.test.tsx'],

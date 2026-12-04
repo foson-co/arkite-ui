@@ -10,3 +10,7 @@ storybook-static
 .claude/
 WORKLOG.md
 /docs/
+
+# vitest browser-mode failure artifacts
+.vitest-attachments/
+__screenshots__/
