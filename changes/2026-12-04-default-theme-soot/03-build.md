@@ -1,6 +1,6 @@
 # 03 Build：預設主題改為「松煙」
 
-based_on_proposal_revision: 1
+based_on_proposal_revision: 2
 based_on_design_revision: 1
 based_on_plan_revision: 1
 

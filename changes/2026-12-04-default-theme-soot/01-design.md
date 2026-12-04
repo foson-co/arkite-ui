@@ -1,7 +1,7 @@
 # 01 Design：預設主題改為「松煙」
 
 revision: 1
-based_on_proposal_revision: 1
+based_on_proposal_revision: 2
 
 本文件假設閘門 A 採納 Proposal 第 3 節的全部建議（D1 到 D19）。任一項改判時先修訂 Proposal，再修訂本文件。受改判影響最大的是 D2（陰影落地方式）、D3（圓角公式）、D6（`createTheme` 的基底）。
 
