@@ -9,6 +9,8 @@ import {
   type Ref,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { currentMarkerStart } from '../../utils/current-marker'
+import { focusRingTight } from '../../utils/focus'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLocale } from '../../locale'
 
@@ -196,12 +198,16 @@ export const SidebarItem = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sid
     const itemClassName = cn(
       'flex w-full items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
       'hover:bg-muted hover:text-foreground',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      focusRingTight,
       active && 'bg-primary/5 text-primary',
+      active && currentMarkerStart,
       disabled && 'pointer-events-none opacity-50',
       collapsed && 'justify-center px-2',
       className
     )
+
+    // Set before `{...props}` below, so a consumer's own `aria-current` wins.
+    const ariaCurrent = active ? 'page' : undefined
 
     if (href) {
       return (
@@ -210,6 +216,7 @@ export const SidebarItem = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sid
           href={href}
           className={itemClassName}
           onClick={onClick as MouseEventHandler<HTMLAnchorElement> | undefined}
+          aria-current={ariaCurrent}
           {...(props as HTMLAttributes<HTMLAnchorElement>)}
         >
           {content}
@@ -224,6 +231,7 @@ export const SidebarItem = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sid
         disabled={disabled}
         onClick={onClick}
         className={itemClassName}
+        aria-current={ariaCurrent}
         {...props}
       >
         {content}
@@ -253,7 +261,7 @@ export const SidebarToggle = forwardRef<HTMLButtonElement, SidebarToggleProps>(
         className={cn(
           'bg-background text-muted-foreground flex h-8 w-8 items-center justify-center rounded-md border',
           'hover:text-foreground hover:bg-muted',
-          'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+          focusRingTight,
           className
         )}
         {...props}

@@ -48,9 +48,7 @@ const OUTLINE_ON_WRAPPER: Record<string, { count: number; why: string }> = {
 }
 
 /** Files not yet moved to the outline recipe, by the Plan slice that owns them. */
-const PENDING: Record<string, string[]> = {
-  S4: ['admin-layout/AdminLayout.tsx', 'sidebar/Sidebar.tsx'],
-}
+const PENDING: Record<string, string[]> = {}
 
 const pendingFiles = new Set(Object.values(PENDING).flat())
 

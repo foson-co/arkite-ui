@@ -1,5 +1,10 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
+import { createContext, forwardRef, useContext, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { currentMarkerBottom } from '../../utils/current-marker'
+
+// True inside an active NavbarItem. An active NavbarLink in there leaves the
+// "you are here" bar to the item, so the pair shows one bar, not two.
+const NavbarItemActiveContext = createContext(false)
 
 export interface NavbarProps extends HTMLAttributes<HTMLElement> {
   /** Sticky navbar */
@@ -128,10 +133,17 @@ export const NavbarItem = forwardRef<HTMLDivElement, NavbarItemProps>(
   ({ className, active, children, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('flex items-center', active && 'text-primary', className)}
+      className={cn(
+        'flex items-center',
+        active && 'text-primary',
+        active && currentMarkerBottom,
+        className
+      )}
       {...props}
     >
-      {children}
+      <NavbarItemActiveContext.Provider value={active === true}>
+        {children}
+      </NavbarItemActiveContext.Provider>
     </div>
   )
 )
@@ -156,9 +168,11 @@ export interface NavbarLinkProps extends HTMLAttributes<HTMLAnchorElement> {
 /** Styled anchor link for use within the navbar. */
 export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
   ({ className, href, active, renderLink, children, ...props }, ref) => {
+    const markedByItem = useContext(NavbarItemActiveContext)
     const linkClassName = cn(
       'text-sm font-medium transition-colors hover:text-foreground',
       active ? 'text-foreground' : 'text-muted-foreground',
+      active && !markedByItem && currentMarkerBottom,
       className
     )
 
@@ -167,7 +181,14 @@ export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
     }
 
     return (
-      <a ref={ref} href={href} className={linkClassName} {...props}>
+      // `aria-current` is set before `{...props}`, so a consumer's own value wins.
+      <a
+        ref={ref}
+        href={href}
+        className={linkClassName}
+        aria-current={active ? 'page' : undefined}
+        {...props}
+      >
         {children}
       </a>
     )

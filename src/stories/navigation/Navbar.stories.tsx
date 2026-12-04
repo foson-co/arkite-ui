@@ -39,6 +39,31 @@ export const Default: Story = {
   ),
 }
 
+/**
+ * The current page carries a 2px bar under it. An active `NavbarItem` around an
+ * active `NavbarLink` draws one bar, not two.
+ */
+export const CurrentPage: Story = {
+  render: () => (
+    <Navbar>
+      <NavbarBrand name="Arkite" />
+      <NavbarContent>
+        <NavbarItem>
+          <NavbarLink href="#dashboard">Dashboard</NavbarLink>
+        </NavbarItem>
+        <NavbarItem active>
+          <NavbarLink href="#projects" active>
+            Projects
+          </NavbarLink>
+        </NavbarItem>
+        <NavbarItem>
+          <NavbarLink href="#settings">Settings</NavbarLink>
+        </NavbarItem>
+      </NavbarContent>
+    </Navbar>
+  ),
+}
+
 export const WithActions: Story = {
   render: () => (
     <Navbar bordered>

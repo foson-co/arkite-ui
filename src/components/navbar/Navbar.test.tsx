@@ -214,3 +214,79 @@ describe('NavbarSpacer', () => {
     expect(screen.getByTestId('spacer').className).toContain('flex-1')
   })
 })
+
+describe('Navbar current location', () => {
+  it('sets aria-current="page" on an active native link', () => {
+    render(
+      <NavbarLink href="/docs" active>
+        Docs
+      </NavbarLink>
+    )
+    expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it("keeps the consumer's aria-current over its own", () => {
+    render(
+      <NavbarLink href="/docs" active aria-current="location">
+        Docs
+      </NavbarLink>
+    )
+    expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'location')
+  })
+
+  it('sets no aria-current on a link that is not active', () => {
+    render(<NavbarLink href="/docs">Docs</NavbarLink>)
+    expect(screen.getByRole('link')).not.toHaveAttribute('aria-current')
+  })
+
+  it('marks an active link and an active item, and nothing else', () => {
+    render(
+      <>
+        <NavbarLink href="/a" active>
+          Active link
+        </NavbarLink>
+        <NavbarLink href="/b">Plain link</NavbarLink>
+        <NavbarItem active data-testid="active-item">
+          Item
+        </NavbarItem>
+        <NavbarItem data-testid="plain-item">Item</NavbarItem>
+      </>
+    )
+    expect(screen.getByRole('link', { name: 'Active link' }).className).toContain(
+      'before:border-primary'
+    )
+    expect(screen.getByRole('link', { name: 'Plain link' }).className).not.toContain('before:')
+    expect(screen.getByTestId('active-item').className).toContain('before:border-primary')
+    expect(screen.getByTestId('plain-item').className).not.toContain('before:')
+  })
+
+  it('leaves the mark to an active item around an active link', () => {
+    render(
+      <NavbarItem active data-testid="item">
+        <NavbarLink href="/a" active>
+          Docs
+        </NavbarLink>
+      </NavbarItem>
+    )
+    expect(screen.getByTestId('item').className).toContain('before:border-primary')
+    expect(screen.getByRole('link').className).not.toContain('before:')
+    expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('hands the mark to renderLink through className', () => {
+    render(
+      <NavbarLink
+        href="/docs"
+        active
+        renderLink={({ href, children, className }) => (
+          <a href={href} className={className} data-testid="custom-link">
+            {children}
+          </a>
+        )}
+      >
+        Docs
+      </NavbarLink>
+    )
+    expect(screen.getByTestId('custom-link').className).toContain('before:border-primary')
+  })
+})

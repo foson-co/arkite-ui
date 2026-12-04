@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>互動訊號 Q1：目前位置標記 A 對 A′</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px 32px 64px;
+        font:
+          14px/1.6 system-ui,
+          sans-serif;
+        color: #222;
+        background: #f3f3f1;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 40px 0 8px;
+      }
+      p,
+      li {
+        max-width: 80ch;
+      }
+      code {
+        font:
+          12px ui-monospace,
+          monospace;
+        background: #e6e5e1;
+        padding: 1px 4px;
+        border-radius: 3px;
+      }
+      nav a {
+        margin-right: 12px;
+        white-space: nowrap;
+      }
+      .head,
+      .row {
+        display: grid;
+        grid-template-columns: 48px 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .head {
+        position: sticky;
+        top: 0;
+        background: #f3f3f1;
+        padding: 8px 0;
+        font-weight: 600;
+        z-index: 1;
+        border-bottom: 1px solid #d5d4cf;
+      }
+      .row {
+        margin-top: 12px;
+      }
+      .mode {
+        color: #666;
+        padding-top: 4px;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border: 1px solid #d5d4cf;
+      }
+      figcaption {
+        font:
+          12px ui-monospace,
+          monospace;
+        color: #555;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>互動訊號 Q1：「目前位置」標記用墨色（A）還是赭色（A′）</h1>
+    <p>
+      預設主題（松煙），light 與 dark。左欄 <strong>A</strong> 是套件現在的行為：2px 標記用
+      <code>primary</code> 色。右欄 <strong>A′</strong> 是同一份套件，截圖前在頁面加一條 CSS
+      把標記改成
+      <code>ring</code>
+      色（<code>[class~=&quot;before:border-primary&quot;]::before{border-color:hsl(var(--ring))}</code>），不是產品程式碼。兩欄只差這一個顏色。
+    </p>
+    <ul>
+      <li>
+        每個畫面有「靜止」與「鍵盤聚焦在作用中項」兩種狀態；聚焦是真的按 Tab。A′ 聚焦時標記與 focus
+        外框同色。
+      </li>
+      <li>
+        Navbar 的連結沿用瀏覽器預設的 focus 外框（Proposal D7，不在本 change
+        範圍），所以那一張的外框不是赭色。
+      </li>
+      <li>
+        圖片是 2 倍像素密度，點圖可看原檔。圖下的數字是從該截圖的像素量出來的：標記顏色、粗細 ×
+        長度、對緊鄰底色的對比。
+      </li>
+      <li>
+        @arkite-ui/core@0.23.1，4bd8825 + uncommitted changes；Chromium
+        145.0.7632.6；2026-12-04。重跑方式見 <code>capture.mjs</code> 檔頭。
+      </li>
+    </ul>
+    <nav>
+      <a href="#01-sidebar-expanded">01-sidebar-expanded</a>
+      <a href="#01-sidebar-expanded-focus">01-sidebar-expanded-focus</a>
+      <a href="#02-sidebar-collapsed">02-sidebar-collapsed</a>
+      <a href="#02-sidebar-collapsed-focus">02-sidebar-collapsed-focus</a>
+      <a href="#03-admin-layout">03-admin-layout</a>
+      <a href="#03-admin-layout-focus">03-admin-layout-focus</a>
+      <a href="#04-admin-rail">04-admin-rail</a>
+      <a href="#04-admin-rail-focus">04-admin-rail-focus</a>
+      <a href="#05-navbar">05-navbar</a>
+      <a href="#05-navbar-focus">05-navbar-focus</a>
+    </nav>
+    <div class="head">
+      <div></div>
+      <div>A：<code>primary</code>（墨色）</div>
+      <div>A′：<code>ring</code>（赭色）</div>
+    </div>
+    <section id="01-sidebar-expanded">
+      <h2>Sidebar（展開）</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/01-sidebar-expanded.png"
+            ><img
+              src="screenshots/a/light/01-sidebar-expanded.png"
+              width="560"
+              alt="Sidebar（展開），A，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(36, 32, 30)，2×24px，對旁邊底色 14.68:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/01-sidebar-expanded.png"
+            ><img
+              src="screenshots/a-prime/light/01-sidebar-expanded.png"
+              width="560"
+              alt="Sidebar（展開），A′，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(173, 102, 31)，2×24px，對旁邊底色 4.06:1</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/01-sidebar-expanded.png"
+            ><img
+              src="screenshots/a/dark/01-sidebar-expanded.png"
+              width="560"
+              alt="Sidebar（展開），A，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(242, 240, 237)，2×24px，對旁邊底色 13.12:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/01-sidebar-expanded.png"
+            ><img
+              src="screenshots/a-prime/dark/01-sidebar-expanded.png"
+              width="560"
+              alt="Sidebar（展開），A′，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(226, 146, 54)，2×24px，對旁邊底色 5.97:1</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="01-sidebar-expanded-focus">
+      <h2>Sidebar（展開） — 鍵盤聚焦在作用中項</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/01-sidebar-expanded-focus.png"
+            ><img
+              src="screenshots/a/light/01-sidebar-expanded-focus.png"
+              width="560"
+              alt="Sidebar（展開） — 鍵盤聚焦在作用中項，A，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(36, 32, 30)，2×24px，對旁邊底色 14.68:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/01-sidebar-expanded-focus.png"
+            ><img
+              src="screenshots/a-prime/light/01-sidebar-expanded-focus.png"
+              width="560"
+              alt="Sidebar（展開） — 鍵盤聚焦在作用中項，A′，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(173, 102, 31)，2×24px，對旁邊底色 4.06:1</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/01-sidebar-expanded-focus.png"
+            ><img
+              src="screenshots/a/dark/01-sidebar-expanded-focus.png"
+              width="560"
+              alt="Sidebar（展開） — 鍵盤聚焦在作用中項，A，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(242, 240, 237)，2×24px，對旁邊底色 13.12:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/01-sidebar-expanded-focus.png"
+            ><img
+              src="screenshots/a-prime/dark/01-sidebar-expanded-focus.png"
+              width="560"
+              alt="Sidebar（展開） — 鍵盤聚焦在作用中項，A′，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(226, 146, 54)，2×24px，對旁邊底色 5.97:1</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="02-sidebar-collapsed">
+      <h2>Sidebar（收合）</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/02-sidebar-collapsed.png"
+            ><img
+              src="screenshots/a/light/02-sidebar-collapsed.png"
+              width="360"
+              alt="Sidebar（收合），A，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(36, 32, 30)，2×20px，對旁邊底色 14.68:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/02-sidebar-collapsed.png"
+            ><img
+              src="screenshots/a-prime/light/02-sidebar-collapsed.png"
+              width="360"
+              alt="Sidebar（收合），A′，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(173, 102, 31)，2×20px，對旁邊底色 4.06:1</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/02-sidebar-collapsed.png"
+            ><img
+              src="screenshots/a/dark/02-sidebar-collapsed.png"
+              width="360"
+              alt="Sidebar（收合），A，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(242, 240, 237)，2×20px，對旁邊底色 13.25:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/02-sidebar-collapsed.png"
+            ><img
+              src="screenshots/a-prime/dark/02-sidebar-collapsed.png"
+              width="360"
+              alt="Sidebar（收合），A′，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(226, 146, 54)，2×20px，對旁邊底色 6.03:1</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="02-sidebar-collapsed-focus">
+      <h2>Sidebar（收合） — 鍵盤聚焦在作用中項</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/02-sidebar-collapsed-focus.png"
+            ><img
+              src="screenshots/a/light/02-sidebar-collapsed-focus.png"
+              width="360"
+              alt="Sidebar（收合） — 鍵盤聚焦在作用中項，A，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(36, 32, 30)，2×20px，對旁邊底色 14.68:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/02-sidebar-collapsed-focus.png"
+            ><img
+              src="screenshots/a-prime/light/02-sidebar-collapsed-focus.png"
+              width="360"
+              alt="Sidebar（收合） — 鍵盤聚焦在作用中項，A′，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(173, 102, 31)，2×20px，對旁邊底色 4.06:1</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/02-sidebar-collapsed-focus.png"
+            ><img
+              src="screenshots/a/dark/02-sidebar-collapsed-focus.png"
+              width="360"
+              alt="Sidebar（收合） — 鍵盤聚焦在作用中項，A，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(242, 240, 237)，2×20px，對旁邊底色 13.25:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/02-sidebar-collapsed-focus.png"
+            ><img
+              src="screenshots/a-prime/dark/02-sidebar-collapsed-focus.png"
+              width="360"
+              alt="Sidebar（收合） — 鍵盤聚焦在作用中項，A′，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(226, 146, 54)，2×20px，對旁邊底色 6.03:1</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="03-admin-layout">
+      <h2>AdminLayout（classic 側欄）</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/03-admin-layout.png"
+            ><img
+              src="screenshots/a/light/03-admin-layout.png"
+              width="720"
+              alt="AdminLayout（classic 側欄），A，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(36, 32, 30)，2×24px，對旁邊底色 14.68:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/03-admin-layout.png"
+            ><img
+              src="screenshots/a-prime/light/03-admin-layout.png"
+              width="720"
+              alt="AdminLayout（classic 側欄），A′，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(173, 102, 31)，2×24px，對旁邊底色 4.06:1</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/03-admin-layout.png"
+            ><img
+              src="screenshots/a/dark/03-admin-layout.png"
+              width="720"
+              alt="AdminLayout（classic 側欄），A，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(242, 240, 237)，2×24px，對旁邊底色 13.25:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/03-admin-layout.png"
+            ><img
+              src="screenshots/a-prime/dark/03-admin-layout.png"
+              width="720"
+              alt="AdminLayout（classic 側欄），A′，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(226, 146, 54)，2×24px，對旁邊底色 6.03:1</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="03-admin-layout-focus">
+      <h2>AdminLayout（classic 側欄） — 鍵盤聚焦在作用中項</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/03-admin-layout-focus.png"
+            ><img
+              src="screenshots/a/light/03-admin-layout-focus.png"
+              width="720"
+              alt="AdminLayout（classic 側欄） — 鍵盤聚焦在作用中項，A，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(36, 32, 30)，2×24px，對旁邊底色 14.68:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/03-admin-layout-focus.png"
+            ><img
+              src="screenshots/a-prime/light/03-admin-layout-focus.png"
+              width="720"
+              alt="AdminLayout（classic 側欄） — 鍵盤聚焦在作用中項，A′，light"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(173, 102, 31)，2×24px，對旁邊底色 4.06:1</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/03-admin-layout-focus.png"
+            ><img
+              src="screenshots/a/dark/03-admin-layout-focus.png"
+              width="720"
+              alt="AdminLayout（classic 側欄） — 鍵盤聚焦在作用中項，A，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(242, 240, 237)，2×24px，對旁邊底色 13.25:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/03-admin-layout-focus.png"
+            ><img
+              src="screenshots/a-prime/dark/03-admin-layout-focus.png"
+              width="720"
+              alt="AdminLayout（classic 側欄） — 鍵盤聚焦在作用中項，A′，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(226, 146, 54)，2×24px，對旁邊底色 6.03:1</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="04-admin-rail">
+      <h2>AdminLayout（收合的導覽列，sidebarVariant=&quot;rail&quot;）</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/04-admin-rail.png"
+            ><img
+              src="screenshots/a/light/04-admin-rail.png"
+              width="720"
+              alt='AdminLayout（收合的導覽列，sidebarVariant="rail"），A，light'
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(36, 32, 30)，2×47px，對旁邊底色 13.21:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/04-admin-rail.png"
+            ><img
+              src="screenshots/a-prime/light/04-admin-rail.png"
+              width="720"
+              alt='AdminLayout（收合的導覽列，sidebarVariant="rail"），A′，light'
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(173, 102, 31)，2×47px，對旁邊底色 3.66:1</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/04-admin-rail.png"
+            ><img
+              src="screenshots/a/dark/04-admin-rail.png"
+              width="720"
+              alt='AdminLayout（收合的導覽列，sidebarVariant="rail"），A，dark'
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(242, 240, 237)，2×47px，對旁邊底色 11.39:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/04-admin-rail.png"
+            ><img
+              src="screenshots/a-prime/dark/04-admin-rail.png"
+              width="720"
+              alt='AdminLayout（收合的導覽列，sidebarVariant="rail"），A′，dark'
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(226, 146, 54)，2×47px，對旁邊底色 5.18:1</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="04-admin-rail-focus">
+      <h2>AdminLayout（收合的導覽列，sidebarVariant=&quot;rail&quot;） — 鍵盤聚焦在作用中項</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/04-admin-rail-focus.png"
+            ><img
+              src="screenshots/a/light/04-admin-rail-focus.png"
+              width="720"
+              alt='AdminLayout（收合的導覽列，sidebarVariant="rail"） — 鍵盤聚焦在作用中項，A，light'
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(36, 32, 30)，2×47px，對旁邊底色 13.21:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/04-admin-rail-focus.png"
+            ><img
+              src="screenshots/a-prime/light/04-admin-rail-focus.png"
+              width="720"
+              alt='AdminLayout（收合的導覽列，sidebarVariant="rail"） — 鍵盤聚焦在作用中項，A′，light'
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(173, 102, 31)，2×47px，對旁邊底色 3.66:1</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/04-admin-rail-focus.png"
+            ><img
+              src="screenshots/a/dark/04-admin-rail-focus.png"
+              width="720"
+              alt='AdminLayout（收合的導覽列，sidebarVariant="rail"） — 鍵盤聚焦在作用中項，A，dark'
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(242, 240, 237)，2×47px，對旁邊底色 11.39:1</figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/04-admin-rail-focus.png"
+            ><img
+              src="screenshots/a-prime/dark/04-admin-rail-focus.png"
+              width="720"
+              alt='AdminLayout（收合的導覽列，sidebarVariant="rail"） — 鍵盤聚焦在作用中項，A′，dark'
+              loading="lazy"
+          /></a>
+          <figcaption>rgb(226, 146, 54)，2×47px，對旁邊底色 5.18:1</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="05-navbar">
+      <h2>Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條）</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/05-navbar.png"
+            ><img
+              src="screenshots/a/light/05-navbar.png"
+              width="720"
+              alt="Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條），A，light"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            rgb(36, 32, 30)，2×54px，對旁邊底色 16.15:1<br />rgb(36, 32, 30)，2×54px，對旁邊底色
+            16.15:1
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/05-navbar.png"
+            ><img
+              src="screenshots/a-prime/light/05-navbar.png"
+              width="720"
+              alt="Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條），A′，light"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            rgb(173, 102, 31)，2×54px，對旁邊底色 4.47:1<br />rgb(173, 102, 31)，2×54px，對旁邊底色
+            4.47:1
+          </figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/05-navbar.png"
+            ><img
+              src="screenshots/a/dark/05-navbar.png"
+              width="720"
+              alt="Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條），A，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            rgb(242, 240, 237)，2×54px，對旁邊底色 16.14:1<br />rgb(242, 240,
+            237)，2×54px，對旁邊底色 16.14:1
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/05-navbar.png"
+            ><img
+              src="screenshots/a-prime/dark/05-navbar.png"
+              width="720"
+              alt="Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條），A′，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            rgb(226, 146, 54)，2×54px，對旁邊底色 7.34:1<br />rgb(226, 146, 54)，2×54px，對旁邊底色
+            7.34:1
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="05-navbar-focus">
+      <h2>Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條） — 鍵盤聚焦在作用中項</h2>
+      <div class="row">
+        <div class="mode">light</div>
+        <figure>
+          <a href="screenshots/a/light/05-navbar-focus.png"
+            ><img
+              src="screenshots/a/light/05-navbar-focus.png"
+              width="720"
+              alt="Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條） — 鍵盤聚焦在作用中項，A，light"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            rgb(36, 32, 30)，2×54px，對旁邊底色 16.15:1<br />rgb(36, 32, 30)，2×54px，對旁邊底色
+            16.15:1
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/light/05-navbar-focus.png"
+            ><img
+              src="screenshots/a-prime/light/05-navbar-focus.png"
+              width="720"
+              alt="Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條） — 鍵盤聚焦在作用中項，A′，light"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            rgb(173, 102, 31)，2×54px，對旁邊底色 4.47:1<br />rgb(173, 102, 31)，2×54px，對旁邊底色
+            4.47:1
+          </figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <div class="mode">dark</div>
+        <figure>
+          <a href="screenshots/a/dark/05-navbar-focus.png"
+            ><img
+              src="screenshots/a/dark/05-navbar-focus.png"
+              width="720"
+              alt="Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條） — 鍵盤聚焦在作用中項，A，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            rgb(242, 240, 237)，2×54px，對旁邊底色 16.14:1<br />rgb(242, 240,
+            237)，2×54px，對旁邊底色 16.14:1
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="screenshots/a-prime/dark/05-navbar-focus.png"
+            ><img
+              src="screenshots/a-prime/dark/05-navbar-focus.png"
+              width="720"
+              alt="Navbar（上：NavbarLink；下：NavbarItem 包 NavbarLink，只有一條） — 鍵盤聚焦在作用中項，A′，dark"
+              loading="lazy"
+          /></a>
+          <figcaption>
+            rgb(226, 146, 54)，2×54px，對旁邊底色 7.34:1<br />rgb(226, 146, 54)，2×54px，對旁邊底色
+            7.34:1
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  </body>
+</html>

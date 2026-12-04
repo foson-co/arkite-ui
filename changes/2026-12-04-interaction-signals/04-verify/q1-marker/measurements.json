@@ -1,0 +1,588 @@
+{
+  "captured": "2026-12-04",
+  "shots": {
+    "a/light/01-sidebar-expanded": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 14.68
+      }
+    ],
+    "a/light/01-sidebar-expanded-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 14.68,
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+      }
+    ],
+    "a/light/02-sidebar-collapsed": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 20,
+        "itemSize": "47×32",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 14.68
+      }
+    ],
+    "a/light/02-sidebar-collapsed-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 20,
+        "itemSize": "47×32",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 14.68,
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+      }
+    ],
+    "a/light/03-admin-layout": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 14.68
+      }
+    ],
+    "a/light/03-admin-layout-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 14.68,
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+      }
+    ],
+    "a/light/04-admin-rail": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 47,
+        "itemSize": "55×59",
+        "surface": "rgb(233, 232, 232)",
+        "contrast": 13.21
+      }
+    ],
+    "a/light/04-admin-rail-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 47,
+        "itemSize": "55×59",
+        "surface": "rgb(233, 232, 232)",
+        "contrast": 13.21,
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+      }
+    ],
+    "a/light/05-navbar": [
+      {
+        "element": "[data-ev-navbar=\"links\"] [aria-current=\"page\"]",
+        "edge": "bottom",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(255, 255, 255)",
+        "contrast": 16.15
+      },
+      {
+        "element": "[data-ev-active-item]",
+        "edge": "bottom",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(255, 255, 255)",
+        "contrast": 16.15
+      }
+    ],
+    "a/light/05-navbar-focus": [
+      {
+        "element": "[data-ev-navbar=\"links\"] [aria-current=\"page\"]",
+        "edge": "bottom",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(255, 255, 255)",
+        "contrast": 16.15,
+        "outline": "auto 1px rgb(0, 95, 204) offset 1px"
+      },
+      {
+        "element": "[data-ev-active-item]",
+        "edge": "bottom",
+        "color": "rgb(36, 32, 30)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(255, 255, 255)",
+        "contrast": 16.15
+      }
+    ],
+    "a/dark/01-sidebar-expanded": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(40, 39, 37)",
+        "contrast": 13.12
+      }
+    ],
+    "a/dark/01-sidebar-expanded-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(40, 39, 37)",
+        "contrast": 13.12,
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+      }
+    ],
+    "a/dark/02-sidebar-collapsed": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 20,
+        "itemSize": "47×32",
+        "surface": "rgb(40, 38, 36)",
+        "contrast": 13.25
+      }
+    ],
+    "a/dark/02-sidebar-collapsed-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 20,
+        "itemSize": "47×32",
+        "surface": "rgb(40, 38, 36)",
+        "contrast": 13.25,
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+      }
+    ],
+    "a/dark/03-admin-layout": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(40, 38, 36)",
+        "contrast": 13.25
+      }
+    ],
+    "a/dark/03-admin-layout-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(40, 38, 36)",
+        "contrast": 13.25,
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+      }
+    ],
+    "a/dark/04-admin-rail": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 47,
+        "itemSize": "55×59",
+        "surface": "rgb(51, 49, 47)",
+        "contrast": 11.39
+      }
+    ],
+    "a/dark/04-admin-rail-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 47,
+        "itemSize": "55×59",
+        "surface": "rgb(51, 49, 47)",
+        "contrast": 11.39,
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+      }
+    ],
+    "a/dark/05-navbar": [
+      {
+        "element": "[data-ev-navbar=\"links\"] [aria-current=\"page\"]",
+        "edge": "bottom",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(22, 20, 19)",
+        "contrast": 16.14
+      },
+      {
+        "element": "[data-ev-active-item]",
+        "edge": "bottom",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(22, 20, 19)",
+        "contrast": 16.14
+      }
+    ],
+    "a/dark/05-navbar-focus": [
+      {
+        "element": "[data-ev-navbar=\"links\"] [aria-current=\"page\"]",
+        "edge": "bottom",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(22, 20, 19)",
+        "contrast": 16.14,
+        "outline": "auto 1px rgb(0, 95, 204) offset 1px"
+      },
+      {
+        "element": "[data-ev-active-item]",
+        "edge": "bottom",
+        "color": "rgb(242, 240, 237)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(22, 20, 19)",
+        "contrast": 16.14
+      }
+    ],
+    "a-prime/light/01-sidebar-expanded": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 4.06
+      }
+    ],
+    "a-prime/light/01-sidebar-expanded-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 4.06,
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+      }
+    ],
+    "a-prime/light/02-sidebar-collapsed": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 20,
+        "itemSize": "47×32",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 4.06
+      }
+    ],
+    "a-prime/light/02-sidebar-collapsed-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 20,
+        "itemSize": "47×32",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 4.06,
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+      }
+    ],
+    "a-prime/light/03-admin-layout": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 4.06
+      }
+    ],
+    "a-prime/light/03-admin-layout-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(244, 244, 244)",
+        "contrast": 4.06,
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+      }
+    ],
+    "a-prime/light/04-admin-rail": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 47,
+        "itemSize": "55×59",
+        "surface": "rgb(233, 232, 232)",
+        "contrast": 3.66
+      }
+    ],
+    "a-prime/light/04-admin-rail-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 47,
+        "itemSize": "55×59",
+        "surface": "rgb(233, 232, 232)",
+        "contrast": 3.66,
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+      }
+    ],
+    "a-prime/light/05-navbar": [
+      {
+        "element": "[data-ev-navbar=\"links\"] [aria-current=\"page\"]",
+        "edge": "bottom",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(255, 255, 255)",
+        "contrast": 4.47
+      },
+      {
+        "element": "[data-ev-active-item]",
+        "edge": "bottom",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(255, 255, 255)",
+        "contrast": 4.47
+      }
+    ],
+    "a-prime/light/05-navbar-focus": [
+      {
+        "element": "[data-ev-navbar=\"links\"] [aria-current=\"page\"]",
+        "edge": "bottom",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(255, 255, 255)",
+        "contrast": 4.47,
+        "outline": "auto 1px rgb(0, 95, 204) offset 1px"
+      },
+      {
+        "element": "[data-ev-active-item]",
+        "edge": "bottom",
+        "color": "rgb(173, 102, 31)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(255, 255, 255)",
+        "contrast": 4.47
+      }
+    ],
+    "a-prime/dark/01-sidebar-expanded": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(40, 39, 37)",
+        "contrast": 5.97
+      }
+    ],
+    "a-prime/dark/01-sidebar-expanded-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(40, 39, 37)",
+        "contrast": 5.97,
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+      }
+    ],
+    "a-prime/dark/02-sidebar-collapsed": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 20,
+        "itemSize": "47×32",
+        "surface": "rgb(40, 38, 36)",
+        "contrast": 6.03
+      }
+    ],
+    "a-prime/dark/02-sidebar-collapsed-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 20,
+        "itemSize": "47×32",
+        "surface": "rgb(40, 38, 36)",
+        "contrast": 6.03,
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+      }
+    ],
+    "a-prime/dark/03-admin-layout": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(40, 38, 36)",
+        "contrast": 6.03
+      }
+    ],
+    "a-prime/dark/03-admin-layout-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 24,
+        "itemSize": "223×36",
+        "surface": "rgb(40, 38, 36)",
+        "contrast": 6.03,
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+      }
+    ],
+    "a-prime/dark/04-admin-rail": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 47,
+        "itemSize": "55×59",
+        "surface": "rgb(51, 49, 47)",
+        "contrast": 5.18
+      }
+    ],
+    "a-prime/dark/04-admin-rail-focus": [
+      {
+        "element": "[aria-current=\"page\"]",
+        "edge": "start",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 47,
+        "itemSize": "55×59",
+        "surface": "rgb(51, 49, 47)",
+        "contrast": 5.18,
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+      }
+    ],
+    "a-prime/dark/05-navbar": [
+      {
+        "element": "[data-ev-navbar=\"links\"] [aria-current=\"page\"]",
+        "edge": "bottom",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(22, 20, 19)",
+        "contrast": 7.34
+      },
+      {
+        "element": "[data-ev-active-item]",
+        "edge": "bottom",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(22, 20, 19)",
+        "contrast": 7.34
+      }
+    ],
+    "a-prime/dark/05-navbar-focus": [
+      {
+        "element": "[data-ev-navbar=\"links\"] [aria-current=\"page\"]",
+        "edge": "bottom",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(22, 20, 19)",
+        "contrast": 7.34,
+        "outline": "auto 1px rgb(0, 95, 204) offset 1px"
+      },
+      {
+        "element": "[data-ev-active-item]",
+        "edge": "bottom",
+        "color": "rgb(226, 146, 54)",
+        "thickness": 2,
+        "length": 54,
+        "itemSize": "54.265625×20",
+        "surface": "rgb(22, 20, 19)",
+        "contrast": 7.34
+      }
+    ]
+  },
+  "package": "@arkite-ui/core@0.23.1",
+  "commit": "4bd8825 + uncommitted changes",
+  "chromium": "145.0.7632.6"
+}

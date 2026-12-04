@@ -14,6 +14,8 @@ import { Avatar } from '../avatar/Avatar'
 import { Badge, type BadgeVariant } from '../badge/Badge'
 import { ToastContainer } from '../toast/Toast'
 import { cn } from '../../utils/cn'
+import { currentMarkerStart } from '../../utils/current-marker'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 // --- Types ---
@@ -332,8 +334,9 @@ export function AdminLayout({
                 const itemClassName = cn(
                   'flex flex-col items-center gap-1 rounded-md px-1 py-2 text-xs font-medium leading-tight transition-colors',
                   'hover:bg-muted hover:text-foreground',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  active ? 'bg-primary/10 text-foreground' : 'text-muted-foreground'
+                  focusRingTight,
+                  active ? 'bg-primary/10 text-foreground' : 'text-muted-foreground',
+                  active && currentMarkerStart
                 )
                 const itemContent = (
                   <>
@@ -382,7 +385,10 @@ export function AdminLayout({
                     type="button"
                     onClick={onLogout}
                     aria-label={locale.adminLayout.logout}
-                    className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex w-full flex-col items-center gap-1 rounded-md px-1 py-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                    className={cn(
+                      'text-muted-foreground hover:bg-muted hover:text-foreground flex w-full flex-col items-center gap-1 rounded-md px-1 py-2 text-xs font-medium transition-colors',
+                      focusRingTight
+                    )}
                   >
                     {locale.adminLayout.logout}
                   </button>

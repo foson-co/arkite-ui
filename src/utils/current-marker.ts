@@ -1,0 +1,29 @@
+// "You are here" marks for navigation (interaction-signals Design 3.3).
+// Internal: not exported from `src/index.ts`.
+//
+// The active item of a Sidebar, of the AdminLayout rail and of a Navbar is
+// told apart by a 2px bar in the `primary` color, next to the tint or text
+// color it already had — so the signal does not rest on color alone, which
+// matters most where `primary` is close to the text color (the default theme).
+//
+// The bar is a `::before`, positioned on the item and out of flow: it takes no
+// room, so an active item measures exactly like an inactive one and its
+// content does not shift. It is drawn as a border, not a background —
+// forced-colors mode (Windows High Contrast) repaints backgrounds with the
+// canvas color and would erase a background-drawn bar, while a border is kept
+// in a system color.
+//
+// Apply these only while the item is active. Class names are written out in
+// full on purpose: Tailwind finds them by scanning this file (and the bundled
+// copy in `dist`), not by evaluating it.
+
+/**
+ * A bar on the item's inline-start edge (left; right under `dir="rtl"`),
+ * inset 6px from its top and bottom. Sidebar items, AdminLayout rail items.
+ */
+export const currentMarkerStart =
+  'relative before:absolute before:inset-y-1.5 before:start-0 before:border-s-2 before:border-primary'
+
+/** A bar along the item's bottom edge, as wide as the item. Navbar. */
+export const currentMarkerBottom =
+  'relative before:absolute before:inset-x-0 before:bottom-0 before:border-b-2 before:border-primary'
