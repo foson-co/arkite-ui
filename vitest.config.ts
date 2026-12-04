@@ -1,11 +1,13 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
 
 import { playwright } from '@vitest/browser-playwright'
+
+import tailwindcss from '@tailwindcss/vite'
 
 const dirname =
   typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url))
@@ -19,6 +21,9 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['src/**/*.test.{ts,tsx}'],
+          // Computed-style specs need a real stylesheet and a real layout
+          // engine; jsdom has neither. They run in `style-browser` only.
+          exclude: [...configDefaults.exclude, 'src/**/*.style.test.tsx'],
           environment: 'jsdom',
           setupFiles: ['./src/test-setup.ts'],
           // GitLab's shared runners are disabled, so CI runs on whichever
@@ -54,6 +59,28 @@ export default defineConfig({
             instances: [{ browser: 'chromium' }],
           },
           setupFiles: ['./src/test-setup.ts'],
+        },
+      },
+      // Computed-style specs: the only project that loads the real stylesheet.
+      // `unit` and `keyboard-browser` render components with no CSS at all, so
+      // "this corner is 2px" or "this card has no shadow" cannot be asserted
+      // there — a class name in the DOM says nothing about the rule Tailwind
+      // compiled for it (a bare `rounded` is a fixed 0.25rem, not a token).
+      {
+        extends: true,
+        plugins: [tailwindcss()],
+        test: {
+          name: 'style-browser',
+          include: ['src/**/*.style.test.tsx'],
+          // Same runner, same reasoning as `unit` above.
+          testTimeout: 20_000,
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({}),
+            instances: [{ browser: 'chromium' }],
+          },
+          setupFiles: ['./src/test-setup.ts', './src/test-setup.style.ts'],
         },
       },
       // Storybook browser tests

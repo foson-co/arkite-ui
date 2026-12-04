@@ -1,0 +1,12 @@
+/*
+ * Stylesheet for the `style-browser` vitest project only — never shipped
+ * (`files` in package.json lists `src/styles`, not this file).
+ *
+ * `styles/index.css` points Tailwind at `../../dist` because that is where a
+ * consumer's copy of the components lives. A test renders them from source,
+ * so scan `src` as well: without it, a class that only exists in an
+ * un-built component silently produces no rule and the computed style reads
+ * as the browser default.
+ */
+@import './styles/index.css';
+@source './';
