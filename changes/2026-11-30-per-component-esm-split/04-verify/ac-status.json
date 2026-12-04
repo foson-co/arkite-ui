@@ -1,0 +1,167 @@
+{
+  "verified_commit": "4868a7c",
+  "verified_commit_note": "基底 commit + 未 commit 工作樹。git diff HEAD | shasum = 5dc949704efda6ceefcdae668941e2ea397ff96b；untracked：.changeset/per-component-esm-split.md、bundle-isolation.txt、scripts/verify-tree-shaking.mjs、smoke/treeshake/README.md、smoke/treeshake/src/{button-only.jsx,cjs-shared-state.cjs,full.js,lazy-route.jsx,lazy-route.route.jsx,motion.js}、changes/2026-11-30-per-component-esm-split/",
+  "round": "round-04-ship.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "round-03：閘門全情境重跑（本機 Node 25 與 node:22-alpine）Button-only entry 靜態閉包禁止套件 0 個；ESM 產物相對 round-02 逐檔相同（364 個檔雜湊相同）。獨立 consumer 量測見 round-02"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "round-03：閘門 10,834（本機）／10,902（node:22-alpine），上限 15,000；ESM 產物相對 round-02 逐檔相同"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "round-03：閘門 lazy-route entry 閉包 11,524（本機）／11,585（alpine）、禁止套件 0；上限 16,000；ESM 產物相對 round-02 逐檔相同"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "round-03：閘門三個 Radix peer 都在 entry 閉包外的 chunk（本機與 alpine）；ESM 產物相對 round-02 逐檔相同"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "round-03：閘門 209 個 export、39 組 (peer, export) 與 bundle-isolation.txt 相符（本機與 alpine）；ESM 產物相對 round-02 逐檔相同。獨立窮舉見 round-02"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "round-03：閘門 66,226（本機）／66,658（node:22-alpine），上限 77,000；npmjs 0.23.1 為 63,548。門檻突變見 round-02"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "round-03：閘門 13,466（本機）／13,533（node:22-alpine），上限 16,600。門檻突變見 round-02"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "round-03：npmjs 的 @arkite-ui/core@0.23.1（shasum eb74cdc3…）閘門結束碼 1，輸出含「AC-01 violated in scenario \"button-only\"」；閘門內建 reverse-control 通過（本機與 alpine）"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "round-03：獨立測試 exports 8 個 key 且與 npmjs 0.23.1 deep-equal，main、module、types、bin、files、相依欄位相同，sideEffects 為 [\"*.css\"]"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "round-03：獨立測試（static.mjs）指標路徑都存在；dist/ 下 .js／.cjs 的 565 個相對 specifier 全部解析到 tarball 內，其中 46 個是 .cjs 對 ./shared/*.cjs 的 require。突變 M10（tarball 少了 shared/locale.cjs）閘門以 AC-10 變紅"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "round-03：獨立測試 client 可達 96 個檔第一個語句都是 \"use client\"，pure-data 可達 3 個檔都沒有；pnpm smoke:next 通過"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "round-03：獨立解析 dist/index.js 去掉 directive、import、export 宣告後無剩餘語句；閘門 93 imports、1 exports"
+    },
+    {
+      "id": "AC-13",
+      "passes": true,
+      "evidence": "round-03：獨立測試 11 個未匯出路徑（含 dist/shared/locale.cjs、dist/shared/toast-store.cjs、shared/locale.cjs）的 import() 與 require() 都拋 ERR_PACKAGE_PATH_NOT_EXPORTED"
+    },
+    {
+      "id": "AC-14",
+      "passes": true,
+      "evidence": "round-03：pnpm vitest run src/api-surface.test.ts 通過；git diff main --quiet -- api-report.txt 結束碼 0"
+    },
+    {
+      "id": "AC-15",
+      "passes": true,
+      "evidence": "round-03：獨立測試（shape.mjs）ESM 209、CJS 209、api-report.txt 209，三個名稱集合相等，無值為 undefined 的 export；./motion 兩邊各 5 個（React 18.3.1／19.3.1、Node 22／25）。Jest 29 內亦為 209／5。round-04：閘門 cjs-shared-state 情境新增常駐檢查（require()／import() 的名稱集合，`.` 對 api-report.txt），突變 M3（合併共用檔，CJS 變 210）及多／少 export 共 15 個突變皆紅在 AC-15，round-03 觀察 P-1 已關閉"
+    },
+    {
+      "id": "AC-16",
+      "passes": true,
+      "evidence": "round-03（修訂後 AC-16）：獨立測試（identity.cjs、shape.mjs）五個 entry 都能 require；全新行程 require(\"@arkite-ui/core\") 後本套件載入的 .cjs 恰為 dist/index.cjs、dist/shared/locale.cjs、dist/shared/toast-store.cjs，無 motion.cjs、無 chunk；同一斷言對 npmjs 0.23.1 失敗。閘門的 AC-16 項通過"
+    },
+    {
+      "id": "AC-17",
+      "passes": true,
+      "evidence": "round-03：plain Node ESM + jsdom（React 18.3.1 與 19.3.1）./motion 的 AnimatedToastContainer 顯示 . 的 toast.success 文字；. 的 LocaleProvider 驅動 ./motion 的字串（zh-TW 與自訂字串）。ESM 產物相對 round-02 逐檔相同"
+    },
+    {
+      "id": "AC-18",
+      "passes": true,
+      "evidence": "round-03：10 個宣告檔 cmp 與 npmjs 0.23.1 位元組相同；scripts/verify-types-mixed-major.sh 結束碼 0；獨立 consumer 的 tsc --noEmit 在 bundler、node16（ESM 與 .cts）下、React 18 與 19 型別各一次，結束碼都是 0"
+    },
+    {
+      "id": "AC-19",
+      "passes": true,
+      "evidence": "round-03：pnpm smoke:next 結束碼 0，四項檢查全過"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "round-03：node:22-alpine 容器、--network none、只有本套件：import(\"react\") 為 ERR_MODULE_NOT_FOUND，import(\"@arkite-ui/core/theme\") 成功且四個函式都在（CJS 亦同）；src/cli/theme.test.ts 通過"
+    },
+    {
+      "id": "AC-21",
+      "passes": false,
+      "evidence": "未驗證：尚未 push，MR pipeline 沒有實跑。round-03 確認解析後的 .gitlab-ci.yml 與 round-02 deep-equal（只多 5 行註解），去掉 treeshake 後與 main deep-equal，13 個指定 job 都在且無 allow_failure；本機 lint、typecheck、test（97 檔 1417 個）、format:check、audit --prod、build、smoke:next 通過。keyboard:browser、typecheck:react19、test:react19、frontend-compliance、changeset:check、publish:npmjs:dryrun 未執行。待第一次 MR pipeline 全綠後更新"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "round-03：treeshake job 定義（解析後）與 round-02 相同（check stage、allow_failure: false）；node:22-alpine 內依 job 的 before_script 與 script 實跑，輸出 Tree-shaking gate: PASS，log 印出四個情境的實測值與上限及 cjs-shared-state 七項；違規時結束碼 1 由本輪突變確認。GitLab runner 上未實跑"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "round-03：pnpm size 只有 tailwind-preset、tokens（1.29 kB／5 kB）、theme（2.85 kB／10 kB）三條且通過"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "round-03：git diff main --numstat -- .gitlab-ci.yml 為 42 行新增 0 行刪除，相對 round-02 只多 5 行註解；js-yaml 解析後與 round-02 deep-equal；treeshake job 無 id_tokens、secrets、variables，tag → never，唯一安裝是 --frozen-lockfile；去掉該 job 後整份（含 workflow 與三個 publish 區塊）與 main deep-equal。CI 突變 C1 到 C9 見 round-01"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "round-03：DESIGN.md 與 round-02 驗證的版本位元組相同（Imports and load budget 段落涵蓋 (a) 到 (e)，見 round-02）"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "round-03：llms.txt、llms-full.txt、scripts/generate-llms.mjs 與 round-02 位元組相同；重跑 pnpm run generate:llms 後兩檔 shasum 不變。相對於已提交版本的零 diff 需 commit 後再確認"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "round-03：ARCHITECTURE.md、CONTRIBUTING.md、README.md 沒有 300 KB 的說法；ARCHITECTURE.md 的 Build & Bundle 段描述每元件 ESM、CJS 每 entry 一檔加 dist/shared/ 共用狀態檔與兩個尺寸閘門，與產物一致；repo 內（changes/ 除外）沒有「CJS 單一自足檔／index.cjs 與 0.23.1 相同」的殘留。「three tsup configs」應為四組，見 round-03 觀察 P-3"
+    },
+    {
+      "id": "AC-28",
+      "passes": true,
+      "evidence": "round-03：.changeset/per-component-esm-split.md 為 @arkite-ui/core minor，五項內容都在；新增的 CJS 修正段、What stays the same、整庫約多 4%（63,548 → 66,226）與實測一致；./scripts/verify-changesets.sh 失敗 0"
+    },
+    {
+      "id": "AC-29",
+      "passes": false,
+      "evidence": "未驗證：屬 Release 階段，於 05-release.md 以 registry 上的新版 tarball 重跑閘門並確認 starter 金絲雀"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "round-03：驗證者自寫的 repo 外 CJS consumer（pnpm 安裝 tarball）。現行行為：npmjs 0.23.1 在 plain Node + jsdom（React 18.3.1／19.3.1）、Jest 29、Vitest 3、Next.js 15.5.29 require 路徑都重現（toast 不顯示、locale 無效）。預期行為：候選在同樣環境全部通過（toast 顯示於 ./motion 的 AnimatedToastContainer、關閉鈕為「關閉」；兩種載入順序；Node 22 與 25）。不得改變：AC-15、AC-17、AC-18、AC-09 通過；四個 CJS 檔第一個語句為 \"use client\"；require(\"./motion\") 不載入 index.cjs；在未安裝 @radix-ui/*、cmdk、@tanstack/react-virtual 的隔離容器內 require(\"./motion\") 成功（0.23.1 對照相同）。突變 M1、M2a、M2b、M4、M5 會紅"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "round-03：獨立靜態檢查（static.mjs，非閘門實作）index.cjs／motion.cjs 對共用檔的 60 處具名取用都存在於共用檔的 export；motion.cjs 無 createContext(、無 zustand create(；LocaleContext 與 useToastStore 各只定義於一個檔。行為層（identity.cjs）：require.cache 內 locale 與 toast-store 各一份，core 的 LocaleProvider／useLocale／zhTW／enUS／useToastStore 與共用檔為同一物件參照。突變 M1、M2a、M2b、M6a（新 createContext 模組未列入）、M6b（zustand）、M8（共用檔 export 改名）閘門都以 AC-31 變紅；M7（模組層級 let）不在本條性質內、未被抓到，列觀察 P-2"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "round-03：閘門 --source <npmjs 0.23.1 tgz> --scenario cjs-shared-state 結束碼 1，輸出含「AC-30 violated in scenario \"cjs-shared-state\"」；對候選結束碼 0。情境在 SCENARIOS 預設清單內（不帶參數的執行有跑到）；CI job treeshake 的 script 為 pnpm run verify:treeshake（不帶情境參數），node:22-alpine 內實跑含該情境且通過"
+    }
+  ]
+}

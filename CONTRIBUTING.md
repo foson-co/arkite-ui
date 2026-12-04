@@ -17,18 +17,19 @@ pnpm storybook       # Preview components at http://localhost:6006
 
 ## Scripts
 
-| Command              | Description                    |
-| -------------------- | ------------------------------ |
-| `pnpm dev`           | Watch mode (rebuild on change) |
-| `pnpm build`         | Production build (tsup)        |
-| `pnpm storybook`     | Launch Storybook               |
-| `pnpm test`          | Run unit tests (412 tests)     |
-| `pnpm test:watch`    | Tests in watch mode            |
-| `pnpm test:coverage` | Tests with coverage report     |
-| `pnpm lint`          | Lint source code (ESLint 9)    |
-| `pnpm typecheck`     | TypeScript type check          |
-| `pnpm size`          | Check bundle size budget       |
-| `pnpm changeset`     | Add a changeset for your MR    |
+| Command                 | Description                            |
+| ----------------------- | -------------------------------------- |
+| `pnpm dev`              | Watch mode (rebuild on change)         |
+| `pnpm build`            | Production build (tsup)                |
+| `pnpm storybook`        | Launch Storybook                       |
+| `pnpm test`             | Run unit tests (412 tests)             |
+| `pnpm test:watch`       | Tests in watch mode                    |
+| `pnpm test:coverage`    | Tests with coverage report             |
+| `pnpm lint`             | Lint source code (ESLint 9)            |
+| `pnpm typecheck`        | TypeScript type check                  |
+| `pnpm size`             | Check bundle size budget               |
+| `pnpm verify:treeshake` | Build, pack, run the tree-shaking gate |
+| `pnpm changeset`        | Add a changeset for your MR            |
 
 ## Adding a New Component
 
@@ -195,14 +196,38 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 ## Bundle Size Budget
 
-We enforce bundle size budgets via [size-limit](https://github.com/ai/size-limit):
+Two gates run on every merge request.
 
-- `dist/index.js` < 300 KB
-- `dist/tailwind-preset.js` < 10 KB
+**Tree-shaking gate** — `pnpm verify:treeshake` (CI job `treeshake`). It packs the tarball, bundles consumer-shaped fixtures against it with Vite and checks what a consumer actually ships (gzip bytes, React excluded):
 
-If your changes cause the bundle to exceed the budget, consider:
+| Scenario                                            | Budget                                                                                  |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Entry imports only `Button`                         | ≤ 15,000, and no Radix / floating-ui / cmdk / TanStack / framer-motion / zustand module |
+| Same entry plus a `React.lazy` route using overlays | ≤ 16,000, with the route's Radix outside the entry                                      |
+| The whole library                                   | ≤ 77,000                                                                                |
+| `@arkite-ui/core/motion`                            | ≤ 16,600                                                                                |
 
-- Tree-shaking unused dependencies
+It also records which optional peer each export pulls in, in `bundle-isolation.txt`. If your change makes an export depend on an optional peer on purpose (a new component built on `Popover`, say), the gate fails until you regenerate the snapshot and commit the diff — never edit the file by hand:
+
+```bash
+pnpm build && node scripts/verify-tree-shaking.mjs --update-snapshot
+```
+
+An unexpected line in that diff means a shared module started importing the peer, and every consumer of the listed exports now ships it. Fix the import instead of accepting the snapshot.
+
+The same gate has one scenario that is not about size, `cjs-shared-state`. CommonJS output cannot be code-split, so a module bundled into both `dist/index.cjs` and `dist/motion.cjs` exists twice at run time — for a React context or a store that means two instances, and `toast()` from `@arkite-ui/core` never showing in `AnimatedToastContainer` from `@arkite-ui/core/motion`. The scenario `require`s both entries in plain Node (jsdom) and fails when that happens. If you add a module with module-level state (`createContext`, a zustand store, a module-level `let`) that both `src/index.ts` and `src/motion.ts` reach, add it to `cjsSharedState` in `tsup.config.ts` so it is built once under `dist/shared/`.
+
+**size-limit** — `pnpm size`, for the single-file pure-data entries:
+
+- `dist/tailwind-preset.js` < 10 kB
+- `dist/tokens.js` < 5 kB
+- `dist/theme.js` < 10 kB
+
+`dist/index.js` has no budget of its own: it only re-exports, and must stay that way. If you re-export from a module outside `src/components/*` in `src/index.ts`, add that module to the ESM entry list in `tsup.config.ts`, or the gate fails because its code was inlined into `dist/index.js`.
+
+If your changes exceed a budget, consider:
+
+- Keeping optional-peer imports inside the component that needs them, not in shared utilities
 - Lazy-loading heavy components
 - Moving optional features behind peer dependencies
 

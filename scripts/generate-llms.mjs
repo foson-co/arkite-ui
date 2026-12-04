@@ -6,7 +6,9 @@
  * - llms-full.txt — the above + full DESIGN.md + the typed public API surface
  *
  * Sources (already maintained elsewhere, nothing here is hand-duplicated):
- * - DESIGN.md      — design rules for AI agents (shipped in the npm package)
+ * - DESIGN.md      — design rules for AI agents (shipped in the npm package);
+ *                    its "Imports and load budget" section is also lifted
+ *                    verbatim into llms.txt
  * - api-report.txt — public API snapshot (kept fresh by src/api-surface.test.ts)
  *
  * Run: pnpm run generate:llms   (also part of `pnpm build`)
@@ -46,6 +48,24 @@ ${r.summary}
   )
   .join('\n\n')
 
+// ─── Sections lifted verbatim from DESIGN.md ───
+
+// llms.txt is the file agents read first, and "how do I import this without
+// shipping the whole library" has to be answered there. Lifting the section
+// instead of paraphrasing it keeps one source: a second hand-written copy
+// would drift, and a wrong import rule is amplified by every agent that reads
+// it. Fails the build if the heading is renamed or removed.
+function designSection(title) {
+  const lines = design.split('\n')
+  const start = lines.indexOf(`## ${title}`)
+  if (start === -1) throw new Error(`DESIGN.md has no "## ${title}" section`)
+  const length = lines.slice(start + 1).findIndex((line) => line.startsWith('## '))
+  const body = length === -1 ? lines.slice(start) : lines.slice(start, start + 1 + length)
+  return body.join('\n').trim()
+}
+
+const importsAndLoadBudget = designSection('Imports and load budget')
+
 // ─── Curated header ───
 
 const header = `# ${pkg.name} v${pkg.version}
@@ -63,7 +83,7 @@ const header = `# ${pkg.name} v${pkg.version}
 \`\`\`bash
 pnpm add ${pkg.name}
 # peer deps: react react-dom tailwindcss zustand lucide-react
-# optional:  framer-motion (Animated* variants)
+# optional:  framer-motion (Animated* variants); more under "Imports and load budget"
 \`\`\`
 
 \`\`\`css
@@ -86,6 +106,8 @@ pnpm add ${pkg.name}
 
 Full design rules (color/spacing/typography/layout recipes): DESIGN.md, shipped
 inside this package — also embedded in llms-full.txt.
+
+${importsAndLoadBudget}
 
 ## Core patterns
 

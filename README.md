@@ -35,7 +35,7 @@ Arkite UI is not another generic component library. It focuses on the components
 - **Theme System** — 4 built-in presets + `createTheme()` utility with CSS Variables
 - **Density System** — Consistent `sm/md/lg` sizing across all interactive components
 - **Tested** — 1,200+ unit tests with Vitest + Testing Library, plus real-Chromium keyboard specs and a Next.js RSC smoke test in CI
-- **Bundle Monitoring** — size-limit budget (< 300 KB)
+- **Tree-shakeable** — one ESM module per component: importing `Button` ships `Button`, and a lazy route keeps its Radix in its own chunk (Vite/Rollup and webpack). Enforced in CI against the packed tarball (Button-only entry ≤ 15 kB gzip, whole library ≤ 77 kB gzip)
 
 ## AI-Ready
 
