@@ -2,7 +2,7 @@
 
 ```yaml
 title: 預設主題改為松煙（暖墨主色、赭色 focus ring、2px 圓角、卡片邊線分層）
-status: verifying
+status: implementing
 revision: 1
 lifecycle: full
 owner: arkite-ui
