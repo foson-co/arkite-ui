@@ -51,8 +51,10 @@ export const Avatar = forwardRef<HTMLImageElement, AvatarProps>(
     const styles = sizeStyles[size]
     const showFallback = !src || imageError
 
+    // The root sets the size and the shape but does not clip: the status dot
+    // sits on its corner, and on a circle that corner is outside the shape.
     const containerClasses = cn(
-      'relative inline-flex items-center justify-center overflow-hidden bg-muted',
+      'relative inline-flex items-center justify-center bg-muted',
       styles.container,
       variantStyles[variant],
       className
@@ -60,20 +62,24 @@ export const Avatar = forwardRef<HTMLImageElement, AvatarProps>(
 
     return (
       <div className={containerClasses}>
-        {showFallback ? (
-          <span className={cn('text-muted-foreground font-medium select-none', styles.text)}>
-            {fallback ? getInitials(fallback) : alt ? getInitials(alt) : '?'}
-          </span>
-        ) : (
-          <img
-            ref={ref}
-            src={src}
-            alt={alt}
-            onError={() => setImageError(true)}
-            className="h-full w-full object-cover"
-            {...props}
-          />
-        )}
+        {/* Clips the image and the initials to the root's shape — `inherit`
+            follows a radius passed through `className` as well. */}
+        <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-[inherit]">
+          {showFallback ? (
+            <span className={cn('text-muted-foreground font-medium select-none', styles.text)}>
+              {fallback ? getInitials(fallback) : alt ? getInitials(alt) : '?'}
+            </span>
+          ) : (
+            <img
+              ref={ref}
+              src={src}
+              alt={alt}
+              onError={() => setImageError(true)}
+              className="h-full w-full object-cover"
+              {...props}
+            />
+          )}
+        </span>
         {status && (
           <StatusDot
             status={status}
