@@ -1,5 +1,5 @@
 import type { ThemeTokens, ThemePreset } from './presets'
-import { defaultTheme } from './presets'
+import { violetTheme } from './presets'
 import { pickForeground } from './contrast'
 
 /**
@@ -88,8 +88,13 @@ export function createTheme(options: CreateThemeOptions): ThemePreset {
   const darkPrimaryHsl = adjustLightness(primaryHsl, 8)
   const darkAccentHsl = adjustLightness(accentHsl, 8)
 
+  // Built on `violetTheme`, deliberately not on `defaultTheme`: a brand theme
+  // is something consumers generate once and commit (`arkite-ui theme apply`)
+  // or apply at startup. Its neutrals, borders and status colors must not move
+  // when the library's default theme does — same input, same output as
+  // v0.23.1, enforced in create-theme.test.ts.
   const light: ThemeTokens = {
-    ...defaultTheme.light,
+    ...violetTheme.light,
     primary: primaryHsl,
     'primary-foreground': pickForeground(primaryHsl),
     accent: accentHsl,
@@ -99,7 +104,7 @@ export function createTheme(options: CreateThemeOptions): ThemePreset {
   }
 
   const dark: ThemeTokens = {
-    ...defaultTheme.dark,
+    ...violetTheme.dark,
     primary: darkPrimaryHsl,
     'primary-foreground': pickForeground(darkPrimaryHsl),
     accent: darkAccentHsl,

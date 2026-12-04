@@ -3,6 +3,7 @@ export {
   type ThemePreset,
   type ThemePresetName,
   defaultTheme,
+  violetTheme,
   neutralTheme,
   oceanTheme,
   forestTheme,

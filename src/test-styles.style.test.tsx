@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, describe, it, expect } from 'vitest'
-import { Button } from '../components/button'
-import { Card } from '../components/card'
+import { Button } from './components/button'
+import { Card } from './components/card'
 
 // Pipeline check for the `style-browser` project itself: if Tailwind stops
 // compiling `src/test-styles.css` here, every computed-style spec would read

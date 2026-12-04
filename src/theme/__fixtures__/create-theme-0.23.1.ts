@@ -1,21 +1,24 @@
 /**
  * FROZEN REFERENCE — DO NOT EDIT.
  *
- * `createTheme` exactly as shipped in v0.23.1 (git tag `v0.23.1`,
- * `src/theme/create-theme.ts`), together with the two things it read from
- * other modules at that tag: its base tokens (`defaultTheme`, taken here from
- * `baseline-0.23.1.json`) and `pickForeground` (from `src/theme/contrast.ts`).
+ * `createTheme` and `themeFileToCSS` exactly as shipped in v0.23.1 (git tag
+ * `v0.23.1`), together with everything they read from other modules at that
+ * tag: the base tokens (`defaultTheme`, taken here from `baseline-0.23.1.json`),
+ * `pickForeground` (`src/theme/contrast.ts`) and `themeToCSS`
+ * (`src/theme/apply-theme.ts`).
  *
- * It exists so tests can hold today's `createTheme` to the promise that a
- * brand theme does not change when the library's default theme does: same
- * input, same output as 0.23.1. Inlining the dependencies is the point — a
- * reference that imported the live `presets.ts` or `contrast.ts` would drift
- * together with the code it is supposed to pin.
+ * It exists so tests can hold today's code to the promise that a brand theme
+ * does not change when the library's default theme does: same input, same
+ * output as 0.23.1 — including the generated `arkite-theme.css` that
+ * consumers commit. Inlining the dependencies is the point: a reference that
+ * imported the live `presets.ts` or `contrast.ts` would drift together with
+ * the code it is supposed to pin.
  *
  * Three things differ from the tagged sources: the import lines, the `export`
- * keywords dropped from the inlined helpers, and the name `createThemeBaseline`
- * (so a test can import it next to the live `createTheme`). Function bodies are
- * verbatim. Used by tests only, never exported from the package.
+ * keywords dropped from the inlined helpers, and the `Baseline` suffix on the
+ * two exported functions (so a test can import them next to the live ones).
+ * Function bodies are otherwise verbatim. Used by tests only, never exported
+ * from the package.
  */
 import type { ThemeTokens, ThemePreset } from '../presets'
 import baseline from './baseline-0.23.1.json'
@@ -182,4 +185,29 @@ export function createThemeBaseline(options: CreateThemeOptions): ThemePreset {
     light,
     dark,
   }
+}
+
+// --- src/theme/apply-theme.ts @ v0.23.1 (themeToCSS) ---
+
+function themeToCSS(theme: ThemePreset, selector = ':root'): string {
+  const lightVars = Object.entries(theme.light)
+    .map(([key, value]) => `  --${key}: ${value};`)
+    .join('\n')
+
+  const darkVars = Object.entries(theme.dark)
+    .map(([key, value]) => `  --${key}: ${value};`)
+    .join('\n')
+
+  return `${selector} {\n${lightVars}\n}\n\n.dark {\n${darkVars}\n}`
+}
+
+// --- src/theme/theme-file.ts @ v0.23.1 (themeFileToCSS) ---
+
+export function themeFileToCSSBaseline(
+  file: CreateThemeOptions,
+  options: { source?: string; selector?: string } = {}
+): string {
+  const { source = 'arkite.theme.json', selector = ':root' } = options
+  const css = themeToCSS(createThemeBaseline(file), selector)
+  return `/* Generated from ${source} by \`arkite-ui theme apply\` — do not edit.\n   Change the source file and re-run instead. */\n\n${css}\n`
 }

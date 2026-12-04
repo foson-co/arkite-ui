@@ -22,7 +22,7 @@ implementation_commits: []
 | Proposal | `00-proposal.md` | revision 1，已核准 | 問題、現況證據、19 個決策點、AC-01 到 AC-40、資安與公開門面標注   |
 | Design   | `01-design.md`   | revision 1，已確認 | 依 Proposal revision 1；閘門 A 全數採納建議，無改判               |
 | Plan     | `02-plan.md`     | revision 1，已確認 | 依 Design revision 1；8 個切片與 readiness check                  |
-| Build    | `03-build.md`    | 進行中             | S0 完成；進度與偏差見該檔                                         |
+| Build    | `03-build.md`    | 進行中             | S0、S1 完成；進度與偏差見該檔                                     |
 | Verify   | `04-verify/`     | 尚未建立           | 含對照截圖證據（AC-38、AC-39），需人工目視                        |
 | Release  | `05-release.md`  | 尚未建立           | 切版、npm 暫存核准、GitHub mirror、starter 金絲雀，各自需另行授權 |
 

@@ -50,9 +50,98 @@ export interface ThemePreset {
   dark: ThemeTokens
 }
 
-// --- Default (Stripe-inspired purple) ---
+// --- Default ("soot": warm ink, ochre focus ring, 2px corners) ---
+// Near-neutral chrome; color is spent on state and data. The one place the
+// ring differs from the primary: ink would not read as a focus indicator.
+// Mirrors :root / .dark in styles/index.css — default-sync.test.ts fails if
+// the two drift. Status colors are shared with every other preset.
 export const defaultTheme: ThemePreset = {
   name: 'default',
+  light: {
+    primary: '24 10% 13%',
+    'primary-foreground': '40 20% 97%',
+    secondary: '40 12% 93%',
+    'secondary-foreground': '24 10% 22%',
+    accent: '40 12% 93%',
+    'accent-foreground': '24 10% 12%',
+    success: '145 65% 42%',
+    'success-foreground': '0 0% 0%',
+    warning: '38 92% 50%',
+    'warning-foreground': '0 0% 0%',
+    destructive: '0 72% 51%',
+    'destructive-foreground': '0 0% 100%',
+    info: '217 91% 53%',
+    'info-foreground': '0 0% 100%',
+    'success-soft': '138 76% 97%',
+    'success-soft-foreground': '143 64% 24%',
+    'success-border': '141 79% 85%',
+    'warning-soft': '55 92% 95%',
+    'warning-soft-foreground': '32 81% 29%',
+    'warning-border': '53 98% 77%',
+    'destructive-soft': '0 86% 97%',
+    'destructive-soft-foreground': '0 70% 35%',
+    'destructive-border': '0 96% 89%',
+    'info-soft': '214 100% 97%',
+    'info-soft-foreground': '226 71% 40%',
+    'info-border': '213 97% 87%',
+    background: '0 0% 100%',
+    foreground: '24 10% 12%',
+    muted: '40 12% 95%',
+    'muted-foreground': '28 6% 38%',
+    card: '0 0% 100%',
+    'card-foreground': '24 10% 12%',
+    border: '35 10% 87%',
+    input: '35 10% 80%',
+    ring: '30 70% 40%',
+    radius: '0.125rem',
+  },
+  dark: {
+    primary: '40 15% 94%',
+    'primary-foreground': '24 10% 10%',
+    secondary: '24 7% 17%',
+    'secondary-foreground': '0 0% 95%',
+    accent: '24 7% 17%',
+    'accent-foreground': '40 15% 94%',
+    success: '145 65% 50%',
+    'success-foreground': '0 0% 0%',
+    warning: '38 92% 55%',
+    'warning-foreground': '0 0% 0%',
+    destructive: '0 72% 53%',
+    'destructive-foreground': '0 0% 100%',
+    info: '217 91% 60%',
+    'info-foreground': '0 0% 0%',
+    'success-soft': '145 80% 10%',
+    'success-soft-foreground': '141 79% 85%',
+    'success-border': '144 61% 20%',
+    'warning-soft': '26 83% 14%',
+    'warning-soft-foreground': '53 98% 77%',
+    'warning-border': '28 73% 26%',
+    'destructive-soft': '0 75% 15%',
+    'destructive-soft-foreground': '0 96% 89%',
+    'destructive-border': '0 63% 31%',
+    'info-soft': '226 57% 21%',
+    'info-soft-foreground': '213 97% 87%',
+    'info-border': '224 64% 33%',
+    background: '24 8% 8%',
+    foreground: '0 0% 95%',
+    muted: '24 7% 15%',
+    'muted-foreground': '30 6% 62%',
+    card: '24 7% 11%',
+    'card-foreground': '0 0% 95%',
+    border: '24 7% 20%',
+    input: '24 7% 25%',
+    ring: '32 75% 55%',
+    radius: '0.125rem',
+  },
+}
+
+// --- Violet (Stripe-inspired purple) ---
+// The default theme through v0.23, kept value for value so a consumer can stay
+// on it. It is also the base createTheme() builds brand themes on — see
+// create-theme.ts — so these values are frozen: presets.test.ts compares them
+// with the v0.23.1 fixture.
+export const violetTheme: ThemePreset = {
+  name: 'violet',
   light: {
     primary: '250 100% 65%',
     'primary-foreground': '0 0% 100%',
@@ -377,6 +466,7 @@ export const forestTheme: ThemePreset = {
 /** All built-in theme presets */
 export const themePresets = {
   default: defaultTheme,
+  violet: violetTheme,
   neutral: neutralTheme,
   ocean: oceanTheme,
   forest: forestTheme,
