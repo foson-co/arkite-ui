@@ -2,7 +2,7 @@
 
 ```yaml
 title: 互動訊號（focus 指示達 3:1、墨色主色的 hover、目前位置與連結的非顏色訊號）
-status: implementing
+status: verifying
 revision: 3
 lifecycle: full
 owner: arkite-ui
@@ -21,6 +21,7 @@ implementation_commits:
     5a5ff20,
     421c33d,
     0fbf12f,
+    acd2de0,
   ]
 ```
 
@@ -38,14 +39,14 @@ implementation_commits:
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態                            | 備註                                                                                                                                             |
-| -------- | ---------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Proposal | `00-proposal.md` | revision 3，Q1 到 Q14 全數裁決  | 問題與量測、盤點、三個方向（已定 A）、決策點 D1 到 D19、AC-01 到 AC-47、待問 Q1 到 Q14、hover 機制的實證（附錄 A.5）                             |
-| Design   | `01-design.md`   | revision 3                      | 依 Proposal revision 3；3.2 hover 改為 container style query、3.3 Navbar 貼底緣、Tree 標記 `accent-foreground`、Navbar 連結的 span 與 focus 外框 |
-| Plan     | `02-plan.md`     | revision 3                      | 依 Design revision 3；S0 到 S7 加 S4b、S5b（含 Q13、Q14），readiness check 與建議順序                                                            |
-| Build    | `03-build.md`    | S0 到 S5b 完成；S6、S7 見各節   | `based_on_*` 為 revision 3；S3（`4f9baab`）與 S5b（`5a5ff20` 到 `ba4ecd7`）已合入，合併後本機全閘門通過                                          |
-| Verify   | `04-verify/`     | Q1 對照頁（`q1-marker/`）已完成 | 獨立驗證；視覺證據重用松煙的 harness 作法，但放在本目錄，不覆寫松煙的證據                                                                        |
-| Release  | `05-release.md`  | 尚未建立                        | 與松煙同一個 minor 0.24.0；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權                                                              |
+| 階段     | 文件             | 狀態                           | 備註                                                                                                                                                                 |
+| -------- | ---------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 3，Q1 到 Q14 全數裁決 | 問題與量測、盤點、三個方向（已定 A）、決策點 D1 到 D19、AC-01 到 AC-47、待問 Q1 到 Q14、hover 機制的實證（附錄 A.5）                                                 |
+| Design   | `01-design.md`   | revision 3                     | 依 Proposal revision 3；3.2 hover 改為 container style query、3.3 Navbar 貼底緣、Tree 標記 `accent-foreground`、Navbar 連結的 span 與 focus 外框                     |
+| Plan     | `02-plan.md`     | revision 3                     | 依 Design revision 3；S0 到 S7 加 S4b、S5b（含 Q13、Q14），readiness check 與建議順序                                                                                |
+| Build    | `03-build.md`    | S0 到 S7 完成                  | `based_on_*` 為 revision 3；S3（`4f9baab`）與 S5b（`5a5ff20` 到 `ba4ecd7`）已合入；S6（`acd2de0`）文件、遷移、changeset；S7 證據第一版；全部 AC 的收斂比對在 S7 一節 |
+| Verify   | `04-verify/`     | 等獨立驗證                     | Q1 對照頁（`q1-marker/`）；`evidence/` 是 S7 實作者的第一版（AC-33 PASS），正式證據由獨立驗證者重跑                                                                  |
+| Release  | `05-release.md`  | 尚未建立                       | 與松煙同一個 minor 0.24.0；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權                                                                                  |
 
 ## 待問 Q6 到 Q12（revision 2 新增；revision 3 已全數採建議裁決）
 

@@ -13,18 +13,18 @@ based_on_plan_revision: 3
 
 ## 進度
 
-| 切片 | 狀態   | Commit                                     | 備註                                                                                                                                       |
-| ---- | ------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| S0   | 完成   | `89a602f`                                  | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）。rebase 前是 `4e5137e`                                            |
-| S1   | 完成   | `394d815`                                  | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節）                                                                 |
-| S2   | 完成   | `ff5aee3`                                  | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節）                                                                 |
-| S3   | 完成   | `4f9baab`                                  | revision 2 機制（V6）：只修預設主題 light 的主要按鈕 hover；AC-46 以 tarball 重驗五條路徑                                                  |
-| S4   | 完成   | `cba5b55`                                  | 目前位置標記；Q1、Navbar 標記位置、`renderLink` 的 `aria-current` 待裁決（見 S4 一節）                                                     |
-| S5   | 完成   | `bf6bbee`                                  | 連結底線、Tree 標記、今天的外框；AC-29 部分實作，有四點請 orchestrator 裁決（見 S5 一節）                                                  |
-| S4b  | 完成   | `c610e1b`                                  | Navbar 標記改貼 Navbar 底緣（revision 2）；有兩個連帶的可見改變請 orchestrator 決定（見 S4b 一節）                                         |
-| S5b  | 完成   | `5a5ff20`、`421c33d`、`0fbf12f`、`ba4ecd7` | Q6（Tree 標記 `accent-foreground`）、Q9（AC-47）、Q13、Q14（Navbar 連結的 span 與 focus 外框）；在獨立 worktree 做，本節由 S6 的開發者補記 |
-| S6   | 完成   | S6 一節所在的 commit                       | `DESIGN.md`、`MIGRATION.md`、Storybook 文件、changeset、`llms-full.txt`；AC-04 的原生 `<select>` 案例                                      |
-| S7   | 未開始 |                                            |                                                                                                                                            |
+| 切片 | 狀態           | Commit                                     | 備註                                                                                                                                       |
+| ---- | -------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| S0   | 完成           | `89a602f`                                  | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）。rebase 前是 `4e5137e`                                            |
+| S1   | 完成           | `394d815`                                  | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節）                                                                 |
+| S2   | 完成           | `ff5aee3`                                  | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節）                                                                 |
+| S3   | 完成           | `4f9baab`                                  | revision 2 機制（V6）：只修預設主題 light 的主要按鈕 hover；AC-46 以 tarball 重驗五條路徑                                                  |
+| S4   | 完成           | `cba5b55`                                  | 目前位置標記；Q1、Navbar 標記位置、`renderLink` 的 `aria-current` 待裁決（見 S4 一節）                                                     |
+| S5   | 完成           | `bf6bbee`                                  | 連結底線、Tree 標記、今天的外框；AC-29 部分實作，有四點請 orchestrator 裁決（見 S5 一節）                                                  |
+| S4b  | 完成           | `c610e1b`                                  | Navbar 標記改貼 Navbar 底緣（revision 2）；有兩個連帶的可見改變請 orchestrator 決定（見 S4b 一節）                                         |
+| S5b  | 完成           | `5a5ff20`、`421c33d`、`0fbf12f`、`ba4ecd7` | Q6（Tree 標記 `accent-foreground`）、Q9（AC-47）、Q13、Q14（Navbar 連結的 span 與 focus 外框）；在獨立 worktree 做，本節由 S6 的開發者補記 |
+| S6   | 完成           | S6 一節所在的 commit                       | `DESIGN.md`、`MIGRATION.md`、Storybook 文件、changeset、`llms-full.txt`；AC-04 的原生 `<select>` 案例                                      |
+| S7   | 完成（第一版） | S7 一節所在的 commit                       | 證據 harness（三組套件 × 六主題 × 兩模式）；AC-33 PASS；正式證據待獨立驗證者重跑                                                           |
 
 ## 開工前 baseline
 
@@ -1189,6 +1189,92 @@ S3（主工作樹）與 S5b（獨立 worktree）都從 `b48fb53` 開出，檔案
 2. `DESIGN.md` 對瀏覽器版本（style query：Chrome／Edge 111、Firefox 151、Safari 18）的敘述來自 Proposal 附錄 A.5 的 MDN 相容資料，沒有實測。
 3. MR pipeline 沒有跑（沒有 push）。
 
+## S7 視覺證據
+
+2026-12-05，候選版是 `acd2de0`（S6 的 commit；`capture.mjs` 對工作樹 `pnpm pack`，產品檔案與該 commit 相同）。於 repository 主工作樹進行。
+
+### 做了什麼
+
+- 把松煙的 `capture.mjs`、`compare.mjs`、`harness/` **複製**到 `04-verify/evidence/` 再改寫；松煙的 `04-verify/evidence/` 沒有任何變動（`git status` 對該目錄為空）。
+- **兩組基準加候選版**：npm 上的 `@arkite-ui/core@0.23.1`（`npm pack`）；`origin/main`（`59db6bf`，松煙合入後、互動訊號之前）以 `git worktree add --detach` 取出、`pnpm install --offline --frozen-lockfile`、`pnpm build`、`pnpm pack`（worktree 在 session scratch，不在 repository）；候選版由 `capture.mjs` 對工作樹 `pnpm pack`。
+- **六種主題 × light／dark**：default、violet（`themes/violet.css`；0.23.1 沒有這個檔，用它自己的預設＝violet）、neutral／ocean／forest（`applyTheme()`）、`createTheme({ primary: '#2563eb' })`。
+- **畫面**：11 張靜態（Sidebar 含收合與 RTL、AdminLayout rail、Navbar、按鈕與 `CopyButton` link、連結在內文與表格、表單與兩個清除鈕、Tabs 與 `SegmentedControl`、`Calendar` 與開著的 `DatePicker`、開著的 `DateRangePicker` 兩個 variant、Tree、DataTable）；狀態畫面 33 張（真鍵盤聚焦 22 張、`Modal` 開啟時的自動聚焦 1 張、真指標 hover 10 張），加上 default 主題的兩張 `forced-colors`。合計 1,596 張截圖。
+- **比對屬性** 19 個：松煙的 12 個加上 `outline-style`、`outline-width`、`outline-offset`、`text-decoration-line`、`font-weight`、`opacity` 與 `::before` 的邊線摘要。
+- **允許清單** 依 Proposal AC-33（含 revision 2 的 `DateRangePicker` 作用中欄位與 `calendar` trigger、revision 3 的 `CopyButton` link 與 `NavbarLink` 的 span），以候選版元素上的 class 或屬性辨認，規則寫在 `compare.mjs` 檔頭。
+- **自我檢查**（候選版）：每張鍵盤聚焦畫面在 1:1 截圖上取外框四邊中點（AC-03 的截圖驗法）；每條標記取中心像素；每張狀態畫面截圖前確認 `:focus-visible`／`:hover` 成立。
+- **截圖大小**：原始約 17 MB；`shrink-screenshots.py`（Pillow，256 色調色盤、無 dither）壓到 7.9 MB，單檔最大約 40 KB，過 pre-commit 的 large-file 檢查。壓縮有損，只影響人工目視用的檔案；機器判定與像素取樣在壓縮前完成。`computed/*.json.gz`（每檔約 290 KB）一併提交，`compare.mjs` 可不重新截圖就重算。
+
+### 結果
+
+| 項目                                                              | 結果                                                                                                                                                      |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-33 判定（soot 對候選版，五個 preset × light／dark 的靜態畫面） | **PASS**：110／110 張配對、8,830 個元素                                                                                                                   |
+| 允許的差異                                                        | 620：marker 90、link 120、copy-link 120、today 210、active-frame 80                                                                                       |
+| 不允許的差異                                                      | 0                                                                                                                                                         |
+| 無法配對                                                          | 畫面 0 張；元素 60 個，全是候選版 `NavbarLink` 內新增的 `<span>`（每張 `03-navbar` 6 個 × 10）                                                            |
+| 品牌主題 `#2563eb`（同一套規則，不計入判定）                      | 124 個差異、0 個不允許                                                                                                                                    |
+| 對照組（AC-45）                                                   | 聚焦與 hover 畫面 4,233 個差異；280 張聚焦畫面中 36 張為 0，全是 `Breadcrumb` 連結、`ViewToggle` 選項、`Toast` 關閉鈕（兩邊都是瀏覽器預設的 `auto` 外框） |
+| 資訊用：0.23.1 對候選版                                           | 35,369 個差異（含松煙的全部改變），532 張全部配對                                                                                                         |
+| 外框四邊中點（AC-03）                                             | 240／240 張聚焦畫面的四邊中點都是 `outline-color`（36 張是瀏覽器預設外框，不在此列）                                                                      |
+| 標記中心像素                                                      | 108／108                                                                                                                                                  |
+| `forced-colors`（AC-07）                                          | 候選版 `x-forced-button`、`x-forced-input` × light／dark：被聚焦元素 `solid 2px`；松煙基準同一畫面 `none 0px`（Proposal 坑 2 屬實）                       |
+
+### 與 Plan／Design 的偏差（S7）
+
+| #   | 偏差                                                                   | 原因                                                                                                                                                                   |
+| --- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 基準多一組 0.23.1（Plan 只寫松煙基準與候選版）                         | 任務要求三欄；0.23.1 對候選版只報差異數，不做判定（顏色等松煙的改變全在裡面）                                                                                          |
+| 2   | 「靜止」畫面不比 `outline-color`／`outline-offset`，除非任一邊有畫外框 | S1 決策 1：候選版靜止時就把 `outline-color` 設為 `ring`，但 `outline-style` 是 `none`，畫面上沒有任何東西。AC-33 的屬性清單本來就只有 `outline-style`、`outline-width` |
+| 3   | `12-modal` 歸為狀態畫面                                                | `Modal` 開啟時焦點移到關閉鈕且符合 `:focus-visible`，畫面不是靜止的；第一次試跑時它在靜態清單裡，出現外框差異                                                          |
+| 4   | `active-frame` 規則同時允許舊的半透明 `box-shadow` 消失                | AC-33 允許的是「`DateRangePicker` 作用中欄位與 `calendar` trigger」這兩個元素本身；它們的舊標示就是 `ring-ring/40` 的 `box-shadow`                                     |
+| 5   | 截圖重新壓成 256 色調色盤                                              | 原始 17 MB；松煙的證據是 4.3 MB。壓縮有損，記在 README                                                                                                                 |
+| 6   | AC-46 的五條建置路徑沒有在 S7 重跑                                     | S3 已用候選版的 tarball 跑過；本切片的 harness 只走 Vite + `@tailwindcss/vite` 一條                                                                                    |
+| 7   | `ColorPicker` 已選色票沒有畫面                                         | AC-44 沒有列；允許規則仍涵蓋它                                                                                                                                         |
+
+### 需要人工目視的畫面
+
+`04-verify/evidence/index.html` → 各主題的 `gallery-<theme>.html`，三欄（0.23.1／松煙基準／候選版）。清單見 evidence 的 README「需要人工目視的部分」：focus 外框（每個主題，dark 的 violet 尤其）、錯誤欄位聚焦、Sidebar／rail／Navbar 的標記（含收合、RTL、Navbar 巢狀與圖示文字）、Navbar 連結的 focus 外框只框文字、Tree 選取列與 hover 中的選取列、連結底線與 `CopyButton` link 盒子、今天的外框（含範圍內）、主要按鈕 hover（只有 default light 變亮）、`forced-colors`、品牌主題的外框。
+
+### 沒有驗證的事項（S7）
+
+1. 只有 Chromium 145（Playwright 1.58.2）；Firefox、Safari 沒有跑。
+2. 截圖是實作者的第一版；依 Plan S7，正式證據要由獨立驗證者在被驗證的 commit 上重跑。
+3. AC-44 有三處沒有畫面：`Tabs` 的 pills／underline 兩個 variant 的聚焦（只拍了 default）、`DateRangePicker` 浮層內聚焦的日期格、`Radio`／`Switch`／`Select` 的聚焦（只有靜止畫面）。
+4. 截圖機器的字型（沒有 Inter 時落到系統字型）；跨機器重跑不適合做像素比對。
+
+### 收尾檢查（S7，最終工作樹）
+
+`pnpm lint`、`pnpm typecheck` 通過；`pnpm test` 1,558；`keyboard-browser` 加 `style-browser` 579；`pnpm build` 後 `llms.txt`、`llms-full.txt`、`api-report.txt` 與 HEAD 一致；`pnpm verify:treeshake` PASS（10,844／11,552／66,526／13,483）；`pnpm size` 965 B／1.29 kB／3.01 kB；`pnpm format:check`、`pnpm verify-changesets` 通過；`pnpm smoke:next` PASS（之後還原 `smoke/next/pnpm-lock.yaml`）；`pnpm audit --prod` 無已知漏洞；`pnpm build-storybook` 通過；`npm pack --dry-run` 405 個檔、不含 `changes/` 與測試；`check-changes changes/` 錯誤 0。暫時的 `origin/main` worktree 已 `git worktree remove`。
+
+### 收斂比對總表（S7 之後，AC-01 到 AC-47）
+
+| AC             | 狀態     | 依據                                                                                                                                                   |
+| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AC-01、AC-02   | 已實作   | 常駐 style spec（S1、S2、S4、S5b）；S7 的聚焦畫面六種主題                                                                                              |
+| AC-03          | 已實作   | computed offset 與幾何裁切判斷常駐；截圖取四邊中點由 S7 一次性完成（240／240）                                                                         |
+| AC-04          | 已實作   | S1、S2；S6 補原生 `<select>`；`calendar` trigger 例外 S2                                                                                               |
+| AC-05          | 已實作   | S1、S2；S7 的 `f-input-error`                                                                                                                          |
+| AC-06          | 已實作   | 兩個清除鈕（常駐＋S7）；抽樣的五個瀏覽器預設外框：`Tree` 列、`DataTable` 排序鈕常駐，`Breadcrumb`、`Toast`、`ViewToggle` 由 S7 量到 `auto`、與松煙相同 |
+| AC-07          | 已實作   | 常駐 `forced-colors` 案例；S7 的兩張截圖與 computed 值                                                                                                 |
+| AC-08          | 已實作   | 掃描測試，例外 9／2／1                                                                                                                                 |
+| AC-09、AC-10   | 已實作   | S1、S2                                                                                                                                                 |
+| AC-11 到 AC-18 | 已實作   | S3                                                                                                                                                     |
+| AC-19 到 AC-25 | 已實作   | S4、S4b；標記像素 S7 108／108                                                                                                                          |
+| AC-26 到 AC-28 | 已實作   | S5                                                                                                                                                     |
+| AC-29          | 已實作   | S5、S5b                                                                                                                                                |
+| AC-30          | 已實作   | S5                                                                                                                                                     |
+| AC-31、AC-32   | 已實作   | S6 的 `git diff origin/main`                                                                                                                           |
+| AC-33          | 已實作   | S7：PASS，0 個不允許的差異                                                                                                                             |
+| AC-34、AC-35   | 已實作   | S0 起常駐的基準 spec                                                                                                                                   |
+| AC-36、AC-37   | 已實作   | S6（AC-36 的附註見 S6 一節）                                                                                                                           |
+| AC-38 到 AC-41 | 已實作   | S6                                                                                                                                                     |
+| AC-42          | 部分實作 | 本機等價指令全過；MR pipeline、React 19 矩陣沒有跑（沒有 push）                                                                                        |
+| AC-43          | 已實作   | `npm pack --dry-run`：405 個檔，不含 `changes/` 與測試                                                                                                 |
+| AC-44          | 部分實作 | 六主題 × 兩模式 × 三組套件、1,596 張；缺 `Tabs` pills／underline 的聚焦、`DateRangePicker` 浮層內聚焦的日期格、`Radio`／`Switch`／`Select` 的聚焦畫面  |
+| AC-45          | 已實作   | 報告含對照組（4,233 個差異）                                                                                                                           |
+| AC-46          | 已實作   | S3（tarball、五條路徑）；S7 沒有重跑                                                                                                                   |
+| AC-47          | 已實作   | S5b                                                                                                                                                    |
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -1217,3 +1303,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 5. S4、S5 已完成：裁決 S4 一節「待上游裁決」的三點與 S5 一節「請 orchestrator 決定」的四點（第 1 點影響 AC-29 的判定）。剩下 S3（等 hover 公式的修訂）、S6、S7。
 6. （revision 2）S4b 已完成：裁決 S4b 一節「請 orchestrator 決定」的第 1、2 點（影響 Proposal 3.3 第 6 項與 S6 的文件）。剩下 S3（依 revision 2 重做）、S5b（等 Q6、Q7、Q9）、S6、S7。
 7. （revision 3）S3 已完成，沒有需要回上游的事。README 的 `implementation_commits` 與 Build 列由 orchestrator 補。S6 的 `DESIGN.md` 不列出探針屬性（Q11）；`MIGRATION.md` 要寫 Design 第 5 節第 7 點（在 `<body>` 覆寫 hover 會被蓋掉）。剩下 S5b、S6、S7。
+8. （S6、S7）S6 是 `acd2de0`；S7 的 commit 是本節所在的 commit。change 的 status 已改為 `verifying`。下一步是獨立驗證：寫 AC 的驗收測試、在被驗證的 commit 上重跑 `04-verify/evidence/`、閘門 B 人工目視（清單在 evidence 的 README）。AC-42 需要 MR pipeline（需授權 push）；AC-44 的三處缺口見 S7「沒有驗證的事項」第 3 點。
