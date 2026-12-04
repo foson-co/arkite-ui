@@ -55,6 +55,7 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
+import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -114,6 +115,9 @@ const BUNDLED_IN_TOTALS = [PACKAGE_NAME, 'clsx', 'tailwind-merge']
 const EXPECTED_EXPORTS = {
   '.': dual('index'),
   './styles.css': './src/styles/index.css',
+  // Decided in changes/2026-12-04-default-theme-soot (D1): the one-line way
+  // back to the pre-soot look. Variables only, no JavaScript.
+  './themes/violet.css': './src/styles/themes/violet.css',
   './motion': dual('motion'),
   './eslint-config': './src/configs/eslint.js',
   './prettier-config': './src/configs/prettier.json',
@@ -646,7 +650,7 @@ function checkTarballShape(ctx) {
   ]
   checks.push({
     ac: 'AC-09',
-    title: '`exports` is exactly the eight published entry points',
+    title: `\`exports\` is exactly the ${expectedKeys.length} published entry points`,
     pass: exportsProblems.length === 0,
     detail: exportsProblems.length === 0 ? keys.join(', ') : some(exportsProblems),
   })
@@ -673,6 +677,28 @@ function checkTarballShape(ctx) {
     title: 'every path in main, module, types, bin and exports is in the tarball',
     pass: dangling.length === 0,
     detail: dangling.length === 0 ? `${pointers.length} paths` : some(dangling),
+  })
+
+  // … every `exports` key resolves to it from the consumer's side — a file
+  // that is in the tarball but mapped wrong is still ERR_MODULE_NOT_FOUND …
+  const consumer = createRequire(path.join(ctx.app, 'package.json'))
+  const misresolved = keys.flatMap((key) => {
+    const spec = key === '.' ? PACKAGE_NAME : `${PACKAGE_NAME}/${key.slice(2)}`
+    const entry = pkg.exports[key]
+    const target = typeof entry === 'string' ? entry : entry?.require?.default
+    try {
+      const found = fs.realpathSync(consumer.resolve(spec))
+      const wanted = typeof target === 'string' ? path.join(fs.realpathSync(pkgDir), target) : null
+      return found === wanted ? [] : [`${spec} → ${rel(found)}, expected ${target}`]
+    } catch (e) {
+      return [`${spec} → ${e.code ?? e.message}`]
+    }
+  })
+  checks.push({
+    ac: 'AC-10',
+    title: 'every `exports` key resolves from a consumer to its target in the tarball',
+    pass: keys.length > 0 && misresolved.length === 0,
+    detail: misresolved.length === 0 ? `${keys.length} specifiers` : some(misresolved),
   })
 
   // … and so does every relative import between the files under dist/.

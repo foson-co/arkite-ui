@@ -19,6 +19,7 @@
       }
     },
     "./styles.css": "./src/styles/index.css",
+    "./themes/violet.css": "./src/styles/themes/violet.css",
     "./motion": {
       "import": {
         "types": "./dist/motion.d.ts",
