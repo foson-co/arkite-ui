@@ -11,6 +11,7 @@ import {
 import { Check, Copy } from 'lucide-react'
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
+import { linkText } from '../../utils/link-text'
 import type { ButtonVariant, ButtonSize } from '../button/Button'
 import { useLocale } from '../../locale'
 
@@ -25,7 +26,7 @@ const buttonVariantStyles: Record<ButtonVariant, string> = {
   ghost: 'hover:bg-secondary hover:text-secondary-foreground',
   destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover shadow-sm',
   gradient: 'gradient-primary text-white hover:opacity-90 shadow-sm',
-  link: 'text-primary underline-offset-4 hover:underline h-auto p-0 rounded-none',
+  link: cn(linkText, 'h-auto rounded-none p-0'),
 }
 
 const buttonSizeStyles: Record<ButtonSize, string> = {

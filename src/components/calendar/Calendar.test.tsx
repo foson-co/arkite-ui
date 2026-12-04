@@ -65,6 +65,25 @@ describe('Calendar', () => {
     expect(todayButton.className).toContain('border-primary')
   })
 
+  it('marks today with aria-current="date", selected or not, and no other day', () => {
+    const today = new Date()
+    const { rerender } = render(<Calendar month={today} />)
+    const current = () => document.querySelectorAll('[aria-current]')
+
+    expect(current()).toHaveLength(1)
+    expect(current()[0]).toHaveAttribute('aria-current', 'date')
+    expect(current()[0]).toHaveTextContent(String(today.getDate()))
+    expect(current()[0].tagName).toBe('BUTTON')
+
+    rerender(<Calendar month={today} value={today} />)
+    expect(current()).toHaveLength(1)
+    expect(current()[0]).toHaveTextContent(String(today.getDate()))
+
+    // A month that is not the current one has no "today".
+    rerender(<Calendar month={new Date(today.getFullYear() - 1, today.getMonth(), 1)} />)
+    expect(current()).toHaveLength(0)
+  })
+
   it('enforces minDate boundary', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()

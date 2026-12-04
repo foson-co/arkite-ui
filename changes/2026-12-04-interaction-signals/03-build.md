@@ -11,16 +11,16 @@ based_on_plan_revision: 1
 
 ## 進度
 
-| 切片 | 狀態     | Commit               | 備註                                                                       |
-| ---- | -------- | -------------------- | -------------------------------------------------------------------------- |
-| S0   | 完成     | `4e5137e`            | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）   |
-| S1   | 完成     | S1 一節所在的 commit | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節） |
-| S2   | 完成     | S2 一節所在的 commit | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節） |
-| S3   | 建議暫停 |                      | 等 Design 3.2 與 AC-17 的修訂（「需要上游決定的事」第 1 到 4 點）          |
-| S4   | 未開始   |                      | 可開始                                                                     |
-| S5   | 未開始   |                      | 相依 S1、S2                                                                |
-| S6   | 未開始   |                      |                                                                            |
-| S7   | 未開始   |                      |                                                                            |
+| 切片 | 狀態     | Commit               | 備註                                                                                            |
+| ---- | -------- | -------------------- | ----------------------------------------------------------------------------------------------- |
+| S0   | 完成     | `89a602f`            | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）。rebase 前是 `4e5137e` |
+| S1   | 完成     | `394d815`            | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節）                      |
+| S2   | 完成     | `ff5aee3`            | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節）                      |
+| S3   | 建議暫停 |                      | 等 Design 3.2 與 AC-17 的修訂（「需要上游決定的事」第 1 到 4 點）                               |
+| S4   | 完成     | `cba5b55`            | 目前位置標記；Q1、Navbar 標記位置、`renderLink` 的 `aria-current` 待裁決（見 S4 一節）          |
+| S5   | 完成     | S5 一節所在的 commit | 連結底線、Tree 標記、今天的外框；AC-29 部分實作，有四點請 orchestrator 裁決（見 S5 一節）       |
+| S6   | 未開始   |                      |                                                                                                 |
+| S7   | 未開始   |                      |                                                                                                 |
 
 ## 開工前 baseline
 
@@ -549,6 +549,188 @@ S0 不滿足任何 AC，是 AC-01、AC-02、AC-07、AC-11、AC-34、AC-35 的前
 3. **`Alert` 關閉鈕聚焦時 `opacity` 由 0.7 變 1（決策 1）。** Proposal 3.3 十項之外的可見改變（只在鍵盤聚焦時）。請確認接受並在 S6 的文件補一句；不接受的話，畫出來的框會是 70% 透明，AC-02 的對比在 `Alert` 上就不成立。
 4. **原生 `<select>` 屬於 AC-04 的哪一類**（沒有驗證的事項 2）。需要 Proposal 說明，驗證者才知道該斷言哪一邊。
 
+## S4 目前位置
+
+`cba5b55`。在獨立的 worktree 進行（與 S2 並行），當時沒有寫本檔；本節由 S5 的開發者依 orchestrator 的摘要與該 commit 的內容補記，沒有重做 S4 的量測。
+
+### 做了什麼
+
+- **新增 `src/utils/current-marker.ts`**（內部模組，沒有從 `src/index.ts` 匯出）：`currentMarkerStart`（行首 2px，上下各內縮 6px）、`currentMarkerBottom`（底部 2px，與項目同寬）。顏色是 `primary`（方向 A）。
+- **`SidebarItem`**：`active` 時加 `currentMarkerStart`（展開與收合都有）；輸出 `aria-current="page"`，寫在 `{...props}` 之前，所以 consumer 的值優先。
+- **AdminLayout rail 的群組項**：作用中群組加同一條標記，`renderLink` 路徑寫進傳出去的 `className`；既有的 `aria-current` 不動。
+- **`NavbarItem`／`NavbarLink`**：`active` 時加 `currentMarkerBottom`；原生 `<a>` 的 `NavbarLink` 輸出 `aria-current="page"`（consumer 的值優先）。作用中的 `NavbarItem` 內含作用中的 `NavbarLink` 時只有外層畫標記，以模組內的 React context（`NavbarItemActiveContext`，未匯出）去重。
+- **focus**：`SidebarItem`、`SidebarToggle`、rail 群組項、rail 登出鈕改用 `focusRingTight`。`focus-source.test.ts` 的 `PENDING` 已全空（`{}`），AC-08 的掃描對全庫生效。
+- **測試**：`Sidebar.test.tsx`、`Navbar.test.tsx`、`AdminLayout.test.tsx` 擴充；新增常駐的 `src/theme/current-marker.style.test.tsx`（`style-browser`，53 條）。
+- **Story**：`Sidebar.stories.tsx`、`Navbar.stories.tsx` 有擴充（Plan 要求 story 看得到作用中項）。
+- **Q1 對照**：`04-verify/q1-marker/`（`capture.mjs`、`harness/`、`measurements.json`、40 張截圖、`index.html`）。A′ 以 harness 內的一條 CSS 覆寫模擬，沒有進產品程式碼。
+
+### 實作層決策
+
+| #   | 決策                                                                     | 原因                                                                                                                                                                           |
+| --- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | 標記用 `::before`，以 **border** 畫（Design 3.3 的二選一）               | 絕對定位、不佔版面；項目的 `box-shadow` 仍是 `none`，AC-33 的允許清單不必加 `box-shadow`。用 border 而不是 background，是因為 `forced-colors` 會把背景換成畫布色、保留 border  |
+| 2   | Sidebar／rail 的標記上下各內縮 6px                                       | AC-19 要求高度至少是項目的一半、至多等於項目高度；內縮後仍在這個範圍內。選這個數值的理由 S4 沒有留下紀錄                                                                       |
+| 3   | Navbar 巢狀去重用 React context                                          | 外層 `NavbarItem` 與內層 `NavbarLink` 都可能是 `active`；CSS 無法從內層得知外層的狀態                                                                                          |
+| 4   | 常駐測試讀 pseudo-element 的幾何（used value）與邊線顏色，不取樣截圖像素 | vitest 瀏覽器模式的 iframe 在 runner 頁面內被縮放，截圖經過重新取樣，量不出 2px。AC-19 寫的「以截圖在標記位置取樣」由 `04-verify/q1-marker/capture.mjs`（Playwright，1:1）負責 |
+
+### 待上游裁決、尚未定案
+
+1. **Q1（A 或 A′）。** 對照頁在 `04-verify/q1-marker/index.html`，待 Wilson 挑。目前實作是 A（`primary`）。
+2. **Navbar 標記的位置。** 目前貼在項目自身盒子的底部，也就是緊貼文字下方，看起來像粗底線。Orchestrator 建議改貼 Navbar 的底緣，等 Wilson 決定。**S5 沒有動 Navbar。**
+3. **AdminLayout classic 版面搭配 `renderLink`。** 連結由 consumer 渲染，內層的 `SidebarItem` `<button>` 也帶 `aria-current`（互動元素巢狀本身是既有問題，Proposal 第 7 節建議另開的 issue 第 4 項）。要不要在這條路徑拿掉內層的 `aria-current` 尚未裁決。
+
+### 給驗證者的提醒（S4）
+
+1. Navbar 的項目落在半像素的 y 上；以截圖取樣標記時要算進去。
+2. A′ 下聚焦作用中的項目時，標記與 focus 外框同色且相鄰（都是 `ring` 色）。
+3. `current-marker.style.test.tsx` 是實作者的測試，量的是版面幾何，不是畫出來的像素；被祖先裁掉的標記它看不到。
+
+## 整合：rebase 到含 !23 的 `main`
+
+S1、S2、S4 合入後，分支 rebase 到含 !23（DataTable 選單表面、Avatar 圓點、Storybook 位移）的 `main`。!23 新增的 `src/theme/color-utilities.test.ts`（掃描 `src` 裡每一個色彩形狀的 utility 是否編得出規則）把兩類東西誤判成 class：`utils/focus.ts` 註解裡的 CSS 屬性名（`outline-color` 等），與 `src/theme/__fixtures__/` 下談 CSS 的測試輔助。Orchestrator 在 `4fa1ec2` 調整了掃描：略過 `__fixtures__` 目錄，並把 `outline-color`、`outline-style`、`outline-width`、`outline-offset` 列入 `NOT_A_CLASS`。產品程式碼沒有因此變動。
+
+## S5 連結外觀、Tree 選取、日期選擇器的今天
+
+2026-12-05，在 `4fa1ec2` 之上，於 repository 主工作樹進行（沒有其他切片並行）。開工前 baseline（`4fa1ec2`，工作樹乾淨）：`pnpm lint`、`pnpm typecheck`、`pnpm format:check` 通過；`pnpm test` 103 個檔、1516 個測試；`keyboard-browser` 加 `style-browser` 20 個檔、406 個測試。沒有既有失敗。
+
+### 做了什麼
+
+- **新增 `src/utils/link-text.ts`**（內部模組，沒有從 `src/index.ts` 匯出）：常數 `linkText` ＝ `text-primary underline underline-offset-4 hover:decoration-2`（Design 3.4）。五處共用：
+  - `Button` 的 `variantStyles.link`、`CopyButton` 的 `buttonVariantStyles.link`
+  - `DatePicker` 的「今天」、`DateRangePicker` 的兩個「今天」（`input` variant 的浮層頁尾、`calendar` variant 的頁尾）
+- **`src/utils/current-marker.ts` 多一個常數 `selectedMarkerStart`**：與 `currentMarkerStart` 同一種作法（`::before`、border、邏輯方向），差別只有 `inset-y-0`（高等於列高）。`Tree` 的 `TreeNodeRow` 在 `isSelected` 時套用；`bg-accent text-accent-foreground` 與 `aria-selected` 不動。
+- **日期選擇器的今天**（Design 3.5）：`DatePicker` 一處、`DateRangePicker` 兩處（`input` 與 `calendar` variant 的月曆），`isToday && !isSelected` 由 `bg-muted` 改為 `border-primary text-primary border font-medium`（與 `Calendar` 同一個字串）。
+- **`aria-current="date"`**：`Calendar`、`DatePicker`、`DateRangePicker`（兩個 variant）的今天那一格按鈕，不論是否為選取日。`Calendar` 的樣式沒有動。
+- **Story**：`Button` 的 `Link` story 在原本那段內文之外加一個表格（兩列一般、一列 disabled）。`Tree` 的 `WithSelection` 原本就有選取節點，沒有改。
+- **單元測試**（`unit`，多 15 條）：`Button.test.tsx`（原本斷言 `hover:underline` 的那一條改為斷言不再有它，另加兩條）、`CopyButton.test.tsx`、`Tree.test.tsx`、`Calendar.test.tsx`、`DatePicker.test.tsx`、`DateRangePicker.test.tsx`。
+- **新增 `src/theme/link-selected.style.test.tsx`**（`style-browser`，68 條，實作者的基本測試，不是驗收測試）：
+
+  | 區塊       | 內容                                                                                                                                                                                                                                                                                                                                                               |
+  | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | 連結       | 五處 × default light／dark：常態 `text-decoration-line` 含 `underline`、`solid`、offset `4px`、文字與底線都是 `primary` 色、粗細 `auto`；真的把指標移上去後粗細是 `2px`，移開回到 `auto`。hover 的粗細立即生效（不等轉場）                                                                                                                                         |
+  | 連結的其他 | disabled 的 `Button`／`CopyButton` 仍有底線、`opacity` 0.5；`ghost`／`outline` 常態與 hover 都沒有底線；`DateRangePicker` 的「清除」沒有底線                                                                                                                                                                                                                       |
+  | 連結的對比 | `Button variant="link"` × 五個 preset × light／dark × `background`／`card`：文字色等於 `primary`，對底色的對比見下表                                                                                                                                                                                                                                               |
+  | Tree       | 十個主題：標記 2px 寬、在列的左緣、top 0、高等於列高、實線、不透明、`primary` 色，`aria-selected="true"`，底色仍是 `accent`。另有：第二層的列標記仍在列的邊緣；不佔版面；hover 與鍵盤聚焦時仍在；RTL 在右緣；`showLines` 並存；`forced-colors`                                                                                                                     |
+  | Tree 未選  | 未選取的列常態、hover、聚焦都沒有標記（也沒有 `box-shadow`、行首邊線、`::after`）；沒有選取時整棵樹沒有標記                                                                                                                                                                                                                                                        |
+  | 今天       | 三種月曆（`DatePicker`、`DateRangePicker` 的兩個 variant）× default light／dark：四邊 1px 實線 `primary` 色、文字 `primary`、`font-weight` 500、沒有底色，對浮層底色 ≥ 3:1；格子大小與其他日相同，其他日沒有邊線與 `aria-current`；今天是選取日時是實心、仍有 `aria-current`；不含今天的月份沒有 `aria-current`；`Calendar` 與三種月曆的今天 computed 外觀逐項相同 |
+
+- **`readBar()` 搬到 `src/theme/__fixtures__/pseudo-bar.ts`**，`current-marker.style.test.tsx`（S4）改為 import；函式內容沒有改，53 條仍全過。
+
+### 量到的數字
+
+Chromium 145，8-bit 顏色，`contrast.ts` 的公式。
+
+**連結文字（`primary` 當文字色）對底色：**
+
+| Preset  | 模式  | `background` | `card`   | `muted` | `secondary` |
+| ------- | ----- | ------------ | -------- | ------- | ----------- |
+| default | light | 16.15        | 16.15    | 14.56   | 13.92       |
+| default | dark  | 16.14        | 14.93    | 13.22   | 12.37       |
+| violet  | light | 5.10         | 5.10     | 4.63    | 4.63        |
+| violet  | dark  | **3.84**     | **3.57** | 3.03    | 3.03        |
+| neutral | light | 13.02        | 13.02    | 11.83   | 11.83       |
+| neutral | dark  | 17.81        | 16.54    | 15.29   | 13.43       |
+| ocean   | light | **4.46**     | 4.57     | 4.18    | 4.18        |
+| ocean   | dark  | 6.29         | 5.84     | 5.33    | 4.68        |
+| forest  | light | **4.41**     | **4.49** | 4.06    | 4.13        |
+| forest  | dark  | 8.03         | 7.34     | 6.42    | 5.71        |
+
+粗體是 `background`／`card` 上不到 4.5:1 的五格。這是各 preset 的 `primary` 當文字色的既有性質（基準也是同一個顏色），S5 沒有改任何顏色，也不能改（D11：顏色維持 `primary`；token 不動）。`muted`／`secondary` 兩欄只量、沒有寫成斷言。
+
+**Tree 選取列的標記（`primary`）：**
+
+| Preset  | 模式  | 標記對列底色（`accent`） | 標記對 hover 中的選取列（`accent/50`） | 列底色對 `card` | 標記對 `card` |
+| ------- | ----- | ------------------------ | -------------------------------------- | --------------- | ------------- |
+| default | light | 13.92                    | 14.96                                  | 1.16            | 16.15         |
+| default | dark  | 12.37                    | 13.61                                  | 1.21            | 14.93         |
+| violet  | light | **2.56**                 | 3.52                                   | 1.99            | 5.10          |
+| violet  | dark  | **2.89**                 | **1.01**                               | 10.30           | 3.57          |
+| neutral | light | **2.89**                 | 6.76                                   | 4.51            | 13.02         |
+| neutral | dark  | **2.85**                 | 6.83                                   | 5.81            | 16.54         |
+| ocean   | light | **1.93**                 | **2.90**                               | 2.36            | 4.57          |
+| ocean   | dark  | **1.61**                 | **1.76**                               | 9.40            | 5.84          |
+| forest  | light | **1.76**                 | **2.83**                               | 2.55            | 4.49          |
+| forest  | dark  | **1.02**                 | **2.63**                               | 7.22            | 7.34          |
+
+**只有預設主題的標記對列底色 ≥ 3:1。** 其他四個 preset 的 `accent` 是飽和的彩色，`primary` 色的標記畫在它上面只有 1.02 到 2.89（forest dark 等於看不見）。見「請 orchestrator 決定」1。
+
+**今天的外框（`primary`）對浮層底色（`card`）：** default 16.15／14.93；十個主題的最小值是 violet dark 的 3.57。只有 default 的兩個模式寫成斷言。
+
+### 實作層決策與偏差
+
+| #   | 決策或偏差                                                                                                                  | 原因                                                                                                                                                                                                                                                    | 是否需回修上游                 |
+| --- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 1   | 連結外觀抽成內部常數 `linkText`，五處共用                                                                                   | 同一串 class 寫五次，之後改一處漏四處；比照 `focus.ts`、`current-marker.ts` 的作法。不是公開匯出，`api-report.txt` 無差異                                                                                                                               | 否                             |
+| 2   | **三個「今天」文字鈕沒有加 `focusRing`**，仍沿用瀏覽器預設外框                                                              | Design 3.4 的表格寫 focus 是 `focusRing`；但 Proposal D7 規定沿用瀏覽器預設外框的元素本 change 不動，附錄 B（AC-01 到 AC-03 的清單）也沒有這三顆。兩份上游文件牴觸，以 Proposal 為準、不擴張範圍。`Button`／`CopyButton` 本來就有 `focusRing`，不受影響 | 見「請 orchestrator 決定」2    |
+| 3   | Tree 的標記用邏輯方向（`start`），RTL 時在右緣                                                                              | Design 3.3 的共同規格。Tree 自己的縮排（`paddingLeft`）與 `showLines` 的 `border-l` 是寫死的實體方向，所以 RTL 下縮排與連接線在左、標記在右。這是 Tree 既有的 RTL 限制，沒有在本切片處理                                                                | 否；可另開 issue               |
+| 4   | 連結常態的底線粗細沒有指定（computed `auto`），hover 才是 `2px`                                                             | Design 3.4 與 AC-26／AC-27 只規定 hover 的粗細。`auto` 的實際粗細由字型決定。`text-decoration-thickness` 不在 `Button` 的 `transition` 屬性組裡，hover 立即生效（S1 提醒 7，已有測試）                                                                  | 否                             |
+| 5   | 連結對比與 Tree 標記對比的測試把「不達標的主題」列成固定清單，雙向斷言（清單內必須不達標、清單外必須達標）                  | 任務要求量「五個 preset 下連結文字對比 ≥ 4.5:1」與「Tree 標記對比 ≥ 3:1」，實測有主題不成立，而且不是 S5 能改的（顏色與 token 都已凍結）。寫成清單可以讓現況被測試釘住、之後任何一邊變動都會紅；**這不代表這些數字可以接受**，裁決在上游                | 見「請 orchestrator 決定」1、3 |
+| 6   | `DateRangePicker` 今天那一格若同時在選取範圍內，會同時有 `bg-primary/10` 與外框                                             | 原本是 `bg-primary/10` 蓋掉 `bg-muted`（今天在範圍內時看不出是今天）；現在外框與範圍底色並存。Design 3.5 沒有提這個組合                                                                                                                                 | 否                             |
+| 7   | 今天那一格被 disabled 時仍有外框與 `aria-current`（整格 `opacity-50`）                                                      | 與 `Calendar` 一致（它是 `opacity-30`）；AC-30 沒有排除                                                                                                                                                                                                 | 否                             |
+| 8   | `readBar()` 搬到 `__fixtures__/pseudo-bar.ts`，改了 S4 的測試檔的 import                                                    | Tree 的標記要用同一個讀法；複製 40 行不如共用。它不接受自身有邊線的宿主元素，所以 `showLines` 的案例直接讀 pseudo-element                                                                                                                               | 否                             |
+| 9   | 矩陣只跑必要的：連結五處與今天三種月曆只跑 default light／dark；十個主題只給 `Button` 連結（對比）與 Tree 標記              | Design 9.2 的矩陣上限。`style-browser` 加 `keyboard-browser` 合計 21 個檔、474 個測試、約 12 秒（開工前 20 個檔、406 個、約 12.5 秒）；新檔單獨跑約 3 秒                                                                                                | 否                             |
+| 10  | 沒有改 `DESIGN.md`、`MIGRATION.md`、changeset；沒有碰 Navbar／Sidebar／AdminLayout、hover 公式、`interaction-baseline.json` | S6、S4、S3 的範圍                                                                                                                                                                                                                                       | 否                             |
+
+### 基準 fixture
+
+`interaction-baseline.json` 沒有動，基準 spec（40 條）全過。S5 改到的三樣東西都不在 13 個基準場景裡：場景沒有 `Tree`、`DatePicker`、`DateRangePicker`、`link` 按鈕；`calendar` 場景顯示固定的 2026 年 1 月（不是當月），沒有「今天」那一格，而且 `aria-current` 不是記錄的屬性。**沒有需要更新的基準項目。**
+
+### 收斂比對（S5）
+
+| AC    | 狀態         | 依據                                                                                                                                                                                                                                                                                                                            |
+| ----- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-26 | 已實作       | 五處都用 `linkText`。`link-selected.style.test.tsx`「連結」：`text-decoration-line` 含 `underline`、`text-underline-offset` `4px`、文字色等於 `--primary`（default light／dark）                                                                                                                                                |
+| AC-27 | 已實作       | 同上：真指標 hover 時 `text-decoration-thickness` `2px`，其餘不變                                                                                                                                                                                                                                                               |
+| AC-28 | 已實作       | disabled 的 `Button`／`CopyButton` link：仍有底線、`opacity` 0.5（`disabled:opacity-50` 沒有動）。三個「今天」鈕沒有 disabled 狀態（今天不可選時按了沒有作用，既有行為）                                                                                                                                                        |
+| AC-29 | **部分實作** | 幾何、顏色、`aria-selected`、「hover 而未選取的列沒有標記」在十個主題都成立。**「對該列底色的對比 ≥ 3:1」只在預設主題成立**（13.92／12.37）；violet、neutral、ocean、forest 是 1.02 到 2.89。AC-29 同時規定顏色等於 `--primary` 與底色維持 `bg-accent`（D12），在這四個 preset 上三者無法同時成立——實作照前兩者做，沒有自行換色 |
+| AC-30 | 已實作       | 三種月曆的今天（非選取日）四邊 1px 實線、`primary` 色；`Calendar`、`DatePicker`、`DateRangePicker` 的今天那一格按鈕都輸出 `aria-current="date"`（含今天是選取日時）。單元測試與 style spec 都有                                                                                                                                 |
+| AC-32 | 未受影響     | `pnpm build` 後 `api-report.txt`、`llms.txt`、`llms-full.txt` 無差異；`src/index.ts`、`package.json` 沒有動                                                                                                                                                                                                                     |
+| AC-35 | 未受影響     | 基準 spec 全過，fixture 沒有動                                                                                                                                                                                                                                                                                                  |
+| AC-37 | 未受影響     | `*.keyboard.test.tsx` 沒有任何 diff，全部通過                                                                                                                                                                                                                                                                                   |
+
+定向突變（都已還原）：`linkText` 拿掉常態的 `underline`（改回 `hover:underline`）→ 連結區塊轉紅；拿掉 `hover:decoration-2` → 11 條轉紅；拿掉 `Tree` 的 `selectedMarkerStart` → 16 條轉紅；把 `DatePicker` 的今天改回 `bg-muted` → 3 條轉紅。
+
+### 收尾檢查（S5）
+
+| 指令                                                                 | 結果                                                                                                                                            |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`                                                          | 通過                                                                                                                                            |
+| `pnpm typecheck`                                                     | 通過                                                                                                                                            |
+| `pnpm test`                                                          | 通過：103 個檔、1531 個測試（多 15 條）；含 `color-utilities.test.ts`、`focus-source.test.ts`                                                   |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 通過：21 個檔、474 個測試（多 1 個檔、68 條），約 12 秒                                                                                         |
+| `pnpm build` 後 `git status`                                         | `llms.txt`、`llms-full.txt`、`api-report.txt` 無差異                                                                                            |
+| `pnpm verify:treeshake`                                              | PASS：button-only 10,844（+8）、lazy-route 11,552（+9）、full 66,417（+47）、motion 13,483（不變）；對照同一台機器在 `4fa1ec2` 量的值；門檻未調 |
+| `pnpm size`                                                          | 通過：965 B、1.29 kB、3.01 kB，與 baseline 相同                                                                                                 |
+| `pnpm format:check`                                                  | 通過                                                                                                                                            |
+| `check-changes changes/`                                             | 錯誤 0                                                                                                                                          |
+
+`pnpm smoke:next` 這個切片沒有跑。
+
+### 沒有驗證的事項（S5）
+
+1. **畫出來的像素。** Tree 的標記與今天的外框只量了 computed 值與版面幾何（與 S4 同一個限制）；沒有截圖、沒有人看過。連結底線實際畫出來的粗細（常態是字型決定的 `auto`）也沒有量。
+2. **default 以外的主題**：五處連結的底線結構與三種月曆的今天只在 default light／dark 量；其他 preset 用的是同一組 class，沒有逐一跑。
+3. **Storybook**：`Button` 的 `Link` story 改了但沒有開 Storybook 看；`storybook` vitest project 沒有跑。
+4. **consumer 建置路徑**：`dist` 裡 `linkText` 與 `selectedMarkerStart` 是完整字串（`verify:treeshake` 的 build 通過），但沒有用打包後的 tarball 在 consumer app 裡看過；`pnpm smoke:next` 沒有跑。
+5. Firefox、Safari、MR pipeline、React 19 矩陣：與上面各切片相同，沒有新增驗證。
+6. **RTL 下的 Tree** 只驗了標記在右緣；縮排與 `showLines` 在 RTL 的呈現（既有）沒有看。
+
+### 給驗證者與後續切片的提醒
+
+1. `link-selected.style.test.tsx` 是實作者的測試；其中兩張「不達標清單」（`BELOW_AA`、`BAR_ON_ACCENT_AT_LEAST_3`）是把現況釘住，不是驗收判準。
+2. 測試用的是真實的今天。月曆顯示當月，今天那一格的文字是當天的日期；`DateRangePicker` 的 `calendar` variant 同時顯示當月與下個月，只有當月有 `aria-current`。
+3. `text-decoration-thickness` 常態的 computed 值是 `auto`，不是 `1px`。
+4. Tree 的選取列被 hover 時底色是 `accent/50`（`hover:bg-accent/50` 蓋過 `bg-accent`，既有行為），標記的對比跟著變（上表第二欄）。
+5. AC-33 的允許差異清單已含「Tree 選取節點、`link` 外觀的文字鈕、日期選擇器的今天」。今天那一格的差異會出現在 `border-color`、`color`、`background-color`、`font-weight`；Tree 選取列自身的 computed 值沒有任何差異（標記在 `::before`），要靠截圖取樣。
+6. S6 寫 `DESIGN.md`／`MIGRATION.md` 時：「今天」由 `bg-muted` 改為外框（不是「多一圈外框」——底色也拿掉了，Proposal 3.3 第 8 項的措辭略有出入）；`DateRangePicker` 今天在範圍內時現在看得出來（決策 6）。
+
+### 請 orchestrator 決定
+
+1. **Tree 的標記在 violet、neutral、ocean、forest 不到 3:1（AC-29 部分實作）。** Proposal D12 寫「其他 preset 的 `accent` 仍是彩色，所以只多一條標記」，附錄 A.3 的「`primary` 色的標記在全部內建 preset 都 ≥ 3:1」是對四種底色算的，沒有算 `accent`——而 Tree 的選取列正是 `accent`。實測見上表。這四個 preset 的選取訊號其實是整列的彩色填色（對 `card` 1.99 到 10.30，基準就是如此），標記在上面是多餘的、而且在 forest dark 看不見。選項：(a) AC-29 的對比條件限定在預設主題，其他 preset 註明「選取訊號是 `accent` 填色，標記不保證對比」；(b) 標記改用 `accent-foreground` 色（對 `accent` 的對比十個主題是 4.65 到 14.25，預設主題下它與 `primary` 幾乎同色）——要改 AC-29「顏色等於 `--primary`」與 D1；(c) 維持現狀並接受。目前實作等同 (c)。應回退的層：Proposal（D12、AC-29、附錄 A.3）。
+2. **三個「今天」文字鈕的 focus（決策 2）。** Design 3.4 說 `focusRing`，Proposal D7 與附錄 B 說不動。目前沒有加。要加的話：附錄 B 補一列（幾何建議緊貼——`DatePicker` 與 `input` variant 的那顆是 `w-full`，外推的框會貼到浮層邊緣）、AC-08 之外的 AC-06 抽樣不受影響。應回退的層：Proposal 附錄 B 或 Design 3.4（擇一修訂）。
+3. **「五個 preset 下連結文字對比 ≥ 4.5:1」不成立**：violet dark（3.84／3.57）、ocean light 對 `background`（4.46）、forest light（4.41／4.49）。這是 preset 的 `primary` 當文字色的既有性質，基準相同，AC-26 到 AC-28 也沒有對比條件；S5 沒有、也不能處理。是否另開 issue 由 orchestrator 決定。
+4. **`CopyButton` 的 `link` variant 仍有按鈕的盒子（既有問題，不在本 change）。** `buttonVariantStyles.link` 裡的 `h-auto p-0 rounded-none` 寫在 `buttonSizeStyles[size]` 之前，被 `cn()` 的合併蓋掉：實測高 40px、左右內距 16px（`Button` 的 link 是高 20px、內距 0，因為它把這三個 class 放在 size 之後）。S5 沒有改它——AC-26 到 AC-28 不涉及盒子尺寸，修它會改變版面。現在常態有底線，這顆「連結」周圍的空白會比以前顯眼。建議另開 issue 或併入本次的 CopyButton 修正。
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -574,3 +756,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 2. S1 已完成：裁決 S1 一節「請 orchestrator 決定」的三點，然後派 S2 與 S4（可並行）。
 3. S2、S4 各自從 `focus-source.test.ts` 的 `PENDING` 刪掉自己的陣列；S4 做完時把 `PENDING` 與相關說明一併移除。
 4. S2 已完成：裁決 S2 一節「請 orchestrator 決定」的四點。S2 與 S4 合併時，本檔的進度表與 `focus-source.test.ts` 的 `PENDING` 兩邊都有改動（各自的列與陣列）；S5 可在 S2 合併後開始。
+5. S4、S5 已完成：裁決 S4 一節「待上游裁決」的三點與 S5 一節「請 orchestrator 決定」的四點（第 1 點影響 AC-29 的判定）。剩下 S3（等 hover 公式的修訂）、S6、S7。

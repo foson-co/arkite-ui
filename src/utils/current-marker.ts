@@ -1,4 +1,5 @@
-// "You are here" marks for navigation (interaction-signals Design 3.3).
+// "You are here" marks for navigation, and the same mark for a selected row
+// (interaction-signals Design 3.3).
 // Internal: not exported from `src/index.ts`.
 //
 // The active item of a Sidebar, of the AdminLayout rail and of a Navbar is
@@ -23,6 +24,14 @@
  */
 export const currentMarkerStart =
   'relative before:absolute before:inset-y-1.5 before:start-0 before:border-s-2 before:border-primary'
+
+/**
+ * As `currentMarkerStart`, but as tall as the row — for rows stacked without a
+ * gap, where the selected row's fill already spans the full height. The
+ * selected row of a Tree.
+ */
+export const selectedMarkerStart =
+  'relative before:absolute before:inset-y-0 before:start-0 before:border-s-2 before:border-primary'
 
 /** A bar along the item's bottom edge, as wide as the item. Navbar. */
 export const currentMarkerBottom =

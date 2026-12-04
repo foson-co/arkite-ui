@@ -74,8 +74,25 @@ describe('Button', () => {
   it('variant="link" strips box dimensions but keeps button semantics', () => {
     render(<Button variant="link">Details</Button>)
     const btn = screen.getByRole('button', { name: 'Details' })
-    expect(btn.className).toContain('hover:underline')
     expect(btn.className).toContain('h-auto')
     expect(btn.className).toContain('p-0')
+  })
+
+  it('variant="link" is underlined at rest, and thicker on hover', () => {
+    render(<Button variant="link">Details</Button>)
+    const classes = screen.getByRole('button', { name: 'Details' }).className.split(' ')
+    expect(classes).toContain('text-primary')
+    expect(classes).toContain('underline')
+    expect(classes).toContain('underline-offset-4')
+    expect(classes).toContain('hover:decoration-2')
+    // The underline is not something hover adds any more.
+    expect(classes).not.toContain('hover:underline')
+  })
+
+  it('only the link variant is underlined', () => {
+    render(<Button variant="ghost">Ghost</Button>)
+    expect(screen.getByRole('button', { name: 'Ghost' }).className.split(' ')).not.toContain(
+      'underline'
+    )
   })
 })

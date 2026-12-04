@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
 import { FilterToolbarContext } from '../filter-bar/FilterBar'
@@ -466,6 +467,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                   key={index}
                   type="button"
                   disabled={isDisabledDay}
+                  aria-current={isToday ? 'date' : undefined}
                   onClick={() => handleDateSelect(day)}
                   className={cn(
                     'h-8 w-8 rounded-md text-sm transition-colors',
@@ -473,7 +475,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                     focusRingTight,
                     isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                     isInRange && 'bg-primary/10',
-                    isToday && !isSelected && 'bg-muted',
+                    isToday && !isSelected && 'border-primary text-primary border font-medium',
                     isDisabledDay && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                   )}
                 >
@@ -494,7 +496,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                   setViewDate(today)
                 }
               }}
-              className="text-primary w-full text-sm hover:underline"
+              className={cn(linkText, 'w-full text-sm')}
             >
               {locale.datePicker.today}
             </button>
@@ -660,6 +662,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                     key={index}
                     type="button"
                     disabled={isDisabledDay}
+                    aria-current={isToday ? 'date' : undefined}
                     onClick={() => handleCalendarDateSelect(date)}
                     onMouseEnter={() => {
                       if (calendarSelectionPhase === 'end') {
@@ -672,7 +675,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                       focusRingTight,
                       isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                       isInRange && 'bg-primary/10',
-                      isToday && !isSelected && 'bg-muted',
+                      isToday && !isSelected && 'border-primary text-primary border font-medium',
                       isDisabledDay && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                     )}
                   >
@@ -724,11 +727,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
 
           {/* Footer */}
           <div className="mx-3 flex items-center justify-between border-t px-3 pt-1 pb-3">
-            <button
-              type="button"
-              onClick={handleCalendarToday}
-              className="text-primary text-sm hover:underline"
-            >
+            <button type="button" onClick={handleCalendarToday} className={cn(linkText, 'text-sm')}>
               {locale.datePicker.today}
             </button>
             <button

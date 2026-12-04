@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { Check, ChevronRight, Minus } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import { selectedMarkerStart } from '../../utils/current-marker'
 import { focusRing } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
 import { useLocale } from '../../locale'
@@ -186,6 +187,7 @@ function TreeNodeRow({
         'flex h-8 items-center gap-1 px-2 text-sm select-none',
         !node.disabled && 'hover:bg-accent/50 cursor-pointer',
         isSelected && 'bg-accent text-accent-foreground',
+        isSelected && selectedMarkerStart,
         node.disabled && 'cursor-not-allowed opacity-50',
         showLines && 'border-border border-l'
       )}

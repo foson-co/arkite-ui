@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { useGridKeyboard, toDayKey } from '../calendar/use-grid-keyboard'
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react'
@@ -329,6 +330,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                   type="button"
                   disabled={isDisabled}
                   data-day={toDayKey(date)}
+                  aria-current={isToday ? 'date' : undefined}
                   onClick={() => handleDateSelect(day)}
                   onKeyDown={(event) => handleDayKeyDown(event, date)}
                   className={cn(
@@ -336,7 +338,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                     'hover:bg-muted',
                     focusRingTight,
                     isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
-                    isToday && !isSelected && 'bg-muted',
+                    isToday && !isSelected && 'border-primary text-primary border font-medium',
                     isDisabled && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                   )}
                 >
@@ -357,7 +359,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                   closeAndFocusInput()
                 }
               }}
-              className="text-primary w-full text-sm hover:underline"
+              className={cn(linkText, 'w-full text-sm')}
             >
               {locale.datePicker.today}
             </button>

@@ -82,10 +82,44 @@ export const AllVariants: Story = {
 
 export const Link: Story = {
   render: () => (
-    <p className="text-sm">
-      Inline action in a sentence or table cell: <Button variant="link">view details</Button> — link
-      look, button semantics. Use a real <code>&lt;a&gt;</code> for navigation.
-    </p>
+    <div className="max-w-xl space-y-6">
+      <p className="text-sm">
+        Inline action in a sentence or table cell: <Button variant="link">view details</Button> —
+        link look, button semantics. Use a real <code>&lt;a&gt;</code> for navigation.
+      </p>
+      <table className="w-full text-left text-sm">
+        <thead>
+          <tr className="text-muted-foreground border-b">
+            <th className="py-2 font-medium">Invoice</th>
+            <th className="py-2 font-medium">Amount</th>
+            <th className="py-2 font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            { id: 'INV-1042', amount: '$1,280.00' },
+            { id: 'INV-1043', amount: '$310.50' },
+          ].map((row) => (
+            <tr key={row.id} className="border-b">
+              <td className="py-2">{row.id}</td>
+              <td className="py-2">{row.amount}</td>
+              <td className="py-2">
+                <Button variant="link">View details</Button>
+              </td>
+            </tr>
+          ))}
+          <tr>
+            <td className="py-2">INV-1044</td>
+            <td className="py-2">$96.00</td>
+            <td className="py-2">
+              <Button variant="link" disabled>
+                View details
+              </Button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   ),
 }
 

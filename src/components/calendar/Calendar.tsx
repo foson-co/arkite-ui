@@ -228,6 +228,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                       type="button"
                       disabled={disabled}
                       data-day={toDayKey(date)}
+                      aria-current={isToday ? 'date' : undefined}
                       onClick={() => {
                         if (!isValueControlled) setInternalValue(date)
                         onSelect?.(date)

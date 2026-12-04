@@ -27,6 +27,16 @@ describe('CopyButton', () => {
     expect(screen.getByLabelText('Copy to clipboard')).toBeInTheDocument()
   })
 
+  it('variant="link" is underlined at rest, and thicker on hover', () => {
+    render(<CopyButton value="hello" variant="link" />)
+    const classes = screen.getByRole('button').className.split(' ')
+    expect(classes).toContain('text-primary')
+    expect(classes).toContain('underline')
+    expect(classes).toContain('underline-offset-4')
+    expect(classes).toContain('hover:decoration-2')
+    expect(classes).not.toContain('hover:underline')
+  })
+
   it('clears the feedback timer on unmount', async () => {
     const clear = vi.spyOn(globalThis, 'clearTimeout')
     const { unmount } = render(<CopyButton value="test-value" feedbackDuration={60_000} />)

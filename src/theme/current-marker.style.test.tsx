@@ -26,20 +26,14 @@ import {
   whileHovered,
   withForcedColors,
 } from './__fixtures__/interaction'
+import { readBar, type Bar } from './__fixtures__/pseudo-bar'
 import { PRESET_CASES, resetTheme, setTheme, type ThemeCase } from './__fixtures__/theme-matrix'
 
 // The "you are here" bar of Sidebar, the AdminLayout rail and Navbar
 // (`utils/current-marker.ts`), and the focus frame of the same three.
 //
-// The bar is a `::before`, so no computed style of the item itself shows it.
-// It is read here from the pseudo-element's used geometry — the box the
-// browser laid out, in px, relative to the item — and its border color.
-//
-// What this cannot see is whether that box is actually painted (an ancestor
-// could clip it). Screenshots would, but the test iframe is scaled inside the
-// runner's page, so a screenshot taken here is resampled and its pixels cannot
-// be counted. Painted pixels are checked by the Playwright evidence scripts
-// under `changes/`, at one image pixel per CSS pixel.
+// The bar is read with `readBar()` — see `__fixtures__/pseudo-bar.ts` for what
+// that reading can and cannot see.
 
 const DEFAULT_LIGHT = PRESET_CASES.find((themed) => themed.id === 'default light')!
 const VIOLET_DARK = PRESET_CASES.find((themed) => themed.id === 'violet dark')!
@@ -47,56 +41,6 @@ const VIOLET_DARK = PRESET_CASES.find((themed) => themed.id === 'violet dark')!
 afterEach(() => {
   resetTheme()
 })
-
-// --- Reading the bar --------------------------------------------------------
-
-interface Bar {
-  /** The bar's box relative to the item's own box, in px. */
-  left: number
-  top: number
-  width: number
-  height: number
-  /** `solid` when the bar is a filled strip. */
-  style: string
-  color: Rgb
-  alpha: number
-}
-
-/** The bar an item draws, or `null` when it draws none. */
-function readBar(item: Element): Bar | null {
-  const pseudo = getComputedStyle(item, '::before')
-  if (pseudo.content === 'none' || pseudo.display === 'none') return null
-  // The offsets below are relative to the item only if the item is positioned.
-  expect(getComputedStyle(item).position, 'item position').not.toBe('static')
-  expect(pseudo.position).toBe('absolute')
-  expect(pseudo.boxSizing).toBe('border-box')
-
-  const px = (value: string) => parseFloat(value)
-  const width = px(pseudo.width)
-  const height = px(pseudo.height)
-  const host = item.getBoundingClientRect()
-  // Left and right, top and bottom must agree with the size: the box is where
-  // the offsets say it is.
-  expect(px(pseudo.left) + width + px(pseudo.right)).toBeCloseTo(host.width, 1)
-  expect(px(pseudo.top) + height + px(pseudo.bottom)).toBeCloseTo(host.height, 1)
-
-  // The strip is one border: the bar is exactly as thick as that border.
-  const vertical = px(pseudo.borderInlineStartWidth) > 0
-  const [thickness, style, color] = vertical
-    ? [pseudo.borderInlineStartWidth, pseudo.borderInlineStartStyle, pseudo.borderInlineStartColor]
-    : [pseudo.borderBottomWidth, pseudo.borderBottomStyle, pseudo.borderBottomColor]
-  expect(px(thickness)).toBe(vertical ? width : height)
-
-  return {
-    left: px(pseudo.left),
-    top: px(pseudo.top),
-    width,
-    height,
-    style,
-    color: resolveColor(color).rgb,
-    alpha: resolveColor(color).alpha,
-  }
-}
 
 const primaryOf = (themed: ThemeCase) => tokenColor(themed.tokens.primary)
 const box = (element: Element) => {
