@@ -8,7 +8,8 @@ lifecycle: full
 owner: arkite-ui
 depends_on: [2026-11-30-per-component-esm-split]
 related_issues: []
-implementation_commits: []
+implementation_commits:
+  [f8cb3cf, a5cd319, 992331f, bcff7a6, a9fb6fd, d35c05b, d0ba175, c2d1b48, dba68b5]
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-04：「都依照你的建議處理」）。19 個決策點（D1 到 D19）全數採納 Proposal 的建議；待問 Q1 到 Q4 也採建議：Q1 以修正後的原型重新確認觀感並同意、Build 在 S1 到 S3 後另設真實截圖目視檢查點；Q2 圓角一律 2px；Q3 `accent` 改暖中性、Arkite UI 自身識別色本 change 不動；Q4 starter 直接換成松煙，但屬 Release 階段、屆時另行授權。分支 `feat/default-theme-soot`（自 `main` `4868a7c` 開出）。
@@ -17,14 +18,14 @@ implementation_commits: []
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態               | 備註                                                              |
-| -------- | ---------------- | ------------------ | ----------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 1，已核准 | 問題、現況證據、19 個決策點、AC-01 到 AC-40、資安與公開門面標注   |
-| Design   | `01-design.md`   | revision 1，已確認 | 依 Proposal revision 1；閘門 A 全數採納建議，無改判               |
-| Plan     | `02-plan.md`     | revision 1，已確認 | 依 Design revision 1；8 個切片與 readiness check                  |
-| Build    | `03-build.md`    | 進行中             | S0、S1 完成；進度與偏差見該檔                                     |
-| Verify   | `04-verify/`     | 尚未建立           | 含對照截圖證據（AC-38、AC-39），需人工目視                        |
-| Release  | `05-release.md`  | 尚未建立           | 切版、npm 暫存核准、GitHub mirror、starter 金絲雀，各自需另行授權 |
+| 階段     | 文件             | 狀態                  | 備註                                                                                                       |
+| -------- | ---------------- | --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 1，已核准    | 問題、現況證據、19 個決策點、AC-01 到 AC-40、資安與公開門面標注                                            |
+| Design   | `01-design.md`   | revision 1，已確認    | 依 Proposal revision 1；閘門 A 全數採納建議，無改判                                                        |
+| Plan     | `02-plan.md`     | revision 1，已確認    | 依 Design revision 1；8 個切片與 readiness check                                                           |
+| Build    | `03-build.md`    | S0 到 S8 完成，待驗證 | 已 rebase 到含 !20 的 `main`；未 push、MR pipeline 未跑；收斂比對 38 已實作、2 部分實作（AC-36、AC-38）    |
+| Verify   | `04-verify/`     | 尚未開始              | `04-verify/evidence/` 已有實作者準備的腳本與第一版截圖、比對報告；正式證據由獨立驗證者重跑，截圖需人工目視 |
+| Release  | `05-release.md`  | 尚未建立              | 切版、npm 暫存核准、GitHub mirror、starter 金絲雀，各自需另行授權                                          |
 
 ## 後續階段（不在 Build 範圍）
 

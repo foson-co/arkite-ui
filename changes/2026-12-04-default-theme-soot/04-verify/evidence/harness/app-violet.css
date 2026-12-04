@@ -1,0 +1,3 @@
+/* The documented way back: violet.css after the library styles. */
+@import '@arkite-ui/core/styles.css';
+@import '@arkite-ui/core/themes/violet.css';

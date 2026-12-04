@@ -11,18 +11,18 @@ based_on_plan_revision: 1
 
 ## 進度
 
-| 切片 | 狀態 | Commit            | 備註                                                                             |
-| ---- | ---- | ----------------- | -------------------------------------------------------------------------------- |
-| S0   | 完成 | `f8cb3cf`         | `style-browser` 可行，未動用 Design 9.2 的退路                                   |
-| S1   | 完成 | `a5cd319`         |                                                                                  |
-| S2   | 完成 | `992331f`         | 並行（worktree）                                                                 |
-| S3   | 完成 | `d35c05b`         | 並行（worktree）                                                                 |
-| S4   | 完成 | `bcff7a6`         | 並行（worktree）                                                                 |
-| S5   | 完成 | `a9fb6fd`         | 並行（worktree）                                                                 |
-| 整合 | 完成 | `d0ba175`         | orchestrator：story 的裸 `rounded`、`style-browser` 的 pre-bundle、`.gitignore`  |
-| S6   | 完成 | `c2d1b48`         | 文件、公開門面、生成檔                                                           |
-| S7   | 完成 | 本檔所在的 commit | `MIGRATION.md`、changeset、全閘門、收斂比對（hash 見下一個 commit 更新後的本表） |
-| S8   | 進行 | —                 | 腳本與第一版證據在下一個 commit                                                  |
+| 切片 | 狀態 | Commit                    | 備註                                                                            |
+| ---- | ---- | ------------------------- | ------------------------------------------------------------------------------- |
+| S0   | 完成 | `f8cb3cf`                 | `style-browser` 可行，未動用 Design 9.2 的退路                                  |
+| S1   | 完成 | `a5cd319`                 |                                                                                 |
+| S2   | 完成 | `992331f`                 | 並行（worktree）                                                                |
+| S3   | 完成 | `d35c05b`                 | 並行（worktree）                                                                |
+| S4   | 完成 | `bcff7a6`                 | 並行（worktree）                                                                |
+| S5   | 完成 | `a9fb6fd`                 | 並行（worktree）                                                                |
+| 整合 | 完成 | `d0ba175`                 | orchestrator：story 的裸 `rounded`、`style-browser` 的 pre-bundle、`.gitignore` |
+| S6   | 完成 | `c2d1b48`                 | 文件、公開門面、生成檔                                                          |
+| S7   | 完成 | `dba68b5`                 | `MIGRATION.md`、changeset、全閘門                                               |
+| S8   | 完成 | 本檔這次更新所在的 commit | 腳本與第一版證據；正式證據由獨立驗證者重跑                                      |
 
 S2 到 S5 的開發者沒有各自寫本檔；下面 S2 到 S5 與「整合」五節是 S6／S7 的開發者依各 commit 的訊息、diff 與 orchestrator 轉交的摘要補寫的。
 
@@ -353,11 +353,105 @@ AC-33：`git grep "Stripe-inspired"`（排除 `CHANGELOG.md`、`MIGRATION.md`、
 | `pnpm build` 後 `git status`                                         | `llms.txt`、`llms-full.txt`、`api-report.txt` 無差異                                                                              |
 | `npm pack --dry-run`                                                 | 399 個檔；`changes/` 下 0 個；沒有任何 `*.test.*`；`src/styles/` 下只有 `index.css`、`themes/violet.css`                          |
 | `pnpm build-storybook`                                               | 成功（確認改過的 MDX 可編譯）                                                                                                     |
-| `pnpm changeset status --since=origin/main`                          | 見下一個 commit 的更新（要 changeset 檔已提交才會被算進去）                                                                       |
+| `pnpm changeset status --since=origin/main`                          | 通過（S7 commit 之後執行）：`@arkite-ui/core` 將以 minor 發出                                                                     |
 
 `format:check` 第一次跑是紅的，原因是 S8 的產出檔（對照頁、比對報告、原始紀錄）還沒過 Prettier；與產品程式碼無關，修正方式見 S8。
 
 AC-40 在這裡補驗了一次：以 Playwright 開啟 build 出來的 Storybook，工具列「Theme preset」的選項是 Default、Violet、Neutral、Ocean、Forest，初始值 Default；story iframe 初始的 `--primary` 是 `24 10% 13%`，帶 `globals=theme:violet` 時是 `250 100% 65%`、`--radius` 是 `0.5rem`。這是一次性的手動檢查，沒有留下腳本。
+
+## S8 視覺證據
+
+產物都在 `changes/2026-12-04-default-theme-soot/04-verify/evidence/`，用法、畫面清單、判讀方式與限制寫在該目錄的 `README.md`。
+
+### 做了什麼
+
+- `harness/`：一個小型 consumer app（13 頁），只用 0.23.1 與候選版都有的 API，不設定任何主題。
+- `capture.mjs`：把同一份 harness 建置三次——0.23.1（npm 上的 tarball）、候選版、候選版加 `themes/violet.css`——每頁在 light 與 dark 各截一張 1440×900，並記錄每個元素的 12 個 computed 屬性。hover 以真的指標移動、focus-visible 以真的 Tab 鍵觸發。
+- `compare.mjs`：把 0.23.1 與「候選版加 `violet.css`」逐元素配對比較，輸出 `computed-style-diff.md`。唯一允許的差異是沒傳 `shadow` 的 `Card` 根元素的 `box-shadow`；另外跑一組對照（0.23.1 對不加 `violet.css` 的候選版，必須有差異），防止比對器本身失效。
+- `index.html`：三欄並排的對照頁，給閘門 B 目視用。
+- 沒有新增任何 story，也沒有動產品程式碼。
+
+### 第一版結果（實作者所跑，2026-12-04，候選版為 `dba68b5`）
+
+- 截圖 174 張（29 個畫面 × 2 模式 × 3 組建置），合計 4.3 MB，單檔最大 88 kB。
+- `computed-style-diff.md`：**PASS**。58 個畫面、2,572 個元素、每個 12 個屬性；允許的差異 14 筆（7 個沒傳 `shadow` 的 `Card` × 2 模式），不允許的差異 0，無法配對 0。對照組 15,283 筆差異。
+- 候選版是 `dba68b5` 的工作樹打包結果；之後的 commit 只新增 `changes/` 下的檔案，套件內容相同。
+
+依 Plan S8，這是腳本的第一次執行結果，不是正式證據；驗證者要在被驗證的 commit 上重跑。
+
+### 偏差與實作層決策
+
+| #   | 偏差                                                                    | 原因                                                                                                                                                                                                                                                                                     | 是否需回修上游                                            |
+| --- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 1   | 用獨立的 harness，不是 build 兩個版本的 Storybook                       | Design 9.3 寫的是以 `git worktree` 取 `v0.23.1` 後 build Storybook。兩個版本的 story 原始碼不同（本 change 改了 10 處 story 的 class 與 `Card` story 的預設參數），story 對 story 會把 story 自己的差異算進 AC-39。Harness 讓三組建置只差在套件與 CSS 入口，而且量到的是打包後的 tarball | 建議 Design 9.3 下次修訂時改寫；AC-38、AC-39 不受影響     |
+| 2   | 基準取自 npm 上的 `@arkite-ui/core@0.23.1` tarball，沒有從 tag 建置     | 那是 consumer 實際安裝到的東西，也省掉一次完整的 worktree 安裝與建置。AC 的用語定義兩者皆可。`capture.mjs` 的 `--baseline` 也接受從 tag 建出來的 tarball                                                                                                                                 | 否                                                        |
+| 3   | 「候選版加 `violet.css`」是另外建置一次，CSS 入口真的寫了兩行 `@import` | 走的是文件寫給 consumer 的路徑（經 `exports` 解析 `@arkite-ui/core/themes/violet.css`），不是在頁面上事後注入樣式                                                                                                                                                                        | 否                                                        |
+| 4   | `Button` 的 hover 與 focus-visible 是每個 variant 一張裁切圖            | 同一時間只有一個元素能處於該狀態，而 Design 9.3 規定不以 CSS 強制狀態                                                                                                                                                                                                                    | 否                                                        |
+| 5   | 「開啟的 `Select`」以開啟的 `Combobox` 代替                             | `Select` 是原生 `<select>`，展開的選單由作業系統繪製，不在頁面截圖內                                                                                                                                                                                                                     | **AC-38 的清單項目無法照字面滿足**，由閘門 B 決定是否接受 |
+| 6   | 訂單頁是依 Proposal 2.2 坑 3 的元件清單重組的                           | 原型（`theme-lab`）不在這個 repository 裡                                                                                                                                                                                                                                                | 同上                                                      |
+| 7   | 沒有新增 story                                                          | Plan 寫「需要時補齊缺少的狀態 story」。改用 harness 後不需要                                                                                                                                                                                                                             | 否                                                        |
+| 8   | 原始紀錄（`computed/*.json.gz`）不提交                                  | 每次執行數 MB，可由腳本重現；提交的是比對報告。以 gzip 存放是因為 repo 的 `prettier --check .` 不讀巢狀的 `.gitignore`，純 `.json` 會讓下一次本機 `format:check` 變紅                                                                                                                    | 否                                                        |
+| 9   | 動畫與轉場時間在截圖時設為 0，而且是在頁面腳本執行之前就套上            | 第一次執行時 `Popover` 內自動取得焦點的輸入框被記錄到轉場中途的顏色，兩組建置的中間值不同，產生 10 筆假差異。改為在頁面腳本之前掛上樣式，並在讀值前檢查沒有仍在執行的動畫。三組建置套同一條規則                                                                                          | 否                                                        |
+
+### 截圖時看到、與本 change 無關的問題
+
+`DataTable` 的欄位選單沒有背景色（`bg-popover` 沒有對應的 token），底下表格的文字會透出來。三組建置都一樣，0.23.1 就是如此。已列入「延期與後續項目」。
+
+### 臨時產物
+
+- 0.23.1 的 tarball 下載在 session 的 scratch 目錄，不在 repository 內。
+- 拋棄式 app 建在系統暫存目錄，`capture.mjs` 結束時自行刪除。
+- 沒有建立任何 git worktree。
+- `storybook-static/`（驗 MDX 與 AC-40 時 build 的）在 `.gitignore` 內，留在本機。
+
+## 收斂比對（全部 40 條 AC）
+
+「已實作」表示產品程式碼或文件已到位，且有實作者的測試或檢查在跑。**正式的驗收測試由獨立驗證者另寫**；這張表是實作者的自我比對，不是驗收結論。
+
+| AC    | 切片 | 狀態     | 依據與備註                                                                                                                                                      |
+| ----- | ---- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01 | S1   | 已實作   | `default-sync.test.ts`、`default-theme.style.test.tsx`。dark 的 `--radius` 靠繼承，`.dark` 區塊原始碼沒有這一行（見「需要決定的事」第 3 點）                    |
+| AC-02 | S1   | 已實作   | `default-sync.test.ts` 窮舉                                                                                                                                     |
+| AC-03 | S1   | 已實作   | 同上                                                                                                                                                            |
+| AC-04 | S1   | 已實作   | 同上，對 fixture                                                                                                                                                |
+| AC-05 | S1   | 已實作   | 同上                                                                                                                                                            |
+| AC-06 | S1   | 已實作   | 同上；掃描範圍含 S4 新增的 `themes/violet.css`                                                                                                                  |
+| AC-07 | S2   | 已實作   | `radius.style.test.tsx`（`fast-check`，`--radius` 設在 `:root`）                                                                                                |
+| AC-08 | S2   | 已實作   | 同上                                                                                                                                                            |
+| AC-09 | S2   | 已實作   | 同上。`rounded-full` 的 computed 值是 `3.35544e+07px`                                                                                                           |
+| AC-10 | S2   | 已實作   | S2 的測試以 `:root` 設 `0.5rem` 驗；真正載入 `violet.css` 的比對由 S8 的 `computed-style-diff.md` 涵蓋（radius 無差異）。驗收測試應直接用 `violet.css`          |
+| AC-11 | S2   | 已實作   | `tailwind-preset.test.ts`                                                                                                                                       |
+| AC-12 | S3   | 已實作   | `Card.style.test.tsx`                                                                                                                                           |
+| AC-13 | S3   | 已實作   | 同上                                                                                                                                                            |
+| AC-14 | S3   | 已實作   | `Card.test.tsx`（class 名稱）                                                                                                                                   |
+| AC-15 | S3   | 已實作   | `elevation.style.test.tsx`                                                                                                                                      |
+| AC-16 | S3   | 已實作   | 同上                                                                                                                                                            |
+| AC-17 | S1   | 已實作   | `presets.test.ts`                                                                                                                                               |
+| AC-18 | S1   | 已實作   | `presets.test.ts` 對 fixture                                                                                                                                    |
+| AC-19 | S1   | 已實作   | `create-theme.test.ts`（`fast-check` 對 0.23.1 對照實作）                                                                                                       |
+| AC-20 | S5   | 已實作   | `src/cli/theme.test.ts`。需要 `dist/`：CI 的 `test` job 會略過整個檔，本機 build 後才執行                                                                       |
+| AC-21 | S4   | 已實作   | `violet-theme.style.test.tsx`；S8 的比對在打包後的 tarball 上再確認一次                                                                                         |
+| AC-22 | S4   | 已實作   | `violet-sync.test.ts`                                                                                                                                           |
+| AC-23 | S4   | 已實作   | `verify:treeshake` 的 `tarball-shape`：`exports` 對照表與「每個 key 可從 tarball 解析」                                                                         |
+| AC-24 | S5   | 已實作   | `src/cli/init.test.ts`                                                                                                                                          |
+| AC-25 | S1   | 已實作   | S6 在 rebase 後重跑 `-u` 無差異；與 `v0.23.1` 的 diff 恰好三處                                                                                                  |
+| AC-26 | S1   | 已實作   | `presets.test.ts`                                                                                                                                               |
+| AC-27 | S1   | 已實作   | 同上                                                                                                                                                            |
+| AC-28 | S1   | 已實作   | 同上                                                                                                                                                            |
+| AC-29 | S1   | 已實作   | 同上                                                                                                                                                            |
+| AC-30 | S1   | 已實作   | `chart-palette.test.ts`                                                                                                                                         |
+| AC-31 | S6   | 已實作   | 逐項對照見 S6 一節。沒有自動測試，是文件內容，需驗證者閱讀                                                                                                      |
+| AC-32 | S6   | 已實作   | `pnpm build` 與 `api-surface.test.ts` 之後 `git status` 無生成檔差異（S7 全閘門）。在本機工作樹驗的，不是全新 clone                                             |
+| AC-33 | S6   | 已實作   | `git grep` 檢查見 S6 一節                                                                                                                                       |
+| AC-34 | S7   | 已實作   | `MIGRATION.md` 的 `v0.24.x → v0.25.0` 一節含 (a) 到 (e)。標題的版本號是假設（見「需要決定的事」第 1 點）                                                        |
+| AC-35 | S7   | 已實作   | `.changeset/default-theme-soot.md`；`pnpm changeset status --since=origin/main` 通過                                                                            |
+| AC-36 | S7   | 部分實作 | 本機對應的閘門全過、`verify:treeshake` 通過且門檻未調。**MR pipeline 沒有跑**（未 push）；React 19 矩陣、`types:mixed-major`、`frontend-compliance` 本機未執行  |
+| AC-37 | S7   | 已實作   | `npm pack --dry-run`：`changes/` 下 0 個檔。`size-limit` 設定本 change 沒有動（對 `main` 的 `package.json` diff 只有 `exports` 一行與 `fast-check`）            |
+| AC-38 | S8   | 部分實作 | 腳本、指令、第一版截圖集都在。兩處落差：「開啟的 `Select`」以 `Combobox` 代替；訂單頁是重組的。正式證據待驗證者重跑；**好不好看要人在閘門 B 判定**              |
+| AC-39 | S8   | 已實作   | `compare.mjs` 第一版結果 PASS（2,572 個元素、不允許的差異 0）。涵蓋範圍是 AC-38 的畫面清單，不含 pseudo-element。正式結果待驗證者重跑                           |
+| AC-40 | S1   | 已實作   | S7 時以 Playwright 開啟 build 出來的 Storybook 檢查過：工具列五個選項、初始 Default、切到 violet 時 `--primary` 為 `250 100% 65%`。一次性檢查，沒有留下自動測試 |
+
+合計：已實作 38、部分實作 2（AC-36、AC-38）、未實作 0。
 
 ## 沒有驗證的事項
 
@@ -389,3 +483,11 @@ AC-40 在這裡補驗了一次：以 Playwright 開啟 build 出來的 Storybook
 2. **`README.md` 的 change 狀態。** 本檔所在目錄的 `README.md` 仍是 `status: implementing`；Build 交付後是否轉 `verifying` 由 orchestrator 決定。
 3. **AC-01 的措辭。** S1 提出的問題仍在：dark 的 `--radius` 是由 `:root` 繼承而來，`index.css` 的 `.dark` 區塊原始碼裡沒有這一行。驗證者若把 AC-01 讀成「`.dark` 區塊必須逐字含有這一行」，要回 Proposal 釐清。
 4. **AC-38 的兩處落差**（見 S8）：訂單頁是依元件清單重組的，不是原型的原始碼；「開啟的 `Select`」是原生控制項、截不到，以 `Combobox` 代替。是否接受由閘門 B 決定。
+
+## 下一步
+
+1. Orchestrator 決定版本號與發版順序（「需要決定的事」第 1 點），必要時修正 `MIGRATION.md` 的標題。
+2. Push 分支、開 MR，讓 pipeline 跑過（AC-36）。
+3. 獨立驗證者：寫 AC 的驗收測試；在被驗證的 commit 上重跑 `04-verify/evidence/` 的兩支腳本；依 Plan 的 readiness check 做定向突變。
+4. 閘門 B：Wilson 看 `04-verify/evidence/index.html`（要看的重點列在該目錄 `README.md` 的「需要人工目視的部分」）。
+5. Release 階段另行授權，屆時寫 `05-release.md`。
