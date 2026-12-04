@@ -74,9 +74,11 @@ Two things it does not do:
 
 - It cannot restore the card shadow. `Card` no longer has a shadow by default, and that is a prop, not
   a token — pass `shadow="sm"` on the cards that need one.
-- Its `.dark` block sets `--radius` too. If your app overrides `--radius` on `:root` only and puts the
-  `dark` class on a nested element, `rounded-lg` inside that element goes back to 8px. Override `--radius` after this file, on
-  both selectors.
+- Its `.dark` block sets `--radius` too. That does not move `rounded-lg` / `rounded-md` / `rounded-sm`
+  (all three are resolved on `:root`), and an override on `:root` placed after this file still applies
+  in both modes when the `dark` class is on `<html>`. The one place it shows: with the `dark` class on
+  a nested element, your own CSS that reads `var(--radius)` directly inside that element gets `0.5rem`
+  rather than your `:root` override — repeat the override on `.dark` if you rely on that.
 
 ## Custom Themes
 
@@ -166,8 +168,10 @@ const css = themeToCSS(themePresets.ocean)
 | `--radius` | `0.125rem` | Border radius base |
 
 `rounded-lg` is `--radius`; `rounded-md` and `rounded-sm` step down by 2px and 4px but never below
-`min(--radius, 2px)`, so in the default theme all three are 2px. The two smaller steps are resolved on
-`:root`: overriding `--radius` on a nested element only changes `rounded-lg` there.
+`min(--radius, 2px)`, so in the default theme all three are 2px. All three steps are resolved on `:root`
+and inherited: overriding `--radius` on a nested element changes none of them there (only CSS that
+reads `var(--radius)` directly sees the nested value). To change the corners, set `--radius` on
+`:root`.
 
 Each status color (`success`, `warning`, `destructive`, `info`) also has a **soft layer**
 for pale, tinted surfaces (Alert, Toast, soft Badge):

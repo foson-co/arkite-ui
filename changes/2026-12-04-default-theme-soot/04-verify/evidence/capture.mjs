@@ -169,7 +169,36 @@ const SHOTS = [
   { id: '10-dropdown-menu', page: 'dropdown-menu', title: 'DropdownMenu' },
   { id: '11-sidebar', page: 'sidebar', title: 'Sidebar — active item' },
   { id: '12-calendar', page: 'calendar', title: 'Calendar and DatePicker' },
-  { id: '13-charts', page: 'charts', title: 'Five chart colors, StatusDot' },
+  {
+    id: '13-charts',
+    page: 'charts',
+    title: 'Five chart colors, StatusDot',
+    // The first version of this page drew no bars (a percentage height against
+    // an auto-height parent) and nothing noticed: the bars were in the DOM, so
+    // the computed-style comparison still paired them.
+    check: async (page) => {
+      const bars = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-ev-chart]')].map((el) => {
+          const { width, height } = el.getBoundingClientRect()
+          return {
+            n: el.getAttribute('data-ev-chart'),
+            width,
+            height,
+            background: getComputedStyle(el).backgroundColor,
+          }
+        })
+      )
+      if (bars.length !== 5) return `expected 5 chart bars, found ${bars.length}`
+      const blank = bars.filter(
+        (b) =>
+          !(b.height >= 24 && b.width >= 24) ||
+          ['rgba(0, 0, 0, 0)', 'transparent'].includes(b.background)
+      )
+      return blank.length
+        ? `chart bar(s) not painted: ${blank.map((b) => `chart-${b.n} ${b.width}×${b.height}px ${b.background}`).join(', ')}`
+        : null
+    },
+  },
 ]
 
 async function assertFocused(page, selector) {
@@ -440,6 +469,9 @@ try {
           if (running)
             throw new Error(`${name}/${mode}/${shot.id}: ${running} animation(s) still running`)
           if (errors.length) throw new Error(`${name}/${mode}/${shot.id}: ${errors.join('; ')}`)
+          // The shot's own sanity check: what it claims to show is really drawn.
+          const problem = shot.check ? await shot.check(page) : null
+          if (problem) throw new Error(`${name}/${mode}/${shot.id}: ${problem}`)
 
           const file = path.join(shotDir, `${shot.id}.png`)
           if (shot.clip) {

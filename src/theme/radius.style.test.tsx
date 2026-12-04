@@ -14,10 +14,10 @@ import { Skeleton } from '../components/skeleton'
 // `rounded-md` is whatever `--radius-md` computes to, and before the floor was
 // added a 2px `--radius` computed to 0 for md and sm.
 //
-// `--radius` is always set on :root here. `--radius-md` / `--radius-sm` are
-// declared there, so their `var(--radius)` is resolved there and descendants
-// inherit the result — overriding `--radius` further down only moves
-// `rounded-lg`.
+// `--radius` is always set on :root here. `--radius-lg` / `--radius-md` /
+// `--radius-sm` are declared there, so their `var(--radius)` is resolved there
+// and descendants inherit the result — overriding `--radius` further down
+// moves none of the three utilities (see "a nested --radius override" below).
 
 const root = document.documentElement
 
@@ -93,6 +93,48 @@ describe('radius scale', () => {
       { numRuns: 300 }
     )
   })
+})
+
+// DESIGN.md, MIGRATION.md and ThemeSystem.mdx tell consumers that `--radius`
+// only rethemes from :root. This pins that statement to the browser: if a
+// nested override ever starts moving one of the utilities, the docs are wrong
+// again and this goes red.
+describe('a nested --radius override', () => {
+  function renderNested() {
+    render(
+      <div data-testid="scope" style={{ ['--radius' as string]: '20px' }}>
+        <div data-testid="lg" className="rounded-lg" />
+        <div data-testid="md" className="rounded-md" />
+        <div data-testid="sm" className="rounded-sm" />
+        <div data-testid="raw" style={{ borderRadius: 'var(--radius)' }} />
+      </div>
+    )
+    return {
+      scope: screen.getByTestId('scope'),
+      lg: radiusOf(screen.getByTestId('lg')),
+      md: radiusOf(screen.getByTestId('md')),
+      sm: radiusOf(screen.getByTestId('sm')),
+      raw: radiusOf(screen.getByTestId('raw')),
+    }
+  }
+
+  it.each([
+    // [--radius on :root, lg, md, sm]
+    ['0.125rem', 2, 2, 2], // default theme
+    ['0.5rem', 8, 6, 4], // violet, ocean, forest
+  ])(
+    'on a parent leaves rounded-lg / md / sm at the :root scale (%s)',
+    (rootRadius, lg, md, sm) => {
+      root.style.setProperty('--radius', rootRadius)
+      const nested = renderNested()
+
+      // The override is really in effect on the subtree …
+      expect(getComputedStyle(nested.scope).getPropertyValue('--radius').trim()).toBe('20px')
+      expect(nested.raw).toBe(20)
+      // … and none of the three utilities follows it.
+      expect({ lg: nested.lg, md: nested.md, sm: nested.sm }).toEqual({ lg, md, sm })
+    }
+  )
 })
 
 function renderSamples() {

@@ -606,14 +606,19 @@ function Charts() {
     <div className="mx-auto max-w-4xl">
       <Section title="chart-1 … chart-5 as bars">
         <Card data-ev="card-noshadow" padding="md">
-          <div className="flex h-56 items-end gap-6">
+          <div className="flex h-56 gap-6">
             {SERIES.map((height, i) => (
-              <div key={i} className="flex flex-1 flex-col items-center gap-2">
-                <div
-                  className="w-full"
-                  data-ev-chart={i + 1}
-                  style={{ height: `${height}%`, background: chartColorList[i] }}
-                />
+              <div key={i} className="flex h-full flex-1 flex-col items-center gap-2">
+                {/* The track has a definite height (the column minus the label), so
+                    the bar's percentage resolves. Without it the bar is 0px tall;
+                    capture.mjs refuses to continue if that happens again. */}
+                <div className="flex min-h-0 w-full flex-1 items-end">
+                  <div
+                    className="w-full"
+                    data-ev-chart={i + 1}
+                    style={{ height: `${height}%`, background: chartColorList[i] }}
+                  />
+                </div>
                 <span className="text-muted-foreground text-xs">chart-{i + 1}</span>
               </div>
             ))}

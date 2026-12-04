@@ -69,6 +69,8 @@ node changes/2026-12-04-default-theme-soot/04-verify/evidence/compare.mjs
 
 每張都有 light 與 dark，三組建置各一份：29 張 × 2 × 3 ＝ 174 個檔案。
 
+`capture.mjs` 在截 `13-charts` 之前會檢查五根長條真的畫出來（恰好 5 個、寬高都 ≥ 24px、背景不是透明），不符合就中止。這張圖的第一版長條高度是 0，而元素仍在 DOM 裡，逐元素比對照樣通過。
+
 hover 與 focus-visible 一次只能有一個元素處於該狀態，所以每個 variant 各截一張、裁到按鈕周圍 16px，在 `index.html` 裡排成一列。這兩組的 computed style 紀錄也只取該按鈕。
 
 ## 怎麼讀 `computed-style-diff.md`

@@ -55,3 +55,54 @@ describe('violet theme in the browser', () => {
     expect(style.borderRadius).toBe('6px')
   })
 })
+
+// The file header, MIGRATION.md and ThemeSystem.mdx describe what the
+// `.dark { --radius: 0.5rem }` line does and does not do. These two pin that
+// description to the browser.
+describe('violet.css `.dark { --radius }` with a consumer override on :root', () => {
+  function withRootOverride(run: () => void) {
+    // After violet.css in document order, as the docs tell consumers to do.
+    const style = document.createElement('style')
+    style.textContent = ':root { --radius: 1rem; }'
+    document.head.appendChild(style)
+    try {
+      run()
+    } finally {
+      style.remove()
+    }
+  }
+
+  it('dark class on <html>: the :root override applies', () => {
+    const root = document.documentElement
+    withRootOverride(() => {
+      root.classList.add('dark')
+      try {
+        render(<div data-testid="lg" className="rounded-lg" />)
+        expect(token(root, '--radius')).toBe('1rem')
+        expect(getComputedStyle(screen.getByTestId('lg')).borderRadius).toBe('16px')
+      } finally {
+        root.classList.remove('dark')
+      }
+    })
+  })
+
+  it('dark class on a nested element: the utilities keep the :root scale, only a direct var(--radius) reads 0.5rem', () => {
+    withRootOverride(() => {
+      render(
+        <div className="dark" data-testid="dark">
+          <div data-testid="lg" className="rounded-lg" />
+          <div data-testid="md" className="rounded-md" />
+          <div data-testid="sm" className="rounded-sm" />
+          <div data-testid="raw" style={{ borderRadius: 'var(--radius)' }} />
+        </div>
+      )
+      const radius = (id: string) => getComputedStyle(screen.getByTestId(id)).borderRadius
+
+      expect(token(screen.getByTestId('dark'), '--radius')).toBe('0.5rem')
+      expect(radius('lg')).toBe('16px')
+      expect(radius('md')).toBe('14px')
+      expect(radius('sm')).toBe('12px')
+      expect(radius('raw')).toBe('8px')
+    })
+  })
+})

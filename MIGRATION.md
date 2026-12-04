@@ -137,7 +137,7 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
   原本就明確傳了 `shadow` 的卡片不受影響。
 
-- **`violet.css` 的 `.dark` 區塊也設了 `--radius: 0.5rem`。** 如果你另外覆寫 `--radius`，請寫在 `violet.css` 之後，並且 `:root` 與 `.dark` 都寫。只在 `:root` 覆寫、又把 `dark` class 掛在 `<html>` 以下的元素時，那個區域的 `rounded-lg` 會回到 8px。
+- **`violet.css` 的 `.dark` 區塊也設了 `--radius: 0.5rem`。** 如果你另外覆寫 `--radius`，請寫在 `violet.css` 之後的 `:root`；`dark` class 掛在 `<html>` 時，這個覆寫在 light 與 dark 都會生效。`.dark` 的這一行不會改變 `rounded-lg`／`rounded-md`／`rounded-sm`（三者都在 `:root` 解析）；它只影響一種情況：把 `dark` class 掛在 `<html>` 以下的元素，而且你自己的 CSS 在那個區域裡直接寫 `var(--radius)`——那裡會讀到 `0.5rem`，而不是你在 `:root` 的覆寫值。有這種寫法時，`.dark` 也要一併覆寫。
 
 執行期的 `applyTheme(themePresets.violet)` 也能換回紫色，但不完整：它只寫入 light 的主題 token（dark 要另外呼叫 `applyDarkTheme`），而且 **不會還原 `--chart-1`、`--chart-3`**——圖表色不在 `ThemeTokens` 裡。要完整還原請用上面的 CSS 檔。
 
@@ -161,7 +161,7 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 - **用主色當「作用中」訊號的地方。** 主色現在接近文字色，`text-primary`、`bg-primary/10` 這類寫法不再醒目。元件庫內建的作用中狀態（`Sidebar` 的目前項目、`DataTable` 的選取列、`Steps` 的目前步驟、`Calendar` 的今天）會跟著變淡，請在自己的頁面目視確認可辨識。
 - **自己寫的 `ring-primary`。** 預設主題的 focus 外框是 `ring`（赭色），不是 `primary`。自訂元件請用 `ring-ring`。
-- **在子元素上覆寫 `--radius`。** `rounded-md`、`rounded-sm` 的值是在 `:root` 算好再往下繼承的，所以區域性覆寫 `--radius` 只會改到 `rounded-lg`。要換整體圓角請設在 `:root`。這個行為之前就是如此，只是 2px 的預設值讓它比較容易被注意到。
+- **在子元素上覆寫 `--radius`。** `rounded-lg`、`rounded-md`、`rounded-sm` 的值都是在 `:root` 算好再往下繼承的，所以在子元素上覆寫 `--radius`，那個區域裡這三個 class 的圓角都不會變；只有你自己直接寫 `var(--radius)` 的地方會讀到新值。要換圓角請把 `--radius` 設在 `:root`（也就是 `<html>`）。這個行為之前就是如此，只是 2px 的預設值讓它比較容易被注意到。
 - **`arkite-ui init` 產生的檔案。** 新版 `init` 不再把紫色主題寫進 `src/lib/theme.ts`。既有專案裡先前產生的 `theme.ts` 不會被改動；如果它呼叫了 `createTheme({ primary: '#635bff', … })` 並在啟動時套用，你的專案會維持紫色主色（中性色與圓角也維持原樣），直到你移除那段呼叫。
 
 ---

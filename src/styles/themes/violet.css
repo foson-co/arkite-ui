@@ -18,9 +18,12 @@
  * shadow="sm" on the cards that should keep one.
  *
  * `.dark` repeats --radius (the main stylesheet only sets it on `:root`). If
- * you override --radius yourself, do it after this file and on both `:root`
- * and `.dark`: with the override on `:root` alone, an element that carries the
- * `dark` class below <html> gets this file's 0.5rem back.
+ * you override --radius yourself, do it on `:root`, after this file. That is
+ * enough for rounded-lg / rounded-md / rounded-sm: all three are resolved on
+ * `:root` and inherited, so the `.dark` line here never moves them. It only
+ * shows where the `dark` class sits on an element below <html> and your own
+ * CSS reads var(--radius) directly inside it — that reads this file's 0.5rem,
+ * so repeat your override on `.dark` if you depend on it.
  *
  * Hand-written, not generated. Every value mirrors `violetTheme` in
  * theme/presets.ts, and theme/violet-sync.test.ts fails if the two drift —

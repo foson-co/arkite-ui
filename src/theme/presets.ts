@@ -136,7 +136,7 @@ export const defaultTheme: ThemePreset = {
 }
 
 // --- Violet (Stripe-inspired purple) ---
-// The default theme through v0.23, kept value for value so a consumer can stay
+// The default theme before soot, kept value for value so a consumer can stay
 // on it. It is also the base createTheme() builds brand themes on — see
 // create-theme.ts — so these values are frozen: presets.test.ts compares them
 // with the v0.23.1 fixture.

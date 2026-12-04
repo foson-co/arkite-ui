@@ -11,18 +11,19 @@ based_on_plan_revision: 1
 
 ## 進度
 
-| 切片 | 狀態 | Commit                    | 備註                                                                            |
-| ---- | ---- | ------------------------- | ------------------------------------------------------------------------------- |
-| S0   | 完成 | `f8cb3cf`                 | `style-browser` 可行，未動用 Design 9.2 的退路                                  |
-| S1   | 完成 | `a5cd319`                 |                                                                                 |
-| S2   | 完成 | `992331f`                 | 並行（worktree）                                                                |
-| S3   | 完成 | `d35c05b`                 | 並行（worktree）                                                                |
-| S4   | 完成 | `bcff7a6`                 | 並行（worktree）                                                                |
-| S5   | 完成 | `a9fb6fd`                 | 並行（worktree）                                                                |
-| 整合 | 完成 | `d0ba175`                 | orchestrator：story 的裸 `rounded`、`style-browser` 的 pre-bundle、`.gitignore` |
-| S6   | 完成 | `c2d1b48`                 | 文件、公開門面、生成檔                                                          |
-| S7   | 完成 | `dba68b5`                 | `MIGRATION.md`、changeset、全閘門                                               |
-| S8   | 完成 | 本檔這次更新所在的 commit | 腳本與第一版證據；正式證據由獨立驗證者重跑                                      |
+| 切片 | 狀態 | Commit                             | 備註                                                                            |
+| ---- | ---- | ---------------------------------- | ------------------------------------------------------------------------------- |
+| S0   | 完成 | `f8cb3cf`                          | `style-browser` 可行，未動用 Design 9.2 的退路                                  |
+| S1   | 完成 | `a5cd319`                          |                                                                                 |
+| S2   | 完成 | `992331f`                          | 並行（worktree）                                                                |
+| S3   | 完成 | `d35c05b`                          | 並行（worktree）                                                                |
+| S4   | 完成 | `bcff7a6`                          | 並行（worktree）                                                                |
+| S5   | 完成 | `a9fb6fd`                          | 並行（worktree）                                                                |
+| 整合 | 完成 | `d0ba175`                          | orchestrator：story 的裸 `rounded`、`style-browser` 的 pre-bundle、`.gitignore` |
+| S6   | 完成 | `c2d1b48`                          | 文件、公開門面、生成檔                                                          |
+| S7   | 完成 | `dba68b5`                          | `MIGRATION.md`、changeset、全閘門                                               |
+| S8   | 完成 | `a17b374`                          | 腳本與第一版證據；正式證據由獨立驗證者重跑                                      |
+| 修正 | 完成 | 「Round 01 修正」一節所在的 commit | 驗證 round 01 的 F-1、F-2（見文末）                                             |
 
 S2 到 S5 的開發者沒有各自寫本檔；下面 S2 到 S5 與「整合」五節是 S6／S7 的開發者依各 commit 的訊息、diff 與 orchestrator 轉交的摘要補寫的。
 
@@ -179,7 +180,7 @@ JSON fixture 由一次性腳本從 tag 產生，腳本沒有提交。重現步�
 2. `*.style.test.tsx` 只在 `style-browser` 跑，`pnpm test` 不會跑到。收尾要另外下 `pnpm vitest run --project style-browser`。
 3. **`*.style.test.tsx` 不要放在 `src/styles/` 底下。** `package.json` 的 `files` 含整個 `src/styles`，放進去的測試檔會被打進 npm tarball。S0 一開始把管線測試放在那裡，S1 收尾時以 `npm pack --dry-run` 查到並搬走（現在是 `src/test-styles.style.test.tsx` 與 `src/theme/default-theme.style.test.tsx`；搬完後 tarball 在 `src/styles/` 下只有 `index.css`）。Plan 的 S2、S3 把新測試寫在 `src/styles/radius.style.test.tsx`、`src/styles/elevation.style.test.tsx`，照做會重蹈覆轍——改放元件目錄或 `src/theme/`。Plan 下次修訂時應更正這兩個路徑；AC-37 目前只檢查 `changes/`，不會攔到這種情況。
 
-三點的後續：第 1 點，S2 的測試把 `--radius` 設在 `document.documentElement`，S6 把「子元素覆寫只影響 `rounded-lg`」寫進 `DESIGN.md`、`ThemeSystem.mdx`、`MIGRATION.md`。第 2 點，收尾指令已含 `style-browser`。第 3 點，S2、S3 的樣式測試都放在 `src/theme/` 或元件目錄，tarball 在 `src/styles/` 下只有 `index.css` 與 `themes/violet.css`（S7 以 `npm pack --dry-run` 確認）。
+三點的後續：第 1 點，S2 的測試把 `--radius` 設在 `document.documentElement`，S6 把「子元素覆寫只影響 `rounded-lg`」寫進 `DESIGN.md`、`ThemeSystem.mdx`、`MIGRATION.md`（**這個說法是錯的**，`rounded-lg` 也不會變；驗證 round 01 的 F-1 已更正，見文末「Round 01 修正」）。第 2 點，收尾指令已含 `style-browser`。第 3 點，S2、S3 的樣式測試都放在 `src/theme/` 或元件目錄，tarball 在 `src/styles/` 下只有 `index.css` 與 `themes/violet.css`（S7 以 `npm pack --dry-run` 確認）。
 
 ## S2 圓角（`992331f`）
 
@@ -237,11 +238,11 @@ AC-10 的缺口：S8 的逐元素比對是在真正 `@import` 了 `themes/violet
 
 ### 偏差
 
-| #   | 偏差                                                                                   | 原因                                                                                                                                                                                                                  | 是否需回修上游                                          |
-| --- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 1   | AC-23 的 tarball 檢查併入 `verify:treeshake`，沒有併入 `smoke:next` 也沒有另寫獨立腳本 | Plan 給了兩個選項；`verify:treeshake` 本來就以解開的 tarball 為輸入，並凍結 `exports` 對照表，新增 key 時那裡一定要改                                                                                                 | 否（Plan 允許擇一）                                     |
-| 2   | 多了一條「每個 `exports` key 可解析」的通用檢查                                        | 只把新 key 加進對照表，證明的是「`package.json` 有這一行」，不是「裝了 tarball 的專案解析得到」。Orchestrator 決定保留                                                                                                | 否                                                      |
-| 3   | `violet.css` 的 `.dark` 區塊含 `--radius: 0.5rem`，而主樣式的 `.dark` 沒有 `--radius`  | Design 3.2 與 AC-22 要求兩個區塊都涵蓋 `ThemeTokens` 的每一個 key，`radius` 是其中之一。副作用：只在 `:root` 覆寫 `--radius`、又把 `dark` class 掛在 `<html>` 以下元素的 consumer，那個區域的 `rounded-lg` 會回到 8px | 否；副作用已寫進檔頭、`ThemeSystem.mdx`、`MIGRATION.md` |
+| #   | 偏差                                                                                   | 原因                                                                                                                                                                                                                                                                                                                                                            | 是否需回修上游                                          |
+| --- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 1   | AC-23 的 tarball 檢查併入 `verify:treeshake`，沒有併入 `smoke:next` 也沒有另寫獨立腳本 | Plan 給了兩個選項；`verify:treeshake` 本來就以解開的 tarball 為輸入，並凍結 `exports` 對照表，新增 key 時那裡一定要改                                                                                                                                                                                                                                           | 否（Plan 允許擇一）                                     |
+| 2   | 多了一條「每個 `exports` key 可解析」的通用檢查                                        | 只把新 key 加進對照表，證明的是「`package.json` 有這一行」，不是「裝了 tarball 的專案解析得到」。Orchestrator 決定保留                                                                                                                                                                                                                                          | 否                                                      |
+| 3   | `violet.css` 的 `.dark` 區塊含 `--radius: 0.5rem`，而主樣式的 `.dark` 沒有 `--radius`  | Design 3.2 與 AC-22 要求兩個區塊都涵蓋 `ThemeTokens` 的每一個 key，`radius` 是其中之一。副作用：只在 `:root` 覆寫 `--radius`、又把 `dark` class 掛在 `<html>` 以下元素的 consumer，那個區域的 `rounded-lg` 會回到 8px（**這個副作用的描述是錯的**：`rounded-lg` 不受影響，只有直接寫 `var(--radius)` 的 consumer CSS 會讀到 `0.5rem`；見文末「Round 01 修正」） | 否；副作用已寫進檔頭、`ThemeSystem.mdx`、`MIGRATION.md` |
 
 ### 給驗證者的提醒
 
@@ -491,3 +492,92 @@ AC-40 在這裡補驗了一次：以 Playwright 開啟 build 出來的 Storybook
 3. 獨立驗證者：寫 AC 的驗收測試；在被驗證的 commit 上重跑 `04-verify/evidence/` 的兩支腳本；依 Plan 的 readiness check 做定向突變。
 4. 閘門 B：Wilson 看 `04-verify/evidence/index.html`（要看的重點列在該目錄 `README.md` 的「需要人工目視的部分」）。
 5. Release 階段另行授權，屆時寫 `05-release.md`。
+
+## Round 01 修正（F-1、F-2）
+
+2026-12-04。依 `04-verify/round-01-fix.md` 的裁決 FIX，只修 F-1、F-2 與一處註解；沒有動 AC、Proposal、產品的執行期行為，也沒有處理觀察項 O-1 到 O-8 與 `DataTable` 欄位選單透明的既有 bug。在主工作樹、分支 `feat/default-theme-soot` 上作業，起點 `1a88637`，未 push，一個本機 commit（本節所在的 commit）。
+
+### 開工前 baseline（`1a88637`）
+
+`pnpm lint`、`pnpm typecheck`、`pnpm format:check` 通過；`pnpm test` 101 個檔 1491 個測試；`keyboard-browser`＋`style-browser` 13 個檔 122 個測試。沒有既有失敗。
+
+### F-1 區域性覆寫 `--radius` 的敘述
+
+實際行為（驗證者量到、本輪以常駐測試重現）：`rounded-lg`／`rounded-md`／`rounded-sm` 三個 utility 的值都在 `:root` 解析後繼承，子元素上覆寫 `--radius` 對三者都無效；`violet.css` 的 `.dark { --radius: 0.5rem }` 只影響「`dark` class 掛在 `<html>` 以下、而且 consumer 自己在該區域直接寫 `var(--radius)`」的情況。
+
+| 檔案                               | 位置                          | 改成                                                                                                                                        |
+| ---------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DESIGN.md`                        | Radius 一點的最後一句         | 三個 step 都在 `:root` 解析；巢狀覆寫對三者無效，只有直接讀 `var(--radius)` 的 CSS 看得到；要換圓角設在 `:root`（`<html>`）                 |
+| `MIGRATION.md`                     | 「切回之前的外觀」第三點      | `.dark` 那一行不會動三個 utility；覆寫寫在 `violet.css` 之後的 `:root` 即可；只有巢狀 `.dark` 加直接 `var(--radius)` 才需要一併覆寫 `.dark` |
+| `MIGRATION.md`                     | 「升版後建議檢查」第三點      | 子元素覆寫對三個 class 都無效；要換圓角設在 `:root`                                                                                         |
+| `src/stories/docs/ThemeSystem.mdx` | `violet.css` 一節的第二個限制 | 同 `MIGRATION.md` 第一處                                                                                                                    |
+| `src/stories/docs/ThemeSystem.mdx` | 預設值表之後的圓角說明        | 同 `DESIGN.md`                                                                                                                              |
+| `src/styles/themes/violet.css`     | 檔頭註解                      | 同 `MIGRATION.md` 第一處（只改註解，變數值未動）                                                                                            |
+| `src/theme/radius.style.test.tsx`  | 檔頭註解                      | 三個 utility 都不會變，並指向新增的測試                                                                                                     |
+| `llms-full.txt`                    | 內嵌的 `DESIGN.md`（生成檔）  | `pnpm build` 重新生成，沒有手改；`llms.txt` 無差異                                                                                          |
+
+以 `grep` 重新搜尋過 repository（排除 `changes/`、`node_modules`、`dist`）：沒有第八處。`README.md`、`ARCHITECTURE.md`、changeset、`scripts/generate-llms.mjs`、`site/index.html` 都沒有這個說法。本檔 S1 提醒與 S4 偏差表裡的兩句舊敘述保留作紀錄，各加了一句更正。
+
+原本文件建議「`:root` 與 `.dark` 都覆寫」，新文字改為「寫在 `violet.css` 之後的 `:root` 即可」：`dark` class 在 `<html>` 時兩個選擇器權重相同，後面的 `:root` 覆寫在兩種模式都勝出（驗證者的探測與本輪新增的測試都量到 16px）。
+
+**回歸保護（`style-browser`，共 4 條新測試，122 → 126）：**
+
+- `src/theme/radius.style.test.tsx` 的 `a nested --radius override`（2 條，`:root` 為 `0.125rem` 與 `0.5rem`）：父元素設 `--radius: 20px`，先確認覆寫真的生效（父元素的 `--radius` 讀到 `20px`、直接寫 `var(--radius)` 的子元素是 20px），再斷言 `rounded-lg`／`md`／`sm` 仍是 `:root` 的 2／2／2 與 8／6／4。
+- `src/theme/violet-theme.style.test.tsx` 的 ``violet.css `.dark { --radius }` with a consumer override on :root``（2 條，真正載入 `violet.css`，其後加 `:root { --radius: 1rem }`）：`dark` 在 `<html>` 時 `rounded-lg` 是 16px；`dark` 在巢狀元素時該元素的 `--radius` 讀到 `0.5rem`，但 `rounded-lg`／`md`／`sm` 是 16／14／12px，只有直接寫 `var(--radius)` 的是 8px。
+
+**定向突變**（把文件原本宣稱的行為當真）：在 `src/styles/index.css` 檔尾加 `.rounded-lg { border-radius: var(--radius); }`，讓 `rounded-lg` 跟著最近的 `--radius` 走。`style-browser` 3 條轉紅：兩條巢狀覆寫（`expected { lg: 20, md: 2, sm: 2 } to deeply equal { lg: 2, md: 2, sm: 2 }`、`{ lg: 20, md: 6, sm: 4 }` 對 `{ lg: 8, md: 6, sm: 4 }`）與巢狀 `.dark` 那一條（`expected '8px' to be '16px'`）。第四條（`dark` 在 `<html>`）在這個突變下不會紅，它守的是「`:root` 覆寫在 dark 模式仍生效」那一句。突變已 `git checkout` 還原。
+
+### F-2 `13-charts` 的長條圖
+
+- 原因與驗證者的判斷一致：長條的 `height: N%` 對到一個沒有確定高度的父層。
+- `harness/pages.jsx` 的 `Charts()`：外層拿掉 `items-end`，每一欄改 `h-full`，長條外多包一層 `flex min-h-0 w-full flex-1 items-end` 的軌道（高度＝該欄減去標籤，是確定值），長條的百分比對軌道解析。沒有用驗證者建議的 `h-full justify-end` 直接放在欄上：那樣百分比是對整欄（含標籤）計算，結果也畫得出來，但 100% 的長條會把標籤擠出卡片。
+- **自我檢查**：`capture.mjs` 的 shot 多一個選用的 `check(page)`，在截圖之前執行，回傳問題字串就中止。`13-charts` 的 check 要求 `[data-ev-chart]` 恰好 5 個、每個的寬高都 ≥ 24px、背景不是透明。把 `pages.jsx` 暫時還原成 HEAD 的版本跑 `--only default --page charts`，流程以 `default/light/13-charts: chart bar(s) not painted: chart-1 153.1875×0px …` 中止，沒有寫出截圖。
+- 重跑（`pnpm build` 之後；基準為 npm 的 `@arkite-ui/core@0.23.1` tarball，shasum 前 12 碼 `eb74cdc382fb`，與驗證者的相同）：
+
+  **PASS — 2582 elements in 58 shots; 14 allowed, 0 not allowed, 0 unpaired; control 15333 differences**
+
+  AC-39 的結論不變（不允許的差異 0、無法配對 0、允許的 14 筆）。元素數由 2572 變 2582、對照組由 15283 變 15333，都來自新增的 5 個軌道 `div` × 2 模式（`13-charts` 每個模式 49 → 54 個元素；對照組每個軌道多 5 筆：四邊 `border-color` 與 `outline-color`）。驗證者預期元素數不變，是以「不新增元素」的修法為前提。
+
+- 產物：6 張 `13-charts` 截圖更新，其餘 168 張與 `index.html` 重跑後位元組相同；`computed-style-diff.md` 更新。
+- 以驗證者的 `ac40-storybook.mjs --bars` 在新截圖上數像素：`default/light` 的長條區除了卡片底色還有 `126,141,53`（23,562 px）、`182,107,32`（18,392 px）等長條色；`baseline/light` 是 `245,159,10`、`106,76,255`；`default/dark` 是 `175,192,89`、`202,117,43`。
+- `computed-style-diff.md` 的 commit 欄是 `1a88637 + uncommitted changes`：擷取是在本輪修正尚未提交的工作樹上做的（修正與證據在同一個 commit）。套件內容與本 commit 相同。下一輪驗證者重跑後會是乾淨的 hash。
+
+**`Avatar` 的 `StatusDot` 被裁切：沒有修，是元件本身的既有行為。** `src/components/avatar/Avatar.tsx` 的根元素帶 `overflow-hidden` 與 `rounded-full`，`StatusDot` 渲染在這個根元素裡面，所以被圓形裁掉；harness 的容器沒有任何 `overflow` 設定。`git diff v0.23.1 HEAD -- src/components/avatar src/components/status-dot` 為空，0.23.1 即如此。依指示不動元件，建議另開 issue。
+
+### `presets.ts` 的註解
+
+`src/theme/presets.ts` 的 `violetTheme` 註解由「The default theme through v0.23」改為「The default theme before soot」，不寫死版本號（H-2 的發版順序尚未裁決）。`MIGRATION.md` 的標題沒有動。
+
+### 收尾檢查
+
+| 指令                                                                 | 結果                                                        |
+| -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `pnpm lint`                                                          | 通過                                                        |
+| `pnpm typecheck`                                                     | 通過                                                        |
+| `pnpm test`                                                          | 通過：101 個檔、1491 個測試                                 |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 通過：13 個檔、126 個測試（多 4 條）                        |
+| `pnpm build` 後 `git status`                                         | 生成檔只有 `llms-full.txt` 的那一段變動，已隨本 commit 提交 |
+| `pnpm verify:treeshake`                                              | PASS；門檻未調                                              |
+| `pnpm format:check`                                                  | 通過                                                        |
+| `check-changes changes/`                                             | 錯誤 0                                                      |
+| `npm pack --dry-run`                                                 | 399 個檔；`changes/` 下 0 個                                |
+
+### 收斂比對（本輪）
+
+| 項目                          | 狀態     | 依據                                                                  |
+| ----------------------------- | -------- | --------------------------------------------------------------------- |
+| F-1 七處文字、`llms-full.txt` | 已實作   | 上表；4 條新測試；突變轉紅                                            |
+| F-2 長條圖、重跑、自我檢查    | 已實作   | 6 張截圖；`computed-style-diff.md` PASS；`capture.mjs` 的 `check`     |
+| AC-38                         | 部分實作 | F-2 已解；H-3 的兩處落差（`Select`、訂單頁）仍待閘門 B 裁決，本輪未動 |
+| AC-39                         | 已實作   | 不允許 0、無法配對 0                                                  |
+| `presets.ts` 註解             | 已實作   |                                                                       |
+
+### 本輪沒有驗證的事項
+
+1. MR pipeline（未 push）、React 19 矩陣、Firefox／Safari：同前。
+2. `pnpm size`、`pnpm smoke:next` 本輪沒有重跑。產品程式碼的變動只有兩處註解（`violet.css` 檔頭、`presets.ts`）。`pnpm build-storybook` 重跑成功（確認改過的 `ThemeSystem.mdx` 可編譯），沒有開頁面目視。
+3. `04-verify/acceptance/` 的驗收測試本輪沒有重跑（屬驗證者）；只用了其中的 `ac40-storybook.mjs --bars` 數像素。
+
+### 下一步
+
+驗證者 round 02：依 `round-01-fix.md`「解除 FIX 的條件」重驗 F-1、F-2、`pnpm build` 後生成檔無差異、`format:check`、AC-39。
