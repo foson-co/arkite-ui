@@ -1,6 +1,7 @@
 import { createContext, forwardRef, useContext, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { currentMarkerBottom, currentMarkerBottomOverBorder } from '../../utils/current-marker'
+import { focusGroup, focusRingInGroupTight } from '../../utils/focus'
 
 // True inside an active NavbarItem. An active NavbarLink in there leaves the
 // "you are here" bar to the item, so the pair shows one bar, not two.
@@ -185,6 +186,11 @@ export interface NavbarLinkProps extends HTMLAttributes<HTMLAnchorElement> {
 /**
  * Styled anchor link for use within the navbar. Inside a NavbarContent it
  * fills the navbar's height (the whole height is clickable), text centered.
+ *
+ * The link is a flex container, so its content is wrapped in one `<span>`: the
+ * children stay in ordinary inline layout there (the space between an icon and
+ * its label is kept), and the keyboard focus frame is drawn around that span —
+ * a frame on the full-height link would reach past the top of the viewport.
  */
 export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
   ({ className, href, active, renderLink, children, ...props }, ref) => {
@@ -192,13 +198,19 @@ export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
     const currentMarker = useCurrentMarker()
     const linkClassName = cn(
       'inline-flex items-center self-stretch text-sm font-medium transition-colors hover:text-foreground',
+      // The frame is drawn by the span inside (see above), so the link's own
+      // one, the browser default, is removed.
+      'focus-visible:outline-none',
+      focusGroup,
       active ? 'text-foreground' : 'text-muted-foreground',
       active && !markedByItem && currentMarker,
       className
     )
 
+    const content = <span className={focusRingInGroupTight}>{children}</span>
+
     if (renderLink && href != null) {
-      return <>{renderLink({ href, children, className: linkClassName, active })}</>
+      return <>{renderLink({ href, children: content, className: linkClassName, active })}</>
     }
 
     return (
@@ -210,7 +222,7 @@ export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
         aria-current={active ? 'page' : undefined}
         {...props}
       >
-        {children}
+        {content}
       </a>
     )
   }

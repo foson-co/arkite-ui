@@ -370,3 +370,52 @@ describe('Navbar current location: the bar on the Navbar edge', () => {
     expect(screen.getByRole('link', { name: 'Native' })).toHaveAttribute('aria-current', 'page')
   })
 })
+
+describe('NavbarLink content and focus frame', () => {
+  const content = (link: Element) => {
+    expect(link.children).toHaveLength(1)
+    return link.firstElementChild!
+  }
+
+  it('wraps its children in one span that draws the focus frame', () => {
+    render(
+      <NavbarLink href="/docs">
+        <svg data-testid="icon" /> Docs
+      </NavbarLink>
+    )
+    const link = screen.getByRole('link')
+    const span = content(link)
+    expect(span.tagName).toBe('SPAN')
+    expect(span).toContainElement(screen.getByTestId('icon'))
+    expect(span).toHaveTextContent('Docs')
+    expect(span.className.split(' ')).toEqual(
+      expect.arrayContaining([
+        'group-focus-visible/focus:outline-2',
+        'group-focus-visible/focus:outline-offset-0',
+        'group-focus-visible/focus:outline-ring',
+      ])
+    )
+    const classes = link.className.split(' ')
+    expect(classes).toContain('group/focus')
+    expect(classes).toContain('focus-visible:outline-none')
+  })
+
+  it('hands the same span and classes to renderLink', () => {
+    render(
+      <NavbarLink
+        href="/docs"
+        renderLink={({ href, children, className }) => (
+          <a href={href} className={className} data-testid="custom-link">
+            {children}
+          </a>
+        )}
+      >
+        Docs
+      </NavbarLink>
+    )
+    const link = screen.getByTestId('custom-link')
+    expect(content(link).tagName).toBe('SPAN')
+    expect(content(link).className).toContain('group-focus-visible/focus:outline-2')
+    expect(link.className.split(' ')).toContain('group/focus')
+  })
+})

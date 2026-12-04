@@ -53,3 +53,19 @@ export const focusRingWithin =
  */
 export const focusRingWithinTight =
   'outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-0'
+
+/**
+ * Marks the focusable element whose frame a descendant draws, for
+ * `focusRingInGroupTight`. A named group, so an unrelated `group` around it
+ * cannot set the frame off.
+ */
+export const focusGroup = 'group/focus'
+
+/**
+ * The focused element (marked `focusGroup`) is taller than what it shows — a
+ * Navbar link spans the Navbar's full height, top edge included, where a frame
+ * on the link would leave the viewport. The descendant that holds the visible
+ * content draws the frame on its own edge instead. NavbarLink.
+ */
+export const focusRingInGroupTight =
+  'outline-ring group-focus-visible/focus:outline-ring group-focus-visible/focus:outline-2 group-focus-visible/focus:outline-offset-0'

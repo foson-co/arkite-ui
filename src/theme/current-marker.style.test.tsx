@@ -529,6 +529,195 @@ describe('Navbar: the active link or item', () => {
   })
 })
 
+// --- Navbar link content ----------------------------------------------------
+
+/** Pre-S4b layout of a link's content: an inline `<a>` as a flex item. */
+const InlineLinkReference = ({ children }: { children: ReactNode }) => (
+  <div className="flex items-center gap-4">
+    <a href="#ref" data-testid="reference-link" className="text-sm font-medium">
+      {children}
+    </a>
+  </div>
+)
+
+const InlineIcon = () => (
+  <span data-icon style={{ display: 'inline-block', width: 16, height: 16 }} />
+)
+
+const MIXED = (
+  <>
+    <InlineIcon /> Docs <b>3</b>
+  </>
+)
+
+const renderedThrough = ({
+  href,
+  children,
+  className,
+}: {
+  href: string
+  children: ReactNode
+  className?: string
+}) => (
+  <a href={href} className={className} data-testid="custom-link">
+    {children}
+  </a>
+)
+
+describe('Navbar link: content keeps inline layout', () => {
+  it.each(['native', 'renderLink'] as const)(
+    '%s: icon, text and element keep the spaces between them',
+    (path) => {
+      render(
+        <>
+          <NavbarFixture>
+            <NavbarLink href="#a" renderLink={path === 'renderLink' ? renderedThrough : undefined}>
+              {MIXED}
+            </NavbarLink>
+          </NavbarFixture>
+          <InlineLinkReference>{MIXED}</InlineLinkReference>
+        </>
+      )
+      const link = within(navbar()).getByRole('link')
+      const reference = screen.getByTestId('reference-link')
+      expect(box(link).width).toBeCloseTo(box(reference).width, 1)
+      // Icon to text: the same gap as an inline link, and not zero.
+      const gap = (anchor: Element) => {
+        const text = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT).nextNode()!
+        const range = document.createRange()
+        const start = text.textContent!.indexOf('Docs')
+        range.setStart(text, start)
+        range.setEnd(text, start + 4)
+        return (
+          range.getBoundingClientRect().left -
+          anchor.querySelector('[data-icon]')!.getBoundingClientRect().right
+        )
+      }
+      expect(gap(link)).toBeGreaterThan(2)
+      expect(gap(link)).toBeCloseTo(gap(reference), 1)
+    }
+  )
+
+  it('a text-only link measures as before: same width, same text position', () => {
+    render(
+      <>
+        <NavbarFixture>
+          <NavbarLink href="#a">Dashboard</NavbarLink>
+        </NavbarFixture>
+        <InlineLinkReference>Dashboard</InlineLinkReference>
+      </>
+    )
+    const link = within(navbar()).getByRole('link')
+    const reference = screen.getByTestId('reference-link')
+    expect(box(link).width).toBeCloseTo(box(reference).width, 1)
+    expect(textBox(link).left - box(link).left).toBeCloseTo(
+      textBox(reference).left - box(reference).left,
+      1
+    )
+  })
+})
+
+// --- Navbar link focus frame ------------------------------------------------
+
+describe('Navbar link: the focus frame', () => {
+  // The link spans the Navbar's height, so the frame is drawn by the span
+  // around its content, on that span's edge (Proposal revision 3, Q14).
+  const content = (link: Element) => link.firstElementChild!
+
+  /** The frame, 2px around the box, lies inside the viewport on all four sides. */
+  function expectInViewport(indicator: Element, width: number) {
+    const { left, top, right, bottom } = indicator.getBoundingClientRect()
+    expect(top - width, 'top').toBeGreaterThanOrEqual(0)
+    expect(left - width, 'left').toBeGreaterThanOrEqual(0)
+    expect(right + width, 'right').toBeLessThanOrEqual(window.innerWidth)
+    expect(bottom + width, 'bottom').toBeLessThanOrEqual(window.innerHeight)
+  }
+
+  it.each(PRESET_CASES)(
+    '$id: 2px solid ring-color frame, on the content, inside the viewport',
+    async (themed) => {
+      setTheme(themed)
+      render(
+        <NavbarFixture>
+          <NavbarLink href="#a">Dashboard</NavbarLink>
+          <NavbarLink href="#b" active>
+            Projects
+          </NavbarLink>
+        </NavbarFixture>
+      )
+      // The Navbar is at the very top of the page.
+      expect(box(navbar()).top).toBe(0)
+      for (const name of ['Dashboard', 'Projects']) {
+        const link = screen.getByRole('link', { name })
+        const indicator = content(link)
+        expect(getComputedStyle(indicator).outlineStyle).toBe('none')
+        await tabTo(link)
+        const outline = readOutline(indicator)
+        expect(outline.style).toBe('solid')
+        expect(outline.width).toBe(2)
+        expect(outline.offset).toBe(0)
+        expect(outline.alpha).toBe(1)
+        expect(channelDistance(outline.color, tokenColor(themed.tokens.ring))).toBeLessThanOrEqual(
+          1
+        )
+        expect(outline.contrast).toBeGreaterThanOrEqual(3)
+        // The link itself draws nothing — not the browser default either.
+        expect(getComputedStyle(link).outlineStyle).toBe('none')
+        expect(getComputedStyle(link).boxShadow).toBe('none')
+        expectInViewport(indicator, outline.width)
+      }
+    }
+  )
+
+  it('renderLink: the same frame', async () => {
+    render(
+      <NavbarFixture>
+        <NavbarLink href="#a" active renderLink={renderedThrough}>
+          Dashboard
+        </NavbarLink>
+      </NavbarFixture>
+    )
+    const link = screen.getByTestId('custom-link')
+    await tabTo(link)
+    const outline = readOutline(content(link))
+    expect(outline.style).toBe('solid')
+    expect(outline.width).toBe(2)
+    expect(outline.offset).toBe(0)
+    expect(getComputedStyle(link).outlineStyle).toBe('none')
+    expectInViewport(content(link), 2)
+  })
+
+  it('no frame after a mouse click', async () => {
+    render(
+      <NavbarFixture>
+        <NavbarLink href="#a" onClick={(event) => event.preventDefault()}>
+          Dashboard
+        </NavbarLink>
+      </NavbarFixture>
+    )
+    const link = screen.getByRole('link')
+    await clickAndPark(link)
+    expect(document.activeElement).toBe(link)
+    expect(getComputedStyle(content(link)).outlineStyle).toBe('none')
+    expect(getComputedStyle(link).outlineStyle).toBe('none')
+  })
+
+  it('the frame survives forced colors', async () => {
+    render(
+      <NavbarFixture>
+        <NavbarLink href="#a">Dashboard</NavbarLink>
+      </NavbarFixture>
+    )
+    const link = screen.getByRole('link')
+    await withForcedColors(async () => {
+      await tabTo(link)
+      const computed = getComputedStyle(content(link))
+      expect(computed.outlineStyle).toBe('solid')
+      expect(parseFloat(computed.outlineWidth)).toBeGreaterThanOrEqual(2)
+    })
+  })
+})
+
 // --- Focus frame ------------------------------------------------------------
 
 describe('focus frame of Sidebar and the AdminLayout rail', () => {

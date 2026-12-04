@@ -47,13 +47,27 @@ const OUTLINE_ON_WRAPPER: Record<string, { count: number; why: string }> = {
   'color-picker/ColorPicker.tsx': { count: 1, why: 'the hex field inside its bordered row' },
 }
 
+/**
+ * Focusable elements whose indicator is drawn by a descendant (appendix C,
+ * revision 3): the element is taller than what it shows, and a frame on it
+ * would leave the viewport.
+ */
+const OUTLINE_ON_CONTENT: Record<string, { count: number; why: string }> = {
+  'navbar/Navbar.tsx': {
+    count: 1,
+    why: 'NavbarLink spans the Navbar height; the span around its content draws the frame',
+  },
+}
+
 /** Files not yet moved to the outline recipe, by the Plan slice that owns them. */
 const PENDING: Record<string, string[]> = {}
 
 const pendingFiles = new Set(Object.values(PENDING).flat())
 
 const allowedOutlineRemovals = (file: string) =>
-  (NO_OUTLINE_BY_DESIGN[file]?.count ?? 0) + (OUTLINE_ON_WRAPPER[file]?.count ?? 0)
+  (NO_OUTLINE_BY_DESIGN[file]?.count ?? 0) +
+  (OUTLINE_ON_WRAPPER[file]?.count ?? 0) +
+  (OUTLINE_ON_CONTENT[file]?.count ?? 0)
 
 const describeFinding = ({ file, line, rule, token }: FocusFinding) =>
   `${file}:${line} ${rule} ${token}`
@@ -163,16 +177,19 @@ describe('focus indicators in component source', () => {
     expect(stale).toEqual([])
   })
 
-  it('the exception tables are exactly appendix C: 9 without an outline, 2 drawn by a wrapper', () => {
+  it('the exception tables are exactly appendix C: 9 without an outline, 2 drawn by a wrapper, 1 drawn inside', () => {
     const total = (table: Record<string, { count: number }>) =>
       Object.values(table).reduce((sum, { count }) => sum + count, 0)
     expect(total(NO_OUTLINE_BY_DESIGN)).toBe(9)
     expect(total(OUTLINE_ON_WRAPPER)).toBe(2)
+    expect(total(OUTLINE_ON_CONTENT)).toBe(1)
     const files = new Set(sources.map((source) => source.file))
     expect(
-      [...Object.keys(NO_OUTLINE_BY_DESIGN), ...Object.keys(OUTLINE_ON_WRAPPER)].filter(
-        (file) => !files.has(file)
-      )
+      [
+        ...Object.keys(NO_OUTLINE_BY_DESIGN),
+        ...Object.keys(OUTLINE_ON_WRAPPER),
+        ...Object.keys(OUTLINE_ON_CONTENT),
+      ].filter((file) => !files.has(file))
     ).toEqual([])
   })
 })
