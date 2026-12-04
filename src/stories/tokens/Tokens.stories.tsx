@@ -560,7 +560,7 @@ export const ContrastAudit: StoryFn = () => {
     <PageFrame>
       <Section
         title="Contrast audit"
-        subtitle={`All semantic foreground/background pairs, sorted by WCAG 2.1 contrast ratio (lowest first). ${fails.length} pair${fails.length === 1 ? '' : 's'} need attention.`}
+        subtitle={`All semantic foreground/background pairs of @arkite-ui/core/tokens (the hex tokens for non-DOM targets), sorted by WCAG 2.1 contrast ratio (lowest first). This page does not read CSS variables: it reflects neither the default CSS theme nor your overrides. ${fails.length} pair${fails.length === 1 ? '' : 's'} need attention.`}
       >
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>

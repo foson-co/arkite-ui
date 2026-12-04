@@ -89,6 +89,83 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 ---
 
+## v0.24.x → v0.25.0
+
+### 預設主題改版（視覺上的 breaking change）
+
+只 `@import '@arkite-ui/core/styles.css'`、沒有做任何主題設定的專案，升版後外觀會改變：主色由紫色改為暖墨色、中性色由冷灰改為暖灰、圓角由 8px 改為 2px、卡片不再帶陰影。API、props、型別都沒有移除或改名，程式碼不需要修改就能編譯與執行。
+
+0.x 版本的 caret 範圍不跨 minor（例如 `^0.23.1` 不會解析到之後的 minor），要主動改版本範圍才會拿到這次變更。
+
+#### 改了什麼
+
+| 項目                      | 之前                                            | 現在                                                                                                                                 |
+| ------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 主色 `--primary`          | light `250 100% 65%`、dark `250 100% 67%`（紫） | light `24 10% 13%`（暖墨）、dark `40 15% 94%`（暖白）                                                                                |
+| 中性色                    | 冷灰（色相 220）                                | 暖灰（色相 24–40）。涵蓋 `secondary`、`muted`、`border`、`input`、`foreground`、`card-foreground`，以及 dark 的 `background`、`card` |
+| `--ring`（focus 外框）    | 等於 `--primary`                                | light `30 70% 40%`、dark `32 75% 55%`（赭色）。**不再等於 `--primary`**                                                              |
+| `--radius`                | `0.5rem`（8px）                                 | `0.125rem`（2px）                                                                                                                    |
+| `Card` 的 `shadow` 預設值 | `'sm'`                                          | `'none'`。`bordered` 仍預設 `true`，卡片以 1px 邊線分層                                                                              |
+| `--accent`                | light `168 80% 45%`、dark `168 80% 50%`（青綠） | light `40 12% 93%`、dark `24 7% 17%`（與 `secondary` 相同的暖灰）                                                                    |
+| `--chart-1`               | light `250 100% 65%`、dark `250 100% 70%`（紫） | light `30 70% 42%`、dark `28 65% 48%`（赭色）                                                                                        |
+| `--chart-3`               | light `38 92% 50%`、dark `38 92% 55%`（琥珀）   | light `70 45% 38%`、dark `70 45% 55%`（橄欖）                                                                                        |
+
+沒有改的：四組狀態色（`success`／`warning`／`destructive`／`info` 的 solid、soft、border）、`status-*`、`chart-2`／`chart-4`／`chart-5`、字體、全部 `--shadow-*` token 的值。浮層（`Popover`、`DropdownMenu`、`Modal`、`Drawer`、`Toast`、`Tooltip`、`CommandPalette`）的陰影，以及你自己寫的 `shadow-sm` 等 class，都跟之前一樣。
+
+另外兩項跟圓角有關、不論用哪個主題都會生效：
+
+- **`rounded-md`／`rounded-sm` 的公式加了下限。** 之前是 `--radius − 2px`、`--radius − 4px`；現在兩者都不會低於 `min(--radius, 2px)`。`--radius` ≥ 6px 時結果完全相同。`--radius` 小於 6px 的自訂主題，`rounded-sm`（以及 `--radius` 小於 4px 時的 `rounded-md`）會比之前大，最多 2px——之前在這個區間算出來是 0 或負值。
+- **元件內的裸 `rounded` 改成 `rounded-sm`**（`Checkbox`、`CheckboxCard`、`Kbd`、`InlineCode`、`Skeleton`、`Stat` 的載入狀態、`CommandPalette` 的按鍵提示、`DatePicker`／`DateRangePicker` 的月份切換鈕）。裸 `rounded` 是 Tailwind 寫死的 4px，不跟主題走。`--radius` 為 8px 時仍是 4px；`neutral` preset（6px）下這些元素由 4px 變為 2px。
+
+#### 切回之前的外觀
+
+在 `styles.css` **之後**多 import 一行：
+
+```css
+@import '@arkite-ui/core/styles.css';
+@import '@arkite-ui/core/themes/violet.css';
+```
+
+這會在 light 與 dark 還原全部主題 token（顏色與 8px 圓角）以及 `--chart-1`、`--chart-3`，不需要任何 JavaScript。
+
+- **順序不能反。** 兩個檔案用同樣權重的選擇器設定同一批變數，後面的才會生效；放在 `styles.css` 之前等於沒有 import，也不會報錯。
+- **卡片陰影不會還原。** 那是 `Card` 的預設 prop，不是 CSS 變數，主題檔碰不到。需要陰影的卡片要逐處傳 `shadow="sm"`：
+
+  ```tsx
+  <Card shadow="sm">…</Card>
+  ```
+
+  原本就明確傳了 `shadow` 的卡片不受影響。
+
+- **`violet.css` 的 `.dark` 區塊也設了 `--radius: 0.5rem`。** 如果你另外覆寫 `--radius`，請寫在 `violet.css` 之後的 `:root`；`dark` class 掛在 `<html>` 時，這個覆寫在 light 與 dark 都會生效。`.dark` 的這一行不會改變 `rounded-lg`／`rounded-md`／`rounded-sm`（三者都在 `:root` 解析）；它只影響一種情況：把 `dark` class 掛在 `<html>` 以下的元素，而且你自己的 CSS 在那個區域裡直接寫 `var(--radius)`——那裡會讀到 `0.5rem`，而不是你在 `:root` 的覆寫值。有這種寫法時，`.dark` 也要一併覆寫。
+
+執行期的 `applyTheme(themePresets.violet)` 也能換回紫色，但不完整：它只寫入 light 的主題 token（dark 要另外呼叫 `applyDarkTheme`），而且 **不會還原 `--chart-1`、`--chart-3`**——圖表色不在 `ThemeTokens` 裡。要完整還原請用上面的 CSS 檔。
+
+#### 已經有品牌主題的專案
+
+`createTheme()`、`arkite.theme.json`、`npx arkite-ui theme apply` 的輸出**沒有改變**：同樣的輸入會得到與 v0.23.1 逐字相同的結果。`createTheme()` 的中性色、`radius` 預設值（`0.5rem`）、`ring`＝`primary` 都維持以 violet preset 為底，不跟著新預設走。已提交的 `arkite-theme.css` 不需要重新產生。
+
+所以這類專案的主題 token（顏色、圓角）不受影響，但下面三項不屬於主題 token，仍然會變：
+
+| 接法                                      | 主題 token | `chart-1`／`chart-3` | 未傳 `shadow` 的 `Card` |
+| ----------------------------------------- | ---------- | -------------------- | ----------------------- |
+| 只 import `styles.css`                    | 變         | 變                   | 無陰影                  |
+| 再加 `themes/violet.css`                  | 還原       | 還原                 | 無陰影                  |
+| 疊一份 `theme apply` 產生的 CSS           | 不變       | 變                   | 無陰影                  |
+| 執行期 `applyTheme(createTheme(...))`     | 不變       | 變                   | 無陰影                  |
+| 自帶整份 `@theme`、不 import `styles.css` | 不變       | 不變                 | 無陰影                  |
+
+要讓圖表色維持原樣，在自己的 CSS 覆寫 `--chart-1`、`--chart-3`（值見上表「之前」欄），或 import `violet.css` 後再疊自己的主題檔。
+
+#### 升版後建議檢查
+
+- **用主色當「作用中」訊號的地方。** 主色現在接近文字色，`text-primary`、`bg-primary/10` 這類寫法不再醒目。元件庫內建的作用中狀態（`Sidebar` 的目前項目、`DataTable` 的選取列、`Steps` 的目前步驟、`Calendar` 的今天）會跟著變淡，請在自己的頁面目視確認可辨識。
+- **自己寫的 `ring-primary`。** 預設主題的 focus 外框是 `ring`（赭色），不是 `primary`。自訂元件請用 `ring-ring`。
+- **在子元素上覆寫 `--radius`。** `rounded-lg`、`rounded-md`、`rounded-sm` 的值都是在 `:root` 算好再往下繼承的，所以在子元素上覆寫 `--radius`，那個區域裡這三個 class 的圓角都不會變；只有你自己直接寫 `var(--radius)` 的地方會讀到新值。要換圓角請把 `--radius` 設在 `:root`（也就是 `<html>`）。這個行為之前就是如此，只是 2px 的預設值讓它比較容易被注意到。
+- **`arkite-ui init` 產生的檔案。** 新版 `init` 不再把紫色主題寫進 `src/lib/theme.ts`。既有專案裡先前產生的 `theme.ts` 不會被改動；如果它呼叫了 `createTheme({ primary: '#635bff', … })` 並在啟動時套用，你的專案會維持紫色主色（中性色與圓角也維持原樣），直到你移除那段呼叫。
+
+---
+
 ## v0.6.x → v0.7.0
 
 ### Prop 命名統一（漸進式，非破壞性）

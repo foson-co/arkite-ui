@@ -403,7 +403,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               type="button"
               onClick={handlePrevMonth}
               aria-label={locale.calendar.previousMonth}
-              className="hover:bg-muted rounded p-1"
+              className="hover:bg-muted rounded-sm p-1"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -417,7 +417,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               type="button"
               onClick={handleNextMonth}
               aria-label={locale.calendar.nextMonth}
-              className="hover:bg-muted rounded p-1"
+              className="hover:bg-muted rounded-sm p-1"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -687,7 +687,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             <button
               type="button"
               onClick={handleCalendarPrevMonth}
-              className="hover:bg-muted rounded p-1"
+              className="hover:bg-muted rounded-sm p-1"
               aria-label={locale.calendar.previousMonth}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -700,7 +700,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             <button
               type="button"
               onClick={handleCalendarNextMonth}
-              className="hover:bg-muted rounded p-1"
+              className="hover:bg-muted rounded-sm p-1"
               aria-label={locale.calendar.nextMonth}
             >
               <ChevronRight className="h-4 w-4" />

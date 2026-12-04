@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { createTheme } from './create-theme'
+import fc from 'fast-check'
+import { createTheme, type CreateThemeOptions } from './create-theme'
 import { contrastRatio, hslLuminance, WCAG_AA } from './contrast'
+import { defaultTheme, violetTheme } from './presets'
+import { themeFileToCSS } from './theme-file'
+import { createThemeBaseline, themeFileToCSSBaseline } from './__fixtures__/create-theme-0.23.1'
 
 describe('createTheme', () => {
   it('creates a theme from a primary color', () => {
@@ -118,11 +122,86 @@ describe('createTheme', () => {
     }
   })
 
-  it('preserves non-brand tokens from default theme', () => {
+  it('preserves non-brand tokens from its base', () => {
     const theme = createTheme({ primary: '#FF6B00' })
-    // Success, warning, destructive should come from default
+    // Success, warning, destructive come from the base, not from the brand color
     expect(theme.light.success).toMatch(/145/)
     expect(theme.light.warning).toMatch(/38/)
     expect(theme.light.destructive).toMatch(/0 72%/)
+  })
+
+  it('builds on the violet neutrals, not on whatever the default theme currently is', () => {
+    // A brand theme is a consumer's committed artifact. If it inherited its
+    // greys, borders and surfaces from `defaultTheme`, changing the library's
+    // default would recolor every branded app on upgrade without a line of
+    // their code changing.
+    const theme = createTheme({ primary: '#4263EB' })
+    for (const mode of ['light', 'dark'] as const) {
+      for (const key of ['background', 'foreground', 'muted', 'card', 'border', 'input'] as const) {
+        expect(theme[mode][key], `${mode}.${key}`).toBe(violetTheme[mode][key])
+      }
+    }
+    expect(theme.light.foreground).not.toBe(defaultTheme.light.foreground)
+    expect(theme.light.radius).toBe('0.5rem')
+    expect(theme.light.ring).toBe(theme.light.primary)
+  })
+})
+
+describe('createTheme is stable across the default-theme change (vs v0.23.1)', () => {
+  const hexDigit = fc.constantFrom(...'0123456789abcdefABCDEF')
+  const hex = fc
+    .oneof(
+      fc.array(hexDigit, { minLength: 3, maxLength: 3 }),
+      fc.array(hexDigit, { minLength: 6, maxLength: 6 })
+    )
+    .map((digits) => `#${digits.join('')}`)
+  // Every shape parseThemeFile accepts for a radius: bare 0, or a number with rem/em/px.
+  const radius = fc.oneof(
+    fc.constant('0'),
+    fc
+      .tuple(
+        fc.integer({ min: 0, max: 4 }),
+        fc.integer({ min: 0, max: 999 }),
+        fc.constantFrom('rem', 'em', 'px')
+      )
+      .map(([whole, fraction, unit]) => `${whole}.${fraction}${unit}`)
+  )
+  const options: fc.Arbitrary<CreateThemeOptions> = fc.record(
+    {
+      primary: hex,
+      accent: hex,
+      radius,
+      name: fc.string({ minLength: 1 }).filter((name) => name.trim() !== ''),
+    },
+    { requiredKeys: ['primary'] }
+  )
+
+  it('returns what v0.23.1 returned for any valid options', () => {
+    fc.assert(
+      fc.property(options, (input) => {
+        expect(createTheme(input)).toEqual(createThemeBaseline(input))
+      }),
+      { numRuns: 500 }
+    )
+  })
+
+  it('renders the same theme CSS v0.23.1 rendered for any valid theme file', () => {
+    fc.assert(
+      fc.property(options, (input) => {
+        expect(themeFileToCSS(input)).toBe(themeFileToCSSBaseline(input))
+      }),
+      { numRuns: 500 }
+    )
+  })
+
+  it('holds for the theme files consumers have committed', () => {
+    for (const input of [
+      { name: 'Ark CRM', primary: '#2563eb', radius: '0.5rem' },
+      { name: 'mutantgo', primary: '#4263EB' },
+      { primary: '#10b981' },
+    ]) {
+      expect(createTheme(input)).toEqual(createThemeBaseline(input))
+      expect(themeFileToCSS(input)).toBe(themeFileToCSSBaseline(input))
+    }
   })
 })

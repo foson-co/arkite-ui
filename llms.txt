@@ -102,10 +102,25 @@ catch (err) { toast.fromError(err, { prefix: 'Failed to save' }) }
 
 ### Theming
 
+The default theme needs no code: importing `@arkite-ui/core/styles.css` gives an
+ink-colored `primary` on white, warm-grey neutrals, an ochre focus ring, a 2px
+radius, and cards separated by a border (no shadow unless `shadow` is passed).
+The previous (violet) default is one import away, placed after the library styles:
+
+```css
+@import "@arkite-ui/core/styles.css";
+@import "@arkite-ui/core/themes/violet.css";
+```
+
+For a brand color:
+
 ```tsx
 import { createTheme, applyTheme } from '@arkite-ui/core'
 applyTheme(createTheme({ primary: '#7c3aed' })) // HSL tokens from one hex
 ```
+
+`createTheme` builds on the violet preset's cool-grey neutrals (not the default
+theme's), with `radius` defaulting to `0.5rem` and `ring` equal to `primary`.
 
 A project's brand belongs in a committed `arkite.theme.json`
 (`{ name, primary, accent, radius }`) rather than hand-copied CSS variables.
@@ -174,6 +189,6 @@ Components: ActionButtons, AdminLayout, Alert, Avatar, AvatarGroup, Badge, Bread
 
 Hooks: useCommandPalette, useFormContext, useFormFieldContext, useLocale, useServerTable, useSidebar, useToast, useToastStore
 
-Utilities: applyDarkTheme, applyTheme, chartColorList, chartColors, cn, createTheme, defaultTheme, enUS, forestTheme, neutralTheme, oceanTheme, parseThemeFile, themeFileToCSS, themePresets, themeToCSS, toast, zhTW
+Utilities: applyDarkTheme, applyTheme, chartColorList, chartColors, cn, createTheme, defaultTheme, enUS, forestTheme, neutralTheme, oceanTheme, parseThemeFile, themeFileToCSS, themePresets, themeToCSS, toast, violetTheme, zhTW
 
 Full typed signatures for every export: llms-full.txt (or api-report.txt in the repo).

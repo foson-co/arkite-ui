@@ -13,7 +13,7 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(
       <kbd
         ref={ref}
         className={cn(
-          'border-border bg-muted text-muted-foreground inline-flex items-center justify-center rounded border font-sans font-medium shadow-xs',
+          'border-border bg-muted text-muted-foreground inline-flex items-center justify-center rounded-sm border font-sans font-medium shadow-xs',
           'select-none',
           size === 'sm' && 'text-2xs min-w-5 px-1 py-0.5 leading-none',
           size === 'md' && 'min-w-6 px-1.5 py-0.5 text-xs leading-none',

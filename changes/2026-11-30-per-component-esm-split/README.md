@@ -9,10 +9,10 @@ owner: arkite-ui
 depends_on: []
 related_issues:
   - github:foson-co/arkite-ui#4
-implementation_commits: []
+implementation_commits: [dcd09f0]
 ```
 
-狀態：四輪獨立驗證皆 SHIP，閘門 B 已由 Wilson 裁決（2026-11-30：補 AC-15 常駐檢查、單一 commit、其餘觀察不動）；分支 `feat/per-component-esm-split`，尚未 push。AC-21 待 MR pipeline 實跑、AC-29 屬 Release 階段。
+狀態：四輪獨立驗證皆 SHIP；閘門 B 已由 Wilson 裁決（2026-11-30）；實作 commit `dcd09f0`，MR !20 pipeline 3152072148 全數通過（AC-21）。尚未合併。AC-29 屬 Release 階段。
 
 閘門 A 裁決（Wilson，2026-11-30，「依照建議處理」）：待決策項全數採建議值——D1 不加子路徑 export；D5 閘門含全部 runtime export 的 optional peer 隔離矩陣；D6 門檻 15,000／16,000／100,000／24,000 gzip bytes；D7 minor；D10 每個 MR 與 main 都跑；F1（CJS toast store 重複）另案追蹤、不併入本 change；F2 本次不做。
 

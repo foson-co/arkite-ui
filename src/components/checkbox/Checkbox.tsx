@@ -72,7 +72,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           <label
             htmlFor={checkboxId}
             className={cn(
-              'flex shrink-0 cursor-pointer items-center justify-center rounded border',
+              'flex shrink-0 cursor-pointer items-center justify-center rounded-sm border',
               'peer-focus-visible:ring-ring/40 peer-focus-visible:ring-1 peer-focus-visible:ring-offset-0',
               'peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
               'peer-checked:[&>svg]:opacity-100',

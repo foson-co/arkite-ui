@@ -18,7 +18,7 @@ describe('InlineCode', () => {
   it('applies default styling classes', () => {
     render(<InlineCode>test</InlineCode>)
     const el = screen.getByText('test')
-    expect(el).toHaveClass('rounded', 'bg-muted', 'px-1.5', 'py-0.5', 'text-xs', 'font-mono')
+    expect(el).toHaveClass('rounded-sm', 'bg-muted', 'px-1.5', 'py-0.5', 'text-xs', 'font-mono')
   })
 
   it('merges custom className', () => {

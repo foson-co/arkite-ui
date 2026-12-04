@@ -13,7 +13,11 @@ export type CardDensity = 'default' | 'compact'
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /** Card padding */
   padding?: 'none' | 'sm' | 'md' | 'lg'
-  /** Card shadow */
+  /**
+   * Card shadow. Defaults to `'none'`: a card is separated from the page by
+   * its border, and shadows are kept for surfaces that float above it
+   * (popovers, menus, dialogs). Pass `'sm'` to get the previous default back.
+   */
   shadow?: 'none' | 'sm' | 'md' | 'lg'
   /** Hover effect */
   hoverable?: boolean
@@ -96,7 +100,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     {
       className,
       padding = 'none',
-      shadow = 'sm',
+      shadow = 'none',
       hoverable = false,
       bordered = true,
       // 仍要解構，否則會落進 ...props 被灑到 <div> 上（React 會對未知的

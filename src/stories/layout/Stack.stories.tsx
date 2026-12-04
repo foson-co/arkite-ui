@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Stack, HStack } from '../../components/stack'
 
 const Box = ({ children }: { children: React.ReactNode }) => (
-  <div className="bg-primary/10 border-primary/20 rounded border px-4 py-2 text-sm">{children}</div>
+  <div className="bg-primary/10 border-primary/20 rounded-sm border px-4 py-2 text-sm">
+    {children}
+  </div>
 )
 
 const meta = {

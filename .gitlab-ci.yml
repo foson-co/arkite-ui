@@ -148,6 +148,9 @@ audit:
 # error + 互動可用)。playwright 官方 image 自帶瀏覽器。
 # APG 鍵盤互動規格在真 Chromium 重跑(unit 是 jsdom;真瀏覽器的焦點/鍵盤
 # 語意才是最終真相)。
+# 同一個 job 另跑 style-browser:唯一會載入真樣式表的 project,用來斷言
+# computed style(圓角、陰影、token 值)。同一個 image、不需要任何憑證,
+# 所以不另開 job。
 keyboard:browser:
   stage: check
   image: mcr.microsoft.com/playwright:v1.58.2-noble
@@ -161,7 +164,7 @@ keyboard:browser:
     - corepack enable && corepack prepare --activate
     - pnpm install --frozen-lockfile --ignore-scripts
   script:
-    - pnpm vitest run --project keyboard-browser
+    - pnpm vitest run --project keyboard-browser --project style-browser
   rules:
     - if: $CI_COMMIT_TAG
       when: never
@@ -264,7 +267,7 @@ keyboard:browser:react19:
       - node_modules/
   <<: *react19-setup
   script:
-    - pnpm vitest run --project keyboard-browser
+    - pnpm vitest run --project keyboard-browser --project style-browser
   rules:
     - if: $CI_COMMIT_TAG
       when: never

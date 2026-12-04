@@ -47,8 +47,8 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(
 
         {loading ? (
           <div className="space-y-2">
-            <div className="bg-muted h-8 w-24 animate-pulse rounded" />
-            <div className="bg-muted h-4 w-16 animate-pulse rounded" />
+            <div className="bg-muted h-8 w-24 animate-pulse rounded-sm" />
+            <div className="bg-muted h-4 w-16 animate-pulse rounded-sm" />
           </div>
         ) : (
           <>

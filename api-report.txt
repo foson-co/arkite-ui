@@ -1429,7 +1429,7 @@ type ThemePreset {
   name: string
 }
 
-type ThemePresetName = "default" | "forest" | "neutral" | "ocean"
+type ThemePresetName = "default" | "forest" | "neutral" | "ocean" | "violet"
 
 type ThemeTokens {
   accent-foreground: string
@@ -2024,7 +2024,7 @@ value parseThemeFile: (input: unknown) => ThemeFile
 
 value themeFileToCSS: (file: ThemeFile, options?: ThemeFileToCSSOptions) => string
 
-value themePresets: { readonly default: ThemePreset; readonly neutral: ThemePreset; readonly ocean: ThemePreset; readonly forest: ThemePreset; }
+value themePresets: { readonly default: ThemePreset; readonly violet: ThemePreset; readonly neutral: ThemePreset; readonly ocean: ThemePreset; readonly forest: ThemePreset; }
 
 value themeToCSS: (theme: ThemePreset, selector?: string) => string
 
@@ -2045,5 +2045,7 @@ value useSidebar: () => SidebarContextValue
 value useToast: () => ((options: Omit<ToastData, "id">) => string) & { show: (title: ReactNode, options?: ShorthandOptions) => string; success: (title: ReactNode, options?: ShorthandOptions) => string; error: (title: ReactNode, options?: ShorthandOptions) => string; warning: (title: ReactNode, options?: ShorthandOptions) => string; info: (title: ReactNode, options?: ShorthandOptions) => string; loading: (title: ReactNode, options?: ToastOptions) => string; fromError: (err: unknown, options?: ToastFromErrorOptions) => string; dismiss: (id: string) => void; dismissAll: () => void; clear: () => void; }
 
 value useToastStore: UseBoundStore<StoreApi<ToastStoreState>>
+
+value violetTheme: ThemePreset
 
 value zhTW: ArkiteLocale

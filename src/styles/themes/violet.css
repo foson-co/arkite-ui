@@ -1,0 +1,162 @@
+/*
+ * Violet theme — the previous default look of @arkite-ui/core (what styles.css
+ * shipped before the ink-on-white default), kept as an opt-in stylesheet.
+ *
+ * Import it AFTER the main stylesheet:
+ *
+ *   @import '@arkite-ui/core/styles.css';
+ *   @import '@arkite-ui/core/themes/violet.css';
+ *
+ * Both files set the same variables on `:root` and `.dark` with the same
+ * specificity, so the later one wins. Imported first, this file is silently
+ * overridden and nothing changes.
+ *
+ * It restores every theme token plus --chart-1 and --chart-3 (the two chart
+ * colors the default theme changed). It holds variables only — no @theme, no
+ * @import — so it cannot restore anything that is not a variable. In
+ * particular, Card no longer has a shadow by default; that is a prop, so pass
+ * shadow="sm" on the cards that should keep one.
+ *
+ * `.dark` repeats --radius (the main stylesheet only sets it on `:root`). If
+ * you override --radius yourself, do it on `:root`, after this file. That is
+ * enough for rounded-lg / rounded-md / rounded-sm: all three are resolved on
+ * `:root` and inherited, so the `.dark` line here never moves them. It only
+ * shows where the `dark` class sits on an element below <html> and your own
+ * CSS reads var(--radius) directly inside it — that reads this file's 0.5rem,
+ * so repeat your override on `.dark` if you depend on it.
+ *
+ * Hand-written, not generated. Every value mirrors `violetTheme` in
+ * theme/presets.ts, and theme/violet-sync.test.ts fails if the two drift —
+ * change both together.
+ */
+:root {
+  /* Brand Primary */
+  --primary: 250 100% 65%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary */
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 220 9% 35%;
+
+  /* Accent */
+  --accent: 168 80% 45%;
+  --accent-foreground: 0 0% 0%;
+
+  /* Success */
+  --success: 145 65% 42%;
+  --success-foreground: 0 0% 0%;
+
+  /* Warning */
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 0%;
+
+  /* Destructive */
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Info */
+  --info: 217 91% 53%;
+  --info-foreground: 0 0% 100%;
+
+  /* Status soft layer */
+  --success-soft: 138 76% 97%;
+  --success-soft-foreground: 143 64% 24%;
+  --success-border: 141 79% 85%;
+  --warning-soft: 55 92% 95%;
+  --warning-soft-foreground: 32 81% 29%;
+  --warning-border: 53 98% 77%;
+  --destructive-soft: 0 86% 97%;
+  --destructive-soft-foreground: 0 70% 35%;
+  --destructive-border: 0 96% 89%;
+  --info-soft: 214 100% 97%;
+  --info-soft-foreground: 226 71% 40%;
+  --info-border: 213 97% 87%;
+
+  /* Neutral */
+  --background: 0 0% 100%;
+  --foreground: 220 15% 20%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 9% 40%;
+
+  /* Card */
+  --card: 0 0% 100%;
+  --card-foreground: 220 15% 20%;
+
+  /* Border & Input */
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 250 100% 65%;
+
+  /* Radius */
+  --radius: 0.5rem;
+
+  /* Chart — only the two colors that differ from the default theme */
+  --chart-1: 250 100% 65%;
+  --chart-3: 38 92% 50%;
+}
+
+.dark {
+  /* Brand Primary */
+  --primary: 250 100% 67%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary */
+  --secondary: 220 15% 18%;
+  --secondary-foreground: 0 0% 95%;
+
+  /* Accent */
+  --accent: 168 80% 50%;
+  --accent-foreground: 0 0% 0%;
+
+  /* Success */
+  --success: 145 65% 50%;
+  --success-foreground: 0 0% 0%;
+
+  /* Warning */
+  --warning: 38 92% 55%;
+  --warning-foreground: 0 0% 0%;
+
+  /* Destructive */
+  --destructive: 0 72% 53%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Info */
+  --info: 217 91% 60%;
+  --info-foreground: 0 0% 0%;
+
+  /* Status soft layer */
+  --success-soft: 145 80% 10%;
+  --success-soft-foreground: 141 79% 85%;
+  --success-border: 144 61% 20%;
+  --warning-soft: 26 83% 14%;
+  --warning-soft-foreground: 53 98% 77%;
+  --warning-border: 28 73% 26%;
+  --destructive-soft: 0 75% 15%;
+  --destructive-soft-foreground: 0 96% 89%;
+  --destructive-border: 0 63% 31%;
+  --info-soft: 226 57% 21%;
+  --info-soft-foreground: 213 97% 87%;
+  --info-border: 224 64% 33%;
+
+  /* Neutral */
+  --background: 220 20% 10%;
+  --foreground: 0 0% 95%;
+  --muted: 220 15% 18%;
+  --muted-foreground: 220 9% 60%;
+
+  /* Card */
+  --card: 220 18% 13%;
+  --card-foreground: 0 0% 95%;
+
+  /* Border & Input */
+  --border: 220 15% 22%;
+  --input: 220 15% 22%;
+  --ring: 250 100% 67%;
+
+  /* Radius */
+  --radius: 0.5rem;
+
+  /* Chart — only the two colors that differ from the default theme */
+  --chart-1: 250 100% 70%;
+  --chart-3: 38 92% 55%;
+}

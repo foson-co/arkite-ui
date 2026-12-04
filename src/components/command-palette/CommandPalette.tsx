@@ -166,7 +166,7 @@ export function CommandShortcut({
         ? children.split('+').map((key, i) => (
             <kbd
               key={i}
-              className="border-border bg-muted text-2xs text-muted-foreground inline-flex min-w-5 items-center justify-center rounded border px-1 py-0.5 font-sans leading-none font-medium shadow-xs select-none"
+              className="border-border bg-muted text-2xs text-muted-foreground inline-flex min-w-5 items-center justify-center rounded-sm border px-1 py-0.5 font-sans leading-none font-medium shadow-xs select-none"
             >
               {key.trim()}
             </kbd>

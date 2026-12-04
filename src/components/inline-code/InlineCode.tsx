@@ -13,7 +13,10 @@ export const InlineCode = forwardRef<HTMLElement, InlineCodeProps>(
   ({ className, as: Tag = 'code', ...props }, ref) => (
     <Tag
       ref={ref as React.Ref<HTMLElement>}
-      className={cn('bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-xs', className)}
+      className={cn(
+        'bg-muted text-foreground rounded-sm px-1.5 py-0.5 font-mono text-xs',
+        className
+      )}
       {...props}
     />
   )

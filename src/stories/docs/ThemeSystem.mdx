@@ -20,9 +20,24 @@ document.documentElement.classList.add('dark')    // dark
 document.documentElement.classList.remove('dark')  // light
 ```
 
+## Default Theme
+
+Importing `@arkite-ui/core/styles.css` is all it takes — no JavaScript, no setup. The default theme is
+ink on white: a warm near-black primary, warm-grey neutrals, an ochre focus ring, a 2px corner radius,
+and cards separated by a border instead of a shadow. Saturated color is kept for status, data series
+and focus.
+
 ## Preset Themes
 
-4 built-in presets: `default`, `neutral`, `ocean`, `forest`.
+5 built-in presets: `default`, `violet`, `neutral`, `ocean`, `forest`.
+
+| Preset | Look |
+|--------|------|
+| `default` | Ink on white, ochre focus ring, 2px radius |
+| `violet` | Purple primary, teal accent, 8px radius — the previous default |
+| `neutral` | Zinc monochrome, 6px radius |
+| `ocean` | Blue tones, 8px radius |
+| `forest` | Green tones, 8px radius |
 
 ```tsx
 import { themePresets, applyTheme, applyDarkTheme } from '@arkite-ui/core'
@@ -33,6 +48,37 @@ applyTheme(themePresets.ocean)
 // Apply dark variant
 applyDarkTheme(themePresets.ocean)
 ```
+
+A preset holds the theme tokens — colors and `--radius`. It does **not** hold the chart palette
+(`--chart-1`…`--chart-5`) or anything about shadows, so `applyTheme` leaves those as they are.
+
+**Known limitation of the toolbar's Theme switch:** it calls `applyTheme` / `applyDarkTheme`, so it has
+the same limits. Switching to `violet` in the toolbar repaints the tokens but keeps the default theme's
+`chart-1` and `chart-3`, and cards stay shadowless. To see the complete violet look, use the stylesheet
+below.
+
+## Keeping the Previous (Violet) Look
+
+Import the violet stylesheet **after** the library styles:
+
+```css
+@import '@arkite-ui/core/styles.css';
+@import '@arkite-ui/core/themes/violet.css';
+```
+
+It restores every theme token, the 8px radius, and `--chart-1` / `--chart-3`, for both `:root` and
+`.dark`. Order matters: both files set the same variables with the same specificity, so imported
+before `styles.css` it changes nothing.
+
+Two things it does not do:
+
+- It cannot restore the card shadow. `Card` no longer has a shadow by default, and that is a prop, not
+  a token — pass `shadow="sm"` on the cards that need one.
+- Its `.dark` block sets `--radius` too. That does not move `rounded-lg` / `rounded-md` / `rounded-sm`
+  (all three are resolved on `:root`), and an override on `:root` placed after this file still applies
+  in both modes when the `dark` class is on `<html>`. The one place it shows: with the `dark` class on
+  a nested element, your own CSS that reads `var(--radius)` directly inside that element gets `0.5rem`
+  rather than your `:root` override — repeat the override on `.dark` if you rely on that.
 
 ## Custom Themes
 
@@ -51,7 +97,17 @@ const myTheme = createTheme({
 applyTheme(myTheme)
 ```
 
-Foregrounds are computed from the actual WCAG contrast ratio — black or white, whichever reads better on your brand color, in both light and dark mode. Every generated pair is guaranteed to meet AA (4.5:1), so any hex value is safe. If you override CSS variables by hand instead, validate the palette with the **Foundation / Design Tokens → Contrast Audit** page.
+Foregrounds are computed from the actual WCAG contrast ratio — black or white, whichever reads better on your brand color, in both light and dark mode. Every generated pair is guaranteed to meet AA (4.5:1), so any hex value is safe.
+
+`createTheme()` builds on the **violet** preset's neutrals, not on the default theme's: borders, muted
+surfaces and text come out cool grey, `radius` defaults to `0.5rem`, and the focus ring equals
+`primary`. For a given input it returns exactly what it returned in v0.23.x, so an existing brand theme
+does not shift when the library's default changes.
+
+If you override CSS variables by hand instead, check the contrast ratios yourself. The
+**Foundation / Design Tokens → Contrast Audit** page audits the hex values exported by
+`@arkite-ui/core/tokens` (the JS tokens for non-DOM targets). It does not read CSS variables, so it
+reflects neither your overrides nor the default theme.
 
 ## Theme File (`arkite.theme.json`)
 
@@ -89,26 +145,33 @@ Generate a CSS string for server-side rendering:
 ```tsx
 import { themeToCSS, themePresets } from '@arkite-ui/core'
 
-const css = themeToCSS(themePresets.default)
-// Returns: :root { --primary: 250 100% 65%; ... } .dark { ... }
+const css = themeToCSS(themePresets.ocean)
+// Returns: :root { --primary: 210 100% 45%; ... } .dark { ... }
 ```
 
 ## Available Tokens
 
 | Token | Light Default | Usage |
 |-------|--------------|-------|
-| `--primary` | `250 100% 65%` | Brand color, CTA buttons |
-| `--secondary` | `220 14% 96%` | Secondary buttons, backgrounds |
-| `--accent` | `168 80% 45%` | Accent highlights |
+| `--primary` | `24 10% 13%` | Main actions, CTA buttons |
+| `--secondary` | `40 12% 93%` | Secondary buttons, backgrounds |
+| `--accent` | `40 12% 93%` | Hover fill for menu items and rows |
 | `--destructive` | `0 72% 51%` | Delete, error states |
 | `--success` | `145 65% 42%` | Success states |
 | `--warning` | `38 92% 50%` | Warning states |
 | `--info` | `217 91% 55%` | Informational states |
-| `--muted` | `220 14% 96%` | Muted text, subtle backgrounds |
+| `--muted` | `40 12% 95%` | Muted text, subtle backgrounds |
 | `--background` | `0 0% 100%` | Page background |
-| `--foreground` | `220 15% 20%` | Main text color |
-| `--border` | `220 13% 91%` | Border color |
-| `--radius` | `0.5rem` | Border radius base |
+| `--foreground` | `24 10% 12%` | Main text color |
+| `--border` | `35 10% 87%` | Border color |
+| `--ring` | `30 70% 40%` | Focus ring (ochre; not the same color as `--primary`) |
+| `--radius` | `0.125rem` | Border radius base |
+
+`rounded-lg` is `--radius`; `rounded-md` and `rounded-sm` step down by 2px and 4px but never below
+`min(--radius, 2px)`, so in the default theme all three are 2px. All three steps are resolved on `:root`
+and inherited: overriding `--radius` on a nested element changes none of them there (only CSS that
+reads `var(--radius)` directly sees the nested value). To change the corners, set `--radius` on
+`:root`.
 
 Each status color (`success`, `warning`, `destructive`, `info`) also has a **soft layer**
 for pale, tinted surfaces (Alert, Toast, soft Badge):
@@ -123,16 +186,18 @@ Use them via utilities like `bg-success-soft`, `text-info-soft-foreground`, `bor
 
 ## Elevation Shadows
 
-Consistent depth system for layered UI:
+Layers on the page are separated by a 1px border; shadows are for things that float above it.
+`Card` has no shadow unless you pass `shadow="sm" | "md" | "lg"` (hoverable and clickable cards
+still lift to `shadow-md` on hover).
 
 | Token | Use Case |
 |-------|----------|
-| `shadow-xs` | Input, Badge |
-| `shadow-sm` | Card, Dropdown |
-| `shadow-md` | Popover, Toast |
-| `shadow-lg` | Modal, Drawer |
-| `shadow-xl` | Command Palette |
-| `shadow-2xl` | Full-screen overlay |
+| `shadow-xs` | `Kbd` |
+| `shadow-sm` | Selected option of `Tabs` (default variant), `SegmentedControl`, `ViewToggle`; `Switch` thumb; solid `Button` variants |
+| `shadow-md` | `Tooltip`; `Card` on hover when hoverable or clickable |
+| `shadow-lg` | `Popover`, `DropdownMenu`, `Combobox`, `DatePicker`, `Toast` |
+| `shadow-xl` | `Modal`, `Drawer` |
+| `shadow-2xl` | `CommandPalette` |
 | `shadow-sticky-left` | Table sticky action column separator |
 | `shadow-sticky-header` | Table sticky header bottom hairline |
 
@@ -143,6 +208,10 @@ Override any token in your project's CSS:
 ```css
 :root {
   --primary: 210 100% 50%;
+  --ring: 210 100% 50%;
   --radius: 0.75rem;
 }
 ```
+
+Set `--ring` together with `--primary` if the focus ring should follow your brand — in the default
+theme the two are different colors.

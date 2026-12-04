@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { themeFileToCSSBaseline } from '../theme/__fixtures__/create-theme-0.23.1'
 
 /**
  * Smoke test for `arkite-ui theme apply`.
@@ -83,6 +84,26 @@ describe.skipIf(!built)('theme apply CLI (smoke)', () => {
   it('scopes tokens with --selector', () => {
     const out = run(dir, ['theme', 'apply', '--print', '--selector', '[data-tenant="acme"]'])
     expect(out).toContain('[data-tenant="acme"] {')
+  })
+
+  // A consumer's committed arkite-theme.css must not drift when the library's
+  // default theme changes: re-running the CLI on the same file gives the same
+  // bytes as 0.23.1. The expectation comes from the frozen reference, not from
+  // the code under test.
+  it('prints the same CSS as 0.23.1 for a committed theme file', () => {
+    const file = { name: 'Ark CRM', primary: '#2563eb', radius: '0.5rem' }
+    const project = mkdtempSync(join(tmpdir(), 'arkite-theme-stable-'))
+    try {
+      writeFileSync(join(project, 'arkite.theme.json'), JSON.stringify(file))
+
+      const printed = run(project, ['theme', 'apply', '--print'])
+      expect(printed).toBe(themeFileToCSSBaseline(file, { source: 'arkite.theme.json' }))
+
+      run(project, ['theme', 'apply'])
+      expect(readFileSync(join(project, 'src/styles/arkite-theme.css'), 'utf-8')).toBe(printed)
+    } finally {
+      rmSync(project, { recursive: true, force: true })
+    }
   })
 
   it('exits 1 with an actionable message when the file is missing', () => {

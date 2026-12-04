@@ -94,7 +94,7 @@ export const Count: Story = {
       </div>
       <div className="border-border text-muted-foreground rounded-md border p-4 text-xs">
         <p className="text-foreground mb-2 font-medium">Usage</p>
-        <pre className="bg-muted overflow-x-auto rounded p-3">{`// Composes with max
+        <pre className="bg-muted overflow-x-auto rounded-sm p-3">{`// Composes with max
 <Badge variant="count" max={99}>{itemCount}</Badge>  // 150 → "99+"`}</pre>
       </div>
     </div>
@@ -162,7 +162,7 @@ export const MaxCount: Story = {
 
       <div className="border-border text-muted-foreground rounded-md border p-4 text-xs">
         <p className="text-foreground mb-2 font-medium">Usage</p>
-        <pre className="bg-muted overflow-x-auto rounded p-3">{`// Cap at 99; anything higher becomes "99+"
+        <pre className="bg-muted overflow-x-auto rounded-sm p-3">{`// Cap at 99; anything higher becomes "99+"
 <Badge variant="destructive" max={99}>{unreadCount}</Badge>
 
 // String children are unaffected
@@ -230,7 +230,7 @@ export const StatusBadgePattern: Story = {
 
       <div className="border-border text-muted-foreground space-y-2 rounded-md border p-4 text-xs">
         <p className="text-foreground font-medium">How to use this pattern:</p>
-        <pre className="bg-muted overflow-x-auto rounded p-3 text-xs">{`// 1. Define status map in your project
+        <pre className="bg-muted overflow-x-auto rounded-sm p-3 text-xs">{`// 1. Define status map in your project
 const statusMap = {
   active:   { label: '啟用', variant: 'success' },
   inactive: { label: '停用', variant: 'outline' },

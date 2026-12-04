@@ -37,8 +37,8 @@ function applyTokens(element: HTMLElement, tokens: ThemeTokens): void {
  * ```ts
  * const css = themeToCSS(myTheme)
  * // Returns:
- * // :root { --primary: 250 100% 65%; ... }
- * // .dark { --primary: 250 100% 70%; ... }
+ * // :root { --primary: <H S% L%>; ... }
+ * // .dark { --primary: <H S% L%>; ... }
  * ```
  */
 export function themeToCSS(theme: ThemePreset, selector = ':root'): string {

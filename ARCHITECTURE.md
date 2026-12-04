@@ -22,6 +22,7 @@ This document describes the architecture and design decisions behind Arkite UI.
 {
   ".": "Components + theme (ESM/CJS + types)",
   "./styles.css": "CSS variables + Tailwind layers",
+  "./themes/violet.css": "Opt-in stylesheet: the previous default theme (variables only)",
   "./tailwind": "Tailwind preset (ESM/CJS + types)"
 }
 ```
@@ -36,13 +37,14 @@ src/
 │       ├── <Name>.test.tsx  # Unit tests
 │       └── index.ts      # Barrel export
 ├── theme/
-│   ├── presets.ts        # 4 built-in theme presets
+│   ├── presets.ts        # 5 built-in theme presets
 │   ├── create-theme.ts   # createTheme() from brand colors
 │   ├── apply-theme.ts    # applyTheme(), themeToCSS()
 │   ├── chart-colors.ts   # Chart color tokens + JS exports
 │   └── index.ts
 ├── styles/
-│   └── index.css         # CSS variables, @theme, @custom-variant, @utility
+│   ├── index.css         # CSS variables, @theme, @custom-variant, @utility
+│   └── themes/violet.css # Violet preset as CSS; held to presets.ts by a test
 ├── utils/
 │   ├── cn.ts             # clsx + tailwind-merge helper
 │   └── breadcrumb.ts     # Breadcrumb path utilities
@@ -128,8 +130,8 @@ Used by `StatusDot`, `Avatar`, and available as `bg-status-*` Tailwind utilities
 
 Themes are collections of HSL CSS variable values. The library provides:
 
-- **4 presets:** Default (Stripe-inspired), Neutral (Zinc), Ocean (Blue), Forest (Green)
-- **`createTheme()`:** Generate a full theme from primary + accent hex colors
+- **5 presets:** Default (ink on white, ochre focus ring, 2px radius), Violet (Stripe-inspired purple; the previous default, also shipped as `@arkite-ui/core/themes/violet.css`), Neutral (Zinc), Ocean (Blue), Forest (Green)
+- **`createTheme()`:** Generate a full theme from primary + accent hex colors, on top of the Violet preset's neutrals (pinned so brand themes do not move when the default does)
 - **`applyTheme()`:** Apply theme at runtime by setting CSS variables
 - **`themeToCSS()`:** Serialize theme to CSS string for SSR/static
 
@@ -171,7 +173,8 @@ Components are controlled or uncontrolled — they never manage global state. Th
 ## Testing Strategy
 
 - **Unit tests:** Vitest + @testing-library/react (617 tests, 61 files)
-- **Visual regression:** Chromatic (CI-integrated)
+- **Computed styles:** a real-browser Vitest project (`style-browser`, Chromium) reads computed radius, shadow and token values with the library stylesheet loaded; runs in CI next to `keyboard-browser`
+- **Visual regression:** none automated. Chromatic was wired up but never ran and was removed on 2026-08-15 (see `ROADMAP.md`); visual changes are reviewed on the Storybook site
 - **Accessibility:** Storybook addon-a11y (error-based mode)
 - **Bundle size:** tree-shaking gate (`pnpm verify:treeshake`) and size-limit (`pnpm size`) on every push
 

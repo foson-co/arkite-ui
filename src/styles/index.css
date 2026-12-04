@@ -81,8 +81,14 @@
   --color-status-away: hsl(var(--status-away));
 
   --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  /*
+   * md/sm step down from --radius but never below min(--radius, 2px): a small
+   * --radius (the default is 2px) must not collapse buttons and inputs to 0.
+   * From 6px up this is exactly `--radius - 2px` / `--radius - 4px`.
+   * Keep in sync with borderRadius in src/tailwind-preset.ts (test-enforced).
+   */
+  --radius-md: max(calc(var(--radius) - 2px), min(var(--radius), 2px));
+  --radius-sm: max(calc(var(--radius) - 4px), min(var(--radius), 2px));
 
   /* Typography — extra-small size below text-xs */
   --text-2xs: 0.625rem;
@@ -149,19 +155,23 @@
   }
 }
 
-/* Design token values — light mode */
+/* Design token values — light mode.
+   The default theme ("soot"): warm-ink primary, near-neutral chrome, an ochre
+   focus ring, 2px corners. Color is reserved for state and data.
+   theme/presets.ts `defaultTheme` mirrors these values and
+   theme/default-sync.test.ts fails if the two drift — change both together. */
 :root {
   /* Brand Primary */
-  --primary: 250 100% 65%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 24 10% 13%;
+  --primary-foreground: 40 20% 97%;
 
   /* Secondary */
-  --secondary: 220 14% 96%;
-  --secondary-foreground: 220 9% 35%;
+  --secondary: 40 12% 93%;
+  --secondary-foreground: 24 10% 22%;
 
   /* Accent */
-  --accent: 168 80% 45%;
-  --accent-foreground: 0 0% 0%;
+  --accent: 40 12% 93%;
+  --accent-foreground: 24 10% 12%;
 
   /* Success */
   --success: 145 65% 42%;
@@ -195,23 +205,23 @@
 
   /* Neutral */
   --background: 0 0% 100%;
-  --foreground: 220 15% 20%;
-  --muted: 220 14% 96%;
-  --muted-foreground: 220 9% 40%;
+  --foreground: 24 10% 12%;
+  --muted: 40 12% 95%;
+  --muted-foreground: 28 6% 38%;
 
   /* Card */
   --card: 0 0% 100%;
-  --card-foreground: 220 15% 20%;
+  --card-foreground: 24 10% 12%;
 
   /* Border & Input */
-  --border: 220 13% 91%;
-  --input: 220 13% 91%;
-  --ring: 250 100% 65%;
+  --border: 35 10% 87%;
+  --input: 35 10% 80%;
+  --ring: 30 70% 40%;
 
   /* Chart */
-  --chart-1: 250 100% 65%;
+  --chart-1: 30 70% 42%;
   --chart-2: 168 80% 45%;
-  --chart-3: 38 92% 50%;
+  --chart-3: 70 45% 38%;
   --chart-4: 280 65% 60%;
   --chart-5: 200 80% 50%;
 
@@ -222,19 +232,19 @@
   --status-away: 38 92% 50%;
 
   /* Radius */
-  --radius: 0.5rem;
+  --radius: 0.125rem;
 }
 
 /* Design token values — dark mode */
 .dark {
-  --primary: 250 100% 67%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 40 15% 94%;
+  --primary-foreground: 24 10% 10%;
 
-  --secondary: 220 15% 18%;
+  --secondary: 24 7% 17%;
   --secondary-foreground: 0 0% 95%;
 
-  --accent: 168 80% 50%;
-  --accent-foreground: 0 0% 0%;
+  --accent: 24 7% 17%;
+  --accent-foreground: 40 15% 94%;
 
   --success: 145 65% 50%;
   --success-foreground: 0 0% 0%;
@@ -262,21 +272,21 @@
   --info-soft-foreground: 213 97% 87%;
   --info-border: 224 64% 33%;
 
-  --background: 220 20% 10%;
+  --background: 24 8% 8%;
   --foreground: 0 0% 95%;
-  --muted: 220 15% 18%;
-  --muted-foreground: 220 9% 60%;
+  --muted: 24 7% 15%;
+  --muted-foreground: 30 6% 62%;
 
-  --card: 220 18% 13%;
+  --card: 24 7% 11%;
   --card-foreground: 0 0% 95%;
 
-  --border: 220 15% 22%;
-  --input: 220 15% 22%;
-  --ring: 250 100% 67%;
+  --border: 24 7% 20%;
+  --input: 24 7% 25%;
+  --ring: 32 75% 55%;
 
-  --chart-1: 250 100% 70%;
+  --chart-1: 28 65% 48%;
   --chart-2: 168 80% 55%;
-  --chart-3: 38 92% 55%;
+  --chart-3: 70 45% 55%;
   --chart-4: 280 65% 68%;
   --chart-5: 200 80% 58%;
 

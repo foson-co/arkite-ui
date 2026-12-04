@@ -1,0 +1,206 @@
+{
+  "verified_commit": "e0aa407",
+  "round": "round-02-ship.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：附錄 A（自 00-proposal.md 解析）light 21 個、dark 20 個變數逐字相等；dark 的 --radius 未在 .dark 宣告、由 :root 繼承（與 0.23.1 結構相同），04-verify/acceptance/verify-default.style.test.tsx（round-01，Chromium） 量到 .dark 下 computed 值為 0.125rem。AC 措辭待釐清，見 round-01 待裁決 H-1"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：dist/theme.js 的 themePresets.default 對 index.css，36 個 key × 2 模式窮舉；突變 M01–M03 皆被 default-sync.test.ts 抓到"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：light --background、--card 皆為 0 0% 100%"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：27 個變數 × 2 模式與 9 個 shadow、2 個 font token 對 npm 0.23.1 tarball 的 index.css 逐字相同；@theme 只有 --radius-md／sm 改變"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：14 個 key × 2 模式飽和度最大 20%；赭色只在 ring、chart-1"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：src/styles 下 2 個 CSS 檔無 --color-foson-brand、無四個 Foson hex"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-default.style.test.tsx（round-01，Chromium）：fast-check 600 次（px 與 rem、邊界值）；另 04-verify/acceptance/static-acceptance.mjs（round-01） 以 0.01px 步進窮舉 0–32px 的公式。突變 M06–M09 被 tailwind-preset.test.ts 與 radius.style.test.tsx 抓到"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-default.style.test.tsx（round-01，Chromium）：Button sm/md/lg/icon、Input、Select、Card、Checkbox 方框、SegmentedControl 選項、Kbd、InlineCode 四角皆 2px；突變 M10、M11 被抓到"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-default.style.test.tsx（round-01，Chromium）：Avatar circle、Toggle 軌道與 thumb、pills trigger、StatusDot 全圓；SheetSelect 面板 16px/16px/0/0。常駐測試只涵蓋 Avatar（突變 M34 未被抓到，觀察 O-3）"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-violet.style.test.tsx（round-01，Chromium）：真正載入 themes/violet.css 後 AC-08 清單為 6/6/8/6/6/6/8/4/4/4/4 px；S8 重跑的逐元素比對 radius 差異 0"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：dist/tailwind-preset.js 的 lg/md/sm 與 @theme 運算式在 0–32px（0.01px 步進）逐點相等"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-default.style.test.tsx（round-01，Chromium）：未傳 shadow 的 Card box-shadow 為 none，四邊 1px solid、顏色 rgb(225, 222, 219)；dark（class 在 html）為 rgb(55, 50, 47)。突變 M12、M13、M36 被抓到"
+    },
+    {
+      "id": "AC-13",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-default.style.test.tsx（round-01，Chromium）：shadow sm/md/lg 等於 0.23.1 樣式表定義算出的值；none 為 none；bordered={false} 邊框 0px"
+    },
+    {
+      "id": "AC-14",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-default.style.test.tsx（round-01，Chromium）：hoverable／onClick 的 Card 帶 hover:shadow-md，編譯後樣式表有對應的 :hover 規則；突變 M37 被抓到"
+    },
+    {
+      "id": "AC-15",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-default.style.test.tsx（round-01，Chromium）：Popover、DropdownMenu、Combobox、DatePicker、Modal、Drawer、Toast、Tooltip、CommandPalette 的陰影等於 0.23.1 定義；突變 M27、M29 被抓到"
+    },
+    {
+      "id": "AC-16",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-default.style.test.tsx（round-01，Chromium）：consumer shadow-xs／sm、Button primary／destructive、Tabs default、SegmentedControl、ViewToggle、Toggle thumb、Kbd、StatCard 三個 variant；突變 M28、M29、M35 被抓到"
+    },
+    {
+      "id": "AC-17",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：五個 key 與順序；violet 與 violetTheme 同一物件（theme 與主入口）；與 npm 0.23.1 的 defaultTheme 逐字相等"
+    },
+    {
+      "id": "AC-18",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：neutral／ocean／forest 與 npm 0.23.1 的 dist/theme.js 逐字相等"
+    },
+    {
+      "id": "AC-19",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：fast-check 3000 次 createTheme、3000 次 themeFileToCSS，另窮舉 4096 個三位 hex，對 npm 0.23.1 的 dist/theme.js；突變 M14、M18、M19 被抓到"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：指定輸入下 cli theme apply --print 與 npm 0.23.1 的 CLI 輸出 2346 bytes 逐字相同"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-violet.style.test.tsx（round-01，Chromium）：:root 與 .dark 下全部變數等於 0.23.1 樣式表的值（含 chart-1、chart-3）；04-verify/acceptance/static-acceptance.mjs（round-01） 原始碼層比對"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：violet.css 兩個區塊涵蓋 36 個 key、與 violetTheme 逐字相等、無 @theme／@import；突變 M15–M17 被抓到"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：pnpm pack 的 tarball 含 src/styles/themes/violet.css、exports 有該 key、從 consumer 目錄 require.resolve 成功；pnpm verify:treeshake PASS（9 specifiers）；突變 M39、M40、M42 被 verify:treeshake 抓到"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：init --dry-run 產生的兩個檔無 #635bff、#00d4aa、250 100% 65%，createTheme( 只在註解；對照組 0.23.1 CLI 含 #635bff；突變 M20、M21、M33 被抓到"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：api-report.txt 對 v0.23.1 為 +3／−2 行（violetTheme、ThemePresetName、themePresets）；CardProps.shadow 未變"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：5 preset × 2 模式 × 14 組共 140 組，最低 4.51（forest.light primary）"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：16 組延伸配對最低 5.30"
+    },
+    {
+      "id": "AC-28",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：40 組 ring 對四種底，最低 3.03（violet.dark／muted）；預設 light 4.46/4.46/4.02/3.84、dark 7.35/6.82/6.04/5.64；突變 M04 被 presets.test.ts 抓到"
+    },
+    {
+      "id": "AC-29",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：四個非預設 preset ring＝primary；hover 色對 foreground 最低 5.19；突變 M38 被抓到"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：獨立實作 ΔE00（Sharma 參考值自檢）；light 最小 28.8、dark 26.4；chart-1 對 warning 18.7／17.4、對 destructive 22.1／22.1；對比皆 ≥ 3:1；突變 M05 被 chart-palette.test.ts 抓到"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01；round-02 在 e0aa407 重跑 29/29 通過）加人工閱讀 DESIGN.md：AC 所列各項皆成立。round-01 F-1 指出的那一句已於 e793e4e 更正，round-02 以 04-verify/acceptance/verify-r02-default.style.test.tsx（Chromium，fast-check 300 次）確認新敘述與實際行為一致"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "round-02（e0aa407）：pnpm build、pnpm test（含 api-surface.test.ts）、verify:treeshake、smoke:next 之後 git status 對 llms.txt、llms-full.txt、api-report.txt 無差異；llms-full.txt 第 280 行與 DESIGN.md 第 83 行同為更正後的文字。在 HEAD 的本機工作樹驗證，不是全新 clone"
+    },
+    {
+      "id": "AC-33",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：Stripe-inspired 4 處皆與 violet 同行；五個檔都列出五個 preset，未把 250 100% 65% 寫成預設值"
+    },
+    {
+      "id": "AC-34",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01；round-02 在 e0aa407 重跑通過）：(a)–(e) 皆有。標題 v0.24.x → v0.25.0 取決於發版順序（round-01 待裁決 H-2，未變）；round-01 F-1 的兩句已更正，round-02 以 04-verify/acceptance/verify-r02-violet.style.test.tsx（Chromium）確認與實際行為一致"
+    },
+    {
+      "id": "AC-35",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：.changeset/default-theme-soot.md 為 minor，含 Breaking (visual)、切回寫法、Downstream（11 個 consumer）；pnpm changeset status --since=origin/main 通過"
+    },
+    {
+      "id": "AC-36",
+      "passes": false,
+      "evidence": "未驗證：分支未 push，MR pipeline 未執行。round-02（e0aa407）本機重跑 lint、typecheck、test（101 檔 1491 測試）、keyboard-browser＋style-browser（13 檔 126 測試）、verify:treeshake（門檻未調）、size、format:check、verify-changesets、smoke:next 皆通過；React 19 矩陣、types:mixed-major、frontend-compliance 未執行"
+    },
+    {
+      "id": "AC-37",
+      "passes": true,
+      "evidence": "04-verify/acceptance/static-acceptance.mjs（round-01）：tarball 483 個項目，changes/ 下 0 個、無測試檔；size-limit 設定與 origin/main 相同、無一項高於 v0.23.1"
+    },
+    {
+      "id": "AC-38",
+      "passes": true,
+      "evidence": "round-02（e0aa407）：除待閘門 B 裁決的兩項外已滿足。重跑 capture.mjs 產生 174 張截圖（1440×900）與對照頁，與已提交的檔案位元組相同；round-01 F-2 已解：04-verify/acceptance/r02-evidence-check.py 在六張 13-charts 上量到五個圖表色各自成塊、面積與 64/48/80/36/56 成比例。尚未照字面滿足、驗證者不代為裁決的兩項（round-01 H-3）：「開啟的 Select」以開啟的 Combobox 代替（Select 為原生控制項）；「原型的訂單頁」為依元件清單重組。整體觀感屬人工目視 閘門 B（2026-12-04）接受兩項措辭落差，AC-38 已於 Proposal revision 2 修訂為實際做法。"
+    },
+    {
+      "id": "AC-39",
+      "passes": true,
+      "evidence": "round-02：在 e0aa407 重跑 capture.mjs＋compare.mjs：58 個畫面、2582 個元素、不允許的差異 0、無法配對 0；允許的 14 筆皆為未傳 shadow 的 Card 根元素。04-verify/acceptance/r02-evidence-check.py 直接讀原始紀錄重算得到相同數字（對照組 15333）。元素數較 round-01 多 10：13-charts 每個模式多 5 個長條軌道 div。比對器的竄改測試見 round-01"
+    },
+    {
+      "id": "AC-40",
+      "passes": true,
+      "evidence": "04-verify/acceptance/ac40-storybook.mjs（round-01）：build 出的 Storybook 工具列列出 Default、Violet、Neutral、Ocean、Forest，初始 Default；選 Violet 後 iframe :root 的 --primary 為 250 100% 65%。工具列被站台 header 蓋住、需以鍵盤開啟（既有問題，觀察 O-6）"
+    }
+  ]
+}
