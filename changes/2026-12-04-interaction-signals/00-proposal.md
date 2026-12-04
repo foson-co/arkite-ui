@@ -1,0 +1,491 @@
+# 00 Proposal：互動訊號
+
+revision: 1
+
+- 來源：Wilson 於松煙 change 閘門 B 的裁決（2026-12-04）
+- 套件：`@arkite-ui/core`，分支 `feat/interaction-signals`（自 `feat/default-theme-soot` 的 `ea1832a` 開出）
+- 分級：Full path（shared package 的公開視覺與無障礙契約，影響所有 consumer，需 Release 與 consumer adoption）
+- 相依：change `2026-12-04-default-theme-soot`（已過閘門 B，等本 change 完成後一起發版）
+- 本文件的對比值用 `src/theme/contrast.ts` 同一套 WCAG 2.1 公式重算；半透明色先以 sRGB alpha 合成到底色再算。「亮度比」指同一公式套在兩個填色上，用來衡量 hover 前後看不看得出差別。數字都可重算，算法寫在附錄 A。
+
+## 1. 需求理解
+
+### 使用情境
+
+松煙把預設主色從紫色換成暖墨（`24 10% 13%`）。原本「紫色＝這是選中的、這是可以點的」這個訊號，在主色與內文同為墨色之後不再成立：
+
+- 後台使用者在側欄找不到自己現在在哪一頁。
+- 表格裡的「檢視明細」連結看起來跟旁邊的文字一樣。
+- 鍵盤使用者按 Tab 之後，幾乎看不出焦點在哪個按鈕上。
+- 滑鼠移到主要按鈕上，按鈕沒有可察覺的反應。
+
+### 為什麼有價值
+
+- 前兩項是松煙造成的退步；松煙要等它們解決才發版，所以這是預設主題能不能出貨的前提。
+- 後兩項是既有問題，在每一個 preset 都存在。focus 指示不到 3:1 代表這個元件庫目前無法誠實宣稱符合 WCAG 2.2 AA 的 SC 1.4.11；拿 Ark 產品去投標或接受無障礙稽核的客戶會直接受影響。
+- 修在 producer 一次，11 個前端一起得到。
+
+### 期望結果
+
+1. 預設主題（松煙）下，「目前位置」「已選取」「這是連結」都有不靠顏色的訊號（WCAG 1.4.1）。
+2. 元件庫繪製的每一個 focus 指示，在五個 preset 的 light 與 dark、四種底色上都 ≥ 3:1，且由常駐測試保護。
+3. 主要按鈕的 hover 在墨色主色下看得出來，而且任何品牌色的 hover 文字對比不低於 AA、外觀不變。
+4. 品牌 consumer（`createTheme()`、`arkite.theme.json`）的 token 與輸出一個字都不變。
+5. 赭色仍然只是訊號色，用量不增加到 chrome 上。
+
+### 明確不在本 change（non-goals）
+
+字體與 CJK 字型、密度、landing 改版、MCP server；GitHub issue #5（DataTable 欄位選單透明）、#6（Storybook 工具列被蓋住）、#7（Avatar 裁掉 StatusDot）、#8（舊 JS preset 的 `--radius`）。第 3 節另列因盤點而明確排除的項目（D6、D14、D15）。
+
+## 2. 現況與落差
+
+### 2.1 四個指名的問題
+
+| #   | 問題                          | 性質            | 位置                                                                                                          | 量到的數字                                                                                                                                                                                                           | 證據                                                                                 |
+| --- | ----------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| P1  | Sidebar 作用中項看不出來      | 松煙造成        | `src/components/sidebar/Sidebar.tsx` 的 `SidebarItem`：`active && 'bg-primary/5 text-primary'`                | 作用中文字對一般文字：松煙 light **1.03:1**、dark 1.02:1（violet 是 2.57／4.16）。底色 `bg-primary/5` 對卡片：light 1.10:1（`#f4f4f4`，`muted` 是 1.11:1）、dark 1.14:1                                              | `screenshots/default/light/11-sidebar.png` 對照 `baseline/light/11-sidebar.png`      |
+| P2  | `link` variant 與一般文字難分 | 松煙造成        | `src/components/button/Button.tsx` 的 `variantStyles.link`：`text-primary underline-offset-4 hover:underline` | 連結文字對一般文字：松煙 light 1.03:1。常態沒有底線                                                                                                                                                                  | `screenshots/default/light/03-buttons.png` 最右一顆、`03-buttons-hover-link.png`     |
+| P3  | focus 指示不到 3:1            | 既有，全 preset | 35 個元件檔、54 處 `ring-ring`：`/40` 23 處、`/30` 11 處、不透明 20 處；多數 `ring-1`                         | `/40` 對 `background`：松煙 1.70／2.18（light／dark）、violet 1.81／1.61、ocean 1.76／2.00、forest 1.70／2.31、neutral 2.25／3.72。`/30`：1.48／1.74、1.55／1.40、1.52／1.63、1.48／1.82、1.79／2.62。完整表見附錄 A | `screenshots/default/{light,dark}/03-buttons-focus-*.png`、`04-form-input-focus.png` |
+| P4  | light 主要按鈕 hover 幾乎不變 | 既有機制失效    | `src/styles/index.css`：`--color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, black)`         | hover 對常態的亮度比：松煙 light **1.08**、neutral light 1.14；其餘都在 1.32 到 1.43                                                                                                                                 | `screenshots/default/light/03-buttons-hover-primary.png`                             |
+
+截圖路徑都相對於 `changes/2026-12-04-default-theme-soot/04-verify/evidence/`。
+
+### 2.2 盤點：還有哪些地方用主色當訊號
+
+逐一讀過 `src/components/` 裡用到 `text-primary`、`border-primary`、`bg-primary`、`bg-primary/N`、`bg-accent`、`ring-ring` 的地方（排除 story 與 test）。「非顏色訊號」指形狀、填滿、勾號、位置、底線、字重這類不靠色相也不靠細微明度差的線索。
+
+**納入：**
+
+| 項目                                          | 位置                                                                                                                                                                          | 現況                                                                                                                                   | 為什麼納入                                                                                 |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Sidebar 作用中項（P1）                        | `Sidebar.tsx` `SidebarItem`                                                                                                                                                   | 見上。另外 `active` 不會輸出 `aria-current`                                                                                            | 松煙退步；baseline 其實也只靠顏色                                                          |
+| AdminLayout 收合導覽列的作用中群組            | `admin-layout/AdminLayout.tsx`：`active ? 'bg-primary/10 text-foreground' : 'text-muted-foreground'`                                                                          | 底色對卡片 1.22:1；文字明度差 2.69:1；沒有非顏色訊號                                                                                   | 與 Sidebar 是同一個「目前位置」，要一致                                                    |
+| Navbar 作用中項                               | `navbar/Navbar.tsx`：`NavbarItem` 的 `active && 'text-primary'`；`NavbarLink` 以 `text-foreground` 對 `text-muted-foreground`                                                 | `NavbarItem` 在松煙下對一般文字 1.03:1，等於沒有訊號；`NavbarLink` 只靠明度差，也不輸出 `aria-current`                                 | 松煙退步，比 Sidebar 更嚴重（連底色都沒有）                                                |
+| `link` 外觀的文字按鈕（P2）                   | `Button.tsx`、`copy-button/CopyButton.tsx` 的 `link` variant；`date-picker/DatePicker.tsx` 與 `DateRangePicker.tsx` 的「今天」文字鈕（3 處 `text-primary … hover:underline`） | 常態無底線、墨色                                                                                                                       | 松煙退步；同一種寫法共 5 處                                                                |
+| **Tree 選取節點**（新發現）                   | `tree/Tree.tsx`：`isSelected && 'bg-accent text-accent-foreground'`；hover 是 `hover:bg-accent/50`                                                                            | 松煙把 `accent` 改成暖中性（松煙 D8）之後，選取列對卡片只剩 **1.16:1**，hover 列 1.08:1；baseline 是整列青綠（2.00:1）                 | 松煙 D8 的連帶退步。松煙的證據 harness 沒有 Tree 這一頁，所以閘門 B 沒看到                 |
+| DatePicker、DateRangePicker 的「今天」        | `DatePicker.tsx`、`DateRangePicker.tsx`：`isToday && !isSelected && 'bg-muted'`                                                                                               | 對卡片 1.11:1（violet 1.10:1），沒有非顏色訊號。同一個概念在 `Calendar` 是墨色外框（`border-primary text-primary border font-medium`） | 既有、全 preset；`screenshots/default/light/12-calendar.png` 左右兩個月曆的「4」可直接對照 |
+| 全部 focus 指示（P3）                         | 35 個檔，清單見附錄 B                                                                                                                                                         | 見上                                                                                                                                   | 既有、全 preset                                                                            |
+| **完全沒有 focus 指示的可聚焦元素**（新發現） | `search-input/SearchInput.tsx` 的清除鈕、`DatePicker.tsx` 的清除鈕：只有 `focus:outline-none`，沒有任何替代指示                                                               | 鍵盤聚焦時畫面沒有任何變化，不符合 SC 2.4.7                                                                                            | 同一類問題裡最嚴重的兩處                                                                   |
+| 以 ring 表示「作用中」的兩處                  | `DateRangePicker.tsx` 的作用中欄位（`ring-ring/40 ring-1`）、`color-picker/ColorPicker.tsx` 的已選色票（`ring-ring ring-2`）                                                  | 前者 1.70:1；後者把赭色當成選取色                                                                                                      | 與 focus 用同一批 class，必須一起定義                                                      |
+| 主要按鈕與同類填色的 hover（P4）              | `hover:bg-primary-hover`：`Button`、`CopyButton`、`Calendar` 選取日、`AdminLayout` 品牌方塊                                                                                   | 見上                                                                                                                                   | 既有機制在墨色下失效                                                                       |
+
+**不納入（選中訊號已經成立，或不屬於互動訊號）：**
+
+| 項目                                                                          | 現況                                                                                                                                                                                                            | 不納入的理由                                                                                                                                                                                                           |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Tabs` `default`、`SegmentedControl`、`ViewToggle` 的選中項                   | 白底浮起的方塊加 `shadow-sm`，文字由 `muted-foreground` 變 `foreground`                                                                                                                                         | 形狀（浮起的方塊）是非顏色訊號；結構與數字和 baseline 相同（底色差 1.11 對 1.10），不是松煙退步。松煙 round-01 目視記錄「辨識得出來」。只跟著換 focus 指示                                                             |
+| `Tabs` `pills`                                                                | 墨色實心膠囊對白底 16:1                                                                                                                                                                                         | 填滿是非顏色訊號，墨色比紫色更清楚                                                                                                                                                                                     |
+| `Tabs` `underline`                                                            | 2px 墨色底線加文字變深                                                                                                                                                                                          | 底線是非顏色訊號（方向 B 會把它改成赭色，見第 3 節）                                                                                                                                                                   |
+| `Calendar` 的今天與選取日                                                     | 今天：墨色外框加 `font-medium`；選取日：墨色實心                                                                                                                                                                | 外框與填滿都是非顏色訊號，`12-calendar.png` 看得清楚                                                                                                                                                                   |
+| `DataTable` 選取列                                                            | `bg-primary/5`（1.10:1）加該列打勾的 checkbox                                                                                                                                                                   | checkbox 的勾是主要訊號；底色只是輔助。選取列與 hover 列幾乎同色（1.01:1）是既有現象（violet 1.02:1）                                                                                                                  |
+| `Pagination` 目前頁                                                           | `primary` 實心對 `outline` 外框，且有 `aria-current="page"`                                                                                                                                                     | 填滿對外框，16:1                                                                                                                                                                                                       |
+| `Steps`                                                                       | 完成：實心加勾；目前：2px 墨色外框；未到：淡灰外框                                                                                                                                                              | 三種狀態形狀都不同                                                                                                                                                                                                     |
+| `Checkbox`、`Radio`、`Switch`、`CheckboxCard`、Tree 與 DataTable 的勾選框     | 實心加勾、圓點、滑塊位置                                                                                                                                                                                        | 都有形狀訊號；墨色對白底 16:1                                                                                                                                                                                          |
+| `Combobox` 已選選項、`SheetSelect`、`TenantSwitcher`                          | 勾號圖示                                                                                                                                                                                                        | 勾號是非顏色訊號                                                                                                                                                                                                       |
+| `Progress`、`Badge` `default`、`Timeline`、`ConfirmDialog` 圖示、表格載入轉圈 | 墨色的資料或裝飾                                                                                                                                                                                                | 不是選中或可互動訊號                                                                                                                                                                                                   |
+| `FileUpload`、`ImageUpload` 拖曳中                                            | `border-primary bg-primary/5`                                                                                                                                                                                   | 暫時狀態；邊框由 `input`（80% 明度）變墨色，差距比紫色更大                                                                                                                                                             |
+| `gradient` variant                                                            | `gradient-primary` 寫死 `#635bff → #7b73ff`                                                                                                                                                                     | 它一看就是按鈕，問題是品牌一致性而不是互動訊號；改成跟主色走會改到 ark-crm 等明確選用它的地方。見 D15                                                                                                                  |
+| 只靠瀏覽器預設外框的可聚焦元素（約 40 個、15 個檔）                           | 沒有任何 focus class：`Breadcrumb` 的連結、`Toast` 的關閉與動作鈕、`DataTable` 的排序鈕與欄位選單項、月曆的換月鈕、`ViewToggle` 的選項、Tree 節點列、`TenantSwitcher` 的 trigger 與選項、`ImageUpload` 的按鈕等 | 瀏覽器預設外框本身合規（SC 2.4.7），而且是瀏覽器保證看得見的雙色框。把它們換成 `ring` 色，在品牌色偏亮的 `createTheme()` 主題反而可能變差（坑 3）。代價是外觀不一致：這些元素是瀏覽器的框，其餘是 `ring` 色的框。見 D7 |
+| 表單控制項的邊界對比                                                          | 未勾選的 checkbox、輸入框邊線 `border-input` 對白底：松煙 1.58:1（violet 1.24:1）                                                                                                                               | 屬於 SC 1.4.11 的另一半（元件邊界），既有、全 preset，松煙其實改善了它。要修得動 `input` token 的值，是另一個題目                                                                                                      |
+| `secondary`／`outline`／`ghost` 按鈕的 hover                                  | 底色變化 1.03 到 1.16                                                                                                                                                                                           | 既有、全 preset；需求只點名主要按鈕。hover 不是 WCAG 要求                                                                                                                                                              |
+
+### 2.3 naive 假設會踩的坑
+
+**坑 1：SC 2.4.11 不是「focus 外觀」。** WCAG 2.2 定稿後，2.4.11 是 Focus Not Obscured (Minimum)，講的是聚焦的元素不能被 sticky header 之類的東西整個蓋住，跟外框長什麼樣無關。Focus Appearance 是 **2.4.13，AAA**。本 change 的目標對照見第 4 節開頭的表。
+
+**坑 2：現在的 focus 指示在 Windows 高對比模式下會整個消失。** 元件寫的是 `focus-visible:outline-none` 加 `ring-*`。Tailwind 4.2.1 把 `outline-none` 編成 `outline-style: none`（查過 `storybook-static` 的產物），而 `ring-*` 是 `box-shadow`；`forced-colors` 模式會移除 `box-shadow`。兩者相加就是沒有任何指示。所以「把 `/40` 改成不透明」不夠，指示要改用 `outline` 畫。
+
+**坑 3：`createTheme()` 的主題無法保證 3:1。** `src/theme/create-theme.ts` 寫死 `ring: primaryHsl`。品牌色偏亮時，不透明的 ring 對白底本身就不到 3:1：4096 個三位 hex 裡，light 模式有 1801 個（44%）對 `background` 不到 3:1；實際例子是 ark-shield 的 `#10b981`（**2.59:1**）。ark-crm 的 `#2563eb`（5.20）與 mutant-go 的 `#4263EB`（4.95）沒問題。要讓它成立只能改 `createTheme()` 的輸出，而松煙 AC-19 才剛承諾輸出與 0.23.1 逐字相同。見 D5、待問 Q2。
+
+**坑 4：把 hover 改成「往白色混」會讓品牌 consumer 掉到 AA 以下。** 松煙 D13 已經試算過。把方向做成主題可設定的變數也不行：`applyTheme(createTheme(...))` 與 `themeToCSS()` 只寫 `ThemeTokens` 的 key，不會帶新變數；consumer 自己在 `:root` 覆寫 `--primary` 時也不會。這些情況都會吃到預設主題的「往白混」：violet 的白字會從 5.11 掉到 4.03，ocean 4.59 → 3.68，forest 4.51 → 3.65，重演 #27。可行的作法必須只看主色本身的明度來決定方向。見 D8。
+
+**坑 5：赭色不能當連結文字色。** `ring` 的 `30 70% 40%` 對白底是 4.46:1，不到內文要求的 4.5:1（對 `muted` 是 4.02:1）。要用赭色連結就得新增一個更深的 token。
+
+**坑 6：改不到「只有預設主題」。** 選中與連結的 class 寫在元件裡，CSS 沒辦法知道現在是哪個 preset。baseline 的 Sidebar 作用中項與連結本來也只靠顏色（violet 文字對一般文字 2.57:1，連 WCAG 對「只靠顏色的連結」要求的 3:1 都不到）。所以加上去的底線與標記會出現在全部 preset；本文件第 3 節列出完整清單。
+
+**坑 7：`violet.css` 之後不再等於 0.23.1。** 松煙的 AC-39 證明「預設主題加 `violet.css`」與 0.23.1 逐元素相同，`MIGRATION.md` 也這樣寫。本 change 的 focus 外觀、底線、標記是元件層變更，`violet.css` 還原不了。松煙的 `compare.mjs` 若在本分支重跑，focus 那幾張會出現不允許的差異。見 D17、待問 Q3。
+
+**坑 8：錯誤狀態的 focus 用的是 `destructive`，它不是每個底色都 3:1。** 輸入類元件在 `error` 時把 ring 換成 `ring-destructive`。不透明的 `destructive` 對 `secondary`：forest dark 2.80:1、ocean dark 3.00:1。見 D4。
+
+**坑 9：13 處用的是 `focus:` 而不是 `focus-visible:`。** `Modal`／`Drawer`／`AnimatedModal`／`AnimatedDrawer` 與 `Alert` 的關閉鈕、`DatePicker` 與 `DateRangePicker` 的日期格、`Pagination` 與 `DataTable` 的每頁筆數、`Combobox` trigger、`PinInput`、`TenantSwitcher` 的搜尋輸入。現在外框很淡所以沒人注意；改成 2px 不透明之後，用滑鼠點一下就會留下一圈明顯的赭色。見 D3。
+
+**坑 10：選單的鍵盤高亮也是 focus 指示，但不是 ring。** `DropdownMenu` 的四種項目、`Combobox` 的選項、`CommandPalette` 的項目用 `bg-secondary` 表示鍵盤目前所在（對卡片 1.16:1），同一個樣式滑鼠 hover 也會觸發。把它算進「focus ≥ 3:1」會是另一種設計題。見 D6。
+
+**坑 11：`outline` 會被 `overflow` 裁掉。** 往外 2px 間距加 2px 線寬共 4px。`Tabs` `default` 與 `SegmentedControl` 的容器內距正好 4px，Sidebar 的項目排在會捲動的容器裡，月曆的日期格彼此相鄰。所以不能全庫只用一種幾何。見 D2 與附錄 B。
+
+**坑 12：hover 的公式有一份 TS 複本。** `src/theme/contrast.ts` 的 `HOVER_MIX` 與 `hoverLuminance()` 重算 CSS 的 `color-mix`，`presets.test.ts` 的 #27 防線靠它。CSS 改了而 TS 沒改，防線會繼續綠燈但測的是舊公式。
+
+**坑 13：松煙的證據 harness 涵蓋不到這次要改的東西。** 沒有 Tree、Navbar、DateRangePicker、清除鈕、RTL、`forced-colors`；逐元素比對的 12 個屬性不含 `outline-style`、`outline-width`、`text-decoration-line`、`font-weight`。重用作法可以，原樣重跑不行。
+
+**坑 14：`gradient` 的 hover 是 #27 的同類問題。** `hover:opacity-90` 讓白字對比從 4.70 掉到 3.97（漸層較亮的那一端是 3.66 → 3.17，常態就不到 AA）。本 change 不處理（D15），但要記錄下來。
+
+### 2.4 Consumer 影響面
+
+Consumer 的主題設定方式沿用松煙 Proposal 2.3 的快照，不重複。本 change 新增的影響與主題設定無關，每個 consumer 都一樣：
+
+| 會看到的改變                                                      | 誰                                            |
+| ----------------------------------------------------------------- | --------------------------------------------- |
+| focus 外框變成 2px 不透明、與元件之間有 2px 間距（輸入框是緊貼）  | 全部                                          |
+| 滑鼠點擊按鈕類元件後不再留下外框（原本 13 處會）                  | 全部                                          |
+| 錯誤狀態的輸入框，focus 外框由紅色改為 `ring` 色；紅色邊線不變    | 全部                                          |
+| Sidebar、AdminLayout 導覽列、Tree 的作用中／選取項多一條 2px 標記 | 用到這些元件的                                |
+| Navbar 作用中連結多一條 2px 底部標記                              | 用到 `Navbar` 的                              |
+| `link` 外觀的按鈕常態就有底線                                     | 全部                                          |
+| DatePicker 的「今天」多一圈 1px 外框                              | 全部                                          |
+| 主要按鈕 hover 由加深改為提亮                                     | 預設主題 light、neutral light、主色很深的品牌 |
+| 主要按鈕 hover **不變**                                           | violet、ocean、forest、ark-crm、mutant-go     |
+
+Consumer 自己程式碼裡照抄的 `ring-ring/40` 不會被改到，changeset 要提醒。快照式測試若記錄了 class 字串，升版時會有差異。
+
+## 3. 設計方向與範圍決策
+
+### 3.1 三個可比較的方向
+
+四個問題裡，focus（P3）與 hover（P4）的解法三個方向都一樣（D2、D8）；方向的差別在「選中與目前位置」用什麼來表示，也就是赭色出現在哪裡。
+
+| 元件                            | 方向 A「墨＋結構」                          | 方向 B「赭色定位」                       | 方向 C「底色階層」                                      |
+| ------------------------------- | ------------------------------------------- | ---------------------------------------- | ------------------------------------------------------- |
+| Sidebar、導覽列作用中項         | 行首 2px 標記，`primary` 色（松煙下是墨色） | 行首 2px 標記，`ring` 色（松煙下是赭色） | 不加標記；底色加深到 `bg-primary/10`，字重加到 semibold |
+| Navbar 作用中連結               | 底部 2px 標記，`primary` 色                 | 底部 2px 標記，`ring` 色                 | 字重加到 semibold                                       |
+| `Tabs` `underline` 的底線       | 不變（`primary`）                           | 改 `ring`                                | 不變                                                    |
+| `Calendar`／`DatePicker` 的今天 | 1px `primary` 外框                          | 1px `ring` 外框                          | `bg-muted` 加 semibold                                  |
+| `Steps` 的目前步驟              | 不變                                        | 外框改 `ring`                            | 不變                                                    |
+| Tree 選取節點                   | 行首 2px 標記，`primary` 色                 | 行首 2px 標記，`ring` 色                 | 底色加深                                                |
+| `link`                          | 常態底線                                    | 常態底線                                 | 常態底線                                                |
+| focus                           | `ring` 色外框（唯一用到赭色的地方）         | `ring` 色外框                            | `ring` 色外框                                           |
+
+|                                      | 方向 A                                                    | 方向 B                                                                                                                                                  | 方向 C                                            |
+| ------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 赭色出現的地方（松煙）               | 只有 focus                                                | focus 加五種「目前位置」                                                                                                                                | 只有 focus                                        |
+| 非顏色訊號                           | 有（標記、底線、外框）                                    | 有（同 A，只是換色）                                                                                                                                    | 弱：靠字重與 1.2:1 左右的底色差，標記對比不到 3:1 |
+| 標記對底色的對比（松煙 light／dark） | 16.07／15.02                                              | 4.46／6.82                                                                                                                                              | 不適用                                            |
+| 對其他四個 preset 的改變             | 多出標記與外框，顏色是各自的主色                          | 與 A **完全相同**（這四個 preset 的 `ring`＝`primary`）                                                                                                 | 底色與字重改變；字重改變會讓文字寬度變化          |
+| 與「赭色＝訊號色、用量要少」         | 最符合                                                    | 赭色變成導覽的固定裝飾，每一頁都看得到                                                                                                                  | 符合                                              |
+| 主要風險                             | 墨色標記比較安靜，Wilson 可能覺得「目前位置」還是不夠醒目 | 赭色同時代表「鍵盤在這裡」與「你在這一頁」：聚焦到作用中的 Sidebar 項時，赭色外框與赭色標記疊在一起，兩個意思分不開；`ring` token 被拿去做非 focus 的事 | 選中訊號仍接近「只靠顏色」，1.4.1 站不穩          |
+
+**建議：方向 A。** 理由：
+
+1. 赭色只做一件事（鍵盤焦點），所以畫面上任何時候最多只有一處赭色，符合松煙「彩色留給狀態與資料」。
+2. 標記對比最高，而且是形狀訊號，不靠色相。
+3. A 與 B 在其他四個 preset 與 `createTheme()` 主題上的結果相同，差別只發生在松煙。所以這是一個純粹的觀感選擇，可以用兩張截圖決定，不影響架構。
+
+折衷選項 **A′**：其餘同 A，只有「導覽的目前位置」（Sidebar、AdminLayout 導覽列、Navbar）的標記用 `ring` 色。赭色多一處但語意單純（focus 與「你在這裡」），實作上只差一個 class。觀感選擇列為待問 Q1，並建議在 Build 的 S4 完成後出 A 與 A′ 的對照截圖。
+
+### 3.2 範圍決策表（閘門 A 要拍板的）
+
+每列的「建議」是 Design 與 Plan 目前的假設。改判任何一項都要先修訂本文件，再修訂下游。
+
+| #   | 決策點                                                    | 建議                                                                                                                                                                                                                     | 理由與其他選項                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | 選中與目前位置的整體方向                                  | **方向 A**（墨色標記與結構訊號，赭色只給 focus）                                                                                                                                                                         | 見 3.1。其他選項：A′、B、C                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| D2  | focus 指示怎麼畫                                          | **全庫一套作法：2px、實線、不透明、`ring` 色的 `outline`**。兩種幾何：一般控制項外推 2px；文字輸入類與排在窄容器裡的項目緊貼（0px）。不再使用 `ring-*`（box-shadow）畫 focus                                             | 解決坑 2（高對比模式）與坑 11（裁切）。外推的間距讓外框落在底色上，品牌主題（`ring`＝`primary`）聚焦主要按鈕時不會只是「按鈕變大 2px」，赭色也不必直接貼著紅色的 `destructive` 按鈕（兩者對比只有 1.07:1）。其他選項：(b) 維持 box-shadow、只改成 2px 不透明——改動最小，但高對比模式仍無指示；(c) 雙色外框（底色加 `ring` 色各 2px）——在 `card`、`muted` 上會露出一圈錯的底色                                                                                 |
+| D3  | focus 指示何時出現                                        | **一律 `:focus-visible`**（把 13 處 `focus:` 改掉）                                                                                                                                                                      | 坑 9。文字輸入類被點擊時瀏覽器仍判定為 focus-visible，行為不變；按鈕類用滑鼠點擊後不再留外框。其他選項：維持現狀——滑鼠點關閉鈕、日期格會留下明顯赭框                                                                                                                                                                                                                                                                                                          |
+| D4  | 錯誤狀態的 focus 顏色                                     | **focus 外框一律是 `ring` 色；錯誤由紅色邊線與錯誤訊息表達**                                                                                                                                                             | 坑 8。這樣「focus 指示的顏色」只有一個，不變量才寫得出來。其他選項：保留紅色外框，並把 3:1 的保證縮到 `background`／`card`／`muted` 三種底                                                                                                                                                                                                                                                                                                                    |
+| D5  | 3:1 的保證範圍，特別是 `createTheme()`                    | **五個 preset 保證 ≥ 3:1（常駐測試）。`createTheme()` 的輸出不動；它的主題保證「結構」（2px、不透明、`ring` 色），對比等於品牌色對底色的對比，偏亮的品牌色達不到 3:1，寫進 `DESIGN.md` 與 `MIGRATION.md`**               | 坑 3。不改 `createTheme()` 才能守住松煙 AC-19。其他選項：(b) `createTheme()` 在 `ring` 不到 3:1 時自動加深——要修訂松煙已核准的 AC-19，ark-shield 這類主題重跑 `theme apply` 會得到不同的檔案；(c) `arkite-ui theme apply` 只在 stderr 提醒（stdout 不變，AC-20 仍成立）——可另案加。**見待問 Q2**                                                                                                                                                              |
+| D6  | 選單與清單的鍵盤高亮                                      | **本 change 不改；列為明文例外（附錄 C，9 處），常駐測試固定例外數量，不可默默增加。另開 issue**                                                                                                                         | 坑 10。同一個樣式滑鼠 hover 也會觸發，改成 3:1 等於重新設計選單的 hover。本 change 對外的說法因此是「以外框表示的 focus 指示達 3:1」，不是「全庫符合 1.4.11」。其他選項：納入——範圍擴到所有浮層選單                                                                                                                                                                                                                                                           |
+| D7  | 沒有指示、或只靠瀏覽器預設外框的可聚焦元素                | **只補兩個完全沒有指示的清除鈕（`SearchInput`、`DatePicker`）。其餘約 40 個沿用瀏覽器預設外框的元素本 change 不動；常駐測試禁止任何元素拿掉 `outline` 而不補上 focus 作法**                                              | 兩個清除鈕是 SC 2.4.7 的缺口，必須補。其餘合規，而且瀏覽器的框在任何品牌色下都看得見；在 D5 的品牌色政策定案前把它們換成 `ring` 色，有可能是退步。其他選項：全部換成同一套作法——外觀一致，但多改約 15 個檔，並把品牌色偏亮時的風險擴大到這 40 個元素。統一外觀列為後續                                                                                                                                                                                        |
+| D8  | 主要按鈕 hover 的機制                                     | **`--color-primary-hover` 改為依主色自身明度決定方向：OKLab L ≥ 門檻時維持現行公式（往黑混 12%），低於門檻時往白混 12%。不支援 relative color 語法的瀏覽器維持現行公式。`--color-destructive-hover` 不動**               | 坑 4。方向只看主色，所以任何設定主題的方式都自動正確，不需要新 token。已在 Chromium 145 以最小頁面驗過：門檻以上的顏色，新舊公式的 computed 值逐字相同（附錄 A）。松煙 AC-29 括號裡把 hover 色定義為「主色混 12% 黑」，本 change 之後這個定義只對 L ≥ 門檻的主色成立，等於取代該句的一部分，請在閘門 A 一併確認。其他選項：(b) 新增方向變數，由預設主題設定——品牌 consumer 會掉到 AA 以下；(c) 維持現狀（松煙 D13 的結論）——預設主題的主要按鈕 hover 沒有回饋 |
+| D9  | hover 換方向的門檻                                        | **OKLab L ＝ 0.35**，neutral preset 的 light（L 0.314）一併修好：亮度比 1.14 → 1.39                                                                                                                                      | neutral 是同一個缺陷（松煙 D13 已記錄）。門檻 0.35 時，取樣的 8192 個 `createTheme()` 主色（4096 個三位 hex × light／dark）有 305 個改為提亮，白字對比最低 7.97:1，沒有任何一個的 hover 回饋比原本弱。其他選項：0.30——只改預設主題，neutral 維持 1.14；改動面最小                                                                                                                                                                                             |
+| D10 | 「目前位置」的作法（Sidebar、AdminLayout 導覽列、Navbar） | **加一條 2px 標記（Sidebar 與導覽列在行首，Navbar 在底部），顏色依 D1；現有的底色與文字色不動；`SidebarItem` 與原生 `<a>` 的 `NavbarLink` 在 `active` 時輸出 `aria-current="page"`（consumer 自己傳的值優先）**          | 標記是形狀訊號，對底色 ≥ 3:1。不動底色與字重，其他 preset 的改變最小（坑 6）。`aria-current` 是給輔助科技的同一個訊號，`AdminLayout` 的導覽列按鈕本來就有。其他選項：字重加粗——文字寬度會變                                                                                                                                                                                                                                                                   |
+| D11 | `link` 外觀的文字按鈕                                     | **常態就有底線；hover 時底線加粗到 2px。套用到 `Button`、`CopyButton` 的 `link` variant 與日期選擇器的 3 個「今天」文字鈕。顏色維持 `primary`**                                                                          | 底線是連結最通用的非顏色訊號，在全部 preset 都成立（baseline 的紫色連結對內文也只有 2.57:1）。其他選項：改用赭色——不到 AA（坑 5）；只在松煙加底線——做不到（坑 6）                                                                                                                                                                                                                                                                                             |
+| D12 | Tree 選取節點                                             | **納入：選取列加行首 2px 標記（顏色依 D1），底色維持 `bg-accent`**                                                                                                                                                       | 松煙 D8 的連帶退步。其他 preset 的 `accent` 仍是彩色，所以只多一條標記                                                                                                                                                                                                                                                                                                                                                                                        |
+| D13 | DatePicker、DateRangePicker 的「今天」                    | **納入：與 `Calendar` 一致，加 1px `primary` 色外框；三個元件的今天都輸出 `aria-current="date"`**                                                                                                                        | 同一個概念在同一個元件庫有兩種畫法，其中一種沒有非顏色訊號。改動很小                                                                                                                                                                                                                                                                                                                                                                                          |
+| D14 | 2.2 節「不納入」清單裡的選中狀態                          | **不改**（`Tabs` 三個 variant、`SegmentedControl`、`ViewToggle`、`Calendar`、DataTable 選取列、`Pagination`、`Steps`、勾選類控制項等）                                                                                   | 都已有形狀訊號，且不是松煙退步。寫成 AC-35 保護它們不被順手改到                                                                                                                                                                                                                                                                                                                                                                                               |
+| D15 | `gradient` variant                                        | **不改，另開 issue**（內容含坑 14 的 hover 對比）                                                                                                                                                                        | 不是互動訊號問題。沿用松煙 D12 的結論                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| D16 | 公開 API                                                  | **不新增任何匯出、型別、token 或 CSS utility。focus 的 class 以內部常數共用，不從 `src/index.ts` 匯出。`api-report.txt` 零差異**                                                                                         | 需求偏好不新增 API。`ThemeTokens`、`theme-file`、CLI、`violet.css` 都不用動。其他選項：出一個公開的 `focus-ring` utility 讓 consumer 的自訂元件對齊——多一個要維護的公開面；先在 `DESIGN.md` 寫出等價的 Tailwind class 即可                                                                                                                                                                                                                                    |
+| D17 | `violet.css` 還原不了互動訊號                             | **接受。`MIGRATION.md` 寫明：切回 violet 會還原顏色與圓角，focus 外觀、連結底線、標記是元件行為，不隨主題切換。松煙的證據與 AC-39 維持在松煙的 commit 上有效，不重跑**                                                   | 坑 7。這些改變本身是無障礙修正，不該有「切回去」的開關。其他選項：用新的 CSS 變數讓主題可以關掉底線與標記——多出公開 token，而且讓 violet 留著已知缺口。**見待問 Q3**                                                                                                                                                                                                                                                                                          |
+| D18 | 驗收方式                                                  | **三層**：(1) 純運算與原始碼掃描的不變量測試，進 CI；(2) 真瀏覽器、真鍵盤的 computed style 測試（`style-browser` project），量出外框的對比，進 CI；(3) 前後對照的截圖與逐元素比對，放在本 change 目錄，由人在閘門 B 目視 | 第 (2) 層就是「focus 指示 ≥ 3:1 成為常駐測試」。第 (3) 層重用松煙的 harness 作法，但畫面清單與比對屬性要擴充（坑 13）                                                                                                                                                                                                                                                                                                                                         |
+| D19 | 版本、changeset 與 MR                                     | **minor，與松煙同一個版本（預計 0.25.0）。本 change 有自己的 changeset；`MIGRATION.md` 寫在松煙那一段之內。MR 的開法見待問 Q4**                                                                                          | 發版順序是 Wilson 已裁決的事。兩個 minor changeset 在同一次切版會合併成一個版本                                                                                                                                                                                                                                                                                                                                                                               |
+
+### 3.3 對非預設 preset 的觀感改變（逐項）
+
+採納全部建議時，violet、neutral、ocean、forest 與 `createTheme()` 主題會看到的改變只有以下這些；token 的值一個都不變。
+
+| #   | 改變                                                           | 範圍                                              | 來自     |
+| --- | -------------------------------------------------------------- | ------------------------------------------------- | -------- |
+| 1   | focus 外框：1px、30–40% 透明 → 2px、不透明、有間距（顏色不變） | 全部                                              | D2       |
+| 2   | 按鈕類元件被滑鼠點擊後不再顯示外框                             | 原本用 `focus:` 的 13 處                          | D3       |
+| 3   | 錯誤狀態輸入框的 focus 外框：紅色 → `ring` 色                  | 輸入類元件                                        | D4       |
+| 4   | 兩個清除鈕開始有 focus 外框                                    | `SearchInput`、`DatePicker`                       | D7       |
+| 5   | 作用中的 Sidebar 項、導覽列群組、Tree 選取節點多一條 2px 標記  | 顏色是各 preset 的主色                            | D10、D12 |
+| 6   | 作用中的 Navbar 連結多一條 2px 底部標記                        | 同上                                              | D10      |
+| 7   | `link` 外觀的按鈕常態有底線                                    | 全部                                              | D11      |
+| 8   | 日期選擇器的「今天」多 1px 外框                                | 全部                                              | D13      |
+| 9   | 主要按鈕 hover 由加深改為提亮                                  | 只有 neutral light，與主色 L 低於 0.35 的品牌主題 | D9       |
+| 10  | DateRangePicker 作用中欄位的標示由 1px 淡框變成 2px 不透明     | 全部                                              | D2       |
+
+不會改變：violet、ocean、forest 兩個模式與 neutral dark 的主要按鈕 hover 色；所有 preset 的靜止外觀（除第 5 到 8 項）；`createTheme()`、`themeFileToCSS()`、CLI、`violet.css` 的輸出。
+
+## 4. 驗收條件
+
+### WCAG 對照：哪些是目標
+
+| 成功準則                            | 等級 | 本 change                                                                                                                                                      |
+| ----------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of Color                  | A    | **目標**：目前位置、Tree 選取、連結、日期選擇器的今天都有非顏色訊號（AC-19、AC-24、AC-26、AC-29、AC-30）                                                       |
+| 1.4.11 Non-text Contrast            | AA   | **部分目標**：以外框表示的 focus 指示 ≥ 3:1（AC-02），新增的標記 ≥ 3:1（AC-19）。**不是目標**：選單的鍵盤高亮（D6）、表單控制項的邊界對比（2.2 節）            |
+| 2.4.7 Focus Visible                 | AA   | **目標**：補上兩個完全沒有指示的清除鈕（AC-06）；常駐測試禁止拿掉 `outline` 而不補指示（AC-08）。沿用瀏覽器預設外框的元素與附錄 C 的例外維持現狀，兩者都看得見 |
+| 2.4.11 Focus Not Obscured (Minimum) | AA   | **不是目標**：講的是被遮住，不是外觀（坑 1）；取決於 consumer 的版面，本 change 沒有量測                                                                       |
+| 2.4.13 Focus Appearance             | AAA  | **設計時對齊、不對外宣稱**：外框是 2px 實線、聚焦前後同一位置的像素對比 ≥ 3:1，幾何上符合；但附錄 C 的例外不符合，所以不宣稱                                   |
+
+### 用語
+
+- 「松煙基準」：本分支自 `feat/default-theme-soot` 分出的 commit（目前 `ea1832a`）build 出來的套件。
+- 「五個 preset」：`themePresets` 的 `default`、`violet`、`neutral`、`ocean`、`forest`，各有 light 與 dark。
+- 「四種底色」：`background`、`card`、`muted`、`secondary`。
+- 「鍵盤聚焦」：以真正的 Tab 或方向鍵讓元素符合 `:focus-visible`，不是用程式強制狀態。
+- 「指示元素」：畫出 focus 外框的那個元素。多數就是被聚焦的元素；原生輸入被隱藏的控制項（`Checkbox`、`Radio`、`Switch`、`CheckboxCard`、`TagInput`、`ColorPicker` 的色碼欄）是它外面看得見的那個框。附錄 B 逐一列出。
+- 「OKLab L」：主色轉成 OKLab 後的明度（0 到 1）。
+- 下列條件假設第 3 節的建議全數採納。
+
+### A. Focus 指示
+
+- **AC-01** `[property]` WHEN 附錄 B 的任一元素被鍵盤聚焦 WHILE 主題是五個 preset 的任一個、light 或 dark THE SYSTEM SHALL 使指示元素的 computed `outline-style` 為 `solid`、`outline-width` ≥ 2px、`outline-color` 的 alpha 為 1 且等於該主題 `--ring` 解析出的顏色。
+- **AC-02** `[property]` WHEN 附錄 B 的任一元素被鍵盤聚焦 WHILE 它放在四種底色的任一種上、主題是五個 preset 的任一個、light 或 dark THE SYSTEM SHALL 使 `outline-color` 對元素所在底色的對比 ≥ 3:1（兩種幾何的外框都畫在元素外側，落在底色上）。
+- **AC-03** WHEN 附錄 B 的任一元素被鍵盤聚焦 THE SYSTEM SHALL 使 computed `outline-offset` 等於附錄 B 該列的幾何（外推 `2px`、緊貼 `0px`），且外框四個邊的中點在截圖上都是 `outline-color`（沒有被 `overflow` 裁掉）。
+- **AC-04** WHEN 附錄 B 裡的按鈕類元素（非文字輸入）以滑鼠點擊取得焦點 THE SYSTEM SHALL 不顯示 focus 外框（computed `outline-style` 為 `none`，且沒有 `ring` 色的 `box-shadow`）；WHEN 文字輸入類元素以滑鼠點擊取得焦點 THE SYSTEM SHALL 顯示與鍵盤聚焦相同的外框。
+- **AC-05** WHEN `error` 為 true 的輸入類元件（`Input`、`Textarea`、`Select`、`NumberInput`、`Combobox`、`DatePicker`、`DateRangePicker`、`TagInput`、`ColorPicker`、`PinInput`、`SheetSelect`）被鍵盤聚焦 THE SYSTEM SHALL 使 `outline-color` 等於 `--ring` 的顏色，且邊線顏色仍等於 `--destructive` 的顏色。
+- **AC-06** WHEN 鍵盤聚焦 `SearchInput` 的清除鈕或 `DatePicker` 的清除鈕 THE SYSTEM SHALL 符合 AC-01（松煙基準下這兩個元素聚焦時沒有任何視覺變化）；WHEN 鍵盤聚焦沿用瀏覽器預設外框的元素（抽樣：`Breadcrumb` 連結、`Toast` 關閉鈕、`ViewToggle` 選項、`Tree` 節點列、`DataTable` 排序鈕）THE SYSTEM SHALL 使其 computed `outline-style` 不為 `none`，與松煙基準相同。
+- **AC-07** WHEN 瀏覽器處於 `forced-colors: active` WHILE 附錄 B 的任一元素被鍵盤聚焦 THE SYSTEM SHALL 使 computed `outline-style` 仍為 `solid`、`outline-width` ≥ 2px。
+- **AC-08** `[property]` WHEN 掃描 `src/components/` 下的原始碼（排除 `*.stories.tsx` 與 `*.test.tsx`）THE SYSTEM SHALL 滿足：(a) 沒有帶透明度的 `ring-ring/<數字>` 或 `outline-ring/<數字>`；(b) 沒有以 `focus:`、`focus-visible:`、`focus-within:`、`peer-focus-visible:`、`has-[:focus-visible]:` 為前綴的 `ring-*` class；(c) 每一處 `outline-none` 或 `outline-hidden`，不是同時帶有 focus 作法的 class，就是列在附錄 C；(d) 附錄 C 的例外恰為 9 處、「指示畫在外層」恰為 2 處。
+- **AC-09** `[property]` WHEN 以任意合法 hex 呼叫 `createTheme()` 並套用其 light 或 dark token THE SYSTEM SHALL 使被鍵盤聚焦的 `Button` 與 `Input` 符合 AC-01 的結構，且 `outline-color` 等於該主題的 `ring`（也就是它的 `primary`）；元件庫不另外替換或加深這個顏色。
+- **AC-10** WHEN `DateRangePicker` 的月曆開啟 THE SYSTEM SHALL 在作用中的欄位畫出與 AC-01 相同結構的外框（2px、實線、不透明、`ring` 色、緊貼）；WHEN `ColorPicker` 的某個色票是目前的值 THE SYSTEM SHALL 以 2px、不透明、`primary` 色的框標示它，且該色票被鍵盤聚焦時另外符合 AC-01。
+
+### B. 主要按鈕的 hover
+
+- **AC-11** `[property]` WHEN `--primary` 是 OKLab L ≥ 0.35 的任意顏色 THE SYSTEM SHALL 使 `--color-primary-hover` 解析出的顏色與松煙基準的公式（`color-mix(in oklab, <主色> 88%, black)`）相同，以 8-bit sRGB 比較每個 channel 相差 ≤ 1。
+- **AC-12** `[property]` WHEN `--primary` 是 OKLab L < 0.35 的任意顏色 THE SYSTEM SHALL 使 `--color-primary-hover` 解析出的顏色等於 OKLab（0.88 × L ＋ 0.12、0.88 × a、0.88 × b），以 8-bit sRGB 比較每個 channel 相差 ≤ 1。
+- **AC-13** `[property]` WHEN 主題是五個 preset 的任一個，或以任意合法 hex 呼叫 `createTheme()` 得到的主題，light 或 dark THE SYSTEM SHALL 使 `primary-foreground` 對主要按鈕 hover 色的對比 ≥ 4.5:1，`destructive-foreground` 對 `destructive` hover 色的對比 ≥ 4.5:1。
+- **AC-14** WHEN 主題是五個 preset 的任一個、light 或 dark THE SYSTEM SHALL 使主要按鈕 hover 色對常態色的亮度比 ≥ 1.3（預設主題 light 的計算值是 1.36，neutral light 是 1.39）。
+- **AC-15** WHEN 指標移到 `primary` 或 `destructive` 的 `Button` 上 THE SYSTEM SHALL 使該按鈕的 computed `opacity` 為 1、`background-color` 的 alpha 為 1。
+- **AC-16** WHEN consumer 在 `styles.css` 之後、不分層的 `:root` 規則裡設定 `--color-primary-hover` THE SYSTEM SHALL 使 `hover:bg-primary-hover` 用到 consumer 的值。
+- **AC-17** IF 瀏覽器不支援 relative color 語法 THEN THE SYSTEM SHALL 使 `--color-primary-hover` 等於松煙基準的公式：編譯後的樣式表裡，基準公式的宣告不在任何 `@supports` 之內，新公式只出現在 `@supports (color: oklab(from red l a b))` 之內。
+- **AC-18** `[property]` WHEN 以 `src/theme/contrast.ts` 計算任意主色的 hover 亮度 THE SYSTEM SHALL 與瀏覽器對同一主色解析出的 `--color-primary-hover` 的亮度相差 ≤ 0.005；且 `--color-destructive-hover` 的宣告與松煙基準逐字相同。
+
+### C. 目前位置
+
+- **AC-19** `[property]` WHEN `SidebarItem` 的 `active` 為 true WHILE 主題是五個 preset 的任一個、light 或 dark THE SYSTEM SHALL 在該項目盒內的行首邊緣畫出寬 2px、高度至少為項目高度一半的實心標記，顏色等於 `--primary` 解析出的顏色，且標記對項目底色的對比 ≥ 3:1（以截圖在標記位置取樣驗證）。
+- **AC-20** WHEN `SidebarItem` 的 `active` 為 true 且 consumer 沒有傳 `aria-current` THE SYSTEM SHALL 在渲染出的 `<button>` 或 `<a>` 上輸出 `aria-current="page"`；WHEN consumer 傳了 `aria-current` THE SYSTEM SHALL 使用 consumer 的值；WHEN `active` 不為 true THE SYSTEM SHALL 不輸出這個屬性。
+- **AC-21** WHEN Sidebar 處於收合狀態，或文件方向是 `dir="rtl"` THE SYSTEM SHALL 仍畫出 AC-19 的標記；RTL 時標記在項目的右側邊緣。
+- **AC-22** WHEN 比較同一個 Sidebar 裡作用中與非作用中的項目 THE SYSTEM SHALL 使兩者的圖示與文字起點的水平位置相同，且項目的寬高與松煙基準相同（標記不佔版面）。
+- **AC-23** WHEN `AdminLayout` 的收合導覽列裡某個群組是作用中 THE SYSTEM SHALL 以 AC-19 的同一種標記標示它，並保留既有的 `aria-current="page"`。
+- **AC-24** WHEN `NavbarLink` 或 `NavbarItem` 的 `active` 為 true THE SYSTEM SHALL 在它的底部畫出 2px 的實心標記，顏色等於 `--primary` 解析出的顏色、對 Navbar 底色的對比 ≥ 3:1；作用中的 `NavbarItem` 裡面包著作用中的 `NavbarLink` 時，畫面上只有一條標記。WHEN `NavbarLink` 以原生 `<a>` 渲染且 `active` 為 true THE SYSTEM SHALL 輸出 `aria-current="page"`（consumer 傳的值優先）。
+- **AC-25** WHEN Sidebar、導覽列、Navbar 的項目不是作用中（包含 hover 與被聚焦的狀態）THE SYSTEM SHALL 不畫 AC-19、AC-24 的標記。
+
+### D. 連結外觀
+
+- **AC-26** WHEN 渲染 `Button variant="link"`、`CopyButton` 的 `link` variant、`DatePicker` 的「今天」鈕、`DateRangePicker` 的兩個「今天」鈕 THE SYSTEM SHALL 使常態的 computed `text-decoration-line` 含 `underline`、`text-underline-offset` 為 `4px`，文字顏色等於 `--primary` 的顏色。
+- **AC-27** WHEN 指標移到 AC-26 的任一元素上 THE SYSTEM SHALL 使 computed `text-decoration-thickness` 為 `2px`，其餘同 AC-26。
+- **AC-28** WHEN AC-26 的元素為 disabled THE SYSTEM SHALL 仍有底線，且 computed `opacity` 與松煙基準相同（0.5）。
+
+### E. 其他選中訊號
+
+- **AC-29** WHEN `Tree` 的某個節點是 `selectedKey` THE SYSTEM SHALL 在該列行首畫出寬 2px 的實心標記，顏色等於 `--primary` 的顏色、對該列底色的對比 ≥ 3:1，並保留既有的 `aria-selected="true"`；被 hover 而未選取的列沒有標記。
+- **AC-30** WHEN `DatePicker` 或 `DateRangePicker` 的月曆顯示今天且今天不是選取日 THE SYSTEM SHALL 使今天那一格有 1px 實線邊框，顏色等於 `--primary` 的顏色；WHEN `Calendar`、`DatePicker`、`DateRangePicker` 渲染今天那一格 THE SYSTEM SHALL 在該按鈕輸出 `aria-current="date"`。
+
+### F. 不得改變的行為
+
+- **AC-31** `[property]` WHEN 比對候選版與松煙基準 THE SYSTEM SHALL 使以下逐字相同：五個 preset 的全部 token；`src/styles/index.css` 的 `:root` 與 `.dark` 區塊；`src/styles/themes/violet.css`；任意合法輸入下 `createTheme()` 的回傳值與 `themeFileToCSS()` 的字串；`arkite-ui theme apply --print` 的輸出。
+- **AC-32** WHEN 重新產生 `api-report.txt` 並與松煙基準比對 THE SYSTEM SHALL 沒有任何差異；`package.json` 的 `exports` 也沒有差異。
+- **AC-33** WHEN 對 AC-44 的畫面清單中「靜止」的畫面（沒有 hover、沒有 focus），在五個 preset 的 light 與 dark 下逐元素比對候選版與松煙基準 THE SYSTEM SHALL 使 computed `color`、`background-color`、四邊 `border-color`、四角 `border-radius`、`box-shadow`、`outline-style`、`outline-width`、`text-decoration-line`、`font-weight` 的差異只出現在標了記號的元素：作用中的 Sidebar 項與導覽列群組、作用中的 Navbar 項、Tree 選取節點、`link` 外觀的文字鈕、日期選擇器的今天、ColorPicker 的已選色票。
+- **AC-34** WHEN 主題是 violet、ocean、forest（light 與 dark）、neutral dark、default dark，或 `createTheme({ primary: '#2563eb' })`、`createTheme({ primary: '#4263EB' })` THE SYSTEM SHALL 使主要按鈕 hover 時的 computed `background-color` 與松煙基準相同（8-bit sRGB 每個 channel 相差 ≤ 1）。
+- **AC-35** WHEN 渲染以下元件的選中狀態 THE SYSTEM SHALL 使其 computed `color`、`background-color`、`border-color`、`box-shadow` 與松煙基準相同：`Tabs` 三個 variant 的作用中分頁、`SegmentedControl` 與 `ViewToggle` 的選中項、已勾選的 `Checkbox`／`Radio`／`Switch`／`CheckboxCard`、`Pagination` 的目前頁、`Steps` 的三種狀態、`Calendar` 的選取日、`DataTable` 的選取列。
+- **AC-36** WHEN 在候選版執行松煙新增或改寫的常駐測試（`default-sync`、`violet-sync`、`presets` 的 ring 與 14 組配對、`create-theme` 的基準 fixture、`radius`／`elevation`／`default-theme`／`violet-theme` 的 style 測試、`Card` 測試、`init` 測試）THE SYSTEM SHALL 全部通過，且這些測試的斷言沒有被刪除或放寬（只允許為 D8 更新 `presets.test.ts` 裡 hover 的算法）；`changes/2026-12-04-default-theme-soot/` 下沒有任何檔案變動。
+- **AC-37** WHEN 執行既有的 `*.keyboard.test.tsx` THE SYSTEM SHALL 全部通過，且這些檔案除了新增斷言之外沒有修改（鍵盤操作行為不變）。
+
+### G. 文件、生成檔、發版
+
+- **AC-38** WHEN 閱讀 `DESIGN.md` THE SYSTEM SHALL 滿足：不再出現「most components draw the ring 1px wide at 30–40% opacity」這段限制說明；寫明 focus 的作法（2px、實線、不透明、`ring` 色的 `outline`，兩種幾何與各自的適用情況）以及 consumer 自訂元件該寫的 class；寫明五個 preset 保證 3:1、`createTheme()` 主題的對比取決於品牌色；列出附錄 C 的例外；hover 一段改為「依主色明度決定加深或提亮，永不降低不透明度」並寫出門檻；寫明選中與目前位置不可只靠顏色、`ring` 色只用於 focus。
+- **AC-39** WHEN 閱讀 `MIGRATION.md` 的 `v0.24.x → v0.25.0` 一段 THE SYSTEM SHALL 有「互動訊號」小節，內容含：(a) 3.3 節的十項改變；(b) 這些改變不隨主題切換，`violet.css` 不會還原；(c) 外框被 `overflow` 裁掉時的處理方式；(d) 覆寫 `--color-primary-hover` 仍然有效；(e) consumer 自己寫的 `ring-ring/40` 不會自動更新；(f) `createTheme()` 主題的 focus 對比限制。
+- **AC-40** WHEN 檢查 `.changeset/` THE SYSTEM SHALL 有一個屬於本 change、宣告 `'@arkite-ui/core': minor` 的 changeset，內文含改變清單與「Downstream」段；`pnpm changeset status --since=origin/main` 通過。
+- **AC-41** WHEN 執行 `pnpm build` 與 `pnpm vitest run src/api-surface.test.ts` THE SYSTEM SHALL 測試通過，且 `git status` 顯示 `llms.txt`、`llms-full.txt`、`api-report.txt` 沒有未提交的變動。
+- **AC-42** WHEN MR pipeline 執行 THE SYSTEM SHALL 通過 `lint`、`typecheck`、`test`、`format`、`audit`、`size`、`smoke:next`、`keyboard:browser`（含 `style-browser`）、`treeshake`、`changeset:check` 與 React 19 矩陣；`verify:treeshake` 的四個門檻與 `size-limit` 的上限都不高於松煙基準。
+- **AC-43** WHEN 檢查 `pnpm pack` 產出的 tarball THE SYSTEM SHALL 不含 `changes/` 下任何檔案。
+
+### H. 視覺證據（閘門 B 需人工目視）
+
+- **AC-44** WHEN change 進入閘門 B THE SYSTEM SHALL 在 `changes/2026-12-04-interaction-signals/04-verify/evidence/` 提供可重跑的腳本與對照截圖：｛松煙基準、候選版｝×｛default、violet（以 `violet.css`）、neutral、ocean、forest、`createTheme({ primary: '#2563eb' })`｝×｛light、dark｝，視窗 1440×900。畫面至少含：Sidebar（作用中項、聚焦另一項、收合、RTL）；AdminLayout 收合導覽列；Navbar；`Button` 七個 variant 的常態、hover、鍵盤聚焦；`link` 文字鈕放在一段內文與表格儲存格裡；表單（`Input` 聚焦、錯誤狀態的 `Input` 聚焦、`Checkbox`、`Radio`、`Switch`、`Select`、兩個清除鈕聚焦）；`Tabs` 三個 variant 與 `SegmentedControl` 的聚焦；`Calendar` 與開啟的 `DatePicker`、`DateRangePicker`（今天、聚焦的日期）；`Tree`（選取、hover）；`DataTable`（選取列、聚焦的表頭勾選框）；`Modal` 的關閉鈕聚焦；預設主題在 `forced-colors: active` 下的按鈕與輸入框聚焦。
+- **AC-45** WHEN 產生 AC-44 的證據 THE SYSTEM SHALL 同時輸出逐元素比對報告，作為 AC-33 的機器判定；報告含一組對照（聚焦與 hover 的畫面必須出現差異），對照為 0 時整份報告判定為無效。
+
+## 5. 資安觸發標注
+
+逐項比照 `SECURITY-STANDARDS.md` 的觸發點：
+
+| 觸發點                | 是否觸發 | 說明                                                       |
+| --------------------- | -------- | ---------------------------------------------------------- |
+| 認證／token（§3）     | 無       | 不涉及                                                     |
+| 資源存取控制（§2.1）  | 無       | 純樣式與 ARIA 屬性，沒有資源或租戶邊界                     |
+| CI 憑證（十三）       | 無       | 只在既有的 `keyboard:browser` job 多跑測試，不使用任何憑證 |
+| CSRF（十四）          | 無       | 不涉及                                                     |
+| 上傳／webhook（十五） | 無       | 不涉及                                                     |
+| AI／LLM（十六）       | 無       | `llms.txt` 是生成的靜態文件，沒有模型呼叫                  |
+
+沒有需要反向 AC 的資安項目。與本 change 相關的非資安防線已寫成 AC：品牌 consumer 的輸出不被改動（AC-31）、品牌色的 hover 不退步（AC-13、AC-34）、公開 API 不變（AC-32）、change 文件不進 npm 套件（AC-43）。
+
+**公開門面標注**（對外動作，每一組都需另行授權）：
+
+- 本 change 與松煙一起發版；npm 套件頁面、`ui.foson.co` 的 Storybook、`starter.foson.co` 的外觀會同時改變。
+- 對外文字（changeset、`MIGRATION.md`、`DESIGN.md`）只能說「以外框表示的 focus 指示在內建 preset 達 3:1」，不可寫成「符合 WCAG 2.2 AA」或「通過 1.4.11」：選單高亮（D6）與控制項邊界不在範圍內。
+- 建議另開的 issue（`gradient`、選單高亮、控制項邊界對比等）若開在公開的 GitHub repository，屬對外動作，見待問 Q5。
+
+## 6. 風險與未決
+
+| 風險                                                                                             | 影響                                                           | 處理                                                                                                              |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| relative color 語法只在最小頁面驗過，沒有經過 Tailwind 編譯與 consumer 的 CSS 壓縮               | `--color-primary-hover` 在某些建置流程失效，hover 變成沒有底色 | Build 第一步（S0）在 `style-browser`、`smoke:next`、證據 harness 三條建置路徑各驗一次；不可行時回到 Design 改方案 |
+| 瀏覽器支援：relative color 需要 Chrome 119、Safari 16.4、Firefox 128 以上（依我所知，S0 要查證） | 較舊的瀏覽器 hover 維持現狀（1.08）                            | AC-17 的 fallback；不會壞，只是沒有改善                                                                           |
+| `outline` 被 consumer 自己的 `overflow: hidden` 容器裁掉                                         | 外框少一邊或整圈不見                                           | 附錄 B 對元件庫內部的容器逐一指定幾何（AC-03）；consumer 的容器寫進 `MIGRATION.md`                                |
+| 墨色標記不夠醒目（方向 A 的風險）                                                                | 閘門 B 才發現觀感不對                                          | S4 完成後設目視檢查點，同時出 A 與 A′ 的截圖（待問 Q1）                                                           |
+| 35 個檔案同時改 class                                                                            | 漏改或改錯                                                     | AC-08 的原始碼掃描讓漏改直接轉紅；AC-33 的逐元素比對抓出多改的                                                    |
+| `transition-all` 會讓外框淡入                                                                    | 聚焦後前 200ms 外框不完整                                      | Design 規定 focus 指示不參與轉場                                                                                  |
+| Consumer 的快照測試記錄了 class 字串                                                             | 升版時測試失敗                                                 | changeset 的 Downstream 段提醒                                                                                    |
+| neutral light 的 hover 方向改變（D9）                                                            | 用 neutral 的 consumer 會看到差異                              | 3.3 節第 9 項；本機快照裡沒有查到使用 neutral preset 的 consumer，但這不是權威來源                                |
+| 與松煙分支的關係                                                                                 | 松煙分支若再有 commit，本分支要 rebase，「松煙基準」跟著移動   | README 記錄分出點；AC 以「分出的 commit」定義基準                                                                 |
+
+**舊資料相容：** 沒有資料遷移；已提交的 `arkite-theme.css` 不受影響（AC-31）。
+
+**效能：** 不新增匯出；class 字串長度略減。`size-limit` 與 `verify:treeshake` 的門檻不調（AC-42）。
+
+**沒有驗證的事：** Firefox 與 Safari 的實際呈現；各 consumer 的實際畫面；附錄 A 的 Chromium 探測是手寫的最小頁面，不是套件的建置產物。
+
+## 7. 待問清單（無法從 repo 判斷，需要 Wilson 回答）
+
+| #   | 問題                                                                                                                                                                                  | 為什麼問                                                                    | 建議                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Q1  | 「目前位置」的標記要墨色（方向 A）還是赭色（A′）？是否同意在 S4 完成後先看兩者的真實截圖再定案？                                                                                      | 純觀感取捨；A 與 A′ 在其他 preset 上結果相同，只差松煙的一個顏色            | 先以 A 進行；S4 後出對照截圖，改成 A′ 只需修訂 AC-19、AC-24、AC-29 的顏色                |
+| Q2  | `createTheme()` 的品牌色偏亮時，focus 外框達不到 3:1（例：ark-shield 的 `#10b981` 是 2.59:1）。接受並寫進文件，還是要讓 `createTheme()` 自動加深 `ring`（需修訂松煙已核准的 AC-19）？ | 這是對品牌 consumer 的政策：輸出穩定，還是無障礙保證                        | 本 change 接受並文件化；加深 `ring` 與共用產品色相配方一起另案決定                       |
+| Q3  | 發版後 `@import '…/themes/violet.css'` 會還原顏色與圓角，但 focus 外觀、連結底線、標記不會還原。可以接受嗎？                                                                          | 松煙的 `MIGRATION.md` 目前寫的是「一行切回」；本 change 之後這句話要加但書  | 接受；這些是無障礙修正，不提供開關                                                       |
+| Q4  | MR 怎麼開：併進松煙的 !21，還是另開一個以 `feat/default-theme-soot` 為目標分支的 MR？                                                                                                 | 影響 pipeline 怎麼跑、松煙的 AC-36 何時取得證據、兩個 change 的回退能否分開 | 另開 MR 疊在 !21 上；!21 先合併，本 MR 再改目標為 `main`，兩者保留各自的 commit 與回退點 |
+| Q5  | 盤點時記下、不在本 change 的問題，是否授權開 issue，開在哪裡（公開的 GitHub 或內部的 GitLab）？                                                                                       | 開公開 issue 是對外動作                                                     | 比照松煙的作法開在 GitHub；清單見下                                                      |
+
+建議另開的 issue：(1) `gradient` variant 寫死紫色，且 hover 用降低不透明度（白字 4.70 → 3.97）；(2) 選單與清單的鍵盤高亮對比 1.16:1（D6）；(3) 表單控制項邊界對比不到 3:1（`border-input`）；(4) `AdminLayout` 在 `renderLink` 路徑把 `SidebarItem` 的 `<button>` 包在連結裡（互動元素巢狀）；(5) `secondary`／`outline`／`ghost` 按鈕的 hover 回饋偏弱；(6) 輸入類元件在 `error` 時沒有輸出 `aria-invalid`（`src/components/` 裡查不到這個屬性）；(7) 約 40 個沿用瀏覽器預設外框的元素與其餘元件外觀不一致（D7）。
+
+## 附錄 A：量測
+
+### A.1 focus ring 合成後對四種底色的對比
+
+每格是對 `background`／`card`／`muted`／`secondary`。
+
+| Preset  | 模式  | `ring-ring/30`         | `ring-ring/40`         | 不透明的 `ring`            |
+| ------- | ----- | ---------------------- | ---------------------- | -------------------------- |
+| default | light | 1.48／1.48／1.44／1.43 | 1.70／1.70／1.65／1.63 | 4.46／4.46／4.02／3.84     |
+| default | dark  | 1.74／1.75／1.74／1.71 | 2.18／2.17／2.11／2.07 | 7.35／6.82／6.04／5.64     |
+| violet  | light | 1.55／1.55／1.52／1.52 | 1.81／1.81／1.77／1.77 | 5.11／5.11／4.66／4.66     |
+| violet  | dark  | 1.40／1.39／1.35／1.35 | 1.61／1.59／1.52／1.52 | 3.84／3.55／3.03／3.03     |
+| neutral | light | 1.79／1.79／1.77／1.77 | 2.25／2.25／2.21／2.21 | 12.95／12.95／11.80／11.80 |
+| neutral | dark  | 2.62／2.65／2.64／2.58 | 3.72／3.70／3.62／3.47 | 17.74／16.57／15.27／13.48 |
+| ocean   | light | 1.52／1.53／1.50／1.50 | 1.76／1.78／1.73／1.73 | 4.49／4.59／4.19／4.19     |
+| ocean   | dark  | 1.63／1.64／1.63／1.60 | 2.00／1.99／1.96／1.89 | 6.27／5.84／5.35／4.69     |
+| forest  | light | 1.48／1.48／1.45／1.46 | 1.70／1.71／1.66／1.67 | 4.42／4.51／4.07／4.16     |
+| forest  | dark  | 1.82／1.83／1.79／1.75 | 2.31／2.28／2.20／2.11 | 7.98／7.33／6.42／5.71     |
+
+40 格的 `/40` 之中只有 neutral dark 的 4 格 ≥ 3:1；`/30` 沒有任何一格達標。不透明的 `ring` 全部達標，最低是 violet dark 對 `muted`／`secondary` 的 3.03（與松煙驗證的數字一致）。
+
+錯誤狀態目前用的不透明 `destructive` 對四種底色：最低是 forest dark 對 `secondary` 的 2.80，其次 ocean dark 對 `secondary` 的 3.00（D4）。
+
+### A.2 主要按鈕 hover
+
+| Preset  | 模式  | 主色 OKLab L | 現行（往黑混 12%）亮度比 | 現行 hover 上的文字對比 | 往白混 12% 的亮度比 | 往白混 12% 的文字對比 | 建議公式（門檻 0.35）的結果 |
+| ------- | ----- | ------------ | ------------------------ | ----------------------- | ------------------- | --------------------- | --------------------------- |
+| default | light | 0.249        | **1.08**                 | 16.34                   | 1.36                | 11.12                 | 提亮：1.36                  |
+| default | dark  | 0.957        | 1.43                     | 10.78                   | 1.02                | 15.66                 | 不變：1.43                  |
+| violet  | light | 0.563        | 1.32                     | 6.74                    | 1.27                | **4.03**              | 不變：1.32                  |
+| violet  | dark  | 0.584        | 1.33                     | 6.17                    | 1.25                | **3.72**              | 不變：1.33                  |
+| neutral | light | 0.314        | **1.14**                 | 14.75                   | 1.39                | 9.34                  | 提亮：1.39                  |
+| neutral | dark  | 0.985        | 1.43                     | 11.84                   | 1.01                | 17.07                 | 不變：1.43                  |
+| ocean   | light | 0.569        | 1.33                     | 6.11                    | 1.25                | **3.68**              | 不變：1.33                  |
+| ocean   | dark  | 0.676        | 1.38                     | 5.19                    | 1.16                | 8.28                  | 不變：1.38                  |
+| forest  | light | 0.554        | 1.33                     | 6.02                    | 1.24                | **3.65**              | 不變：1.33                  |
+| forest  | dark  | 0.728        | 1.40                     | 6.67                    | 1.11                | 10.38                 | 不變：1.40                  |
+
+粗體的四格就是「往白混不能套在品牌色上」的原因（坑 4）。`destructive` 的 hover 在全部 preset 都是 1.33，不需要改。
+
+`createTheme()` 取樣（4096 個三位 hex × light／dark ＝ 8192 個主色）：
+
+| 門檻 | 改為提亮的主色數 | 提亮後文字對比的最低值 | hover 回饋比現行弱的個數 | 門檻以上、維持加深者的最低亮度比 |
+| ---- | ---------------- | ---------------------- | ------------------------ | -------------------------------- |
+| 0.30 | 156              | 9.65                   | 0                        | 1.11                             |
+| 0.35 | 305              | 7.97                   | 0                        | 1.15                             |
+| 0.40 | 544              | 6.50                   | 0                        | 1.19                             |
+
+實際品牌色：ark-crm `#2563eb`（L 0.545）、mutant-go `#4263EB`（0.558）、ark-shield `#10b981`（0.690），都在門檻以上，hover 不變。
+
+**Chromium 145 探測**（手寫的最小頁面，`--color-primary: hsl(var(--primary))`，新舊公式各設在一個變數上，讀 computed `background-color` 並畫到 canvas 取 8-bit 值）：
+
+| `--primary`                   | 現行公式             | 建議公式             |
+| ----------------------------- | -------------------- | -------------------- |
+| `250 100% 65%`（violet）      | `rgb(88, 63, 215)`   | `rgb(88, 63, 215)`   |
+| `210 100% 45%`（ocean）       | `rgb(0, 96, 194)`    | `rgb(0, 96, 194)`    |
+| `152 60% 33%`（forest）       | `rgb(27, 113, 73)`   | `rgb(27, 113, 73)`   |
+| `221 83% 53%`（ark-crm）      | `rgb(28, 82, 198)`   | `rgb(28, 82, 198)`   |
+| `40 15% 94%`（松煙 dark）     | `rgb(204, 203, 200)` | `rgb(204, 203, 200)` |
+| `24 10% 13%`（松煙 light）    | `rgb(29, 26, 23)`    | `rgb(59, 55, 52)`    |
+| `220 9% 20%`（neutral light） | `rgb(37, 40, 45)`    | `rgb(68, 71, 77)`    |
+
+門檻以上的顏色，兩個公式連 computed 的 `oklab(...)` 字串都相同。松煙 light 的常態主色是 `rgb(36, 32, 30)`。
+
+### A.3 選中訊號
+
+| 項目                                  | 松煙 light | 松煙 dark | violet light | violet dark |
+| ------------------------------------- | ---------- | --------- | ------------ | ----------- |
+| `text-primary` 對 `foreground`        | 1.03       | 1.02      | 2.57         | 4.16        |
+| `bg-primary/5` 對 `card`              | 1.10       | 1.14      | 1.07         | 1.05        |
+| `bg-primary/10` 對 `card`             | 1.22       | 1.32      | 1.15         | 1.10        |
+| `bg-muted` 對 `card`                  | 1.11       | 1.13      | 1.10         | 1.17        |
+| `bg-accent` 對 `card`（Tree 選取列）  | 1.16       | 1.21      | 2.00         | 10.23       |
+| `bg-secondary` 對 `card`（選單高亮）  | 1.16       | 1.21      | 1.10         | 1.17        |
+| `border-input` 對 `background`        | 1.58       | 1.76      | 1.24         | 1.45        |
+| `primary` 對 `card`（方向 A 的標記）  | 16.07      | 15.02     | 5.11         | 3.55        |
+| `ring` 對 `card`（方向 B、A′ 的標記） | 4.46       | 6.82      | 5.11         | 3.55        |
+| `ring` 當文字色對 `background`        | 4.46       | 7.35      | —            | —           |
+
+五個 preset 兩個模式裡，`primary` 對四種底色的最低值是 violet dark 對 `muted`／`secondary` 的 3.03，所以 `primary` 色的標記在全部內建 preset 都 ≥ 3:1。
+
+### A.4 `createTheme()` 的 ring
+
+4096 個三位 hex，`ring` 對底色不到 3:1 的個數：light 對 `background`／`card` 1801 個、對 `muted`／`secondary` 1985 個；dark 對 `background` 577 個、`card` 674 個、`muted`／`secondary` 878 個。
+
+| 品牌色                 | light 對四種底色           | dark 對四種底色        |
+| ---------------------- | -------------------------- | ---------------------- |
+| ark-crm `#2563eb`      | 5.20／5.20／4.73／4.73     | 4.64／4.29／3.66／3.66 |
+| mutant-go `#4263EB`    | 4.95／4.95／4.51／4.51     | 5.10／4.72／4.03／4.03 |
+| ark-shield `#10b981`   | **2.59／2.59／2.36／2.36** | 9.99／9.25／7.90／7.90 |
+| 舊 init 樣板 `#635bff` | 4.66／4.66／4.24／4.24     | 5.83／5.39／4.61／4.61 |
+
+## 附錄 B：focus 清單與幾何
+
+AC-01 到 AC-03 的依據，涵蓋目前以 `ring-*` 畫 focus 的全部位置，加上兩個清除鈕。幾何：**外推**＝`outline-offset: 2px`；**緊貼**＝`0px`。沿用瀏覽器預設外框的元素不在本表（D7）。Build 發現某個元素在指定幾何下被裁切時，回到本附錄修訂（Proposal revision 加一），不在實作裡自行改。
+
+| 元件                                                                                                                                                   | 被聚焦的元素                   | 指示元素         | 幾何             | 現況                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ---------------- | ---------------- | -------------------------------------------------------- |
+| `Button`                                                                                                                                               | 按鈕                           | 同               | 外推             | `/40` 1px                                                |
+| `CopyButton`（三處）                                                                                                                                   | 按鈕                           | 同               | 外推             | `/40` 1px                                                |
+| `Card`（`interactive` 或有 `onClick`）                                                                                                                 | 卡片                           | 同               | 外推             | `/40` 1px                                                |
+| `Input`、`Textarea`、`Select`、`NumberInput`、`SearchInput`、`FilterBar` 的搜尋輸入、`SheetSelect` trigger、`DatePicker` 與 `DateRangePicker` 的輸入框 | 輸入框                         | 同               | 緊貼             | `/30` 1px 加 `border-primary`                            |
+| `PinInput`                                                                                                                                             | 每一格                         | 同               | 緊貼             | `focus:` `/40` 1px                                       |
+| `Combobox`                                                                                                                                             | trigger                        | 同               | 緊貼             | `focus:` `/40` 1px                                       |
+| `TagInput`                                                                                                                                             | 內層輸入；標籤移除鈕           | 外層框；同       | 緊貼             | `/40` 1px；不透明 1px                                    |
+| `ColorPicker`                                                                                                                                          | trigger；色碼欄；色票          | 同；外層框；同   | 緊貼；緊貼；外推 | `/40` 1px                                                |
+| `Checkbox`、`Radio`                                                                                                                                    | 隱藏的原生輸入                 | 看得見的方框、圓 | 外推             | `/40` 1px                                                |
+| `CheckboxCard`                                                                                                                                         | 隱藏的原生輸入                 | 卡片             | 外推             | `/40` 1px                                                |
+| `Toggle`（`Switch`）                                                                                                                                   | 隱藏的原生輸入                 | 軌道             | 外推             | `/40` 1px                                                |
+| `Tabs`                                                                                                                                                 | `TabsTrigger`、`TabsContent`   | 同               | 緊貼             | `/40` 1px                                                |
+| `SegmentedControl`                                                                                                                                     | 選項                           | 同               | 緊貼             | 不透明 2px、外推 1px                                     |
+| `Sidebar`                                                                                                                                              | `SidebarItem`、`SidebarToggle` | 同               | 緊貼             | 不透明 2px                                               |
+| `AdminLayout` 收合導覽列                                                                                                                               | 群組項目、登出鈕               | 同               | 緊貼             | 不透明 2px                                               |
+| `PageHeader` 的返回鈕、`Alert` 的關閉鈕                                                                                                                | 按鈕                           | 同               | 外推             | 不透明 2px（`Alert` 是 `focus:`、顏色為 `currentColor`） |
+| `Modal`、`Drawer`、`AnimatedModal`、`AnimatedDrawer` 的關閉鈕                                                                                          | 按鈕                           | 同               | 外推             | `focus:` 不透明 2px                                      |
+| `Pagination` 與 `DataTable` 的每頁筆數                                                                                                                 | 原生 `<select>`                | 同               | 緊貼             | `focus:` 不透明 2px；`focus:` `/40` 1px                  |
+| `DataTable` 的表頭與列勾選框、`Tree` 的勾選框                                                                                                          | 勾選按鈕                       | 同               | 外推             | `/40` 1px                                                |
+| `Calendar`、`DatePicker`、`DateRangePicker` 的日期格                                                                                                   | 按鈕                           | 同               | 緊貼             | 不透明 2px（後兩者是 `focus:`）                          |
+| `FileUpload` 的選擇檔案按鈕                                                                                                                            | 按鈕                           | 同               | 外推             | 不透明 2px                                               |
+| `TenantSwitcher` 的搜尋輸入                                                                                                                            | 輸入框                         | 同               | 緊貼             | `focus:` 不透明 2px                                      |
+| `SearchInput` 的清除鈕、`DatePicker` 的清除鈕                                                                                                          | 按鈕                           | 同               | 緊貼             | **無任何指示**                                           |
+
+以上是 35 個含 `ring-ring` 的檔案加上 `Alert`。
+
+## 附錄 C：例外（AC-08）
+
+**不以外框表示焦點的 9 處**（維持現狀，D6）：`DropdownMenu` 的 `Item`、`CheckboxItem`、`RadioItem`、`SubTrigger`（以 `bg-secondary` 高亮）；`Combobox` 的選項（同上）與浮層內的搜尋輸入（游標）；`CommandPalette` 的項目（高亮）與輸入（游標）；`Popover` 的內容容器（開啟時焦點落在容器上，不畫框）。
+
+**指示畫在外層的 2 處**（符合 AC-01，只是內層輸入本身 `outline-none`）：`TagInput` 的內層輸入、`ColorPicker` 的色碼欄。
