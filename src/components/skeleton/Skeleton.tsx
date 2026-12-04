@@ -22,7 +22,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
       default: 'rounded-md',
       circular: 'rounded-full',
       rounded: 'rounded-lg',
-      text: 'rounded h-4',
+      text: 'rounded-sm h-4',
     }
 
     const animationStyles = {

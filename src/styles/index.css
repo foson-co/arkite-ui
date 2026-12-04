@@ -81,8 +81,14 @@
   --color-status-away: hsl(var(--status-away));
 
   --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  /*
+   * md/sm step down from --radius but never below min(--radius, 2px): a small
+   * --radius (the default is 2px) must not collapse buttons and inputs to 0.
+   * From 6px up this is exactly `--radius - 2px` / `--radius - 4px`.
+   * Keep in sync with borderRadius in src/tailwind-preset.ts (test-enforced).
+   */
+  --radius-md: max(calc(var(--radius) - 2px), min(var(--radius), 2px));
+  --radius-sm: max(calc(var(--radius) - 4px), min(var(--radius), 2px));
 
   /* Typography — extra-small size below text-xs */
   --text-2xs: 0.625rem;

@@ -84,8 +84,11 @@ const arkiteConfig = {
       },
       borderRadius: {
         lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        // Same expressions as --radius-md / --radius-sm in styles/index.css
+        // (test-enforced): floored at min(--radius, 2px) so a small --radius
+        // does not collapse to 0.
+        md: 'max(calc(var(--radius) - 2px), min(var(--radius), 2px))',
+        sm: 'max(calc(var(--radius) - 4px), min(var(--radius), 2px))',
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],

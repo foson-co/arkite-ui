@@ -48,7 +48,7 @@ export const CheckboxCard = forwardRef<HTMLInputElement, CheckboxCardProps>(
         />
         <div
           className={cn(
-            'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border',
+            'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border',
             'transition-colors duration-200',
             'peer-checked:[&>svg]:opacity-100',
             error
