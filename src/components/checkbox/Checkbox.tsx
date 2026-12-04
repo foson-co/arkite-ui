@@ -1,5 +1,6 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingPeer } from '../../utils/focus'
 import { Check } from 'lucide-react'
 
 export type CheckboxSize = 'sm' | 'md' | 'lg'
@@ -73,7 +74,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             htmlFor={checkboxId}
             className={cn(
               'flex shrink-0 cursor-pointer items-center justify-center rounded-sm border',
-              'peer-focus-visible:ring-ring/40 peer-focus-visible:ring-1 peer-focus-visible:ring-offset-0',
+              focusRingPeer,
               'peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
               'peer-checked:[&>svg]:opacity-100',
               'transition-colors duration-200',

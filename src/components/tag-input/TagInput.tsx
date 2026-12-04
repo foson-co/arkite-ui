@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import { focusRingTight, focusRingWithinTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 export type TagInputSize = 'sm' | 'md' | 'lg'
@@ -144,8 +145,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
         className={cn(
           'bg-background flex flex-wrap items-center rounded-md border',
           'transition-colors duration-200',
-          'has-[:focus-visible]:ring-ring/40 has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-offset-0 has-[:focus-visible]:outline-none',
-          error ? 'border-destructive has-[:focus-visible]:ring-destructive' : 'border-input',
+          focusRingWithinTight,
+          error ? 'border-destructive' : 'border-input',
           disabled && 'cursor-not-allowed',
           containerSizeStyles[size],
           className
@@ -166,7 +167,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
               <button
                 type="button"
                 aria-label={locale.tagInput.remove(tag)}
-                className="hover:bg-secondary-foreground/20 focus-visible:ring-ring rounded-full outline-none focus-visible:ring-1"
+                className={cn('hover:bg-secondary-foreground/20 rounded-full', focusRingTight)}
                 onClick={(e) => {
                   e.stopPropagation()
                   removeTag(index)

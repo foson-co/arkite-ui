@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { Spinner } from '../spinner/Spinner'
 
 export type ButtonVariant =
@@ -73,8 +74,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           // Base styles
           'inline-flex items-center justify-center gap-2',
-          'font-medium transition-all duration-200',
-          'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+          'font-medium transition duration-200',
+          focusRing,
           'disabled:pointer-events-none disabled:opacity-50',
           // Variant styles
           variantStyles[variant],

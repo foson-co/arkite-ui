@@ -49,26 +49,6 @@ const OUTLINE_ON_WRAPPER: Record<string, { count: number; why: string }> = {
 
 /** Files not yet moved to the outline recipe, by the Plan slice that owns them. */
 const PENDING: Record<string, string[]> = {
-  S1: [
-    'button/Button.tsx',
-    'card/Card.tsx',
-    'checkbox/Checkbox.tsx',
-    'checkbox/CheckboxCard.tsx',
-    'color-picker/ColorPicker.tsx',
-    'combobox/Combobox.tsx',
-    'copy-button/CopyButton.tsx',
-    'filter-bar/FilterBar.tsx',
-    'input/Input.tsx',
-    'number-input/NumberInput.tsx',
-    'pin-input/PinInput.tsx',
-    'radio/Radio.tsx',
-    'search-input/SearchInput.tsx',
-    'select/Select.tsx',
-    'sheet-select/SheetSelect.tsx',
-    'tag-input/TagInput.tsx',
-    'textarea/Textarea.tsx',
-    'toggle/Toggle.tsx',
-  ],
   S2: [
     'alert/Alert.tsx',
     'calendar/Calendar.tsx',

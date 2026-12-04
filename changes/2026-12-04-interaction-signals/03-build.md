@@ -6,21 +6,21 @@ based_on_plan_revision: 1
 
 - Repository：`arkite-ui`，分支 `feat/interaction-signals`（已 rebase 到含松煙的 `main`，`8de6c96`）
 - 發版目標是 **0.24.0**（README 的發版裁決）；上游文件寫 `0.25.0` 之處以 README 為準
-- 工作樹：S0 在 repository 主工作樹進行
+- 工作樹：S0、S1 在 repository 主工作樹進行
 - 未 push；每個切片一個本機 commit
 
 ## 進度
 
-| 切片 | 狀態     | Commit            | 備註                                                                     |
-| ---- | -------- | ----------------- | ------------------------------------------------------------------------ |
-| S0   | 完成     | 本節所在的 commit | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」） |
-| S1   | 未開始   |                   | 可立即開始，不受 hover 公式的未決事項影響                                |
-| S2   | 未開始   |                   | 相依 S1                                                                  |
-| S3   | 建議暫停 |                   | 等 Design 3.2 與 AC-17 的修訂（「需要上游決定的事」第 1 到 4 點）        |
-| S4   | 未開始   |                   | 相依 S1                                                                  |
-| S5   | 未開始   |                   | 相依 S1、S2                                                              |
-| S6   | 未開始   |                   |                                                                          |
-| S7   | 未開始   |                   |                                                                          |
+| 切片 | 狀態     | Commit               | 備註                                                                       |
+| ---- | -------- | -------------------- | -------------------------------------------------------------------------- |
+| S0   | 完成     | `4e5137e`            | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）   |
+| S1   | 完成     | S1 一節所在的 commit | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節） |
+| S2   | 未開始   |                      | 可開始                                                                     |
+| S3   | 建議暫停 |                      | 等 Design 3.2 與 AC-17 的修訂（「需要上游決定的事」第 1 到 4 點）          |
+| S4   | 未開始   |                      | 可開始                                                                     |
+| S5   | 未開始   |                      | 相依 S1、S2                                                                |
+| S6   | 未開始   |                      |                                                                            |
+| S7   | 未開始   |                      |                                                                            |
 
 ## 開工前 baseline
 
@@ -286,6 +286,135 @@ S0 不滿足任何 AC，是 AC-01、AC-02、AC-07、AC-11、AC-34、AC-35 的前
 | `check-changes changes/`                                             | 錯誤 0                                                                                             |
 | `npm pack --dry-run`                                                 | 399 個檔；沒有測試、fixture 或 `changes/` 下的檔案；`src/styles/` 下只有 `index.css`、`violet.css` |
 
+## S1 Focus 定義與核心控制項
+
+2026-12-04，在 `4e5137e` 之上。開工前 baseline（`4e5137e`，工作樹乾淨）：`pnpm lint`、`pnpm typecheck`、`pnpm format:check` 通過；`pnpm test` 102 個檔、1501 個測試；`keyboard-browser` 加 `style-browser` 15 個檔、184 個測試。沒有既有失敗。
+
+### 做了什麼
+
+- **新增 `src/utils/focus.ts`**（內部模組，沒有從 `src/index.ts` 匯出）：五個 class 字串常數。
+
+  | 常數                   | 幾何 | 前綴                    | 用在                                                                                                                                                                                               |
+  | ---------------------- | ---- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `focusRing`            | 外推 | `focus-visible:`        | `Button`、`CopyButton`、`CopyInput` 的欄位與按鈕、`Card`（有 `onClick`）、`ColorPicker` 的色票                                                                                                     |
+  | `focusRingTight`       | 緊貼 | `focus-visible:`        | `Input`、`Textarea`、`Select`、`NumberInput`、`SearchInput` 與它的清除鈕、`FilterBarSearch`、`SheetSelect` trigger、`PinInput`、`Combobox` trigger、`TagInput` 的標籤移除鈕、`ColorPicker` trigger |
+  | `focusRingPeer`        | 外推 | `peer-focus-visible:`   | `Checkbox`、`Radio`                                                                                                                                                                                |
+  | `focusRingWithin`      | 外推 | `has-[:focus-visible]:` | `CheckboxCard`、`Toggle`                                                                                                                                                                           |
+  | `focusRingWithinTight` | 緊貼 | `has-[:focus-visible]:` | `TagInput` 的外層框、`ColorPicker` 色碼欄的外層                                                                                                                                                    |
+
+- **18 個元件檔**（`PENDING.S1` 的全部）：拿掉以 `ring-*` 畫的 focus、`ring-ring/30`／`/40`、`outline-none`，改用上表的常數。幾何依 Proposal 附錄 B。
+- **`focus:` 改 `focus-visible:`**：`PinInput`、`Combobox` trigger（D3）。`ColorPicker` 色碼欄由 `focus-within:` 改為 `has-[:focus-visible]:`。
+- **錯誤狀態**（D4）：移除所有 `ring-destructive` 的 focus class（`Input`、`Textarea`、`Select`、`NumberInput`、`SheetSelect`、`Combobox`、`TagInput`、`PinInput`、`ColorPicker` 色碼欄）。
+- **`SearchInput` 的清除鈕**：`focus:outline-none` 換成 `focusRingTight`（AC-06 前半中屬於 S1 的那一個；`DatePicker` 的清除鈕在 S2）。
+- **`ColorPicker` 的色票**（AC-10 後半）：已選色票由 `ring-ring border-ring ring-2 ring-offset-1` 改為 `border-primary outline-primary outline-2 outline-offset-1`；hover 的框由 `ring` 色改為 `primary` 色；被鍵盤聚焦時套 `focusRing`，以 focus 的框為準。
+- **`focus-source.test.ts`**：刪掉 `PENDING` 的 `S1` 陣列（S2、S4 的沒有動）。附錄 C 的 11 處例外仍在原位：`Combobox` 2 處、`TagInput` 內層輸入 1 處、`ColorPicker` 色碼欄 1 處。
+- **新增 `src/theme/focus.style.test.tsx`**（`style-browser`，51 條，實作者的基本測試，不是驗收測試）：
+
+  | 區塊            | 內容                                                                                                                                             |
+  | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | 結構與幾何      | 25 個案例，涵蓋上表每一個位置：真 Tab 後**立即**讀，`solid`、2px、alpha 1、顏色等於 `--ring`、offset 是 2 或 0；聚焦前 `outline-style` 是 `none` |
+  | 對比            | `Button`、`Input`、`Checkbox` × 五個 preset × light／dark × 四種底色（120 個組合）：結構、顏色等於該主題的 `ring`、對比 ≥ 3                      |
+  | 只在鍵盤聚焦    | 滑鼠點 `Button`／`CopyButton`／`Card`、`Checkbox`／`Radio`／`Toggle` 不出框；點 `Input`／`Textarea`／`PinInput` 出框                             |
+  | 錯誤狀態        | 10 個案例：外框是 `ring` 色、邊線是 `destructive` 色、沒有 `box-shadow`                                                                          |
+  | `forced-colors` | `Button`、`Input`、`SearchInput`、`Checkbox`、`Toggle`：`solid`、寬 ≥ 2px                                                                        |
+  | 已選色票        | 靜止時 2px、offset 1px、`primary` 色；聚焦時 2px、offset 2px、`ring` 色                                                                          |
+  | `createTheme()` | `fast-check` 取 25 個任意 hex 與模式：`Button`、`Input` 的外框結構成立，顏色等於該主題的 `ring`（8-bit 每個 channel 差 ≤ 1）                     |
+
+### 量到的對比（focus 外框對底色，各 preset 的最小值）
+
+`Button`、`Input`、`Checkbox` 在四種底色上的最小值，Chromium 145，8-bit 顏色。與 Proposal 附錄 A.1「不透明的 `ring`」一欄的差距都在 0.05 以內，來自 8-bit 捨入。
+
+| Preset  | light               | dark                 |
+| ------- | ------------------- | -------------------- |
+| default | 3.85（`secondary`） | 5.63（`secondary`）  |
+| violet  | 4.63（`muted`）     | **3.03**（`muted`）  |
+| neutral | 11.83（`muted`）    | 13.43（`secondary`） |
+| ocean   | 4.18（`muted`）     | 4.68（`secondary`）  |
+| forest  | 4.06（`muted`）     | 5.71（`secondary`）  |
+
+全部 ≥ 3:1；最低是 violet dark 對 `muted` 的 3.03，餘裕只有 0.03。
+
+### 實作層決策與偏差
+
+| #   | 決策或偏差                                                                                                                                                                                      | 原因                                                                                                                                                                                                                                                                                                                                                                    | 是否需回修上游                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1   | **外框不參與轉場的作法**：每個常數除了 Design 3.1 列的三個 class，開頭多一個沒有前綴的 `outline-ring`（靜止時就把 `outline-color` 設成 `ring` 色；`outline-style` 是 `none`，所以不畫任何東西） | S0 提醒 1：`transition-colors` 含 `outline-color`，聚焦瞬間外框是文字色。顏色在聚焦前後相同，就沒有東西可以轉場；18 個檔的 `transition-colors` 都不必改，其他屬性的轉場（邊線、底色）也不受影響。Design 3.1 舉的兩種作法都評估過：逐一把 `transition-colors` 換成屬性清單要改十幾處且容易漏；`focus-visible:transition-none` 會讓鍵盤操作時的勾選、開關底色變成瞬間切換 | 否（Design 3.1 寫明由 Build 選擇）；S6 寫 `DESIGN.md` 時要提 |
+| 2   | `Button`、`CopyButton` 的 `transition-all` 改為 `transition`（Tailwind 的預設屬性組：顏色、`opacity`、`box-shadow`、`transform`、`filter` 等）                                                  | `transition-all` 會把 `outline-width`／`outline-offset` 納入轉場（S0 量到聚焦瞬間寬 0px）。副作用：consumer 以 `className` 在這兩個元件上轉場版面屬性（寬、高、內距）的話不再有動畫；元件自己沒有這種用法                                                                                                                                                               | 否；S6 的 `MIGRATION.md` 可提一句                            |
+| 3   | `ColorPicker` 色票的 `transition-all` 改為 `transition-[border-color,box-shadow,opacity]`                                                                                                       | 已選色票被聚焦時，外框由 `primary` 變 `ring`、offset 由 1px 變 2px，兩者都不能轉場；hover 的框是 `box-shadow`，保留淡入                                                                                                                                                                                                                                                 | 否                                                           |
+| 4   | 多一個常數 `focusRingWithinTight`                                                                                                                                                               | Design 3.1 的 `focusRingWithin` 幾何是「依元件」：`CheckboxCard`、`Toggle` 外推，`TagInput`、色碼欄緊貼。class 必須是完整字串 Tailwind 才掃得到，所以拆成兩個常數                                                                                                                                                                                                       | 否                                                           |
+| 5   | **錯誤狀態的輸入框，聚焦時邊線維持紅色**：`Input`、`Textarea`、`Select`、`NumberInput`、`SheetSelect` 的 `error` 分支加上 `focus-visible:border-destructive`                                    | 這五個元件有 `focus-visible:border-primary`，基準的行為是「聚焦時邊線變主色、外面一圈紅色 ring」。拿掉紅色 ring 之後若不處理，聚焦中的錯誤欄位就完全沒有紅色，AC-05（邊線仍等於 `--destructive`）不成立。Proposal 3.3 第 3 項寫「紅色邊線不變」，但基準其實會在聚焦時變色，所以這是一個 3.3 沒有列到的可見改變（往好的方向）                                            | 建議 S6 在 `MIGRATION.md` 補述；見「請 orchestrator 決定」1  |
+| 6   | 已選色票的邊線由 `border-ring` 改 `border-primary`                                                                                                                                              | Design 2.1「赭色只出現在 focus 指示」；外框改成 `primary` 之後邊線留著 `ring` 色會是兩個顏色                                                                                                                                                                                                                                                                            | 否                                                           |
+| 7   | 色票 hover 的框維持 `box-shadow`（`hover:ring-primary hover:ring-2 hover:ring-offset-1`），只換顏色                                                                                             | Design 3.1 只說「改為 `primary` 色」。它不是 focus 指示，`forced-colors` 下消失不影響可及性；保留 `box-shadow` 才有原本的淡入                                                                                                                                                                                                                                           | 否                                                           |
+| 8   | `PinInput` 的 `focus:border-ring`、`focus:border-destructive` 一併改為 `focus-visible:`                                                                                                         | 與外框同一個條件（D3）。文字輸入被點擊時本來就是 `:focus-visible`，行為不變                                                                                                                                                                                                                                                                                             | 否                                                           |
+| 9   | `CopyInput` 的唯讀欄位用外推                                                                                                                                                                    | 附錄 B 把 `CopyButton`（三處）整列定為外推。它是文字欄位，若要與其他輸入框一致（緊貼）需修訂附錄 B                                                                                                                                                                                                                                                                      | 見「請 orchestrator 決定」3                                  |
+| 10  | `Combobox` trigger 字串裡的 `ring-offset-background` 一併移除；`SearchInput` 的沒有動                                                                                                           | 前者與被替換的 focus class 在同一個字串，留著沒有作用；後者在另一個字串，不屬於 focus                                                                                                                                                                                                                                                                                   | 否                                                           |
+| 11  | `Toggle` 在 `error` 時的 `ring-destructive ring-1` 沒有動                                                                                                                                       | 它是錯誤標示不是 focus（S0 提醒 9）；`Toggle.test.tsx` 也斷言它存在                                                                                                                                                                                                                                                                                                     | 否                                                           |
+| 12  | AC-09 的 `fast-check` 跑 25 次                                                                                                                                                                  | 每次都要真的按 Tab；整個 spec 約 3.5 秒。`style-browser` 加 `keyboard-browser` 合計 16 個檔、235 個測試、約 10.5 秒（S0 是 15 個檔、184 個、約 10.5 秒）                                                                                                                                                                                                                | 否                                                           |
+| 13  | 沒有改任何 story、`DESIGN.md`、`MIGRATION.md`                                                                                                                                                   | Storybook 直接掃 `src`，新的外觀已經看得到；文件是 S6                                                                                                                                                                                                                                                                                                                   | 否                                                           |
+
+### 收斂比對（S1）
+
+| AC           | S1 的範圍                                                                                                      | 狀態     | 依據                                                                                                                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01        | 附錄 B 中屬於 S1 的 25 個位置                                                                                  | 已實作   | `focus.style.test.tsx`「結構與幾何」；聚焦後立即讀                                                                                                                                              |
+| AC-02        | 同上                                                                                                           | 已實作   | 120 個組合 ≥ 3:1。其餘元件用同一個顏色與結構（常數），沒有逐一跑矩陣                                                                                                                            |
+| AC-03        | 同上                                                                                                           | 部分實作 | computed `outline-offset` 都符合附錄 B；18 個檔裡會裁切的容器只有 `Textarea` 自己的 `overflow-hidden`（不裁自己的外框）與 `Combobox` 的選項清單（不含 trigger）。**截圖取四邊中點的驗法沒有做** |
+| AC-04        | S1 的按鈕類與文字輸入類                                                                                        | 已實作   | 例外：被點擊的 `ColorPicker` 色票會變成已選，帶 `primary` 色的 `outline`——見「請 orchestrator 決定」2                                                                                           |
+| AC-05        | `Input`、`Textarea`、`Select`、`NumberInput`、`Combobox`、`TagInput`、`ColorPicker`、`PinInput`、`SheetSelect` | 已實作   | 「錯誤狀態」10 個案例。`DatePicker`、`DateRangePicker` 在 S2                                                                                                                                    |
+| AC-06 前半   | `SearchInput` 的清除鈕                                                                                         | 已實作   | 「結構與幾何」的 `SearchInput clear button`。`DatePicker` 的清除鈕與 AC-06 後半在 S2                                                                                                            |
+| AC-07        | S1 的元件                                                                                                      | 已實作   | 五個代表元件有常駐測試；其餘用同一組 class                                                                                                                                                      |
+| AC-08        | S1 的 18 個檔                                                                                                  | 部分實作 | 這 18 個檔已離開 `PENDING`，掃描對它們生效；(a)(b)(c)(d) 要到 S2、S4 清空 `PENDING` 才對全庫成立                                                                                                |
+| AC-09        | 全部                                                                                                           | 已實作   | `fast-check` spec；`createTheme()` 沒有動                                                                                                                                                       |
+| AC-10 後半   | `ColorPicker` 的已選色票                                                                                       | 已實作   | 「已選色票」。前半（`DateRangePicker`）在 S2                                                                                                                                                    |
+| AC-32        | —                                                                                                              | 未受影響 | `pnpm build` 後 `api-report.txt`、`llms.txt`、`llms-full.txt` 無差異；`src/index.ts`、`package.json` 沒有動                                                                                     |
+| AC-36、AC-37 | —                                                                                                              | 未受影響 | 松煙的測試與 `*.keyboard.test.tsx` 沒有任何 diff，全部通過；`changes/2026-12-04-default-theme-soot/` 沒有變動                                                                                   |
+
+基準 spec（`interaction-baseline.style.test.tsx`，40 條）在 S1 之後仍全部通過，`interaction-baseline.json` 沒有動：12 個主題的主要按鈕 hover 色與 13 個選中場景的 `color`／`background-color`／`border-color`／`box-shadow` 都與 `69a26c1` 相同。
+
+定向突變（都已還原）：把 `focusRingTight` 開頭的 `outline-ring` 拿掉 → 25 條轉紅（所有帶 `transition-colors` 的輸入類）；把 `Button` 改回 `transition-all` → 14 條轉紅。
+
+### 收尾檢查（S1）
+
+| 指令                                                                 | 結果                                                                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`                                                          | 通過                                                                                                          |
+| `pnpm typecheck`                                                     | 通過                                                                                                          |
+| `pnpm test`                                                          | 通過：102 個檔、1501 個測試（與 baseline 相同；`focus-source.test.ts` 仍是 9 條）                             |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 通過：16 個檔、235 個測試（多 1 個檔、51 條）；連跑兩次都通過，約 10.5 秒                                     |
+| `pnpm build` 後 `git status`                                         | `llms.txt`、`llms-full.txt`、`api-report.txt` 無差異；`src/api-surface.test.ts` 通過                          |
+| `pnpm verify:treeshake`                                              | PASS：button-only 10,836（+2）、lazy-route 11,525（+1）、full 66,474（−113）、motion 13,466（不變）；門檻未調 |
+| `pnpm size`                                                          | 通過；三個數字與 baseline 相同                                                                                |
+| `pnpm format:check`                                                  | 通過                                                                                                          |
+| `check-changes changes/`                                             | 錯誤 0                                                                                                        |
+
+`pnpm smoke:next` 這個切片沒有跑。
+
+### 給驗證者的提醒
+
+1. `focus.style.test.tsx` 是實作者的測試。驗收測試請另寫，不要沿用它的案例表當作 AC-01 的清單——附錄 B 才是清單。
+2. AC-03 的截圖驗法（外框四邊中點的像素）沒有任何常駐測試，S1 只驗了 computed 值與原始碼裡的容器。
+3. 靜止時 `outline-color` 的 computed 值現在是 `ring` 色（決策 1）。AC-33 的比對屬性是 `outline-style` 與 `outline-width`，不含顏色；若證據腳本另外比了 `outline-color`，這 18 個檔的指示元素都會出現差異，屬預期。
+4. 已選的 `ColorPicker` 色票靜止時 `outline-style` 是 `solid`（`primary` 色），是 AC-33 允許差異清單裡的「ColorPicker 的已選色票」。
+5. 聚焦後要**立即**讀；先 `settle()` 會把轉場的問題蓋掉。兩個突變可以直接重做。
+6. violet dark 對 `muted`／`secondary` 只有 3.03。
+
+### 給 S2、S4、S5 的提醒
+
+1. **用 `src/utils/focus.ts` 的常數，不要再手寫三個 class。** 常數開頭的 `outline-ring` 是外框不淡入的關鍵（決策 1）；只寫 `focus-visible:` 那三個，在帶 `transition-colors` 的元素上聚焦瞬間會讀到文字色。
+2. **帶 `transition-all` 的指示元素要一併處理。** S2 範圍內有 `Tabs.tsx` 的 `TabsTrigger`；改成 `transition` 或明確的屬性清單。其餘 `transition-all`（`Sidebar` 的容器、`Progress`、`Toast`）不在指示元素上。
+3. **靜止時就有 `outline` 的元素**（S2 的 `DateRangePicker` 作用中欄位：條件是狀態不是 `:focus-visible`）直接寫沒有前綴的 `outline-ring outline-2 outline-offset-0`。若同一個元素的外框在聚焦時會變色或變 offset（像已選色票），轉場清單要排除 `outline-*`，參考 `ColorPicker.tsx` 的色票。
+4. **`cn()` 的合併**：同一個前綴下後寫的 `outline-<顏色>` 會蓋掉常數裡的 `outline-ring`（色票就是靠這個把已選的框換成 `primary`）；狀態用的 class 要寫在常數之後。
+5. **錯誤狀態**（S2 的 `DatePicker`、`DateRangePicker` 輸入框）：有 `focus-visible:border-primary` 的話，`error` 分支要加 `focus-visible:border-destructive`，否則聚焦時紅色邊線會變成主色（決策 5）。
+6. **不要寫 `outline-none`**，包含把 `focus:outline-none` 換掉的時候；未聚焦的元素本來就沒有外框。
+7. S5 會再改 `Button.tsx`、`CopyButton.tsx` 的 `variantStyles.link`：`hover:decoration-2` 改的是 `text-decoration-thickness`，不在 `transition` 的屬性組裡，會立即生效，不必處理。
+8. `focus.style.test.tsx` 的案例表可以直接加列；矩陣（120 個組合）只給三個代表元件，其餘元件不要加進去（Design 9.2 的上限）。
+
+### 請 orchestrator 決定
+
+1. **錯誤欄位聚焦時邊線維持紅色（決策 5）。** 依 AC-05 實作了；但它是 Proposal 3.3 十項之外的可見改變（基準是聚焦時邊線變主色）。請確認接受，並在 S6 的 `MIGRATION.md`／changeset 補上；不接受的話要回 Proposal 改 AC-05。
+2. **AC-04 的字面對 `ColorPicker` 色票不成立。** AC-04 要求按鈕類被滑鼠點擊後 computed `outline-style` 為 `none`；色票被點擊後就是已選，Design 3.1 規定已選用 `primary` 色的 `outline` 標示，所以 `outline-style` 是 `solid`（顏色是 `primary`，不是 `ring`）。兩份上游文件在這一點互相牴觸；建議 Proposal 把 AC-04 的判準改成「沒有 `ring` 色的 `outline` 或 `box-shadow`」，或註明色票除外。應回退的層：Proposal（AC-04 措辭）。
+3. **`CopyInput` 唯讀欄位的幾何（決策 9）。** 目前依附錄 B 用外推。要改成與其他輸入框一致的緊貼，是附錄 B 的修訂。
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -293,6 +422,7 @@ S0 不滿足任何 AC，是 AC-01、AC-02、AC-07、AC-11、AC-34、AC-35 的前
 3. **MR pipeline。** 沒有 push。React 19 矩陣（`keyboard:browser:react19` 也會跑 `style-browser`）、`types:mixed-major`、`frontend-compliance` 本機沒有跑。新的 spec 用到真指標與 `emulateMedia`，在 CI 的 Playwright image 上還沒跑過；版本與本機相同（`v1.58.2`）。
 4. **`storybook` vitest project** 沒有跑（不在 CI；松煙記錄有 7 個既有 axe 失敗）。
 5. **Tailwind 4.3.x 的 `@tailwindcss/vite`。** `style-browser` 與 Vite consumer 路徑用的是本 repo 的 4.2.1；4.3.3 只經過 Next 的 `@tailwindcss/postcss` 路徑。
+6. **S1：consumer 建置路徑下的新 class。** `dist` 裡五個常數都是完整的字串（Tailwind 掃得到），但沒有用打包後的 tarball 在 consumer app 裡實際聚焦過；`pnpm smoke:next` 在 S1 沒有跑。S1 的外觀也沒有截圖、沒有人看過，只有 computed 值。
 
 ## 需要上游決定的事
 
@@ -307,5 +437,5 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 ## 下一步
 
 1. Orchestrator 裁決「需要上游決定的事」第 1 到 4 點，修訂 Design 3.2（與 Proposal 的 AC-17 措辭）後再派 S3。
-2. 派 S1（可立即開始）。S1 完成並合併後派 S2 與 S4。
-3. S1 接手 `focus-source.test.ts`：每修好一個檔就從 `PENDING.S1` 刪掉。
+2. S1 已完成：裁決 S1 一節「請 orchestrator 決定」的三點，然後派 S2 與 S4（可並行）。
+3. S2、S4 各自從 `focus-source.test.ts` 的 `PENDING` 刪掉自己的陣列；S4 做完時把 `PENDING` 與相關說明一併移除。

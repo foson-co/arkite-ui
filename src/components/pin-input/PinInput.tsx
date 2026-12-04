@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 export type PinInputSize = 'sm' | 'md' | 'lg'
@@ -164,9 +165,10 @@ export const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
             onFocus={(e) => e.target.select()}
             className={cn(
               'border-input bg-background border text-center font-medium transition-colors',
-              'focus:ring-ring/40 focus:border-ring focus:ring-1 focus:outline-none',
+              'focus-visible:border-ring',
+              focusRingTight,
               'disabled:cursor-not-allowed disabled:opacity-50',
-              error && 'border-destructive focus:border-destructive focus:ring-destructive/40',
+              error && 'border-destructive focus-visible:border-destructive',
               sizeStyles[size]
             )}
           />

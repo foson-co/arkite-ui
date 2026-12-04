@@ -1,5 +1,6 @@
 import { forwardRef, useCallback, useRef, useState, type ChangeEvent, type MouseEvent } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing, focusRingTight, focusRingWithinTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 export type ColorPickerSize = 'sm' | 'md' | 'lg'
@@ -167,7 +168,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             onClick={openNativePicker}
             className={cn(
               'shrink-0 rounded-md border transition-colors duration-200',
-              'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+              focusRingTight,
               'disabled:cursor-not-allowed disabled:opacity-50',
               error ? 'border-destructive' : 'border-input',
               cfg.swatch
@@ -195,8 +196,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             className={cn(
               'bg-background inline-flex items-center rounded-md border',
               'transition-colors duration-200',
-              'focus-within:ring-ring/40 focus-within:ring-1 focus-within:ring-offset-0',
-              error ? 'border-destructive focus-within:ring-destructive' : 'border-input',
+              focusRingWithinTight,
+              error ? 'border-destructive' : 'border-input',
               disabled && 'cursor-not-allowed opacity-50'
             )}
           >
@@ -245,11 +246,19 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                   disabled={disabled}
                   onClick={() => handlePresetClick(color)}
                   className={cn(
-                    'rounded-full border transition-all duration-150',
-                    'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
-                    'hover:ring-ring hover:ring-2 hover:ring-offset-1',
+                    // The transition leaves the outline out: on the selected
+                    // swatch it changes color and offset when focus arrives,
+                    // and a focus frame must not fade in.
+                    'rounded-full border transition-[border-color,box-shadow,opacity] duration-150',
+                    focusRing,
+                    'hover:ring-primary hover:ring-2 hover:ring-offset-1',
                     'disabled:cursor-not-allowed disabled:opacity-50',
-                    isActive ? 'ring-ring border-ring ring-2 ring-offset-1' : 'border-input',
+                    // Selected is a `primary` frame, 1px clear of the swatch;
+                    // the `ring` color is for keyboard focus only, and the
+                    // focus frame takes over while the swatch has it.
+                    isActive
+                      ? 'border-primary outline-primary outline-2 outline-offset-1'
+                      : 'border-input',
                     cfg.preset
                   )}
                   style={{

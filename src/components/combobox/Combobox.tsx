@@ -10,6 +10,7 @@ import {
 } from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 export interface ComboboxOption {
@@ -240,9 +241,9 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
               'bg-background flex items-center justify-between rounded-md border py-2',
               fullWidth ? 'w-full' : 'w-fit',
               triggerSizeStyles[size],
-              'ring-offset-background focus:ring-ring/40 focus:ring-1 focus:ring-offset-0 focus:outline-none',
+              focusRingTight,
               'disabled:cursor-not-allowed disabled:opacity-50',
-              error && 'border-destructive focus:ring-destructive',
+              error && 'border-destructive',
               !error && 'border-input',
               className
             )}
