@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing, focusRingTight } from '../../utils/focus'
 import { warnDeprecated, warnUsage } from '../../utils/deprecate'
 import { useLocale } from '../../locale'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../table/Table'
@@ -249,7 +250,7 @@ function SelectionCheckbox({
       }}
       className={cn(
         'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border transition-colors',
-        'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+        focusRing,
         'disabled:cursor-not-allowed disabled:opacity-50',
         state !== 'unchecked'
           ? 'border-primary bg-primary text-primary-foreground'
@@ -1045,7 +1046,10 @@ export function DataTable<T>({
                   value={pageSize}
                   onChange={(e) => setPageSize(Number(e.target.value))}
                   aria-label={locale.pagination.rowsPerPage}
-                  className="border-input bg-background ring-offset-background focus:ring-ring/40 h-8 w-16 cursor-pointer rounded-md border px-2 text-sm focus:ring-1 focus:ring-offset-0 focus:outline-none"
+                  className={cn(
+                    'border-input bg-background h-8 w-16 cursor-pointer rounded-md border px-2 text-sm',
+                    focusRingTight
+                  )}
                 >
                   {pageSizeOptions.map((size) => (
                     <option key={size} value={size}>

@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { Check, ChevronRight, Minus } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
 import { useLocale } from '../../locale'
 
@@ -130,7 +131,7 @@ function TreeCheckbox({
       }}
       className={cn(
         'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border transition-colors',
-        'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+        focusRing,
         'disabled:cursor-not-allowed disabled:opacity-50',
         state !== 'unchecked'
           ? 'border-primary bg-primary text-primary-foreground'

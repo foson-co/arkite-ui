@@ -15,7 +15,7 @@ based_on_plan_revision: 1
 | ---- | -------- | -------------------- | -------------------------------------------------------------------------- |
 | S0   | 完成     | `4e5137e`            | 兩個前置都有結論；hover 公式有四點要回 Design／Proposal（見「S0 結論」）   |
 | S1   | 完成     | S1 一節所在的 commit | 18 個元件檔改用共用的 focus 定義；有三點請 orchestrator 裁決（見 S1 一節） |
-| S2   | 未開始   |                      | 可開始                                                                     |
+| S2   | 完成     | S2 一節所在的 commit | 16 個元件檔改用共用的 focus 定義；有四點請 orchestrator 裁決（見 S2 一節） |
 | S3   | 建議暫停 |                      | 等 Design 3.2 與 AC-17 的修訂（「需要上游決定的事」第 1 到 4 點）          |
 | S4   | 未開始   |                      | 可開始                                                                     |
 | S5   | 未開始   |                      | 相依 S1、S2                                                                |
@@ -415,6 +415,140 @@ S0 不滿足任何 AC，是 AC-01、AC-02、AC-07、AC-11、AC-34、AC-35 的前
 2. **AC-04 的字面對 `ColorPicker` 色票不成立。** AC-04 要求按鈕類被滑鼠點擊後 computed `outline-style` 為 `none`；色票被點擊後就是已選，Design 3.1 規定已選用 `primary` 色的 `outline` 標示，所以 `outline-style` 是 `solid`（顏色是 `primary`，不是 `ring`）。兩份上游文件在這一點互相牴觸；建議 Proposal 把 AC-04 的判準改成「沒有 `ring` 色的 `outline` 或 `box-shadow`」，或註明色票除外。應回退的層：Proposal（AC-04 措辭）。
 3. **`CopyInput` 唯讀欄位的幾何（決策 9）。** 目前依附錄 B 用外推。要改成與其他輸入框一致的緊貼，是附錄 B 的修訂。
 
+## S2 Focus：其餘元件
+
+2026-12-04，在 `4bd8825` 之上，於 repository 主工作樹進行（同時間 S4 在另一個 worktree；本切片沒有碰 `sidebar/`、`admin-layout/`、`navbar/` 與 `PENDING.S4`）。開工前 baseline（`4bd8825`，工作樹乾淨）：`pnpm lint`、`pnpm typecheck`、`pnpm format:check` 通過；`pnpm test` 102 個檔、1501 個測試；`keyboard-browser` 加 `style-browser` 16 個檔、235 個測試。沒有既有失敗。
+
+### 做了什麼
+
+- **16 個元件檔**（`PENDING.S2` 的全部）：拿掉以 `ring-*` 畫的 focus、`ring-ring/30`／`/40`、`outline-none`，改用 `src/utils/focus.ts` 的常數。幾何依 Proposal 附錄 B。
+
+  | 檔案                                                           | 元素                                              | 常數（幾何）          | 原本                                       |
+  | -------------------------------------------------------------- | ------------------------------------------------- | --------------------- | ------------------------------------------ |
+  | `tabs/Tabs.tsx`                                                | `TabsTrigger`、`TabsContent`                      | `focusRingTight`      | `/40` 1px                                  |
+  | `segmented-control/SegmentedControl.tsx`                       | 選項                                              | `focusRingTight`      | 不透明 2px、外推 1px 的 `box-shadow`       |
+  | `page-header/PageHeader.tsx`                                   | 返回鈕                                            | `focusRing`           | 不透明 2px 的 `box-shadow`                 |
+  | `alert/Alert.tsx`                                              | 關閉鈕                                            | `focusRing`           | `focus:`、`currentColor` 的 `box-shadow`   |
+  | `modal/Modal.tsx`、`drawer/Drawer.tsx`、`motion/Animated*.tsx` | 關閉鈕                                            | `focusRing`           | `focus:` 不透明 2px                        |
+  | `pagination/Pagination.tsx`                                    | 每頁筆數的 `<select>`                             | `focusRingTight`      | `focus:` 不透明 2px                        |
+  | `data-table/DataTable.tsx`                                     | 表頭與列的勾選框；每頁筆數的 `<select>`           | `focusRing`；`…Tight` | `/40` 1px；`focus:` `/40` 1px              |
+  | `tree/Tree.tsx`                                                | `TreeCheckbox`                                    | `focusRing`           | `/40` 1px                                  |
+  | `calendar/Calendar.tsx`                                        | 日期格                                            | `focusRingTight`      | 不透明 2px 的 `box-shadow`                 |
+  | `date-picker/DatePicker.tsx`                                   | 輸入框、日期格、**清除鈕**                        | `focusRingTight`      | `/30` 1px；`focus:` 不透明 2px；**無指示** |
+  | `date-picker/DateRangePicker.tsx`                              | 兩個輸入框、`calendar` variant 的 trigger、日期格 | `focusRingTight`      | `/30` 1px；`focus:` 不透明 2px             |
+  | `file-upload/FileUpload.tsx`                                   | `FileUploadButton`                                | `focusRing`           | 不透明 2px 的 `box-shadow`                 |
+  | `tenant-switcher/TenantSwitcher.tsx`                           | 搜尋輸入                                          | `focusRingTight`      | `focus:` 不透明 2px                        |
+
+- **`focus:` 改 `focus-visible:`**（D3）：四個浮層關閉鈕、`Alert` 關閉鈕、`DatePicker`／`DateRangePicker` 的日期格（3 處）、`Pagination` 與 `DataTable` 的每頁筆數、`TenantSwitcher` 的搜尋輸入。
+- **`TabsTrigger` 的 `transition-all` 改為 `transition`**（S1 提醒 2；與 `Button` 同一個作法）。
+- **錯誤狀態**（D4）：`DatePicker`、`DateRangePicker` 兩個輸入框移除 `focus-visible:ring-destructive`，`error` 分支加 `focus-visible:border-destructive`（S1 決策 5）。
+- **`DatePicker` 的清除鈕**：`focus:outline-none` 換成 `focusRingTight`（AC-06 前半）。
+- **`DateRangePicker` 的作用中欄位**（AC-10 前半）：`ring-ring/40 ring-1 ring-offset-0` 改為檔內常數 `ACTIVE_FIELD_FRAME`（`outline-ring outline-2 outline-offset-0`，沒有前綴，條件是狀態）。三處：起日欄位、迄日欄位、`calendar` variant 月曆開啟時的 trigger。
+- **`focus-source.test.ts`**：只刪掉 `PENDING` 的 `S2` 陣列。`PENDING.S4` 與兩張例外表沒有動；9 條仍全過。
+- **新增 `src/theme/focus-composite.style.test.tsx`**（`style-browser`，38 條，實作者的基本測試，不是驗收測試）：
+
+  | 區塊             | 內容                                                                                                                                                                                              |
+  | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | 結構、幾何、裁切 | 17 個案例：真 Tab 後**立即**讀，`solid`、2px、alpha 1、顏色等於 `--ring`、offset 是 2 或 0；聚焦前 `outline-style` 是 `none`；外框不被任何 `overflow` 不是 `visible` 的祖先或視窗裁到             |
+  | 另外兩條         | `Alert` 關閉鈕聚焦時 `opacity` 是 1；以方向鍵移到的分頁立即有框、原分頁沒有                                                                                                                       |
+  | 浮層內           | `Modal`、`Drawer`、`AnimatedModal`、`AnimatedDrawer` 的關閉鈕（等面板停止移動後才 Tab）；`DatePicker`、`DateRangePicker` 浮層內的日期格；`TenantSwitcher`（`overflow-hidden` 的浮層）內的搜尋輸入 |
+  | 只在鍵盤聚焦     | 滑鼠點返回鈕、`Alert` 關閉鈕、`SegmentedControl` 選項、分頁、`Calendar` 日期格、`DataTable` 與 `Tree` 的勾選框、`Modal` 關閉鈕、`DatePicker` 日期格不出框；點 `DatePicker` 輸入框出框             |
+  | 錯誤狀態         | `DatePicker`、`DateRangePicker` 兩個欄位與 `calendar` trigger：外框 `ring` 色、邊線 `destructive` 色、沒有 `box-shadow`                                                                           |
+  | 作用中欄位       | 焦點在月曆的日期格上時，正在編輯的欄位仍有 2px 實線不透明 `ring` 色緊貼的框，另一個欄位沒有；`calendar` trigger 在月曆開啟時有框、關閉後沒有                                                      |
+  | `forced-colors`  | 分頁、`SegmentedControl` 選項、`Alert` 關閉鈕、日期格、表頭勾選框、`DatePicker` 輸入框與清除鈕、`Modal` 關閉鈕、作用中的 `calendar` trigger：`solid`、寬 ≥ 2px                                    |
+  | 沿用瀏覽器預設框 | `Tree` 節點列、`DataTable` 排序鈕：Tab 後 `outline-style` 不是 `none`（AC-06 後半中在 S2 檔案裡的兩個）                                                                                           |
+
+  「不被裁切」是幾何判斷（外框的範圍＝元素的 bounding rect 往外 offset ＋寬度，對每個會裁切的祖先的 padding box 與視窗），**不是截圖取樣**。
+
+### 實作層決策與偏差
+
+| #   | 決策或偏差                                                                                                          | 原因                                                                                                                                                                                                                                 | 是否需回修上游                    |
+| --- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| 1   | `Alert` 關閉鈕加 `focus-visible:opacity-100`                                                                        | 按鈕靜止時是 `opacity-70`。`opacity` 作用在整個元素含外框：computed `outline-color` 的 alpha 是 1（AC-01 的字面成立），但畫出來的框是 70% 透明。聚焦時與既有的 `hover:opacity-100` 一樣回到 1。副作用：聚焦時 X 圖示也由 70% 變 100% | 否；見「請 orchestrator 決定」3   |
+| 2   | `Alert` 關閉鈕的框由 `currentColor` 改為 `ring` 色                                                                  | 附錄 B 該列。底色是各 variant 的 `*-soft`，不在四種底色之內（Design 第 6 節：不保證）。一次性量測（沒有留成常駐測試）：五個 preset × 兩個模式 × 四個 variant 的最小值是 violet dark 的 `warning` 3.16，全部 ≥ 3:1                    | 否                                |
+| 3   | `DateRangePicker` `calendar` variant 的 trigger 在月曆開啟時畫作用中欄位的框                                        | 它原本就有同一組 `ring-ring/40 ring-1`（條件是 `calendarOpen`），掃描規則 (a) 不允許留著；Design 3.1 的「作用中欄位」只寫了起日與迄日。比照處理，因為它是同一個概念在另一個 variant 的呈現                                           | 見「請 orchestrator 決定」1       |
+| 4   | `calendar` trigger 的 `error` 分支也加 `focus-visible:border-destructive`                                           | 它有 `focus-visible:border-primary`；基準是聚焦時紅色邊線變主色、而且沒有紅色 ring（等於聚焦中的錯誤 trigger 完全沒有紅色）。與 S1 決策 5 同一個理由（AC-05 列了 `DateRangePicker`）                                                 | 與 S1「請 orchestrator 決定」1 併 |
+| 5   | `ACTIVE_FIELD_FRAME` 是 `DateRangePicker.tsx` 檔內的常數，沒有放進 `utils/focus.ts`                                 | 只有這一個元件用；S4 在另一個 worktree，不動共用模組可以避免合併衝突。S1 提醒 3 的寫法                                                                                                                                               | 否                                |
+| 6   | 新測試另開一個檔（`focus-composite.style.test.tsx`），沒有加進 `focus.style.test.tsx` 的案例表（S1 提醒 8 的建議）  | S4 同時會擴充 focus 的 spec；兩邊改同一張表會衝突。裁切判斷與 `untilStill()` 也寫在這個檔裡，沒有動 `__fixtures__/interaction.ts`。合併後要不要併檔由 S6 決定                                                                        | 否                                |
+| 7   | 這 16 個檔沒有跑主題與底色的矩陣，只在 default light 量                                                             | Design 9.2 的矩陣上限與 S1 提醒 8：顏色與結構來自同一組常數，矩陣由 `Button`／`Input`／`Checkbox` 代表。Design 9.2 另有一句「其餘元件跑 default 與 violet」——violet 沒有跑，留給驗收測試                                             | 否                                |
+| 8   | 三個字串裡單獨的 `ring-offset-background`（`DatePicker` 輸入框、`DateRangePicker` 的 trigger 與兩個輸入框）沒有移除 | 與被替換的 focus class 不在同一個字串（S1 決策 10 的同一條界線）；沒有任何 `ring` 之後它不起作用。`DataTable` 每頁筆數的那一個在同一個字串裡，已移除                                                                                 | 否；可在 S6 一併清掉              |
+| 9   | `DatePicker` 的清除鈕沒有加圓角                                                                                     | 與 S1 的 `SearchInput` 清除鈕一致：框是貼著 X 圖示的直角方框                                                                                                                                                                         | 否                                |
+| 10  | 沒有改任何 story、`DESIGN.md`、`MIGRATION.md`；沒有碰「今天」、Tree 選取列、`link` 文字鈕的外觀                     | 文件是 S6；後者是 S5（`isToday && !isSelected && 'bg-muted'`、`bg-accent`、三個「今天」文字鈕都原樣）                                                                                                                                | 否                                |
+
+### AC-04 的判準（「被點擊即成為已選」的元素）
+
+依上游已知事項，以「滑鼠點擊後沒有 `ring` 色的 `outline` 或 `box-shadow`」為準。S2 範圍內被點擊後會變成已選的元素：
+
+| 元素                                                | 滑鼠點擊後                                                        | 新判準     | AC-04 字面（`outline-style: none`） |
+| --------------------------------------------------- | ----------------------------------------------------------------- | ---------- | ----------------------------------- |
+| `TabsTrigger`                                       | 成為作用中分頁；`outline-style` 是 `none`                         | 成立       | 成立                                |
+| `SegmentedControl` 選項                             | 成為選中項；`none`                                                | 成立       | 成立                                |
+| `Calendar`、`DatePicker` 的日期格                   | 成為選取日（`bg-primary`）；`none`                                | 成立       | 成立                                |
+| `Pagination` 的頁碼                                 | 是 `Button`（S1）；沒有量                                         | —          | —                                   |
+| `DataTable`、`Tree` 的勾選框                        | 勾選；`none`                                                      | 成立       | 成立                                |
+| **`DateRangePicker` `calendar` variant 的 trigger** | 月曆開啟，trigger 畫出作用中欄位的框：`solid`、2px、**`ring` 色** | **不成立** | **不成立**                          |
+
+最後一列是決策 3 的後果：AC-10 的狀態框與 AC-04 在這個元素上牴觸，連修訂後的判準也不成立（框是 `ring` 色）。見「請 orchestrator 決定」1。
+
+### 收斂比對（S2）
+
+| AC           | S2 的範圍                                                         | 狀態     | 依據                                                                                                                                                                                |
+| ------------ | ----------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01        | 附錄 B 中屬於 S2 的全部位置                                       | 已實作   | `focus-composite.style.test.tsx`「結構、幾何、裁切」與「浮層內」；聚焦後立即讀                                                                                                      |
+| AC-02        | 同上                                                              | 已實作   | 同一組常數；矩陣由 S1 的三個代表元件跑。這 16 個檔只在 default light 量過結構與顏色（決策 7）                                                                                       |
+| AC-03        | 同上                                                              | 部分實作 | computed `outline-offset` 都符合附錄 B；每個案例都過幾何的裁切判斷，含 `overflow-hidden` 的浮層與 `DataTable` 的捲動容器。**截圖取四邊中點的驗法沒有做**；附錄 B 沒有需要修訂的幾何 |
+| AC-04        | S2 的按鈕類與文字輸入類                                           | 部分實作 | 「只在鍵盤聚焦」。例外是 `calendar` trigger（上表）。原生 `<select>`（兩個每頁筆數）被滑鼠點擊後的結果**沒有量**                                                                    |
+| AC-05        | `DatePicker`、`DateRangePicker`                                   | 已實作   | 「錯誤狀態」三條                                                                                                                                                                    |
+| AC-06 前半   | `DatePicker` 的清除鈕                                             | 已實作   | 「結構、幾何、裁切」的 `DatePicker clear button`                                                                                                                                    |
+| AC-06 後半   | 抽樣五個中在 S2 檔案裡的兩個（`Tree` 節點列、`DataTable` 排序鈕） | 部分實作 | 這兩個有常駐測試。`Breadcrumb` 連結、`Toast` 關閉鈕、`ViewToggle` 選項的檔案 S1、S2 都沒有動（`git diff 69a26c1` 為空），沒有另外寫測試                                             |
+| AC-07        | S2 的元件                                                         | 已實作   | 九個代表位置有常駐測試；其餘用同一組 class                                                                                                                                          |
+| AC-08        | S2 的 16 個檔                                                     | 部分實作 | `PENDING.S2` 已清空，掃描對這 16 個檔生效；全庫成立要等 S4 清空 `PENDING.S4` 並移除 `PENDING`                                                                                       |
+| AC-10 前半   | `DateRangePicker` 的作用中欄位                                    | 已實作   | 「作用中欄位」兩條；`forced-colors` 下也保留                                                                                                                                        |
+| AC-32        | —                                                                 | 未受影響 | `pnpm build` 後 `api-report.txt`、`llms.txt`、`llms-full.txt` 無差異；`src/index.ts`、`package.json` 沒有動                                                                         |
+| AC-35        | —                                                                 | 未受影響 | 基準 spec（40 條）全過，`interaction-baseline.json` 沒有動：`Tabs` 三個 variant、`SegmentedControl`、`Pagination`、`Calendar`、`DataTable` 的選中狀態與 `69a26c1` 相同              |
+| AC-36、AC-37 | —                                                                 | 未受影響 | 松煙的測試與 `*.keyboard.test.tsx` 沒有任何 diff，全部通過；`changes/2026-12-04-default-theme-soot/` 沒有變動                                                                       |
+
+定向突變（都已還原）：把 `TabsTrigger` 改回 `transition-all` → 5 條轉紅；拿掉 `Alert` 的 `focus-visible:opacity-100` → 1 條轉紅。
+
+### 收尾檢查（S2）
+
+| 指令                                                                 | 結果                                                                                                            |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`                                                          | 通過                                                                                                            |
+| `pnpm typecheck`                                                     | 通過                                                                                                            |
+| `pnpm test`                                                          | 通過：102 個檔、1501 個測試（與 baseline 相同）                                                                 |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 通過：17 個檔、273 個測試（多 1 個檔、38 條）；連跑三次都通過，約 11 秒（新檔單獨跑約 4.5 秒）                  |
+| `pnpm build` 後 `git status`                                         | `llms.txt`、`llms-full.txt`、`api-report.txt` 無差異；`src/api-surface.test.ts` 通過                            |
+| `pnpm verify:treeshake`                                              | PASS：button-only 10,836（不變）、lazy-route 11,543（+18）、full 66,246（−228）、motion 13,483（+17）；門檻未調 |
+| `pnpm size`                                                          | 通過；三個數字與 baseline 相同                                                                                  |
+| `pnpm format:check`                                                  | 通過                                                                                                            |
+| `check-changes changes/`                                             | 錯誤 0                                                                                                          |
+
+`pnpm smoke:next` 這個切片沒有跑。
+
+### 沒有驗證的事項（S2）
+
+1. **截圖層級的裁切**（AC-03 的驗法）。只有幾何判斷；開發時另外截了七張圖目視（分頁、`SegmentedControl`、`Alert`、清除鈕、勾選框、作用中的 `calendar` trigger），沒有留在 repository。
+2. **原生 `<select>` 被滑鼠點擊後有沒有框**（`Pagination`、`DataTable` 的每頁筆數）。headless Chromium 點 `<select>` 會開原生選單，沒有寫成測試；附錄 B 把它們與輸入框列在同一種幾何，但 AC-04 沒有說 `<select>` 算哪一類。
+3. **default light 以外的主題**：這 16 個檔的結構沒有在其他 preset 或 dark 下量（決策 7）；`Alert` 的對比是一次性量測。
+4. Firefox、Safari、MR pipeline、React 19 矩陣、consumer 建置路徑：與上面「沒有驗證的事項」第 2、3、6 點相同，S2 沒有新增驗證。
+
+### 給驗證者與後續切片的提醒
+
+1. **`.claude/worktrees/` 在 repository 目錄底下。** 並行的切片若把 log 寫到同一個 session scratch 目錄的同名檔會互相覆寫：S2 的第一次 baseline 就讀到另一個 worktree 的輸出（log 開頭的路徑不是主工作樹），改用專屬子目錄重跑後才採用。讀 log 前先看開頭的工作目錄。
+2. 四個浮層的關閉鈕要等面板停止移動再量位置（`Drawer` 滑入時關閉鈕在視窗外）；外框本身仍然是 Tab 之後立即讀。
+3. `Modal` 開著的時候背景遮罩會攔下所有指標事件，`parkPointer()` 會逾時；先卸載再歸位。
+4. `DateRangePicker` 的 Tab 順序是起日 → 迄日 → 月曆，所以焦點進到月曆時作用中的是**迄日**欄位。
+5. S5 會再改 `DatePicker.tsx`、`DateRangePicker.tsx`、`Calendar.tsx`、`Tree.tsx`：日期格的 `focusRingTight` 寫在 `'hover:bg-muted'` 之後、狀態 class 之前；S5 把「今天」改成 `border border-primary` 時，1px 邊線在框的內側，兩者不衝突。
+6. 靜止時 `outline-color` 的 computed 值是 `ring` 色（S1 決策 1），這 16 個檔的指示元素也是；AC-33 不比這個屬性。作用中的 `DateRangePicker` 欄位靜止時 `outline-style` 是 `solid`，若它出現在 AC-33 的「靜止」畫面裡（月曆開著），會是允許清單之外的差異——AC-33 的清單沒有列它（Proposal 3.3 第 10 項有）。
+
+### 請 orchestrator 決定
+
+1. **`DateRangePicker` `calendar` variant 的 trigger（決策 3）。** 月曆開啟時它畫 `ring` 色的狀態框，所以滑鼠點擊它之後有 `ring` 色的 `outline`，AC-04（含修訂後的判準）不成立；不畫的話，基準上這個 variant 的「月曆開著」訊號就消失。三個選項：(a) 維持現在的作法，Proposal 在 AC-04 註明「以狀態畫出的作用中欄位框除外」，並把 AC-10 的「作用中的欄位」寫明包含這個 trigger；(b) 這個 trigger 不畫狀態框（只有鍵盤聚焦時有框）；(c) 改用非 `ring` 色的標示。目前實作是 (a)。應回退的層：Proposal（AC-04、AC-10 措辭），Design 3.1（擬似 focus 的清單）。
+2. **AC-33 的允許差異清單沒有 `DateRangePicker` 的作用中欄位**（提醒 6）。Proposal 3.3 第 10 項把它列為可見改變；若 S7 的「靜止」畫面含開著的 `DateRangePicker`，清單要補。應回退的層：Proposal（AC-33）。
+3. **`Alert` 關閉鈕聚焦時 `opacity` 由 0.7 變 1（決策 1）。** Proposal 3.3 十項之外的可見改變（只在鍵盤聚焦時）。請確認接受並在 S6 的文件補一句；不接受的話，畫出來的框會是 70% 透明，AC-02 的對比在 `Alert` 上就不成立。
+4. **原生 `<select>` 屬於 AC-04 的哪一類**（沒有驗證的事項 2）。需要 Proposal 說明，驗證者才知道該斷言哪一邊。
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -439,3 +573,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 1. Orchestrator 裁決「需要上游決定的事」第 1 到 4 點，修訂 Design 3.2（與 Proposal 的 AC-17 措辭）後再派 S3。
 2. S1 已完成：裁決 S1 一節「請 orchestrator 決定」的三點，然後派 S2 與 S4（可並行）。
 3. S2、S4 各自從 `focus-source.test.ts` 的 `PENDING` 刪掉自己的陣列；S4 做完時把 `PENDING` 與相關說明一併移除。
+4. S2 已完成：裁決 S2 一節「請 orchestrator 決定」的四點。S2 與 S4 合併時，本檔的進度表與 `focus-source.test.ts` 的 `PENDING` 兩邊都有改動（各自的列與陣列）；S5 可在 S2 合併後開始。

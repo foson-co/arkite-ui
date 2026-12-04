@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { Badge, type BadgeVariant } from '../badge/Badge'
 import { Spinner } from '../spinner/Spinner'
 import { useLocale } from '../../locale'
@@ -313,7 +314,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                   className={cn(
                     'h-9 w-full pr-3 pl-8 text-sm',
                     'bg-background border-input rounded-md border',
-                    'focus:ring-ring focus:ring-2 focus:outline-none'
+                    focusRingTight
                   )}
                 />
               </div>

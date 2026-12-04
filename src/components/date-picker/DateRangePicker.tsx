@@ -9,6 +9,7 @@ import {
   type HTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
 import { FilterToolbarContext } from '../filter-bar/FilterBar'
@@ -49,6 +50,11 @@ function parseDate(dateStr: string, format: string): Date | null {
 function stripTime(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
+
+// The field the open calendar is editing. It is drawn like the focus frame of
+// a text field (`focusRingTight`) but follows state, not `:focus-visible`: the
+// frame stays on the field while focus is on a day in the calendar.
+const ACTIVE_FIELD_FRAME = 'outline-ring outline-2 outline-offset-0'
 
 export type DateRangePickerSize = 'sm' | 'md' | 'lg'
 export type DateRangePickerVariant = 'input' | 'calendar'
@@ -463,7 +469,8 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                   onClick={() => handleDateSelect(day)}
                   className={cn(
                     'h-8 w-8 rounded-md text-sm transition-colors',
-                    'hover:bg-muted focus:ring-ring focus:ring-2 focus:outline-none',
+                    'hover:bg-muted',
+                    focusRingTight,
                     isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                     isInRange && 'bg-primary/10',
                     isToday && !isSelected && 'bg-muted',
@@ -661,7 +668,8 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                     }}
                     className={cn(
                       'h-8 w-8 rounded-md text-sm transition-colors',
-                      'hover:bg-muted focus:ring-ring focus:ring-2 focus:outline-none',
+                      'hover:bg-muted',
+                      focusRingTight,
                       isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                       isInRange && 'bg-primary/10',
                       isToday && !isSelected && 'bg-muted',
@@ -768,10 +776,11 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               'border-input bg-background inline-flex items-center gap-2 rounded-md border',
               triggerSizeStyles[size],
               'ring-offset-background',
-              'focus-visible:border-primary focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+              'focus-visible:border-primary',
+              focusRingTight,
               'disabled:cursor-not-allowed disabled:opacity-50',
-              error && 'border-destructive',
-              calendarOpen && 'ring-ring/40 ring-1 ring-offset-0',
+              error && 'border-destructive focus-visible:border-destructive',
+              calendarOpen && ACTIVE_FIELD_FRAME,
               !(currentStart && currentEnd) && 'text-muted-foreground'
             )}
           >
@@ -835,10 +844,11 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                 'border-input bg-background flex w-full rounded-md border',
                 inputSizeStyles[size],
                 'ring-offset-background placeholder:text-muted-foreground',
-                'focus-visible:border-primary focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+                'focus-visible:border-primary',
+                focusRingTight,
                 'disabled:cursor-not-allowed disabled:opacity-50',
-                error && 'border-destructive focus-visible:ring-destructive',
-                effectiveActiveField === 'start' && 'ring-ring/40 ring-1 ring-offset-0'
+                error && 'border-destructive focus-visible:border-destructive',
+                effectiveActiveField === 'start' && ACTIVE_FIELD_FRAME
               )}
             />
             <button
@@ -894,10 +904,11 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                 'border-input bg-background flex w-full rounded-md border',
                 inputSizeStyles[size],
                 'ring-offset-background placeholder:text-muted-foreground',
-                'focus-visible:border-primary focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+                'focus-visible:border-primary',
+                focusRingTight,
                 'disabled:cursor-not-allowed disabled:opacity-50',
-                error && 'border-destructive focus-visible:ring-destructive',
-                effectiveActiveField === 'end' && 'ring-ring/40 ring-1 ring-offset-0'
+                error && 'border-destructive focus-visible:border-destructive',
+                effectiveActiveField === 'end' && ACTIVE_FIELD_FRAME
               )}
             />
             <button

@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
 import { useLocale } from '../../locale'
 import { Button } from '../button/Button'
@@ -185,7 +186,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               <select
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="border-input bg-background focus:ring-ring h-8 w-16 cursor-pointer rounded-md border px-2 text-sm focus:ring-2 focus:outline-none"
+                className={cn(
+                  'border-input bg-background h-8 w-16 cursor-pointer rounded-md border px-2 text-sm',
+                  focusRingTight
+                )}
                 aria-label={locale.pagination.rowsPerPage}
               >
                 {pageSizeOptions.map((size) => (

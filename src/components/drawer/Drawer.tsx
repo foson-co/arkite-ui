@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 import { drawerPositionStyles } from './position-styles'
@@ -272,7 +273,10 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
               {showCloseButton && (
                 <button
                   onClick={onClose}
-                  className="text-muted-foreground hover:text-foreground focus:ring-ring shrink-0 rounded-md p-1 focus:ring-2 focus:outline-none"
+                  className={cn(
+                    'text-muted-foreground hover:text-foreground shrink-0 rounded-md p-1',
+                    focusRing
+                  )}
                 >
                   <X className="h-5 w-5" />
                   <span className="sr-only">{locale.drawer.close}</span>

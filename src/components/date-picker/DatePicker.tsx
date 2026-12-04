@@ -8,6 +8,7 @@ import {
   type InputHTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { useGridKeyboard, toDayKey } from '../calendar/use-grid-keyboard'
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react'
@@ -332,7 +333,8 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                   onKeyDown={(event) => handleDayKeyDown(event, date)}
                   className={cn(
                     'h-8 w-8 rounded-md text-sm transition-colors',
-                    'hover:bg-muted focus:ring-ring focus:ring-2 focus:outline-none',
+                    'hover:bg-muted',
+                    focusRingTight,
                     isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                     isToday && !isSelected && 'bg-muted',
                     isDisabled && 'cursor-not-allowed opacity-50 hover:bg-transparent'
@@ -390,9 +392,10 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
               inputSizeStyles[size],
               clearable && currentValue && !disabled && clearablePaddingStyles[size],
               'ring-offset-background placeholder:text-muted-foreground',
-              'focus-visible:border-primary focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+              'focus-visible:border-primary',
+              focusRingTight,
               'disabled:cursor-not-allowed disabled:opacity-50',
-              error && 'border-destructive focus-visible:ring-destructive'
+              error && 'border-destructive focus-visible:border-destructive'
             )}
             {...props}
           />
@@ -438,7 +441,8 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
             onClick={handleClear}
             aria-label={locale.datePicker.clearDate}
             className={cn(
-              'text-muted-foreground hover:text-foreground absolute -translate-y-1/2 focus:outline-none',
+              'text-muted-foreground hover:text-foreground absolute -translate-y-1/2',
+              focusRingTight,
               clearPositionStyles[size]
             )}
           >
