@@ -141,6 +141,41 @@ describe('text links', () => {
     expect(getComputedStyle(link).opacity).toBe('0.5')
   })
 
+  // A link has no button box. CopyButton's `link` used to keep its size's
+  // height, padding and radius (they outranked the link's overrides); it now
+  // measures as Button's does (Proposal revision 3, Q9, AC-47). The icon size
+  // has no text, so it is compared with a Button holding the same icon.
+  const BOX = ['height', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'] as const
+  const RADII = [
+    'borderTopLeftRadius',
+    'borderTopRightRadius',
+    'borderBottomRightRadius',
+    'borderBottomLeftRadius',
+  ] as const
+  const boxOf = (element: Element) => {
+    const computed = getComputedStyle(element)
+    return Object.fromEntries([...BOX, ...RADII].map((key) => [key, computed[key]]))
+  }
+
+  it.each(['sm', 'md', 'lg', 'icon'] as const)(
+    'CopyButton variant="link" size="%s": the same box as Button variant="link"',
+    (size) => {
+      render(
+        <>
+          <Button variant="link" size={size} data-testid="button">
+            {size === 'icon' ? <svg width={16} height={16} aria-hidden /> : 'Copy'}
+          </Button>
+          <CopyButton value="token" variant="link" size={size} data-testid="copy" />
+        </>
+      )
+      const button = boxOf(screen.getByTestId('button'))
+      const copy = boxOf(screen.getByTestId('copy'))
+      expect(copy).toEqual(button)
+      for (const key of [...BOX.slice(1), ...RADII]) expect(copy[key], key).toBe('0px')
+      if (size === 'md') expect(copy.height).toBe('20px')
+    }
+  )
+
   it('the other variants are not underlined, at rest or hovered', async () => {
     render(
       <>

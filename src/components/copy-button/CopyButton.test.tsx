@@ -37,6 +37,17 @@ describe('CopyButton', () => {
     expect(classes).not.toContain('hover:underline')
   })
 
+  it.each(['sm', 'md', 'lg', 'icon'] as const)(
+    'variant="link" size="%s" drops the button box, as Button does',
+    (size) => {
+      render(<CopyButton value="hello" variant="link" size={size} />)
+      const classes = screen.getByRole('button').className.split(' ')
+      expect(classes).toEqual(expect.arrayContaining(['h-auto', 'p-0', 'rounded-none']))
+      // The size's own height, padding and radius are gone, not just outranked.
+      expect(classes.filter((c) => /^(h-\d|px-|rounded-(md|lg)$)/.test(c))).toEqual([])
+    }
+  )
+
   it('clears the feedback timer on unmount', async () => {
     const clear = vi.spyOn(globalThis, 'clearTimeout')
     const { unmount } = render(<CopyButton value="test-value" feedbackDuration={60_000} />)

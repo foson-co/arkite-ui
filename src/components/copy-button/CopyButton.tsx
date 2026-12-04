@@ -26,7 +26,7 @@ const buttonVariantStyles: Record<ButtonVariant, string> = {
   ghost: 'hover:bg-secondary hover:text-secondary-foreground',
   destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover shadow-sm',
   gradient: 'gradient-primary text-white hover:opacity-90 shadow-sm',
-  link: cn(linkText, 'h-auto rounded-none p-0'),
+  link: linkText,
 }
 
 const buttonSizeStyles: Record<ButtonSize, string> = {
@@ -143,6 +143,9 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
           'disabled:pointer-events-none disabled:opacity-50',
           buttonVariantStyles[variant],
           buttonSizeStyles[size],
+          // As in Button: the link variant keeps the size's text scale but no
+          // box dimensions. It comes after the size so that `cn()` keeps it.
+          variant === 'link' && 'h-auto rounded-none p-0',
           className
         )}
         onClick={copy}
