@@ -21,7 +21,13 @@ import { TagInput } from '../components/tag-input/TagInput'
 import { Textarea } from '../components/textarea/Textarea'
 import { Toggle } from '../components/toggle/Toggle'
 import { channelDistance, resolveColor, tokenColor, type Rgb } from './__fixtures__/browser-color'
-import { clickAndPark, readOutline, tabTo, withForcedColors } from './__fixtures__/interaction'
+import {
+  clickAndPark,
+  readOutline,
+  settle,
+  tabTo,
+  withForcedColors,
+} from './__fixtures__/interaction'
 import {
   PRESET_CASES,
   SURFACES,
@@ -363,6 +369,11 @@ describe('focus frame: only for keyboard focus', () => {
 
 describe('focus frame: error state', () => {
   // The frame stays in the ring color; the error is the destructive border.
+  //
+  // The frame is read at once, like every frame here. The border is read only
+  // after the field's `transition-colors` has settled: straight after Tab it is
+  // still at its starting value — the destructive border of the field at rest —
+  // so a field whose border turns `primary` on focus would pass unseen.
   interface ErrorCase {
     name: string
     ui: ReactElement
@@ -442,6 +453,7 @@ describe('focus frame: error state', () => {
       const outline = readOutline(frame)
       expect(outline).toMatchObject({ style: 'solid', width: 2, alpha: 1 })
       expect(outline.color).toEqual(tokenColor(DEFAULT_LIGHT.ring))
+      await settle(frame)
       expect(borderColor(frame)).toEqual(tokenColor(DEFAULT_LIGHT.destructive))
       expect(getComputedStyle(frame).boxShadow).toBe('none')
     }

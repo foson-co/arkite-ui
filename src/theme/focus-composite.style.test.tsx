@@ -23,6 +23,7 @@ import {
   clickAndPark,
   parkPointer,
   readOutline,
+  settle,
   tabTo,
   withForcedColors,
 } from './__fixtures__/interaction'
@@ -531,10 +532,14 @@ describe('focus frame: only for keyboard focus', () => {
 
 describe('focus frame: error state of the date fields', () => {
   // The frame stays in the ring color; the error is the destructive border.
-  const expectErrorFrame = (field: Element) => {
+  // The frame is read at once; the border only after the field's color
+  // transition has settled, since straight after focus it still shows the
+  // destructive border of the field at rest.
+  const expectErrorFrame = async (field: Element) => {
     const outline = readOutline(field)
     expect(outline).toMatchObject({ style: 'solid', width: 2, offset: 0, alpha: 1 })
     expect(outline.color).toEqual(RING)
+    await settle(field)
     expect(borderColor(field)).toEqual(tokenColor(DEFAULT_LIGHT.destructive))
     expect(getComputedStyle(field).boxShadow).toBe('none')
   }
@@ -547,7 +552,7 @@ describe('focus frame: error state of the date fields', () => {
     )
     const field = screen.getByRole('textbox')
     await tabTo(field)
-    expectErrorFrame(field)
+    await expectErrorFrame(field)
   })
 
   it('DateRangePicker, both fields', async () => {
@@ -558,10 +563,10 @@ describe('focus frame: error state of the date fields', () => {
     )
     const [start, end] = screen.getAllByRole('textbox')
     await tabTo(start)
-    expectErrorFrame(start)
+    await expectErrorFrame(start)
     await userEvent.keyboard('{Escape}')
     end.focus()
-    expectErrorFrame(end)
+    await expectErrorFrame(end)
   })
 
   it('DateRangePicker calendar trigger', async () => {
@@ -572,7 +577,7 @@ describe('focus frame: error state of the date fields', () => {
     )
     const trigger = screen.getByTestId('calendar-trigger')
     await tabTo(trigger)
-    expectErrorFrame(trigger)
+    await expectErrorFrame(trigger)
   })
 })
 

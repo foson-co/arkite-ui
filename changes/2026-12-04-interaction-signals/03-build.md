@@ -1275,6 +1275,29 @@ S3（主工作樹）與 S5b（獨立 worktree）都從 `b48fb53` 開出，檔案
 | AC-46          | 已實作   | S3（tarball、五條路徑）；S7 沒有重跑                                                                                                                                                            |
 | AC-47          | 已實作   | S5b                                                                                                                                                                                             |
 
+## F-1 修正：錯誤欄位邊線的守門（verify round-01）
+
+2026-12-05，基底 `7eb9f53`，於 repository 主工作樹進行，只動測試，沒有改產品碼。revision 維持 3。
+
+- **根因（已量測，不是推斷）**：錯誤欄位帶 `transition-colors duration-200`，Tab 之後立即讀 `border-top-color` 時，四條 `border-*-color` 轉場都還在 `running`。在整檔跑法下 `currentTime` 是 0，computed 值正好等於起點（靜止時的 destructive），`toEqual` 因此通過；單獨跑 `-t 'error state'` 時第一個案例暖機較慢，轉場已走了約 29 ms（`rgb(208, 40, 39)`），才會失敗。所以不是前面的測試殘留狀態，而是讀值時有沒有剛好過了一個 frame。`::before` 標記沒有 transition（`transition` 不會繼承到偽元素），`current-marker` 的讀值不受影響。
+- **修正**：`focus.style.test.tsx` 的「focus frame: error state」與 `focus-composite.style.test.tsx` 的「error state of the date fields」，外框照舊在聚焦後立即讀（`tabTo()` 的規則不變），接著 `await settle(frame)`（`__fixtures__/interaction.ts` 既有的 helper）再讀邊線。`expectErrorFrame` 改為 async，四個呼叫都改成 `await`。
+- **突變**（把 `border-destructive focus-visible:border-destructive` 改成 `border-destructive`，每次跑完以 `git checkout --` 還原）：
+
+  | 元件              | 修正前：整檔／keyboard+style 全跑 | 修正後：整檔／全跑 |
+  | ----------------- | --------------------------------- | ------------------ |
+  | `Input`           | 51 過／579 過（漏）               | 1 失敗／1 失敗     |
+  | `Textarea`        | 51 過／579 過（漏）               | 1 失敗／1 失敗     |
+  | `Select`          | 51 過／579 過（漏）               | 1 失敗／1 失敗     |
+  | `NumberInput`     | 51 過／579 過（漏）               | 1 失敗／1 失敗     |
+  | `SheetSelect`     | 51 過／579 過（漏）               | 1 失敗／1 失敗     |
+  | `PinInput`        | 51 過／579 過（漏）               | 1 失敗／1 失敗     |
+  | `DatePicker`      | 1 失敗／1 失敗（碰巧擋下）        | 1 失敗／1 失敗     |
+  | `DateRangePicker` | 2 失敗／2 失敗（碰巧擋下）        | 2 失敗／2 失敗     |
+
+  日期欄位修正前也擋得下，只是因為走到該欄位的 Tab 路徑較長，轉場已經開始；同樣是時序相依，一併改掉。
+
+- **收尾檢查**：`pnpm lint`、`pnpm typecheck` 通過；`pnpm test` 1,558；`keyboard-browser` 加 `style-browser` 579；`pnpm format:check` 只剩 `04-verify/` 底下驗證者未提交的檔案（不在本修正範圍，沒有動）。`interaction-baseline.json` 與生成檔沒有變動。
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -1304,3 +1327,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 6. （revision 2）S4b 已完成：裁決 S4b 一節「請 orchestrator 決定」的第 1、2 點（影響 Proposal 3.3 第 6 項與 S6 的文件）。剩下 S3（依 revision 2 重做）、S5b（等 Q6、Q7、Q9）、S6、S7。
 7. （revision 3）S3 已完成，沒有需要回上游的事。README 的 `implementation_commits` 與 Build 列由 orchestrator 補。S6 的 `DESIGN.md` 不列出探針屬性（Q11）；`MIGRATION.md` 要寫 Design 第 5 節第 7 點（在 `<body>` 覆寫 hover 會被蓋掉）。剩下 S5b、S6、S7。
 8. （S6、S7）S6 是 `acd2de0`；S7 的 commit 是本節所在的 commit。change 的 status 已改為 `verifying`。下一步是獨立驗證：寫 AC 的驗收測試、在被驗證的 commit 上重跑 `04-verify/evidence/`、閘門 B 人工目視（清單在 evidence 的 README）。AC-42 需要 MR pipeline（需授權 push）；AC-44 的三處缺口已補（S7）。
+9. （F-1）verify round-01 的 F-1 已修（見「F-1 修正」一節，只動測試）。下一步是驗證者以 round-01 的 M17 突變複驗，進 round-02。
