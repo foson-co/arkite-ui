@@ -2,7 +2,7 @@
 
 ```yaml
 title: 互動訊號（focus 指示達 3:1、墨色主色的 hover、目前位置與連結的非顏色訊號）
-status: proposed
+status: planned
 revision: 1
 lifecycle: full
 owner: arkite-ui
@@ -11,7 +11,9 @@ related_issues: []
 implementation_commits: []
 ```
 
-狀態：Proposal、Design、Plan 初版完成，**等待閘門 A**。閘門 A 前不動任何產品程式碼。分支 `feat/interaction-signals`（自 `feat/default-theme-soot` 的 `ea1832a` 開出）。
+狀態：**閘門 A 已通過**（Wilson，2026-12-04：「都依照你的建議處理」）。D1 到 D19 全數採納建議；待問 Q1 到 Q5 採建議：Q1 先以方向 A（墨色標記）實作，S4 後出 A 與 A′（導覽用赭色）的真實截圖再定；Q2 `createTheme()` 主題的 focus 對比接受並文件化，自動加深另案；Q3 接受 `violet.css` 不還原互動訊號；Q4 另開 MR；Q5 七個既有問題已開在 GitHub（#9 到 #15）。跨 change 確認：D8 取代松煙 AC-29 的一部分、D17 使松煙 AC-39 之後不再逐元素成立，均已同意。
+
+**發版裁決（2026-12-04）**：松煙 MR !21 已先合併進 `main`（另有 !20、!22）。Wilson 決定不單獨發 !20，等本 change 完成後一次發 **0.24.0**（tree-shaking＋松煙＋互動訊號＋CopyButton 修正）。因此 Plan／Design 中凡寫 `v0.24.x → v0.25.0`、「預計 0.25.0」之處，一律以 `v0.23.x → v0.24.0` 為準；`MIGRATION.md` 現有的松煙段落標題也要在 S6 一併改正。分支 `feat/interaction-signals` 已 rebase 到含松煙的 `main`（`8de6c96`）。
 
 來源：Wilson 於松煙 change 閘門 B 的裁決（2026-12-04）——選中、連結、focus、hover 訊號合成一個 change 處理；松煙不單獨發版，等本 change 完成後用同一個 minor（預計 0.25.0）一起發。
 
