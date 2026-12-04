@@ -717,7 +717,7 @@ export function DataTable<T>({
               {locale.dataTable.columns}
             </Button>
             {columnToggleOpen && (
-              <div className="bg-popover absolute top-full right-0 z-20 mt-1 min-w-[10rem] rounded-md border p-1 shadow-md">
+              <div className="bg-card text-card-foreground absolute top-full right-0 z-20 mt-1 min-w-[10rem] rounded-md border p-1 shadow-md">
                 {toggleableColumns.map((col) => {
                   const isVisible = !hiddenColumnKeys.has(col.key)
                   return (
@@ -856,7 +856,7 @@ export function DataTable<T>({
                           {isFilterOpen && (
                             <div
                               data-testid={`filter-dropdown-${column.key}`}
-                              className="bg-popover absolute top-full left-0 z-20 mt-1 min-w-[10rem] rounded-md border p-1 shadow-md"
+                              className="bg-card text-card-foreground absolute top-full left-0 z-20 mt-1 min-w-[10rem] rounded-md border p-1 shadow-md"
                             >
                               {getFilterOptions(column).map((option) => {
                                 const isSelected = filters[column.key]?.includes(option) ?? false
