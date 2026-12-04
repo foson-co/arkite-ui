@@ -281,7 +281,15 @@ function describeBar({ selector, edge, navbar }) {
   if (pseudo.content === 'none') return { error: `${selector} draws no ::before` }
   const host = element.getBoundingClientRect()
   const px = parseFloat
-  const outline = getComputedStyle(element)
+  // The element that paints the focus frame: the item itself, or — for a
+  // NavbarLink since revision 3 (Q14) — the span around its content.
+  const framer =
+    [element, ...element.querySelectorAll('*')].find(
+      (el) => getComputedStyle(el).outlineStyle !== 'none'
+    ) ?? element
+  const outline = getComputedStyle(framer)
+  const frameBox = framer.getBoundingClientRect()
+  const frameWidth = parseFloat(outline.outlineWidth) + parseFloat(outline.outlineOffset)
   // Navbar: where the bar ends against the Navbar's border box, where the
   // link's text is painted and how big the link (its click target) is.
   let geometry
@@ -318,7 +326,10 @@ function describeBar({ selector, edge, navbar }) {
       element.closest('[aria-current]') ?? element.querySelector('[aria-current]')
     )?.getAttribute('aria-current'),
     focused: element.matches(':focus-visible') || !!element.querySelector(':focus-visible'),
-    outline: `${outline.outlineStyle} ${outline.outlineWidth} ${outline.outlineColor} offset ${outline.outlineOffset}`,
+    outline:
+      `${outline.outlineStyle} ${outline.outlineWidth} ${outline.outlineColor} offset ${outline.outlineOffset}` +
+      ` on <${framer.tagName.toLowerCase()}>, outer edge y ${(frameBox.top - frameWidth).toFixed(2)}` +
+      `–${(frameBox.bottom + frameWidth).toFixed(2)} (viewport)`,
   }
 }
 
@@ -348,7 +359,8 @@ async function measurePixels({ base64, bar, host, edge, scale }) {
   // right outside it has the bar's color and is not part of the bar. A bottom
   // bar is not bounded — a Navbar item sits at a half-pixel y and the browser
   // paints its bar snapped half a pixel away from the laid-out box; the
-  // Navbar link's focus outline is the browser's own, in another color.
+  // Navbar link's focus frame (since revision 3 drawn by the span around its
+  // text, in the ring color) is above the bar, not next to it.
   const inHost = (x, y) =>
     x >= 0 &&
     y >= 0 &&
@@ -691,7 +703,7 @@ async function writeOutputs() {
     </p>
     <ul>
       <li>每個畫面有「靜止」與「鍵盤聚焦在作用中項」兩種狀態；聚焦是真的按 Tab。A′ 聚焦時標記與 focus 外框同色。</li>
-      <li>Navbar 的連結沿用瀏覽器預設的 focus 外框（Proposal D7，不在本 change 範圍），所以那一張的外框不是赭色；S4b 之後連結撐滿 Navbar 高度，這個外框也跟著變成 Navbar 高。</li>
+      <li>Navbar 的連結（revision 3，Q14）：連結撐滿 Navbar 高度，focus 外框改由連結內包住文字的 <code>&lt;span&gt;</code> 畫元件庫的緊貼外框（2px、<code>ring</code> 色），不再是包住整個 Navbar 高、頂端被視窗切掉的瀏覽器預設外框。圖下的 outline 欄記錄畫框的元素與外框外緣的 y 範圍。</li>
       <li>圖片是 2 倍像素密度，點圖可看原檔。圖下的數字是從該截圖的像素量出來的：標記顏色、粗細 × 長度、對緊鄰底色的對比（Navbar 取標記上方 4px 的 Navbar 底色）。Navbar 另記標記下緣與 Navbar 底緣的距離（像素）、Navbar 高度、文字的 y 範圍與連結盒子（相對 Navbar 上緣，CSS px）。</li>
       <li>${meta.package}，${meta.commit}；Chromium ${meta.chromium}；${meta.captured}。重跑方式見 <code>capture.mjs</code> 檔頭。</li>
     </ul>

@@ -23,7 +23,7 @@
         "itemSize": "223×36",
         "surface": "rgb(244, 244, 244)",
         "contrast": 14.68,
-        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <button>, outer edge y 134.00–174.00 (viewport)"
       }
     ],
     "a/light/02-sidebar-collapsed": [
@@ -48,7 +48,7 @@
         "itemSize": "47×32",
         "surface": "rgb(244, 244, 244)",
         "contrast": 14.68,
-        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <button>, outer edge y 106.00–142.00 (viewport)"
       }
     ],
     "a/light/03-admin-layout": [
@@ -73,7 +73,7 @@
         "itemSize": "223×36",
         "surface": "rgb(244, 244, 244)",
         "contrast": 14.68,
-        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <button>, outer edge y 210.00–250.00 (viewport)"
       }
     ],
     "a/light/04-admin-rail": [
@@ -98,7 +98,7 @@
         "itemSize": "55×59",
         "surface": "rgb(233, 232, 232)",
         "contrast": 13.21,
-        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <button>, outer edge y 125.00–188.00 (viewport)"
       }
     ],
     "a/light/05-navbar": [
@@ -148,7 +148,7 @@
         "textTop": 22.5,
         "textBottom": 39.5,
         "link": "54.265625×63 at y 0",
-        "outline": "auto 1px rgb(0, 95, 204) offset 1px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <span>, outer edge y 19.50–43.50 (viewport)"
       },
       {
         "element": "[data-ev-active-item]",
@@ -348,7 +348,7 @@
         "itemSize": "223×36",
         "surface": "rgb(40, 39, 37)",
         "contrast": 13.12,
-        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <button>, outer edge y 134.00–174.00 (viewport)"
       }
     ],
     "a/dark/02-sidebar-collapsed": [
@@ -373,7 +373,7 @@
         "itemSize": "47×32",
         "surface": "rgb(40, 38, 36)",
         "contrast": 13.25,
-        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <button>, outer edge y 106.00–142.00 (viewport)"
       }
     ],
     "a/dark/03-admin-layout": [
@@ -398,7 +398,7 @@
         "itemSize": "223×36",
         "surface": "rgb(40, 38, 36)",
         "contrast": 13.25,
-        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <button>, outer edge y 210.00–250.00 (viewport)"
       }
     ],
     "a/dark/04-admin-rail": [
@@ -423,7 +423,7 @@
         "itemSize": "55×59",
         "surface": "rgb(51, 49, 47)",
         "contrast": 11.39,
-        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <button>, outer edge y 125.00–188.00 (viewport)"
       }
     ],
     "a/dark/05-navbar": [
@@ -473,7 +473,7 @@
         "textTop": 22.5,
         "textBottom": 39.5,
         "link": "54.265625×63 at y 0",
-        "outline": "auto 1px rgb(0, 95, 204) offset 1px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <span>, outer edge y 19.50–43.50 (viewport)"
       },
       {
         "element": "[data-ev-active-item]",
@@ -673,7 +673,7 @@
         "itemSize": "223×36",
         "surface": "rgb(244, 244, 244)",
         "contrast": 4.06,
-        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <button>, outer edge y 134.00–174.00 (viewport)"
       }
     ],
     "a-prime/light/02-sidebar-collapsed": [
@@ -698,7 +698,7 @@
         "itemSize": "47×32",
         "surface": "rgb(244, 244, 244)",
         "contrast": 4.06,
-        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <button>, outer edge y 106.00–142.00 (viewport)"
       }
     ],
     "a-prime/light/03-admin-layout": [
@@ -723,7 +723,7 @@
         "itemSize": "223×36",
         "surface": "rgb(244, 244, 244)",
         "contrast": 4.06,
-        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <button>, outer edge y 210.00–250.00 (viewport)"
       }
     ],
     "a-prime/light/04-admin-rail": [
@@ -748,7 +748,7 @@
         "itemSize": "55×59",
         "surface": "rgb(233, 232, 232)",
         "contrast": 3.66,
-        "outline": "solid 2px rgb(173, 102, 31) offset 0px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <button>, outer edge y 125.00–188.00 (viewport)"
       }
     ],
     "a-prime/light/05-navbar": [
@@ -798,7 +798,7 @@
         "textTop": 22.5,
         "textBottom": 39.5,
         "link": "54.265625×63 at y 0",
-        "outline": "auto 1px rgb(0, 95, 204) offset 1px"
+        "outline": "solid 2px rgb(173, 102, 31) offset 0px on <span>, outer edge y 19.50–43.50 (viewport)"
       },
       {
         "element": "[data-ev-active-item]",
@@ -838,7 +838,7 @@
         "itemSize": "223×36",
         "surface": "rgb(40, 39, 37)",
         "contrast": 5.97,
-        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <button>, outer edge y 134.00–174.00 (viewport)"
       }
     ],
     "a-prime/dark/02-sidebar-collapsed": [
@@ -863,7 +863,7 @@
         "itemSize": "47×32",
         "surface": "rgb(40, 38, 36)",
         "contrast": 6.03,
-        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <button>, outer edge y 106.00–142.00 (viewport)"
       }
     ],
     "a-prime/dark/03-admin-layout": [
@@ -888,7 +888,7 @@
         "itemSize": "223×36",
         "surface": "rgb(40, 38, 36)",
         "contrast": 6.03,
-        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <button>, outer edge y 210.00–250.00 (viewport)"
       }
     ],
     "a-prime/dark/04-admin-rail": [
@@ -913,7 +913,7 @@
         "itemSize": "55×59",
         "surface": "rgb(51, 49, 47)",
         "contrast": 5.18,
-        "outline": "solid 2px rgb(226, 146, 54) offset 0px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <button>, outer edge y 125.00–188.00 (viewport)"
       }
     ],
     "a-prime/dark/05-navbar": [
@@ -963,7 +963,7 @@
         "textTop": 22.5,
         "textBottom": 39.5,
         "link": "54.265625×63 at y 0",
-        "outline": "auto 1px rgb(0, 95, 204) offset 1px"
+        "outline": "solid 2px rgb(226, 146, 54) offset 0px on <span>, outer edge y 19.50–43.50 (viewport)"
       },
       {
         "element": "[data-ev-active-item]",
@@ -983,6 +983,6 @@
     ]
   },
   "package": "@arkite-ui/core@0.23.1",
-  "commit": "0324c7e + uncommitted changes",
+  "commit": "9039a1f",
   "chromium": "145.0.7632.6"
 }
