@@ -7,7 +7,7 @@
  * 1. Detects package manager
  * 2. Installs @arkite-ui/core + required peer deps
  * 3. Writes CSS theme file with tokens
- * 4. Writes theme setup helper
+ * 4. Writes an optional, commented-out brand theme helper
  *
  * Usage:
  *   npx @arkite-ui/core init
@@ -129,25 +129,33 @@ if (existsSync(cssPath)) {
 @import "@arkite-ui/core/styles.css";
 
 /*
- * Override theme tokens here:
+ * The library's default theme is already active — nothing else is required.
+ *
+ * Override tokens here. Colors are HSL triplets (hue saturation% lightness%),
+ * without the hsl() wrapper:
  *
  * :root {
- *   --primary: 250 100% 65%;
- *   --radius: 0.5rem;
+ *   --primary: <hue> <saturation>% <lightness>%;
+ *   --radius: <length>;
  * }
  *
- * Or use createTheme() at runtime:
+ * For the previous violet default, import the preset after the library styles:
  *
- * import { createTheme, applyTheme } from '@arkite-ui/core'
- * const theme = createTheme({ primary: '#FF6B00' })
- * applyTheme(theme)
+ * @import "@arkite-ui/core/themes/violet.css";
+ *
+ * For a brand theme, commit an arkite.theme.json
+ * ({ "name", "primary", "accent", "radius" }) and generate the CSS from it:
+ *
+ *   npx @arkite-ui/core theme apply
+ *
+ * Runtime alternative: see src/lib/theme.ts.
  */
 `
   writeFileSync(cssPath, cssContent, 'utf-8')
   success(`Created ${cssPath}`)
 }
 
-// ─── Step 3: Write theme setup file ───
+// ─── Step 3: Write the optional brand theme file ───
 
 const themePath = resolve(cwd, 'src/lib/theme.ts')
 
@@ -156,34 +164,41 @@ if (existsSync(themePath)) {
 } else {
   mkdirSync(resolve(cwd, 'src/lib'), { recursive: true })
 
-  const themeContent = `import { createTheme, applyTheme, applyDarkTheme, type ThemePreset } from '@arkite-ui/core'
-
-/**
- * Your application theme.
- * Customize the primary and accent colors to match your brand.
+  const themeContent = `/**
+ * Optional brand theme.
+ *
+ * You do not need this file to use Arkite UI: without it, components render in
+ * the library's default theme, straight from the CSS you imported in
+ * src/styles/arkite.css.
+ *
+ * When you have brand colors, uncomment the block below, fill in your own hex
+ * values, and call setupTheme() in your app's entry point (e.g. main.tsx or
+ * layout.tsx).
  *
  * @see https://arkite-ui.dev/docs/theming
  */
-export const appTheme: ThemePreset = createTheme({
-  name: 'app',
-  primary: '#635bff',   // Change to your brand color
-  accent: '#00d4aa',    // Change to your accent color
-  radius: '0.5rem',
-})
 
-/**
- * Apply theme to the document.
- * Call this in your app's entry point (e.g., main.tsx or layout.tsx).
- */
-export function setupTheme(dark = false) {
-  if (dark) {
-    document.documentElement.classList.add('dark')
-    applyDarkTheme(appTheme)
-  } else {
-    document.documentElement.classList.remove('dark')
-    applyTheme(appTheme)
-  }
-}
+// import { createTheme, applyTheme, applyDarkTheme, type ThemePreset } from '@arkite-ui/core'
+//
+// export const appTheme: ThemePreset = createTheme({
+//   name: 'app',
+//   primary: '<your brand hex>', // required, e.g. the color of your logo
+//   accent: '<your accent hex>', // optional
+//   radius: '<length>', // optional, e.g. a rem or px value
+// })
+//
+// export function setupTheme(dark = false) {
+//   if (dark) {
+//     document.documentElement.classList.add('dark')
+//     applyDarkTheme(appTheme)
+//   } else {
+//     document.documentElement.classList.remove('dark')
+//     applyTheme(appTheme)
+//   }
+// }
+
+// Keeps this file a module while everything above is commented out.
+export {}
 `
   writeFileSync(themePath, themeContent, 'utf-8')
   success(`Created ${themePath}`)
@@ -228,5 +243,5 @@ console.log('  1. Import CSS in your entry file:')
 console.log(`     \x1b[2mimport './styles/arkite.css'\x1b[0m`)
 console.log('  2. Start using components:')
 console.log(`     \x1b[2mimport { Button } from '@arkite-ui/core'\x1b[0m`)
-console.log('  3. Customize your theme in src/lib/theme.ts')
+console.log('  3. Optional: add your brand colors in src/lib/theme.ts')
 console.log('')
