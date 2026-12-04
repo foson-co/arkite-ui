@@ -35,7 +35,13 @@ describe('style-browser pipeline', () => {
   })
 
   it('compiles shadow utilities used by components in src', () => {
-    render(<Card data-testid="card">Body</Card>)
+    // `shadow` is passed explicitly: this checks that the utility compiles,
+    // not which shadow Card ships by default.
+    render(
+      <Card shadow="sm" data-testid="card">
+        Body
+      </Card>
+    )
     expect(getComputedStyle(screen.getByTestId('card')).boxShadow).not.toBe('none')
   })
 })

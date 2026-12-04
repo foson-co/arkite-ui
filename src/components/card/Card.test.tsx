@@ -19,6 +19,28 @@ describe('Card', () => {
     expect(container.firstChild).toHaveClass('shadow-lg')
   })
 
+  it('has no shadow by default', () => {
+    const { container } = render(<Card>Content</Card>)
+    // No resting shadow utility at all — `hover:shadow-md` would not match
+    // here either, since the card is neither hoverable nor clickable.
+    expect((container.firstChild as HTMLElement).className).not.toMatch(/shadow-/)
+  })
+
+  it('matches the default when shadow="none" is passed', () => {
+    const { container: implicit } = render(<Card>Content</Card>)
+    const { container: explicit } = render(<Card shadow="none">Content</Card>)
+    expect((explicit.firstChild as HTMLElement).className).toBe(
+      (implicit.firstChild as HTMLElement).className
+    )
+  })
+
+  it('keeps the hover shadow when hoverable or clickable', () => {
+    const { container, rerender } = render(<Card hoverable>Content</Card>)
+    expect(container.firstChild).toHaveClass('hover:shadow-md', 'transition-shadow')
+    rerender(<Card onClick={() => {}}>Content</Card>)
+    expect(container.firstChild).toHaveClass('hover:shadow-md', 'transition-shadow')
+  })
+
   it('applies hoverable style', () => {
     const { container } = render(<Card hoverable>Content</Card>)
     expect(container.firstChild).toHaveClass('cursor-pointer')

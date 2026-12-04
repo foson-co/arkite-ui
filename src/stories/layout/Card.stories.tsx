@@ -23,7 +23,7 @@ const meta = {
   },
   args: {
     padding: 'md',
-    shadow: 'sm',
+    shadow: 'none',
     bordered: true,
   },
 } satisfies Meta<typeof Card>
