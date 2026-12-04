@@ -16,7 +16,7 @@ import { describe, it, expect } from 'vitest'
  */
 
 const SRC = resolve(__dirname, '..')
-const ENTRY = resolve(__dirname, 'index.css')
+const ENTRY = resolve(__dirname, '../styles/index.css')
 
 /** Utility families whose value is (or can be) a theme colour. */
 const COLOR_UTILITY =

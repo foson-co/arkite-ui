@@ -22,7 +22,7 @@ based_on_plan_revision: 1
 
 - `DataTable.tsx`：兩個選單容器的 `bg-popover` 改為 `bg-card text-card-foreground`。其餘 class 不動。
 - `DataTable.style.test.tsx`：真瀏覽器開啟兩個選單，斷言 computed `background-color` 的 alpha 為 1、等於 `--card`，文字色等於 `--card-foreground`。
-- `src/styles/color-utilities.test.ts`：掃 `src` 內非測試的 `.ts`／`.tsx`，取出色彩類前綴（`bg-`、`text-`、`border-`、`ring-`、`fill-`、`from-` 等）的 utility，去掉 variant 後交給 Tailwind 的 `compile()` 以 `src/styles/index.css` 編譯，編不出規則的列為失敗。
+- `src/theme/color-utilities.test.ts`：掃 `src` 內非測試的 `.ts`／`.tsx`，取出色彩類前綴（`bg-`、`text-`、`border-`、`ring-`、`fill-`、`from-` 等）的 utility，去掉 variant 後交給 Tailwind 的 `compile()` 以 `src/styles/index.css` 編譯，編不出規則的列為失敗。
 
 ### 實作層決策
 
@@ -52,7 +52,7 @@ based_on_plan_revision: 1
 | ----- | ------ | --------------------------------------------------------------------------------- |
 | AC-01 | 已實作 | `DataTable.style.test.tsx`「column visibility menu has an opaque background」     |
 | AC-02 | 已實作 | `DataTable.style.test.tsx`「column filter menu has an opaque background」         |
-| AC-03 | 已實作 | `src/styles/color-utilities.test.ts`                                              |
+| AC-03 | 已實作 | `src/theme/color-utilities.test.ts`                                               |
 | AC-04 | 已實作 | diff 只換兩處 class；`@theme` 未動；build 後生成檔無差異；既有 DataTable 測試全綠 |
 
 ## 未驗證

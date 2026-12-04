@@ -31,7 +31,7 @@ AC-01、AC-02 的選單文字色：容器同時加 `text-card-foreground`（與 
 
 ## 切片 S1（唯一）
 
-- **檔案與 symbol**：`src/components/data-table/DataTable.tsx`（`DataTable` 內兩個選單容器的 `className`）；新增 `src/components/data-table/DataTable.style.test.tsx`（`style-browser` project）、`src/styles/color-utilities.test.ts`（`unit` project，node 環境）；`.changeset/datatable-menu-surface.md`。
+- **檔案與 symbol**：`src/components/data-table/DataTable.tsx`（`DataTable` 內兩個選單容器的 `className`）；新增 `src/components/data-table/DataTable.style.test.tsx`（`style-browser` project）、`src/theme/color-utilities.test.ts`（`unit` project，node 環境）；`.changeset/datatable-menu-surface.md`。
 - **順序**：先寫掃描確認全庫範圍，再改 class，再補測試。
 - **Migration／生成檔／consumer 影響**：無 migration。`api-report.txt`、`llms.txt`、`llms-full.txt` 預期無差異。Consumer 升版後選單有背景，不需改程式。
 - **測試**：`DataTable.style.test.tsx` 對應 AC-01、AC-02；`color-utilities.test.ts` 對應 AC-03；`pnpm build` 後 `git status` 乾淨加既有測試全綠對應 AC-04。

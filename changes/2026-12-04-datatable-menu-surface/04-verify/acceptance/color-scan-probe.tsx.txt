@@ -1,0 +1,97 @@
+// Probe for src/styles/color-utilities.test.ts (verifier, round 01).
+// probe-color-scan.sh copies this file to src/__verify_probe__/probe.tsx, runs
+// the scan, and reports which of the made-up `zz…` colours it lists.
+// Every `zz…` name is a colour the theme does not define.
+import { cn } from '../utils/cn'
+
+const on = Math.random() > 2
+const color = 'zzdynamic'
+
+export const expectedCaught = [
+  'bg-zzplain',
+  cn('p-2', on && 'hover:bg-zzcnconditional'),
+  on ? 'text-zzternary' : 'text-foreground',
+  'dark:text-zzdark',
+  'bg-zzalpha/50',
+  'ring-zzring',
+  'ring-offset-zzringoffset',
+  'outline-zzoutline',
+  'fill-zzfill',
+  'stroke-zzstroke',
+  'from-zzfrom',
+  'via-zzvia',
+  'to-zzto',
+  'divide-zzdivide',
+  'border-zzborder',
+  'border-t-zzbordertop',
+  'border-s-zzborderstart',
+  'decoration-zzdecoration',
+  'caret-zzcaret',
+  'accent-zzaccent',
+  'placeholder-zzplaceholder',
+  'shadow-zzshadow',
+  'group-hover/item:bg-zzgroup',
+  'data-[state=open]:bg-zzdata',
+  '[&>svg]:text-zzarbitraryvariant',
+  'has-[:checked]:bg-zzhas',
+  'sm:focus-visible:ring-zzstacked',
+  'placeholder:text-zzplaceholdervariant',
+  '!bg-zzimportantlead',
+  `text-zzintemplate ${on ? 'p-1' : 'p-2'}`,
+]
+
+export const forms = [
+  'bg-zzimportanttrail!',
+  'bg-zzarbitraryalpha/[0.5]',
+  'bg-zzvariablealpha/(--o)',
+  'inset-ring-zzinsetring',
+  'inset-shadow-zzinsetshadow',
+  'text-shadow-zztextshadow',
+  'drop-shadow-zzdropshadow',
+  'bg-' + 'zzconcat',
+  `bg-${'zztemplate'}`,
+  `border-${color}`,
+  'bg-zzUpperCase',
+  'text-zz_underscore',
+  'scrollbar-thumb-zzplugin',
+]
+
+export const objectKey = { 'bg-zzobjectkey': on }
+export const jsx = <div className="text-zzjsx border-zzjsxalpha/20" />
+
+// A comment that mentions bg-zzcomment is scanned too.
+
+// Real utilities and non-class strings: none of these should be listed.
+export const expectedClean = [
+  'bg-card/50',
+  'text-foreground/70',
+  'shadow-primary/20',
+  'ring-ring/40',
+  'border-x-border',
+  'bg-current',
+  'text-inherit',
+  'bg-transparent',
+  'fill-current',
+  'outline-hidden',
+  'outline-none',
+  'ring-inset',
+  'text-balance',
+  'shadow-none',
+  'border-dashed',
+  'divide-y',
+  'accent-auto',
+  'caret-transparent',
+  'decoration-wavy',
+  'text-ellipsis',
+  'bg-clip-text',
+  'bg-no-repeat',
+  'to-transparent',
+  'text-[13px]',
+  'bg-[#123456]',
+  'border-collapse',
+  'text-left',
+  'bg-linear-to-r',
+  'text-primary-hover',
+]
+export const style = { textAlign: 'center', borderRadius: 4 } as const
+export const cssText = 'text-align: center; border-radius: 4px; text-decoration: none; bg-position: 0'

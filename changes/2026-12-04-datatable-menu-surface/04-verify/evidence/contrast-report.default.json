@@ -1,0 +1,122 @@
+[
+  {
+    "stylesheet": "styles.css",
+    "theme": "light",
+    "menu": "columns",
+    "surface": [255, 255, 255],
+    "texts": [
+      "Name: rgb(34,30,28) 16.53:1",
+      "Role: rgb(34,30,28) 16.53:1",
+      "Team: rgb(34,30,28) 16.53:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "light",
+    "menu": "columns",
+    "contrastBeforeAfter": ["Name: 16.53 -> 16.53", "Role: 16.53 -> 16.53", "Team: 16.53 -> 16.53"]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "light",
+    "menu": "filter",
+    "surface": [255, 255, 255],
+    "texts": [
+      "Admin: rgb(34,30,28) 16.53:1",
+      "Editor: rgb(34,30,28) 16.53:1",
+      "Viewer: rgb(34,30,28) 16.53:1",
+      "Clear: rgb(103,97,91) 6.11:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "light",
+    "menu": "filter",
+    "contrastBeforeAfter": [
+      "Admin: 6.11 -> 16.53",
+      "Editor: 6.11 -> 16.53",
+      "Viewer: 6.11 -> 16.53",
+      "Clear: 6.11 -> 6.11"
+    ]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "dark",
+    "menu": "columns",
+    "surface": [30, 28, 26],
+    "texts": [
+      "Name: rgb(242,242,242) 15.17:1",
+      "Role: rgb(242,242,242) 15.17:1",
+      "Team: rgb(242,242,242) 15.17:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "dark",
+    "menu": "columns",
+    "contrastBeforeAfter": ["Name: 15.17 -> 15.17", "Role: 15.17 -> 15.17", "Team: 15.17 -> 15.17"]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "dark",
+    "menu": "filter",
+    "surface": [30, 28, 26],
+    "texts": [
+      "Admin: rgb(242,242,242) 15.17:1",
+      "Editor: rgb(242,242,242) 15.17:1",
+      "Viewer: rgb(242,242,242) 15.17:1",
+      "Clear: rgb(164,158,152) 6.41:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "dark",
+    "menu": "filter",
+    "contrastBeforeAfter": [
+      "Admin: 6.41 -> 15.17",
+      "Editor: 6.41 -> 15.17",
+      "Viewer: 6.41 -> 15.17",
+      "Clear: 6.41 -> 6.41"
+    ]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "custom theme (dark card on a light page)",
+    "menu": "columns",
+    "surface": [15, 23, 41],
+    "texts": [
+      "Name: rgb(248,250,252) 17.08:1",
+      "Role: rgb(248,250,252) 17.08:1",
+      "Team: rgb(248,250,252) 17.08:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "custom theme (dark card on a light page)",
+    "menu": "columns",
+    "contrastBeforeAfter": ["Name: 1.08 -> 17.08", "Role: 1.08 -> 17.08", "Team: 1.08 -> 17.08"]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "custom theme (dark card on a light page)",
+    "menu": "filter",
+    "surface": [15, 23, 41],
+    "texts": [
+      "Admin: rgb(248,250,252) 17.08:1",
+      "Editor: rgb(248,250,252) 17.08:1",
+      "Viewer: rgb(248,250,252) 17.08:1",
+      "Clear: rgb(148,163,184) 6.97:1"
+    ]
+  },
+  {
+    "stylesheet": "styles.css",
+    "theme": "custom theme (dark card on a light page)",
+    "menu": "filter",
+    "contrastBeforeAfter": [
+      "Admin: 6.97 -> 17.08",
+      "Editor: 6.97 -> 17.08",
+      "Viewer: 6.97 -> 17.08",
+      "Clear: 6.97 -> 6.97"
+    ]
+  }
+]

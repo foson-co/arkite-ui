@@ -1,0 +1,31 @@
+{
+  "verified_commit": "c871b9a",
+  "round": "round-01-ship.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-avatar.style.test.tsx（round-01，Chromium）：「AC-01 [property]: the status dot and its ring are painted whole (pixels)」3 variant × 6 size × 4 種內容共 72 種組合窮舉，圓點與 2px 外圈逐點讀像素；0.23.1 對照組失敗；突變 A1、A2、A5、A6、A9 轉紅"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-avatar.style.test.tsx（round-01）：「AC-02: the root box keeps its size」72 種組合，24／32／40／48／64／80px"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-avatar.style.test.tsx（round-01）：「AC-03: image and initials are still clipped to the shape (pixels)」circle、rounded、square 各 6 個 size 的像素檢查，className 覆寫圓角 2 例，縮寫置中 18 種組合；突變 A3、A4、A8 轉紅"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "04-verify/acceptance/verify-avatar.style.test.tsx（round-01）：「AC-04: AvatarGroup overlap, child size and the +N counter are unchanged」3 種 spacing × 6 個 size，重疊 12／8／4px、「+2」計數，並與 0.23.1 逐項相同"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "pnpm build 後 git status 為空（api-report.txt 無差異）；dist/index.d.ts 的 AvatarProps、AvatarGroupProps、AvatarSize、AvatarVariant 與 Avatar／AvatarGroup 宣告和 0.23.1 的 dist/index.d.ts 逐字相同（round-01 第 1 節）"
+    }
+  ]
+}
