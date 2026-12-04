@@ -14,6 +14,8 @@ requires a human.
 | Every built-in color pair meets **WCAG AA (4.5:1)** — tokens, all five presets, light and dark, solid and soft | Contrast regression tests (`tokens.test.ts`, `presets.test.ts`); `createTheme()` picks foregrounds by real contrast ratio, so custom brand colors are guaranteed too |
 | **APG keyboard interaction** for the compound components — DataTable, Combobox, DatePicker, Calendar, TagInput, Modal, CommandPalette | 74 keyboard specs written against the WAI-ARIA APG patterns, run **twice**: in jsdom for fast feedback and in real Chromium (`keyboard-browser` project) for real focus/key semantics |
 | **Focus management**: Modal/Drawer/CommandDialog trap focus, restore it to the opener on close, and close on Escape | Keyboard specs above + unit tests |
+| **Focus outline**: every focus indicator the library draws is a 2px, solid, opaque outline in `--ring`, shown on keyboard focus only, kept in forced-colors mode, and at least **3:1** against `background`, `card`, `muted` and `secondary` in the five built-in presets, light and dark | Real-keyboard specs in Chromium (`style-browser` project) read the computed outline and measure its contrast; a source scan fails on translucent rings, `ring-*` focus shadows and any `outline-none` without a replacement |
+| **Not color alone**: the current page (Sidebar, AdminLayout rail, Navbar), the selected Tree row, text links and today in the date pickers each have a shape — a bar, an underline or a border — plus `aria-current` / `aria-selected` | Real-browser specs measure the bars and underlines; unit tests check the ARIA attributes |
 | No static-analysis violations (roles, names, labels, structure) | axe runs error-based against every story; `eslint-plugin-jsx-a11y` at lint time |
 | Every built-in string — including all aria-labels — localizes | `LocaleProvider` + en/zh-TW key-parity tests |
 
@@ -41,6 +43,15 @@ Log failures as bugs — each maps to a spec we can pin.
 
 - **RTL layouts are not supported.** No consumer market requires them; the
   keyboard specs assume LTR arrow semantics.
+- **Not every focusable element uses the library outline.** Menu items in
+  DropdownMenu, Combobox and CommandPalette show the keyboard position with a
+  highlight fill; about forty elements (Breadcrumb links, Toast buttons,
+  DataTable sort buttons, Tree rows, ViewToggle options and others) keep the
+  browser's own focus outline. The 3:1 figure covers the outlines the library
+  draws.
+- **Brand themes from `createTheme()`** use the brand color as the focus
+  outline, so its contrast is the brand color's own; a light brand color can
+  fall below 3:1.
 - Screen reader testing is manual (above). Automated tooling exercises the
   accessibility *tree*; only humans can validate the *experience*.
 - Grid-level arrow navigation exists in the date components; DataTable

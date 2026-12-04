@@ -495,6 +495,38 @@ describe('focus frame: only for keyboard focus', () => {
     await clickAndPark(field)
     expectFocusFrame(field, 0)
   })
+
+  // A native <select> is a text-input-like control here: Chromium matches
+  // :focus-visible after a pointer click on it, so it is framed (Proposal
+  // AC-04, appendix A.6). The rule is "framed if and only if :focus-visible".
+  it.each([
+    {
+      name: 'Pagination page size',
+      ui: (
+        <Pagination
+          currentPage={2}
+          totalPages={5}
+          onPageChange={noop}
+          showPageSize
+          pageSize={10}
+          onPageSizeChange={noop}
+        />
+      ),
+    },
+    {
+      name: 'DataTable page size',
+      ui: <DataTable data={ROWS} columns={COLUMNS} getRowKey={(row) => row.id} pagination />,
+    },
+  ])('a pointer click on the $name <select> frames it as :focus-visible', async ({ ui }) => {
+    render(<SurfaceBlock surface="background">{ui}</SurfaceBlock>)
+    const select = screen.getByRole('combobox')
+    await clickAndPark(select)
+    // Close the native list; focus stays on the select.
+    await userEvent.keyboard('{Escape}')
+    expect(document.activeElement).toBe(select)
+    expect(select.matches(':focus-visible')).toBe(true)
+    expectFocusFrame(select, 0)
+  })
 })
 
 describe('focus frame: error state of the date fields', () => {

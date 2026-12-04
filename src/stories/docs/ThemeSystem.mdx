@@ -70,7 +70,7 @@ It restores every theme token, the 8px radius, and `--chart-1` / `--chart-3`, fo
 `.dark`. Order matters: both files set the same variables with the same specificity, so imported
 before `styles.css` it changes nothing.
 
-Two things it does not do:
+Three things it does not do:
 
 - It cannot restore the card shadow. `Card` no longer has a shadow by default, and that is a prop, not
   a token — pass `shadow="sm"` on the cards that need one.
@@ -79,6 +79,9 @@ Two things it does not do:
   in both modes when the `dark` class is on `<html>`. The one place it shows: with the `dark` class on
   a nested element, your own CSS that reads `var(--radius)` directly inside that element gets `0.5rem`
   rather than your `:root` override — repeat the override on `.dark` if you rely on that.
+- It does not bring back the old interaction signals. The focus outline, the link underline and the
+  bars that mark the current page and the selected tree row are component behavior, not tokens, so
+  they stay under every theme, in that theme's `ring` / `primary` colors.
 
 ## Custom Themes
 
@@ -103,6 +106,10 @@ Foregrounds are computed from the actual WCAG contrast ratio — black or white,
 surfaces and text come out cool grey, `radius` defaults to `0.5rem`, and the focus ring equals
 `primary`. For a given input it returns exactly what it returned in v0.23.x, so an existing brand theme
 does not shift when the library's default changes.
+
+Because the focus ring equals `primary`, a brand theme's focus outline has the brand color's own
+contrast against the page. The built-in presets keep it at 3:1 or more on all four surfaces; a light
+brand color can fall short (`#10b981` is 2.59:1 on white). Set a darker `--ring` if yours does.
 
 If you override CSS variables by hand instead, check the contrast ratios yourself. The
 **Foundation / Design Tokens → Contrast Audit** page audits the hex values exported by
@@ -164,7 +171,7 @@ const css = themeToCSS(themePresets.ocean)
 | `--background` | `0 0% 100%` | Page background |
 | `--foreground` | `24 10% 12%` | Main text color |
 | `--border` | `35 10% 87%` | Border color |
-| `--ring` | `30 70% 40%` | Focus ring (ochre; not the same color as `--primary`) |
+| `--ring` | `30 70% 40%` | Focus outline only (ochre; not the same color as `--primary`) |
 | `--radius` | `0.125rem` | Border radius base |
 
 `rounded-lg` is `--radius`; `rounded-md` and `rounded-sm` step down by 2px and 4px but never below
@@ -215,3 +222,24 @@ Override any token in your project's CSS:
 
 Set `--ring` together with `--primary` if the focus ring should follow your brand — in the default
 theme the two are different colors.
+
+## Interaction Signals
+
+Focus, hover, the current page, links and selection look the same in every theme; only their colors
+follow the tokens.
+
+- **Focus** is a 2px, solid, opaque outline in `--ring`, shown on keyboard focus (`:focus-visible`)
+  only — 2px clear of buttons and checkboxes, flush with inputs and packed items. In custom
+  components write `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`,
+  never `outline-none` or a translucent `ring-ring/40`.
+- **Primary hover** is the fill 12% darker (`--color-primary-hover`). The default theme in light mode
+  is the one exception: its ink primary would barely change, so it lightens instead. That needs a
+  browser with style queries on custom properties (Chrome and Edge 111, Firefox 151, Safari 18);
+  older ones darken. Override `--color-primary-hover` on `:root` — an override on `<body>` is replaced
+  in the default light theme.
+- **The current page** in `Sidebar`, the `AdminLayout` rail and `Navbar` is marked by a 2px
+  `--primary` bar, and the selected `Tree` row by a 2px `--accent-foreground` bar on its `accent`
+  fill. Text links (`variant="link"`) are underlined at rest.
+- `--ring` is for focus only; do not use it to mark selection or the current page.
+
+`DESIGN.md` has the full rules.

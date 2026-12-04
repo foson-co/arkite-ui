@@ -23,7 +23,7 @@ based_on_plan_revision: 3
 | S5   | 完成   | `bf6bbee`                                  | 連結底線、Tree 標記、今天的外框；AC-29 部分實作，有四點請 orchestrator 裁決（見 S5 一節）                                                  |
 | S4b  | 完成   | `c610e1b`                                  | Navbar 標記改貼 Navbar 底緣（revision 2）；有兩個連帶的可見改變請 orchestrator 決定（見 S4b 一節）                                         |
 | S5b  | 完成   | `5a5ff20`、`421c33d`、`0fbf12f`、`ba4ecd7` | Q6（Tree 標記 `accent-foreground`）、Q9（AC-47）、Q13、Q14（Navbar 連結的 span 與 focus 外框）；在獨立 worktree 做，本節由 S6 的開發者補記 |
-| S6   | 未開始 |                                            |                                                                                                                                            |
+| S6   | 完成   | S6 一節所在的 commit                       | `DESIGN.md`、`MIGRATION.md`、Storybook 文件、changeset、`llms-full.txt`；AC-04 的原生 `<select>` 案例                                      |
 | S7   | 未開始 |                                            |                                                                                                                                            |
 
 ## 開工前 baseline
@@ -1078,6 +1078,116 @@ Q7 裁決為不加（依 D7），沒有程式變動。
 ## 整合：S3 與 S5b 合入（2026-12-05）
 
 S3（主工作樹）與 S5b（獨立 worktree）都從 `b48fb53` 開出，檔案不重疊；S5b 的四個 commit 接在 S3 的 `4f9baab` 之後，hash 改為 `5a5ff20`、`421c33d`、`0fbf12f`、`ba4ecd7`。合併後在本機：`pnpm lint`、`pnpm typecheck` 通過；`pnpm test` 104 個檔、1,558 個測試；`keyboard-browser` 加 `style-browser` 23 個檔、577 個測試；`pnpm format:check` 通過；`check-changes changes/` 錯誤 0。
+
+## S6 不變性收斂、文件、遷移、changeset、生成檔
+
+2026-12-05，在 `ce68b01`（本 change 文件寫回 revision 3 的 commit）之上，於 repository 主工作樹、分支 `feat/interaction-signals` 進行，沒有其他切片並行。
+
+### Baseline（`ba4ecd7`，工作樹乾淨，任務一之前量）
+
+`pnpm lint`、`pnpm typecheck`、`pnpm format:check` 通過；`pnpm test` 104 個檔、1,558 個測試；`keyboard-browser` 加 `style-browser` 23 個檔、577 個測試。沒有既有失敗。
+
+### 做了什麼
+
+- **測試**：`src/theme/focus-composite.style.test.tsx` 新增 2 條（Plan S6 revision 2 的補項）：滑鼠點擊 `Pagination`、`DataTable` 的每頁筆數 `<select>` 後符合 `:focus-visible`、有 `ring` 色緊貼外框（AC-04 的「原生 `<select>` 歸文字輸入類」）。`calendar` trigger 的 AC-04 例外案例在 S2 已有（「frames the calendar trigger while its calendar is open」），沒有重寫。AC-35 的選中狀態 spec 就是 S0 起常駐的 `interaction-baseline.style.test.tsx`（13 個場景 × light／dark，fixture 自 `69a26c1` 起沒有改過），沒有另寫。
+- **`DESIGN.md`**：新增「Interaction signals」一節（Focus、Hover、You are here、Links、Selected）：focus 的作法與兩種幾何、只在 `:focus-visible`、錯誤欄位、內建 preset 的 3:1 與 `createTheme()` 的限制、consumer 自訂元件該寫的 class、裁切的處理、附錄 C 與沿用瀏覽器預設外框的元素；hover 的預設主題 light 例外與三個條件、覆寫要寫在 `:root`（寫在 `<body>` 會被蓋掉）；目前位置的標記、`NavbarContent` 的必要、`aria-current` 依版面的寫法（Q10）、`NavbarLink` 的 span 與 `renderLink` 的 `children`；連結底線與 `link` 沒有盒子；選中（Tree 的 `accent-foreground`、今天、色票）與規則（不只靠顏色、`ring` 只給 focus）。token 表的 `primary-hover` 與 `ring` 列、`ring` 那一點、Contrast 一節的 hover 段改寫；刪掉「most components draw the ring 1px wide at 30–40% opacity」那一點；Theming 的 `violet.css` 段加但書。**沒有列出內部探針屬性**（Q11）。
+- **`MIGRATION.md`**：松煙段落的標題由 `v0.24.x → v0.25.0` 改為 `v0.23.x → v0.24.0`，段首說明這一版有兩組視覺改變；「切回之前的外觀」加 `violet.css` 不還原互動訊號的但書（AC-39 (b)）；「升版後建議檢查」兩點改寫。新增「互動訊號」小節，見下表。
+- **Storybook 文件**：`ThemeSystem.mdx`（`violet.css` 的第三個「不會做的事」、`createTheme()` 的 focus 對比、`--ring` 只給 focus、新的「Interaction Signals」一節）；`Accessibility.mdx`（CI 保證表加 focus 外框與「不只靠顏色」兩列，已知限制加兩點）。
+- **changeset**：新增 `.changeset/interaction-signals.md`（`'@arkite-ui/core': minor`，英文，含 Breaking (visual)、Worth knowing、Downstream）。main 上既有的八個 changeset 沒有動。
+- **生成檔**：`pnpm build` 重產，`llms-full.txt` 跟著 `DESIGN.md` 改變（`llms.txt`、`api-report.txt` 無差異），隨本 commit 提交。
+
+### `MIGRATION.md` 互動訊號小節的涵蓋
+
+| 項目                                                                                       | 位置                                     |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Proposal 3.3 第 1 到 8、10 到 17 項（AC-39 (a)），與預設主題 light 的 hover 提亮           | 「改了什麼」表第 1 到 17 列              |
+| 錯誤欄位聚焦時邊線維持紅色（S1 決策 5、S2 決策 4）                                         | 表第 3 列                                |
+| `Alert` 關閉鈕 opacity（S2 決策 1）                                                        | 表第 15 列                               |
+| `ColorPicker` 已選色票                                                                     | 表第 14 列                               |
+| `NavbarLink` 的 span、`renderLink` 的 `children`（Q13）                                    | 表第 7 列、「需要你處理」                |
+| Navbar 連結點擊範圍、focus 外框（Q14）                                                     | 表第 6、8 列                             |
+| `NavbarContent`／`NavbarItem` 放進直向 flex 會撐滿寬度（S4b 待決 3）                       | 「需要你處理」                           |
+| 不在 `NavbarContent` 裡時標記不貼底緣（Design 第 5 節第 8 點）                             | 「需要你處理」                           |
+| 這些改變不隨主題切換、`violet.css` 不還原（AC-39 (b)、D17、Q3）                            | 小節開頭、獨立一段、松煙「切回」段的但書 |
+| 外框被 `overflow` 裁掉（AC-39 (c)）                                                        | 「需要你處理」                           |
+| 覆寫 `--color-primary-hover` 寫在 `:root`；寫在 `<body>` 會被蓋掉（AC-39 (d)、Design 5-7） | 「需要你處理」                           |
+| consumer 自己的 `ring-ring/40` 不會更新（AC-39 (e)）；自己傳的 `focus-visible:ring-*`      | 「需要你處理」                           |
+| `createTheme()` 主題的 focus 對比（AC-39 (f)、Q2）                                         | 「需要你處理」                           |
+| `transition-all` → `transition`（AC-39 (g)）                                               | 表第 16 列、「需要你處理」               |
+| `renderLink` 的 `aria-current` 依版面（Q10）                                               | 「需要你處理」                           |
+| 快照測試                                                                                   | 「需要你處理」最後一點                   |
+| 已知限制 #16、#17，neutral light hover、Tree hover 中選取列                                | 「已知限制」                             |
+
+### 對外措辭
+
+`DESIGN.md`、`MIGRATION.md`、changeset、兩份 MDX 只寫「內建 preset 的 focus 外框對四種底色達 3:1」，沒有「符合 WCAG 2.2 AA」「通過 1.4.11」之類的說法（新增文字 grep `WCAG`、`1.4.11`、`conform` 為 0）。`DESIGN.md` 原本把 focus 寫在「Contrast (WCAG AA)」標題下，這一版把它移到「Interaction signals」，避免被讀成 AA 宣稱。外部連結只有 GitHub `foson-co/arkite-ui` 的 #16、#17（以 `gh issue view` 確認存在、標題相符）。
+
+### 實作層決策
+
+| #   | 決策                                                                                     | 原因                                                                                           |
+| --- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1   | `DESIGN.md` 新開「Interaction signals」一節，不把內容塞進 Contrast                       | Contrast 一節的標題是「WCAG AA」；focus 放在底下會被讀成 AA 宣稱（Proposal 第 5 節的措辭限制） |
+| 2   | `MIGRATION.md` 的互動訊號放在松煙段落之後、同一個 `v0.23.x → v0.24.0` 標題之下（D19）    | 同一個版本；松煙段落的「切回」與「升版後建議檢查」指向它                                       |
+| 3   | changeset 一個檔，Breaking (visual) 逐項列出，結構比照松煙的 changeset                   | 兩個 minor changeset 在同一次切版合併成 0.24.0                                                 |
+| 4   | `Accessibility.mdx` 的 3:1 敘述限定在「內建 preset、四種底色、元件庫畫的外框」，例外另列 | 同上措辭限制；附錄 C 與約 40 個瀏覽器預設外框的元素不在保證內                                  |
+
+### 收斂比對（全部 AC，S6 時點）
+
+| AC             | 狀態           | 依據                                                                                                                                                                                                                                    |
+| -------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01、AC-02   | 已實作         | S1、S2、S4、S5b 的常駐 spec；三個代表元件跑完整 120 組矩陣                                                                                                                                                                              |
+| AC-03          | 部分實作       | computed offset 與幾何裁切判斷常駐；截圖取四邊中點見 S7 一節                                                                                                                                                                            |
+| AC-04          | 已實作         | S1、S2；S6 補原生 `<select>` 兩條；`calendar` trigger 例外 S2 已有                                                                                                                                                                      |
+| AC-05          | 已實作         | S1、S2                                                                                                                                                                                                                                  |
+| AC-06          | 部分實作       | 兩個清除鈕與 `Tree` 列、`DataTable` 排序鈕有常駐測試；`Breadcrumb`、`Toast`、`ViewToggle` 見 S7 一節                                                                                                                                    |
+| AC-07          | 已實作         | 常駐 `forced-colors` 案例；截圖見 S7                                                                                                                                                                                                    |
+| AC-08          | 已實作         | 掃描測試，例外 9／2／1                                                                                                                                                                                                                  |
+| AC-09、AC-10   | 已實作         | S1、S2                                                                                                                                                                                                                                  |
+| AC-11 到 AC-18 | 已實作         | S3                                                                                                                                                                                                                                      |
+| AC-19 到 AC-25 | 已實作         | S4、S4b；AC-19 的截圖取樣在 `04-verify/q1-marker/`                                                                                                                                                                                      |
+| AC-26 到 AC-28 | 已實作         | S5                                                                                                                                                                                                                                      |
+| AC-29          | 已實作         | S5、S5b（revision 3 條文）                                                                                                                                                                                                              |
+| AC-30          | 已實作         | S5                                                                                                                                                                                                                                      |
+| AC-31          | 已實作         | `git diff origin/main` 對 `violet.css`、`presets.ts`、`create-theme.ts`、`theme-file.ts`、CLI 為空；`index.css` 的 `:root`／`.dark` 未動（只有 `@theme` 註解與新增的 `@property`／`@container`）；松煙的 sync 與 fixture 測試未改、通過 |
+| AC-32          | 已實作         | `git diff origin/main -- api-report.txt package.json src/index.ts` 為空；`api-surface.test.ts` 通過                                                                                                                                     |
+| AC-33          | 見 S7          | 逐元素比對                                                                                                                                                                                                                              |
+| AC-34、AC-35   | 已實作         | S0 的基準 spec 常駐，fixture 未改                                                                                                                                                                                                       |
+| AC-36          | 已實作（附註） | 松煙常駐測試除 `presets.test.ts`（只新增 hover 斷言、改一行 import）外無 diff。松煙目錄對 `origin/main` 有 2 個檔不同，來自本 change 開始前的 `1434376`（松煙的驗證紀錄）；本 change 的 commit 沒有碰那個目錄                           |
+| AC-37          | 已實作         | `*.keyboard.test.tsx` 對 `origin/main` 無 diff                                                                                                                                                                                          |
+| AC-38          | 已實作         | `DESIGN.md`（上述）                                                                                                                                                                                                                     |
+| AC-39          | 已實作         | `MIGRATION.md`（上表）                                                                                                                                                                                                                  |
+| AC-40          | 已實作         | `.changeset/interaction-signals.md`；`pnpm changeset status --since=origin/main` 見收尾檢查                                                                                                                                             |
+| AC-41          | 已實作         | `pnpm build` 後只有 `llms-full.txt` 變動並提交；`api-surface.test.ts` 通過                                                                                                                                                              |
+| AC-42          | 部分實作       | 本機等價指令全過；MR pipeline 與 React 19 矩陣沒有跑（沒有 push）                                                                                                                                                                       |
+| AC-43          | 已實作         | `npm pack --dry-run` 不含 `changes/`、測試、fixture（見收尾檢查）                                                                                                                                                                       |
+| AC-44、AC-45   | 見 S7          |                                                                                                                                                                                                                                         |
+| AC-46          | 已實作（S3）   | S3 以 tarball 跑五條路徑；S7 沒有重跑                                                                                                                                                                                                   |
+| AC-47          | 已實作         | S5b                                                                                                                                                                                                                                     |
+
+### 收尾檢查（S6）
+
+| 指令                                                                 | 結果                                                                                                                        |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`                                        | 通過                                                                                                                        |
+| `pnpm test`                                                          | 通過：104 個檔、1,558 個測試                                                                                                |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 通過：23 個檔、579 個測試（多 2 條）                                                                                        |
+| `pnpm build` 後 `git status`                                         | 只有 `llms-full.txt` 變動（來自 `DESIGN.md`），已提交；`llms.txt`、`api-report.txt` 無差異；`api-surface.test.ts` 12 條通過 |
+| `pnpm verify:treeshake`                                              | PASS：button-only 10,844、lazy-route 11,552、full 66,526、motion 13,483；門檻未調                                           |
+| `pnpm size`                                                          | 通過：965 B、1.29 kB、3.01 kB                                                                                               |
+| `pnpm format:check`                                                  | 通過                                                                                                                        |
+| `pnpm verify-changesets`                                             | 通過（3 個警告是既有環境項：`.npmrc` 不存在、8 個待處理 changeset、版本與最新 tag 相同）                                    |
+| `pnpm changeset status --since=origin/main`                          | 通過：`@arkite-ui/core` minor（changeset 未加入 git 前會報「no changesets were found」）                                    |
+| `pnpm smoke:next`                                                    | PASS；之後 `git checkout -- smoke/next/pnpm-lock.yaml`                                                                      |
+| `pnpm audit --prod`                                                  | No known vulnerabilities found                                                                                              |
+| `pnpm build-storybook`                                               | 通過（兩份改過的 MDX 可編譯）                                                                                               |
+| `npm pack --dry-run`                                                 | 405 個檔；不含 `changes/`、測試、fixture                                                                                    |
+| `check-changes changes/`                                             | 錯誤 0                                                                                                                      |
+
+### 沒有驗證的事項（S6）
+
+1. Storybook 只確認可編譯，沒有開頁面目視兩份 MDX 的排版。
+2. `DESIGN.md` 對瀏覽器版本（style query：Chrome／Edge 111、Firefox 151、Safari 18）的敘述來自 Proposal 附錄 A.5 的 MDN 相容資料，沒有實測。
+3. MR pipeline 沒有跑（沒有 push）。
 
 ## 沒有驗證的事項
 
