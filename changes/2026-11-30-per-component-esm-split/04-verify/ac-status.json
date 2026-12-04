@@ -105,8 +105,8 @@
     },
     {
       "id": "AC-21",
-      "passes": false,
-      "evidence": "未驗證：尚未 push，MR pipeline 沒有實跑。round-03 確認解析後的 .gitlab-ci.yml 與 round-02 deep-equal（只多 5 行註解），去掉 treeshake 後與 main deep-equal，13 個指定 job 都在且無 allow_failure；本機 lint、typecheck、test（97 檔 1417 個）、format:check、audit --prod、build、smoke:next 通過。keyboard:browser、typecheck:react19、test:react19、frontend-compliance、changeset:check、publish:npmjs:dryrun 未執行。待第一次 MR pipeline 全綠後更新"
+      "passes": true,
+      "evidence": "MR !20 的 merge request pipeline 3152072148（commit dcd09f0，2026-12-04）15 個 job 全部 success：AC 列出的 13 個既有 job，加上 size 與首次實跑的 treeshake。同 commit 的 branch pipeline 3152071751 亦全數通過。"
     },
     {
       "id": "AC-22",
