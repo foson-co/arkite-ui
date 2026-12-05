@@ -1,0 +1,336 @@
+{
+  "results": [
+    {
+      "id": "M17",
+      "desc": "Input error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'Input': ring-colored frame, destructive border 286ms"],
+      "secs": 14,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "M17t",
+      "desc": "Textarea error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'Textarea': ring-colored frame, destructive border 277ms"],
+      "secs": 13,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "M17s",
+      "desc": "Select error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'Select': ring-colored frame, destructive border 315ms"],
+      "secs": 14,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "M17n",
+      "desc": "NumberInput error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'NumberInput': ring-colored frame, destructive border 322ms"],
+      "secs": 14,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "M17ss",
+      "desc": "SheetSelect error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'SheetSelect': ring-colored frame, destructive border 296ms"],
+      "secs": 14,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "M17p",
+      "desc": "PinInput error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'PinInput': ring-colored frame, destructive border 233ms"],
+      "secs": 14,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "M17d",
+      "desc": "DatePicker error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus-composite.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× DatePicker 62ms"],
+      "secs": 15,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "M17r",
+      "desc": "DateRangePicker (all three) error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus-composite.style.test.tsx"],
+        "tests": "2 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": [
+        "× DateRangePicker, both fields 86ms",
+        "× DateRangePicker calendar trigger 73ms"
+      ],
+      "secs": 14,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "R1",
+      "desc": "focus.ts: focusRingWithinTight back to has-[:focus-visible]",
+      "applied": true,
+      "unit": {
+        "exit": 0,
+        "failed": [],
+        "tests": "1558 passed (1558)"
+      },
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": [
+        "× TagInput remove button: the button is framed, the box is not 125ms"
+      ],
+      "secs": 42,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "R1b",
+      "desc": "focus.ts: tight wrapper never frames (has-[textarea:focus-visible])",
+      "applied": true,
+      "unit": {
+        "exit": 0,
+        "failed": [],
+        "tests": "1558 passed (1558)"
+      },
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "5 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": [
+        "× 'TagInput (frame on the box)': 2px solid opaque ring-colored outline, at once 243ms",
+        "× 'ColorPicker hex field (frame on the r…': 2px solid opaque ring-colored outline, at once 199ms",
+        "× TagInput remove button: the button is framed, the box is not 107ms",
+        "× 'TagInput': ring-colored frame, destructive border 72ms",
+        "× 'ColorPicker hex field': ring-colored frame, destructive border 91ms"
+      ],
+      "secs": 71,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "R2",
+      "desc": "scanner: drop the has-[x:focus] variant rule",
+      "applied": true,
+      "unit": {
+        "exit": 0,
+        "failed": ["src/theme/focus-source.test.ts"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "secs": 43,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "R3",
+      "desc": "Navbar: span padding/negative margin removed",
+      "applied": true,
+      "unit": {
+        "exit": 0,
+        "failed": [],
+        "tests": "1558 passed (1558)"
+      },
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/current-marker.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× the frame clears the text by at least 2px on every side 127ms"],
+      "secs": 59,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "R3b",
+      "desc": "Navbar: padding kept, negative margin removed (link grows)",
+      "applied": true,
+      "unit": {
+        "exit": 0,
+        "failed": [],
+        "tests": "1558 passed (1558)"
+      },
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/current-marker.style.test.tsx"],
+        "tests": "15 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": [
+        "× height '64px', bordered true, 'link': on the edge, text where it was 77ms",
+        "× height '64px', bordered true, 'item around link': on the edge, text where it was 72ms",
+        "× height '64px', bordered false, 'link': on the edge, text where it was 64ms",
+        "× height '64px', bordered false, 'item around link': on the edge, text where it was 51ms",
+        "× height '48px', bordered true, 'link': on the edge, text where it was 82ms",
+        "× height '48px', bordered true, 'item around link': on the edge, text where it was 54ms",
+        "× height '48px', bordered false, 'link': on the edge, text where it was 67ms",
+        "× height '48px', bordered false, 'item around link': on the edge, text where it was 56ms",
+        "× height '80px', bordered true, 'link': on the edge, text where it was 67ms",
+        "× height '80px', bordered true, 'item around link': on the edge, text where it was 52ms",
+        "× height '80px', bordered false, 'link': on the edge, text where it was 37ms",
+        "× height '80px', bordered false, 'item around link': on the edge, text where it was 72ms",
+        "× native: icon, text and element keep the spaces between them 92ms",
+        "× renderLink: icon, text and element keep the spaces between them 77ms",
+        "× a text-only link measures as before: same width, same text position 78ms"
+      ],
+      "secs": 43,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "R3c",
+      "desc": "Navbar: padding halved (px-0.5 py-0, frame 2px off text horizontally only)",
+      "applied": true,
+      "unit": {
+        "exit": 0,
+        "failed": [],
+        "tests": "1558 passed (1558)"
+      },
+      "browser": {
+        "exit": 0,
+        "failed": ["src/theme/current-marker.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× the frame clears the text by at least 2px on every side 125ms"],
+      "secs": 58,
+      "caught": true,
+      "run": "mutations.json"
+    },
+    {
+      "id": "M17",
+      "desc": "Input error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 1,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'Input': ring-colored frame, destructive border 388ms"],
+      "secs": 16,
+      "caught": true,
+      "run": "m17-rep1.json"
+    },
+    {
+      "id": "M17t",
+      "desc": "Textarea error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 1,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'Textarea': ring-colored frame, destructive border 296ms"],
+      "secs": 19,
+      "caught": true,
+      "run": "m17-rep1.json"
+    },
+    {
+      "id": "M17",
+      "desc": "Input error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 1,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'Input': ring-colored frame, destructive border 292ms"],
+      "secs": 14,
+      "caught": true,
+      "run": "m17-rep2.json"
+    },
+    {
+      "id": "M17t",
+      "desc": "Textarea error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 1,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'Textarea': ring-colored frame, destructive border 322ms"],
+      "secs": 14,
+      "caught": true,
+      "run": "m17-rep2.json"
+    },
+    {
+      "id": "M17",
+      "desc": "Input error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 1,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'Input': ring-colored frame, destructive border 314ms"],
+      "secs": 16,
+      "caught": true,
+      "run": "m17-rep3.json"
+    },
+    {
+      "id": "M17t",
+      "desc": "Textarea error border -> primary on focus",
+      "applied": true,
+      "browser": {
+        "exit": 1,
+        "failed": ["src/theme/focus.style.test.tsx"],
+        "tests": "1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "browser_fail_lines": ["× 'Textarea': ring-colored frame, destructive border 327ms"],
+      "secs": 17,
+      "caught": true,
+      "run": "m17-rep3.json"
+    }
+  ],
+  "src_clean_after": [true, true, true, true]
+}

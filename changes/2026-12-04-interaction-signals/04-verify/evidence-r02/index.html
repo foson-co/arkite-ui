@@ -1,0 +1,2750 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Gate B, verify round-02: O-2 / O-3 focus evidence</title>
+    <style>
+      body {
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        margin: 24px;
+        background: #f5f5f5;
+        color: #111;
+      }
+      h2 {
+        margin-top: 40px;
+      }
+      h3 {
+        margin: 24px 0 8px;
+        font-size: 14px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      figure {
+        margin: 0;
+        background: #fff;
+        border: 1px solid #ccc;
+      }
+      figcaption {
+        padding: 6px 10px;
+        font-size: 12px;
+        border-bottom: 1px solid #ccc;
+      }
+      figure img {
+        max-width: 100%;
+        display: block;
+      }
+      .missing {
+        padding: 8px;
+        color: #a00;
+        font-size: 12px;
+      }
+      nav a {
+        margin-right: 12px;
+      }
+      .crop {
+        overflow: hidden;
+      }
+      .crop img {
+        max-width: none;
+        width: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Gate B, verify round-02: O-2 (TagInput) and O-3 (Navbar) focus evidence</h1>
+    <p>
+      Real keyboard focus (Tab), Chromium 145, 1440x900, deviceScaleFactor 1, transitions off.
+      Columns: 0.23.1 / Soot baseline / round-01 candidate 7eb9f53 / round-02 candidate ff703aa.
+      Navbar shots are shown 1:1 and cut at the column edge (the right part of the header is empty);
+      click an image for the whole header. Captured by <code>evidence-r02/capture.mjs</code>; the
+      round-01 column was captured with the same script on the 7eb9f53 tarball.
+    </p>
+    <p>
+      Full set (all 652 shots x 3 packages, every page, galleries per theme):
+      <a
+        href="file:///private/tmp/claude-501/-Users-wilson-workspace-work-arkite-ui/b1f4ca9d-ddd6-4244-ab79-a1099e6c8e51/scratchpad/ir02/evidence-r02-full/index.html"
+        >/private/tmp/claude-501/-Users-wilson-workspace-work-arkite-ui/b1f4ca9d-ddd6-4244-ab79-a1099e6c8e51/scratchpad/ir02/evidence-r02-full/index.html</a
+      >
+      (session scratch, not in the repository).
+    </p>
+    <nav>
+      <a href="#default">default</a><a href="#violet">violet</a><a href="#neutral">neutral</a
+      ><a href="#ocean">ocean</a><a href="#forest">forest</a><a href="#brand">brand</a>
+    </nav>
+    <h2 id="default">theme: default</h2>
+    <h3>
+      f-navbar-active / light: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/default/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/default/light/f-navbar-active.png"
+              alt="v0231 default light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/default/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/default/light/f-navbar-active.png"
+              alt="soot default light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/default/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/default/light/f-navbar-active.png"
+              alt="cand-7eb default light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/default/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/default/light/f-navbar-active.png"
+              alt="cand-ff default light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-navbar-active / dark: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/default/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/default/dark/f-navbar-active.png"
+              alt="v0231 default dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/default/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/default/dark/f-navbar-active.png"
+              alt="soot default dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/default/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/default/dark/f-navbar-active.png"
+              alt="cand-7eb default dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/default/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/default/dark/f-navbar-active.png"
+              alt="cand-ff default dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / light: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/default/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/default/light/f-navbar-icon.png"
+              alt="v0231 default light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/default/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/default/light/f-navbar-icon.png"
+              alt="soot default light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/default/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/default/light/f-navbar-icon.png"
+              alt="cand-7eb default light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/default/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/default/light/f-navbar-icon.png"
+              alt="cand-ff default light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / dark: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/default/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/default/dark/f-navbar-icon.png"
+              alt="v0231 default dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/default/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/default/dark/f-navbar-icon.png"
+              alt="soot default dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/default/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/default/dark/f-navbar-icon.png"
+              alt="cand-7eb default dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/default/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/default/dark/f-navbar-icon.png"
+              alt="cand-ff default dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / light: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/default/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/default/light/f-taginput-remove.png"
+            alt="v0231 default light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/default/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/default/light/f-taginput-remove.png"
+            alt="soot default light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/default/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/default/light/f-taginput-remove.png"
+            alt="cand-7eb default light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/default/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/default/light/f-taginput-remove.png"
+            alt="cand-ff default light f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / dark: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/default/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/default/dark/f-taginput-remove.png"
+            alt="v0231 default dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/default/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/default/dark/f-taginput-remove.png"
+            alt="soot default dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/default/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/default/dark/f-taginput-remove.png"
+            alt="cand-7eb default dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/default/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/default/dark/f-taginput-remove.png"
+            alt="cand-ff default dark f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / light: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/default/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/default/light/f-taginput-input.png"
+            alt="v0231 default light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/default/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/default/light/f-taginput-input.png"
+            alt="soot default light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/default/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/default/light/f-taginput-input.png"
+            alt="cand-7eb default light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/default/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/default/light/f-taginput-input.png"
+            alt="cand-ff default light f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / dark: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/default/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/default/dark/f-taginput-input.png"
+            alt="v0231 default dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/default/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/default/dark/f-taginput-input.png"
+            alt="soot default dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/default/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/default/dark/f-taginput-input.png"
+            alt="cand-7eb default dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/default/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/default/dark/f-taginput-input.png"
+            alt="cand-ff default dark f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / light: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/default/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/default/light/f-colorpicker-hex.png"
+            alt="v0231 default light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/default/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/default/light/f-colorpicker-hex.png"
+            alt="soot default light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/default/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/default/light/f-colorpicker-hex.png"
+            alt="cand-7eb default light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/default/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/default/light/f-colorpicker-hex.png"
+            alt="cand-ff default light f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / dark: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/default/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/default/dark/f-colorpicker-hex.png"
+            alt="v0231 default dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/default/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/default/dark/f-colorpicker-hex.png"
+            alt="soot default dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/default/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/default/dark/f-colorpicker-hex.png"
+            alt="cand-7eb default dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/default/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/default/dark/f-colorpicker-hex.png"
+            alt="cand-ff default dark f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="violet">theme: violet</h2>
+    <h3>
+      f-navbar-active / light: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/violet/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/violet/light/f-navbar-active.png"
+              alt="v0231 violet light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/violet/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/violet/light/f-navbar-active.png"
+              alt="soot violet light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/violet/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/violet/light/f-navbar-active.png"
+              alt="cand-7eb violet light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/violet/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/violet/light/f-navbar-active.png"
+              alt="cand-ff violet light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-navbar-active / dark: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/violet/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/violet/dark/f-navbar-active.png"
+              alt="v0231 violet dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/violet/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/violet/dark/f-navbar-active.png"
+              alt="soot violet dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/violet/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/violet/dark/f-navbar-active.png"
+              alt="cand-7eb violet dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/violet/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/violet/dark/f-navbar-active.png"
+              alt="cand-ff violet dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / light: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/violet/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/violet/light/f-navbar-icon.png"
+              alt="v0231 violet light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/violet/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/violet/light/f-navbar-icon.png"
+              alt="soot violet light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/violet/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/violet/light/f-navbar-icon.png"
+              alt="cand-7eb violet light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/violet/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/violet/light/f-navbar-icon.png"
+              alt="cand-ff violet light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / dark: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/violet/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/violet/dark/f-navbar-icon.png"
+              alt="v0231 violet dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/violet/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/violet/dark/f-navbar-icon.png"
+              alt="soot violet dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/violet/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/violet/dark/f-navbar-icon.png"
+              alt="cand-7eb violet dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/violet/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/violet/dark/f-navbar-icon.png"
+              alt="cand-ff violet dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / light: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/violet/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/violet/light/f-taginput-remove.png"
+            alt="v0231 violet light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/violet/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/violet/light/f-taginput-remove.png"
+            alt="soot violet light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/violet/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/violet/light/f-taginput-remove.png"
+            alt="cand-7eb violet light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/violet/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/violet/light/f-taginput-remove.png"
+            alt="cand-ff violet light f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / dark: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/violet/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/violet/dark/f-taginput-remove.png"
+            alt="v0231 violet dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/violet/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/violet/dark/f-taginput-remove.png"
+            alt="soot violet dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/violet/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/violet/dark/f-taginput-remove.png"
+            alt="cand-7eb violet dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/violet/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/violet/dark/f-taginput-remove.png"
+            alt="cand-ff violet dark f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / light: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/violet/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/violet/light/f-taginput-input.png"
+            alt="v0231 violet light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/violet/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/violet/light/f-taginput-input.png"
+            alt="soot violet light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/violet/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/violet/light/f-taginput-input.png"
+            alt="cand-7eb violet light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/violet/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/violet/light/f-taginput-input.png"
+            alt="cand-ff violet light f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / dark: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/violet/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/violet/dark/f-taginput-input.png"
+            alt="v0231 violet dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/violet/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/violet/dark/f-taginput-input.png"
+            alt="soot violet dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/violet/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/violet/dark/f-taginput-input.png"
+            alt="cand-7eb violet dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/violet/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/violet/dark/f-taginput-input.png"
+            alt="cand-ff violet dark f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / light: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/violet/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/violet/light/f-colorpicker-hex.png"
+            alt="v0231 violet light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/violet/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/violet/light/f-colorpicker-hex.png"
+            alt="soot violet light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/violet/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/violet/light/f-colorpicker-hex.png"
+            alt="cand-7eb violet light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/violet/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/violet/light/f-colorpicker-hex.png"
+            alt="cand-ff violet light f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / dark: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/violet/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/violet/dark/f-colorpicker-hex.png"
+            alt="v0231 violet dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/violet/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/violet/dark/f-colorpicker-hex.png"
+            alt="soot violet dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/violet/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/violet/dark/f-colorpicker-hex.png"
+            alt="cand-7eb violet dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/violet/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/violet/dark/f-colorpicker-hex.png"
+            alt="cand-ff violet dark f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="neutral">theme: neutral</h2>
+    <h3>
+      f-navbar-active / light: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/neutral/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/neutral/light/f-navbar-active.png"
+              alt="v0231 neutral light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/neutral/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/neutral/light/f-navbar-active.png"
+              alt="soot neutral light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/neutral/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/neutral/light/f-navbar-active.png"
+              alt="cand-7eb neutral light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/neutral/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/neutral/light/f-navbar-active.png"
+              alt="cand-ff neutral light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-navbar-active / dark: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/neutral/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/neutral/dark/f-navbar-active.png"
+              alt="v0231 neutral dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/neutral/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/neutral/dark/f-navbar-active.png"
+              alt="soot neutral dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/neutral/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/neutral/dark/f-navbar-active.png"
+              alt="cand-7eb neutral dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/neutral/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/neutral/dark/f-navbar-active.png"
+              alt="cand-ff neutral dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / light: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/neutral/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/neutral/light/f-navbar-icon.png"
+              alt="v0231 neutral light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/neutral/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/neutral/light/f-navbar-icon.png"
+              alt="soot neutral light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/neutral/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/neutral/light/f-navbar-icon.png"
+              alt="cand-7eb neutral light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/neutral/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/neutral/light/f-navbar-icon.png"
+              alt="cand-ff neutral light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / dark: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/neutral/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/neutral/dark/f-navbar-icon.png"
+              alt="v0231 neutral dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/neutral/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/neutral/dark/f-navbar-icon.png"
+              alt="soot neutral dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/neutral/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/neutral/dark/f-navbar-icon.png"
+              alt="cand-7eb neutral dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/neutral/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/neutral/dark/f-navbar-icon.png"
+              alt="cand-ff neutral dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / light: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/neutral/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/neutral/light/f-taginput-remove.png"
+            alt="v0231 neutral light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/neutral/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/neutral/light/f-taginput-remove.png"
+            alt="soot neutral light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/neutral/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/neutral/light/f-taginput-remove.png"
+            alt="cand-7eb neutral light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/neutral/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/neutral/light/f-taginput-remove.png"
+            alt="cand-ff neutral light f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / dark: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/neutral/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/neutral/dark/f-taginput-remove.png"
+            alt="v0231 neutral dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/neutral/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/neutral/dark/f-taginput-remove.png"
+            alt="soot neutral dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/neutral/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/neutral/dark/f-taginput-remove.png"
+            alt="cand-7eb neutral dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/neutral/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/neutral/dark/f-taginput-remove.png"
+            alt="cand-ff neutral dark f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / light: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/neutral/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/neutral/light/f-taginput-input.png"
+            alt="v0231 neutral light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/neutral/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/neutral/light/f-taginput-input.png"
+            alt="soot neutral light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/neutral/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/neutral/light/f-taginput-input.png"
+            alt="cand-7eb neutral light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/neutral/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/neutral/light/f-taginput-input.png"
+            alt="cand-ff neutral light f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / dark: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/neutral/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/neutral/dark/f-taginput-input.png"
+            alt="v0231 neutral dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/neutral/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/neutral/dark/f-taginput-input.png"
+            alt="soot neutral dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/neutral/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/neutral/dark/f-taginput-input.png"
+            alt="cand-7eb neutral dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/neutral/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/neutral/dark/f-taginput-input.png"
+            alt="cand-ff neutral dark f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / light: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/neutral/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/neutral/light/f-colorpicker-hex.png"
+            alt="v0231 neutral light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/neutral/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/neutral/light/f-colorpicker-hex.png"
+            alt="soot neutral light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/neutral/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/neutral/light/f-colorpicker-hex.png"
+            alt="cand-7eb neutral light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/neutral/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/neutral/light/f-colorpicker-hex.png"
+            alt="cand-ff neutral light f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / dark: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/neutral/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/neutral/dark/f-colorpicker-hex.png"
+            alt="v0231 neutral dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/neutral/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/neutral/dark/f-colorpicker-hex.png"
+            alt="soot neutral dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/neutral/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/neutral/dark/f-colorpicker-hex.png"
+            alt="cand-7eb neutral dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/neutral/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/neutral/dark/f-colorpicker-hex.png"
+            alt="cand-ff neutral dark f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="ocean">theme: ocean</h2>
+    <h3>
+      f-navbar-active / light: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/ocean/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/ocean/light/f-navbar-active.png"
+              alt="v0231 ocean light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/ocean/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/ocean/light/f-navbar-active.png"
+              alt="soot ocean light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/ocean/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/ocean/light/f-navbar-active.png"
+              alt="cand-7eb ocean light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/ocean/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/ocean/light/f-navbar-active.png"
+              alt="cand-ff ocean light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-navbar-active / dark: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/ocean/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/ocean/dark/f-navbar-active.png"
+              alt="v0231 ocean dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/ocean/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/ocean/dark/f-navbar-active.png"
+              alt="soot ocean dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/ocean/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/ocean/dark/f-navbar-active.png"
+              alt="cand-7eb ocean dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/ocean/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/ocean/dark/f-navbar-active.png"
+              alt="cand-ff ocean dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / light: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/ocean/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/ocean/light/f-navbar-icon.png"
+              alt="v0231 ocean light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/ocean/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/ocean/light/f-navbar-icon.png"
+              alt="soot ocean light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/ocean/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/ocean/light/f-navbar-icon.png"
+              alt="cand-7eb ocean light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/ocean/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/ocean/light/f-navbar-icon.png"
+              alt="cand-ff ocean light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / dark: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/ocean/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/ocean/dark/f-navbar-icon.png"
+              alt="v0231 ocean dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/ocean/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/ocean/dark/f-navbar-icon.png"
+              alt="soot ocean dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/ocean/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/ocean/dark/f-navbar-icon.png"
+              alt="cand-7eb ocean dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/ocean/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/ocean/dark/f-navbar-icon.png"
+              alt="cand-ff ocean dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / light: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/ocean/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/ocean/light/f-taginput-remove.png"
+            alt="v0231 ocean light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/ocean/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/ocean/light/f-taginput-remove.png"
+            alt="soot ocean light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/ocean/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/ocean/light/f-taginput-remove.png"
+            alt="cand-7eb ocean light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/ocean/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/ocean/light/f-taginput-remove.png"
+            alt="cand-ff ocean light f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / dark: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/ocean/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/ocean/dark/f-taginput-remove.png"
+            alt="v0231 ocean dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/ocean/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/ocean/dark/f-taginput-remove.png"
+            alt="soot ocean dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/ocean/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/ocean/dark/f-taginput-remove.png"
+            alt="cand-7eb ocean dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/ocean/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/ocean/dark/f-taginput-remove.png"
+            alt="cand-ff ocean dark f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / light: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/ocean/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/ocean/light/f-taginput-input.png"
+            alt="v0231 ocean light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/ocean/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/ocean/light/f-taginput-input.png"
+            alt="soot ocean light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/ocean/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/ocean/light/f-taginput-input.png"
+            alt="cand-7eb ocean light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/ocean/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/ocean/light/f-taginput-input.png"
+            alt="cand-ff ocean light f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / dark: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/ocean/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/ocean/dark/f-taginput-input.png"
+            alt="v0231 ocean dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/ocean/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/ocean/dark/f-taginput-input.png"
+            alt="soot ocean dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/ocean/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/ocean/dark/f-taginput-input.png"
+            alt="cand-7eb ocean dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/ocean/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/ocean/dark/f-taginput-input.png"
+            alt="cand-ff ocean dark f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / light: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/ocean/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/ocean/light/f-colorpicker-hex.png"
+            alt="v0231 ocean light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/ocean/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/ocean/light/f-colorpicker-hex.png"
+            alt="soot ocean light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/ocean/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/ocean/light/f-colorpicker-hex.png"
+            alt="cand-7eb ocean light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/ocean/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/ocean/light/f-colorpicker-hex.png"
+            alt="cand-ff ocean light f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / dark: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/ocean/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/ocean/dark/f-colorpicker-hex.png"
+            alt="v0231 ocean dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/ocean/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/ocean/dark/f-colorpicker-hex.png"
+            alt="soot ocean dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/ocean/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/ocean/dark/f-colorpicker-hex.png"
+            alt="cand-7eb ocean dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/ocean/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/ocean/dark/f-colorpicker-hex.png"
+            alt="cand-ff ocean dark f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="forest">theme: forest</h2>
+    <h3>
+      f-navbar-active / light: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/forest/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/forest/light/f-navbar-active.png"
+              alt="v0231 forest light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/forest/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/forest/light/f-navbar-active.png"
+              alt="soot forest light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/forest/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/forest/light/f-navbar-active.png"
+              alt="cand-7eb forest light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/forest/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/forest/light/f-navbar-active.png"
+              alt="cand-ff forest light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-navbar-active / dark: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/forest/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/forest/dark/f-navbar-active.png"
+              alt="v0231 forest dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/forest/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/forest/dark/f-navbar-active.png"
+              alt="soot forest dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/forest/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/forest/dark/f-navbar-active.png"
+              alt="cand-7eb forest dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/forest/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/forest/dark/f-navbar-active.png"
+              alt="cand-ff forest dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / light: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/forest/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/forest/light/f-navbar-icon.png"
+              alt="v0231 forest light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/forest/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/forest/light/f-navbar-icon.png"
+              alt="soot forest light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/forest/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/forest/light/f-navbar-icon.png"
+              alt="cand-7eb forest light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/forest/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/forest/light/f-navbar-icon.png"
+              alt="cand-ff forest light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / dark: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/forest/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/forest/dark/f-navbar-icon.png"
+              alt="v0231 forest dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/forest/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/forest/dark/f-navbar-icon.png"
+              alt="soot forest dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/forest/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/forest/dark/f-navbar-icon.png"
+              alt="cand-7eb forest dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/forest/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/forest/dark/f-navbar-icon.png"
+              alt="cand-ff forest dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / light: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/forest/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/forest/light/f-taginput-remove.png"
+            alt="v0231 forest light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/forest/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/forest/light/f-taginput-remove.png"
+            alt="soot forest light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/forest/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/forest/light/f-taginput-remove.png"
+            alt="cand-7eb forest light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/forest/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/forest/light/f-taginput-remove.png"
+            alt="cand-ff forest light f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / dark: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/forest/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/forest/dark/f-taginput-remove.png"
+            alt="v0231 forest dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/forest/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/forest/dark/f-taginput-remove.png"
+            alt="soot forest dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/forest/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/forest/dark/f-taginput-remove.png"
+            alt="cand-7eb forest dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/forest/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/forest/dark/f-taginput-remove.png"
+            alt="cand-ff forest dark f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / light: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/forest/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/forest/light/f-taginput-input.png"
+            alt="v0231 forest light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/forest/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/forest/light/f-taginput-input.png"
+            alt="soot forest light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/forest/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/forest/light/f-taginput-input.png"
+            alt="cand-7eb forest light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/forest/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/forest/light/f-taginput-input.png"
+            alt="cand-ff forest light f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / dark: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/forest/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/forest/dark/f-taginput-input.png"
+            alt="v0231 forest dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/forest/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/forest/dark/f-taginput-input.png"
+            alt="soot forest dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/forest/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/forest/dark/f-taginput-input.png"
+            alt="cand-7eb forest dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/forest/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/forest/dark/f-taginput-input.png"
+            alt="cand-ff forest dark f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / light: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/forest/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/forest/light/f-colorpicker-hex.png"
+            alt="v0231 forest light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/forest/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/forest/light/f-colorpicker-hex.png"
+            alt="soot forest light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/forest/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/forest/light/f-colorpicker-hex.png"
+            alt="cand-7eb forest light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/forest/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/forest/light/f-colorpicker-hex.png"
+            alt="cand-ff forest light f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / dark: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/forest/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/forest/dark/f-colorpicker-hex.png"
+            alt="v0231 forest dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/forest/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/forest/dark/f-colorpicker-hex.png"
+            alt="soot forest dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/forest/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/forest/dark/f-colorpicker-hex.png"
+            alt="cand-7eb forest dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/forest/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/forest/dark/f-colorpicker-hex.png"
+            alt="cand-ff forest dark f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="brand">theme: brand</h2>
+    <h3>
+      f-navbar-active / light: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/brand/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/brand/light/f-navbar-active.png"
+              alt="v0231 brand light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/brand/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/brand/light/f-navbar-active.png"
+              alt="soot brand light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/brand/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/brand/light/f-navbar-active.png"
+              alt="cand-7eb brand light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/brand/light/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/brand/light/f-navbar-active.png"
+              alt="cand-ff brand light f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-navbar-active / dark: O-3 Navbar: active link, keyboard focus. Frame should clear the text
+      (4px sides, 2px top/bottom); link width, text position and bottom bar unchanged
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/brand/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/brand/dark/f-navbar-active.png"
+              alt="v0231 brand dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/brand/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/brand/dark/f-navbar-active.png"
+              alt="soot brand dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/brand/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/brand/dark/f-navbar-active.png"
+              alt="cand-7eb brand dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/brand/dark/f-navbar-active.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/brand/dark/f-navbar-active.png"
+              alt="cand-ff brand dark f-navbar-active"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / light: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/brand/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/brand/light/f-navbar-icon.png"
+              alt="v0231 brand light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/brand/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/brand/light/f-navbar-icon.png"
+              alt="soot brand light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/brand/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/brand/light/f-navbar-icon.png"
+              alt="cand-7eb brand light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/brand/light/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/brand/light/f-navbar-icon.png"
+              alt="cand-ff brand light f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>f-navbar-icon / dark: O-3 Navbar: icon + text link, keyboard focus</h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <div class="crop">
+          <a href="screenshots/v0231/brand/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/v0231/brand/dark/f-navbar-icon.png"
+              alt="v0231 brand dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <div class="crop">
+          <a href="screenshots/soot/brand/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/soot/brand/dark/f-navbar-icon.png"
+              alt="soot brand dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-7eb/brand/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-7eb/brand/dark/f-navbar-icon.png"
+              alt="cand-7eb brand dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <div class="crop">
+          <a href="screenshots/cand-ff/brand/dark/f-navbar-icon.png"
+            ><img
+              loading="lazy"
+              src="screenshots/cand-ff/brand/dark/f-navbar-icon.png"
+              alt="cand-ff brand dark f-navbar-icon"
+          /></a>
+        </div>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / light: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/brand/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/brand/light/f-taginput-remove.png"
+            alt="v0231 brand light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/brand/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/brand/light/f-taginput-remove.png"
+            alt="soot brand light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/brand/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/brand/light/f-taginput-remove.png"
+            alt="cand-7eb brand light f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/brand/light/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/brand/light/f-taginput-remove.png"
+            alt="cand-ff brand light f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-remove / dark: O-2 TagInput: tag remove button, keyboard focus. Exactly one frame,
+      on the button; the field has none
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/brand/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/brand/dark/f-taginput-remove.png"
+            alt="v0231 brand dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/brand/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/brand/dark/f-taginput-remove.png"
+            alt="soot brand dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/brand/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/brand/dark/f-taginput-remove.png"
+            alt="cand-7eb brand dark f-taginput-remove"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/brand/dark/f-taginput-remove.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/brand/dark/f-taginput-remove.png"
+            alt="cand-ff brand dark f-taginput-remove"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / light: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/brand/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/brand/light/f-taginput-input.png"
+            alt="v0231 brand light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/brand/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/brand/light/f-taginput-input.png"
+            alt="soot brand light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/brand/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/brand/light/f-taginput-input.png"
+            alt="cand-7eb brand light f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/brand/light/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/brand/light/f-taginput-input.png"
+            alt="cand-ff brand light f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-taginput-input / dark: O-2 TagInput: text input, keyboard focus. The field frame is back
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/brand/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/brand/dark/f-taginput-input.png"
+            alt="v0231 brand dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/brand/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/brand/dark/f-taginput-input.png"
+            alt="soot brand dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/brand/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/brand/dark/f-taginput-input.png"
+            alt="cand-7eb brand dark f-taginput-input"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/brand/dark/f-taginput-input.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/brand/dark/f-taginput-input.png"
+            alt="cand-ff brand dark f-taginput-input"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / light: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/brand/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/brand/light/f-colorpicker-hex.png"
+            alt="v0231 brand light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/brand/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/brand/light/f-colorpicker-hex.png"
+            alt="soot brand light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/brand/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/brand/light/f-colorpicker-hex.png"
+            alt="cand-7eb brand light f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/brand/light/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/brand/light/f-colorpicker-hex.png"
+            alt="cand-ff brand light f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+    <h3>
+      f-colorpicker-hex / dark: O-2 ColorPicker hex field, keyboard focus. Field framed (unchanged
+      recipe consumer)
+    </h3>
+    <div class="row">
+      <figure>
+        <figcaption>0.23.1 (npm)</figcaption>
+        <a href="screenshots/v0231/brand/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/v0231/brand/dark/f-colorpicker-hex.png"
+            alt="v0231 brand dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Soot baseline (origin/main 59db6bf)</figcaption>
+        <a href="screenshots/soot/brand/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/soot/brand/dark/f-colorpicker-hex.png"
+            alt="soot brand dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-01 candidate (7eb9f53)</figcaption>
+        <a href="screenshots/cand-7eb/brand/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-7eb/brand/dark/f-colorpicker-hex.png"
+            alt="cand-7eb brand dark f-colorpicker-hex"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Round-02 candidate (ff703aa)</figcaption>
+        <a href="screenshots/cand-ff/brand/dark/f-colorpicker-hex.png"
+          ><img
+            loading="lazy"
+            src="screenshots/cand-ff/brand/dark/f-colorpicker-hex.png"
+            alt="cand-ff brand dark f-colorpicker-hex"
+        /></a>
+      </figure>
+    </div>
+  </body>
+</html>

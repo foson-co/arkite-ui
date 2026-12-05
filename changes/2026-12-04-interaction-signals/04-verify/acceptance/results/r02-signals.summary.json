@@ -1,0 +1,132 @@
+{
+  "byAc": {
+    "AC-19": {
+      "pass": 200,
+      "fail": 0
+    },
+    "AC-20": {
+      "pass": 120,
+      "fail": 0
+    },
+    "AC-25": {
+      "pass": 140,
+      "fail": 0
+    },
+    "AC-22": {
+      "pass": 56,
+      "fail": 0
+    },
+    "AC-23": {
+      "pass": 30,
+      "fail": 0
+    },
+    "AC-24": {
+      "pass": 440,
+      "fail": 24
+    },
+    "AC-01/03": {
+      "pass": 60,
+      "fail": 0
+    },
+    "AC-03": {
+      "pass": 60,
+      "fail": 0
+    },
+    "AC-02": {
+      "pass": 60,
+      "fail": 0
+    },
+    "AC-26": {
+      "pass": 40,
+      "fail": 0
+    },
+    "AC-27": {
+      "pass": 30,
+      "fail": 0
+    },
+    "AC-28": {
+      "pass": 12,
+      "fail": 0
+    },
+    "AC-47": {
+      "pass": 40,
+      "fail": 0
+    },
+    "AC-29": {
+      "pass": 70,
+      "fail": 0
+    },
+    "AC-30": {
+      "pass": 30,
+      "fail": 0
+    },
+    "AC-04": {
+      "pass": 276,
+      "fail": 12
+    },
+    "AC-10": {
+      "pass": 8,
+      "fail": 10
+    },
+    "AC-04/10": {
+      "pass": 6,
+      "fail": 0
+    },
+    "AC-05": {
+      "pass": 90,
+      "fail": 0
+    },
+    "Design3.1/AC-01": {
+      "pass": 4,
+      "fail": 0
+    }
+  },
+  "failures": [
+    "AC-24 default/light/h64/b1 text position = soot (<=1px)",
+    "AC-24 default/light/h64/b0 text position = soot (<=1px)",
+    "AC-24 default/light/h48/b1 text position = soot (<=1px)",
+    "AC-24 default/light/h48/b0 text position = soot (<=1px)",
+    "AC-24 default/light/h80/b1 text position = soot (<=1px)",
+    "AC-24 default/light/h80/b0 text position = soot (<=1px)",
+    "AC-24 default/dark/h64/b1 text position = soot (<=1px)",
+    "AC-24 default/dark/h64/b0 text position = soot (<=1px)",
+    "AC-24 default/dark/h48/b1 text position = soot (<=1px)",
+    "AC-24 default/dark/h48/b0 text position = soot (<=1px)",
+    "AC-24 default/dark/h80/b1 text position = soot (<=1px)",
+    "AC-24 default/dark/h80/b0 text position = soot (<=1px)",
+    "AC-24 violet/light/h64/b1 text position = soot (<=1px)",
+    "AC-24 violet/light/h64/b0 text position = soot (<=1px)",
+    "AC-24 violet/light/h48/b1 text position = soot (<=1px)",
+    "AC-24 violet/light/h48/b0 text position = soot (<=1px)",
+    "AC-24 violet/light/h80/b1 text position = soot (<=1px)",
+    "AC-24 violet/light/h80/b0 text position = soot (<=1px)",
+    "AC-24 violet/dark/h64/b1 text position = soot (<=1px)",
+    "AC-24 violet/dark/h64/b0 text position = soot (<=1px)",
+    "AC-24 violet/dark/h48/b1 text position = soot (<=1px)",
+    "AC-24 violet/dark/h48/b0 text position = soot (<=1px)",
+    "AC-24 violet/dark/h80/b1 text position = soot (<=1px)",
+    "AC-24 violet/dark/h80/b0 text position = soot (<=1px)",
+    "AC-04 default/light click #69 INPUT[text] \"\" fv=true",
+    "AC-04 default/light click #71 INPUT[text] \"\" fv=true",
+    "AC-04 default/light click #73 INPUT \"\" fv=true",
+    "AC-04 default/dark click #69 INPUT[text] \"\" fv=true",
+    "AC-04 default/dark click #71 INPUT[text] \"\" fv=true",
+    "AC-04 default/dark click #73 INPUT \"\" fv=true",
+    "AC-04 violet/light click #69 INPUT[text] \"\" fv=true",
+    "AC-04 violet/light click #71 INPUT[text] \"\" fv=true",
+    "AC-04 violet/light click #73 INPUT \"\" fv=true",
+    "AC-04 violet/dark click #69 INPUT[text] \"\" fv=true",
+    "AC-04 violet/dark click #71 INPUT[text] \"\" fv=true",
+    "AC-04 violet/dark click #73 INPUT \"\" fv=true",
+    "AC-10 default/light DRP calendar trigger frame while open",
+    "AC-10 default/dark DRP calendar trigger frame while open",
+    "AC-10 violet/light DRP calendar trigger frame while open",
+    "AC-10 violet/dark DRP calendar trigger frame while open",
+    "AC-10 default/light ColorPicker: exactly one selected swatch framed 2px primary",
+    "AC-10 default/dark ColorPicker: exactly one selected swatch framed 2px primary",
+    "AC-10 violet/light ColorPicker: exactly one selected swatch framed 2px primary",
+    "AC-10 violet/dark ColorPicker: exactly one selected swatch framed 2px primary",
+    "AC-10 neutral/light ColorPicker: exactly one selected swatch framed 2px primary",
+    "AC-10 neutral/dark ColorPicker: exactly one selected swatch framed 2px primary"
+  ]
+}

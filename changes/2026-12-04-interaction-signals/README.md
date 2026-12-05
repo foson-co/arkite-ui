@@ -2,7 +2,7 @@
 
 ```yaml
 title: 互動訊號（focus 指示達 3:1、墨色主色的 hover、目前位置與連結的非顏色訊號）
-status: implementing
+status: verifying
 revision: 3
 lifecycle: full
 owner: arkite-ui

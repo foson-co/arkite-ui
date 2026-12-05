@@ -257,9 +257,16 @@ async function navbar() {
           const a = await p.evaluate(barOf, '[data-acc="nl-active"]')
           const textRect = await p.evaluate(() => {
             const e = document.querySelector('[data-acc="nl-active"]')
-            const range = document.createRange()
-            range.selectNodeContents(e)
-            const rs = [...range.getClientRects()].filter((r) => r.width > 0)
+            // Text nodes only: a Range over the link's contents also returns the
+            // border box of the candidate's inner span, which is padded since
+            // ff703aa (O-3) — that is not where the text is (round-02).
+            const rs = []
+            const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+            for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+              const range = document.createRange()
+              range.selectNodeContents(n)
+              rs.push(...[...range.getClientRects()].filter((r) => r.width > 0))
+            }
             return {
               top: Math.min(...rs.map((r) => r.top)),
               bottom: Math.max(...rs.map((r) => r.bottom)),
@@ -328,9 +335,13 @@ async function navbar() {
             const { ctx: c2, p: p2 } = await open('soot', theme, mode, 'nav-top', extra)
             const t2 = await p2.evaluate(() => {
               const e = document.querySelector('[data-acc="nl-active"]')
-              const range = document.createRange()
-              range.selectNodeContents(e)
-              const rs = [...range.getClientRects()].filter((r) => r.width > 0)
+              const rs = []
+              const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+              for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+                const range = document.createRange()
+                range.selectNodeContents(n)
+                rs.push(...[...range.getClientRects()].filter((r) => r.width > 0))
+              }
               return {
                 top: Math.min(...rs.map((r) => r.top)),
                 left: Math.min(...rs.map((r) => r.left)),

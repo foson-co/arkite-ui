@@ -1,0 +1,19 @@
+{
+  "rows": 256,
+  "focusStops": 512,
+  "problems": [],
+  "minClear": {
+    "l": 4,
+    "r": 4,
+    "t": 3,
+    "b": 4
+  },
+  "restDiffs": [],
+  "restCompared": 512,
+  "oldMinClear": {
+    "l": 0,
+    "r": 0,
+    "t": 1,
+    "b": 2
+  }
+}
