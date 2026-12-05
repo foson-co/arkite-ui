@@ -1361,6 +1361,89 @@ S3（主工作樹）與 S5b（獨立 worktree）都從 `b48fb53` 開出，檔案
 | O-4 文件       | 已實作 | 同上四處的今天描述；Proposal 3.3 第 8 項                                                                                |
 | Proposal 3.3   | 已實作 | 第 18 項（O-2）、第 17 項（O-3）、第 8 項（O-4）；段首註明來源與閘門 B 核准                                             |
 
+## F-2 修正（revision 4）
+
+2026-12-05，基底 `08b7710`，於 repository 主工作樹（`feat/interaction-signals`，本機、未 push）進行。來源：Verify round-02 的 F-2，Wilson 核准的修正方式（機制不改、延至 [#18](https://github.com/foson-co/arkite-ui/issues/18)；改文件、修訂 AC-16、補常駐測試）。`src/styles/index.css` 沒有改動。
+
+- **Baseline**：`src` 自 `ff703aa` 起沒有 diff，沿用 round-02 在 `ff703aa` 的全閘門結果（lint、typecheck 通過；`pnpm test` 104 檔 1,558；keyboard＋style 23 檔 581；format:check、build 通過；check-changes 錯誤 0）。開工前另跑 `check-changes`：錯誤 0。
+
+### 第一步：補救寫法先實測（改文件之前）
+
+腳本 `04-verify/acceptance/f2-remedy.mjs`，結果 `results/f2-remedy.txt`。Consumer 由 round-02 以 `ff703aa` 打包的 tarball 建置（`makeApp()`），另建兩個 CSS 入口：`app.css`（只 `@import` 套件）與 `app-theme.css`（再加 Tailwind `@theme { --color-primary: #2563eb; }`），各以不壓縮、esbuild、lightningcss 建置。Chromium 145，預設主題 light，真指標 hover 主要按鈕；「判定」是與同頁 `color-mix(in oklab, #2563eb 88%, black|white)` 參考元素比對（容差 1）。
+
+| 情境（`:root` 不分層，套件樣式之後）                              | hover          | 白字對比 | 判定        |
+| ----------------------------------------------------------------- | -------------- | -------- | ----------- |
+| 只設 `--color-primary: #2563eb`（重現 F-2）                       | `[64,120,240]` | 3.83     | 提亮        |
+| `--color-primary` 加 `--primary: 221 83% 53%`（同色 HSL）         | `[29,82,198]`  | 6.44     | 加深        |
+| `--color-primary` 加 `--primary: 0 0% 0%`（任意非松煙值）         | `[29,82,198]`  | 6.44     | 加深        |
+| `--color-primary` 加 `--primary: 24 10% 14%`（接近松煙）          | `[29,82,198]`  | 6.44     | 加深        |
+| `--color-primary` 加 `--primary` 同色 HSL，再加 hover＝預設加深式 | `[29,82,198]`  | 6.44     | 加深        |
+| `--color-primary` 加 hover＝預設加深式（已知限制）                | `[64,120,240]` | 3.83     | 提亮        |
+| `--color-primary` 加 hover＝`… 85%, black)`                       | `[28,78,189]`  | 6.88     | consumer 值 |
+| Tailwind `@theme { --color-primary: #2563eb }`，不設 `--primary`  | `[64,120,240]` | 3.83     | 提亮        |
+| 同上，加 `:root { --primary: 221 83% 53% }`                       | `[29,82,198]`  | 6.44     | 加深        |
+| 同上，加 `:root { --primary: 0 0% 0% }`                           | `[29,82,198]`  | 6.44     | 加深        |
+
+三種壓縮的結果逐值相同（30 列）。加深值 `[29,82,198]`／6.44 與 round-02 的松煙基準相同。補救可行，才改文件。
+
+### 改了什麼
+
+| 項目            | commit            | 內容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 文件            | `64cbe57`         | `DESIGN.md`（Theming 段、Interaction signals 的條件句與「Overriding the hover」）、`MIGRATION.md`（覆寫 hover 一條加「限制」、品牌色一條改補救）、`src/stories/docs/ThemeSystem.mdx`（Overriding Tokens、Primary hover）、`.changeset/interaction-signals.md`（Worth knowing 兩條）：補救改為「一定要直接設 `--color-primary` 時，同時把 `--primary` 設成同一個顏色的 HSL 三個值」，不再建議覆寫 `--color-primary-hover`；寫明與預設加深式同值的覆寫無法與預設值區分、預設主題 light 下不被偵測，請寫其他值，連到 #18。`llms-full.txt` 由 `pnpm build` 重新產生 |
+| 規格 revision 4 | `64cbe57`         | README `revision: 4` 與修訂紀錄、階段表；Proposal：AC-16（EARS，排除與預設加深式同色的值，標 revision 4）、D8 理由補已知限制、3.2 段首「revision 4 改動的列」、第 6 節 hover 風險表加一列、修訂紀錄與文末摘要；Design revision 4（I-12、3.2 條件二、第 5 節第 7 點、第 6 節）；Plan revision 4（只更新依據）；本檔 `based_on_*` 改為 4                                                                                                                                                                                                                          |
+| 常駐測試        | 本節所在的 commit | `src/theme/primary-hover.style.test.tsx` 新增 6 個案例（見下）；`04-verify/acceptance/f2-remedy.mjs` 與結果                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+
+### 實作層決策
+
+1. **補救測試用 `:root` 規則代表 Tailwind `@theme`。** `style-browser` 不在執行期編譯 Tailwind；consumer 的 `@theme { --color-primary }` 產出的就是 `:root`（`@layer theme`）上的宣告，tarball 實測（上表後三列）確認兩者行為一致。
+2. **已知限制的測試斷言「現況」（`expectLightened`）。** #18 若修好機制，這兩個案例會轉紅，屆時應刻意改成 `expectBaseline` 並把名稱的 `known limitation (#18)` 拿掉。
+3. **85% 覆寫的期望值在同頁解析。** 以 `<body>` 下的元素套同一個 `color-mix(…85%…)` 取得 computed 值，並斷言它不等於加深或提亮的參考，避免期望值碰巧等於其中之一。
+4. **測試名稱用 `$name` 物件形式。** `it.each` 的陣列形式加 `%%` 會讓 vitest 的名稱格式化錯位（第一次跑時看到），改用物件。
+
+### 新增的常駐測試
+
+`src/theme/primary-hover.style.test.tsx`：
+
+- `a consumer override of --color-primary-hover on :root wins (AC-16)` › `a value other than the default darkening (85 percent) wins 'in the default light theme'`、`… 'with a brand color on --color-primary'`
+- 同一 describe › `known limitation (#18): an override equal to the default darkening is not detected and stays lightened 'in the default light theme'`、`… 'with a brand color on --color-primary'`
+- `a brand color on --color-primary with --primary set too keeps the darkening` › `#2563eb with --primary set to 'its HSL channels'`、`… 'any non-default value'`（hover 等於加深參考、靜止色 `[37,99,235]`、白字 ≥ 4.5）
+
+### 突變（每次以 `git checkout -- src/styles/index.css` 還原，結束時 `git status -- src/styles` 為空）
+
+| 突變                                          | 結果（`primary-hover.style.test.tsx`，62 個案例）                                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 拿掉第一個條件 `style(--primary: 24 10% 13%)` | 50 失敗；含新的兩個 `#2563eb with --primary set to …`                                                                                |
+| 拿掉第二個條件（探針）                        | 3 失敗：既有 `in the default light theme`（`rgb(1, 2, 3)`）與新的兩個 `a value other than the default darkening (85 percent) wins …` |
+
+已知限制的兩個案例在兩種突變下都通過（本來就是提亮），符合預期。
+
+### 收尾檢查（本節所在的 commit 之前的工作樹）
+
+| 指令                                                        | 結果                                                |
+| ----------------------------------------------------------- | --------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`                               | 通過                                                |
+| `pnpm test`                                                 | 104 檔、1,558                                       |
+| `vitest --project keyboard-browser --project style-browser` | 23 檔、587（新增 6）                                |
+| `pnpm format:check`                                         | 通過                                                |
+| `pnpm build`                                                | 通過；`llms-full.txt` 隨文件 commit，之後工作樹乾淨 |
+| `pnpm verify-changesets`                                    | 通過，3 個既有警告                                  |
+| `check-changes changes/`                                    | 錯誤 0                                              |
+
+`interaction-baseline.json`、`api-report.txt`、`llms.txt` 沒有變動。
+
+### 收斂比對（本次負責的項目）
+
+| 項目                          | 狀態   | 說明                                                                         |
+| ----------------------------- | ------ | ---------------------------------------------------------------------------- |
+| 第一步實測                    | 已完成 | 上表；`:root` 與 Tailwind `@theme` 兩種寫法、三種壓縮都成立                  |
+| 四處文件改寫補救、寫明限制    | 已實作 | `64cbe57`；只連 `https://github.com/foson-co/arkite-ui/issues/18`            |
+| 規格 revision 4               | 已實作 | AC-16、D8、風險表、修訂紀錄；Design／Plan／Build 的 revision 與 `based_on_*` |
+| 常駐測試 (a) 補救             | 已實作 | 兩個案例；拿掉第一個條件時失敗                                               |
+| 常駐測試 (b) 已知限制         | 已實作 | 兩個案例，名稱帶 `known limitation (#18)`                                    |
+| 常駐測試 (c) 不同值的覆寫勝出 | 已實作 | 兩個案例；拿掉第二個條件時失敗                                               |
+| AC-16（revision 4）           | 已實作 | 機制未變；新文字排除的情況由 (b) 鎖住現況                                    |
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -1392,3 +1475,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 8. （S6、S7）S6 是 `acd2de0`；S7 的 commit 是本節所在的 commit。change 的 status 已改為 `verifying`。下一步是獨立驗證：寫 AC 的驗收測試、在被驗證的 commit 上重跑 `04-verify/evidence/`、閘門 B 人工目視（清單在 evidence 的 README）。AC-42 需要 MR pipeline（需授權 push）；AC-44 的三處缺口已補（S7）。
 9. （F-1）verify round-01 的 F-1 已修（見「F-1 修正」一節，只動測試）。下一步是驗證者以 round-01 的 M17 突變複驗，進 round-02。
 10. （O-2/O-3/文件）已修（`d9d9d72`、`03048ce`、`d767231`）。round-02 要加驗 O-2、O-3，並以新候選版重拍 `f-navbar-active`、重跑 `acceptance/focus.mjs`（`TagInput` 移除鈕）供閘門 B 目視；README 的 `implementation_commits` 由 orchestrator 補。
+11. （F-2，revision 4）文件、規格 revision 4、常駐測試已完成（`64cbe57` 與「F-2 修正（revision 4）」一節所在的 commit）。下一步是 round-03 驗證 F-2；README 的 `implementation_commits` 由 orchestrator 補。

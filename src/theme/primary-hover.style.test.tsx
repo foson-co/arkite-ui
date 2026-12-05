@@ -256,6 +256,69 @@ describe('a consumer override of --color-primary-hover on :root wins (AC-16)', (
     expect(reading.hover).toBe('rgb(1, 2, 3)')
     expect(reading.portal).toBe('rgb(1, 2, 3)')
   })
+
+  const overrideCases = [
+    { where: 'in the default light theme', brand: '' },
+    {
+      where: 'with a brand color on --color-primary',
+      brand: ':root { --color-primary: #2563eb; }',
+    },
+  ]
+
+  /** `bg` resolved on an element under <body>, the way the override's value is. */
+  function resolvedOnPage(bg: string): string {
+    const probe = portalProbe()
+    probe.style.backgroundColor = bg
+    return getComputedStyle(probe).backgroundColor
+  }
+
+  it.each(overrideCases)(
+    'a value other than the default darkening (85 percent) wins $where',
+    async ({ brand }) => {
+      const custom = 'color-mix(in oklab, var(--color-primary) 85%, black)'
+      addStyle(`${brand} :root { --color-primary-hover: ${custom}; }`)
+      const reading = await read()
+      const expected = resolvedOnPage(custom)
+      expect(expected).not.toBe(reading.darken)
+      expect(expected).not.toBe(reading.lighten)
+      expect(reading.hover).toBe(expected)
+      expect(reading.deep).toBe(expected)
+      expect(reading.portal).toBe(expected)
+    }
+  )
+
+  // Known limitation (revision 4, GitHub #18): the probe compares colors, so an
+  // override that resolves to the library's own darkening cannot be told apart
+  // from no override, and the default light theme still lightens. A fix for
+  // #18 should flip these to expectBaseline() deliberately.
+  it.each(overrideCases)(
+    'known limitation (#18): an override equal to the default darkening is not detected and stays lightened $where',
+    async ({ brand }) => {
+      addStyle(`${brand} :root { --color-primary-hover: ${DARKEN}; }`)
+      expectLightened(await read())
+    }
+  )
+})
+
+// The documented remedy for a brand color set straight on --color-primary
+// (Tailwind's `@theme { --color-primary: … }` lands on :root the same way):
+// also set --primary to that color's HSL channels. Condition one then fails,
+// so the hover is the usual darkening and white text keeps AA.
+describe('a brand color on --color-primary with --primary set too keeps the darkening', () => {
+  it.each([
+    { name: 'its HSL channels', channels: '221 83% 53%' },
+    { name: 'any non-default value', channels: '0 0% 0%' },
+  ])('#2563eb with --primary set to $name', async ({ channels }) => {
+    addStyle(`:root { --color-primary: #2563eb; --primary: ${channels}; }`)
+    const reading = await read()
+    expectBaseline(reading)
+    expect(reading.rest).toEqual([37, 99, 235])
+    const hover = resolveColor(reading.hover).rgb
+    expect(
+      contrast(reading.foreground, hover),
+      'primary-foreground on hover'
+    ).toBeGreaterThanOrEqual(4.5)
+  })
 })
 
 describe('the destructive hover is untouched', () => {

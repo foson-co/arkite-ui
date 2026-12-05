@@ -1,0 +1,30 @@
+none          only --color-primary (repro)                               [64,120,240]   3.83  LIGHTEN true
+none          --color-primary + --primary brand HSL                      [29,82,198]    6.44  DARKEN true
+none          --color-primary + --primary 0 0% 0%                        [29,82,198]    6.44  DARKEN true
+none          --color-primary + --primary 24 10% 14% (near soot)         [29,82,198]    6.44  DARKEN true
+none          --color-primary + --primary brand + hover=default formula  [29,82,198]    6.44  DARKEN true
+none          only hover=default formula (limitation)                    [64,120,240]   3.83  LIGHTEN true
+none          only hover=85% (distinct)                                  [28,78,189]    6.88  OTHER true
+none          @theme --color-primary only (repro)                        [64,120,240]   3.83  LIGHTEN true
+none          @theme --color-primary + :root --primary brand HSL         [29,82,198]    6.44  DARKEN true
+none          @theme --color-primary + :root --primary 0 0% 0%           [29,82,198]    6.44  DARKEN true
+esbuild       only --color-primary (repro)                               [64,120,240]   3.83  LIGHTEN true
+esbuild       --color-primary + --primary brand HSL                      [29,82,198]    6.44  DARKEN true
+esbuild       --color-primary + --primary 0 0% 0%                        [29,82,198]    6.44  DARKEN true
+esbuild       --color-primary + --primary 24 10% 14% (near soot)         [29,82,198]    6.44  DARKEN true
+esbuild       --color-primary + --primary brand + hover=default formula  [29,82,198]    6.44  DARKEN true
+esbuild       only hover=default formula (limitation)                    [64,120,240]   3.83  LIGHTEN true
+esbuild       only hover=85% (distinct)                                  [28,78,189]    6.88  OTHER true
+esbuild       @theme --color-primary only (repro)                        [64,120,240]   3.83  LIGHTEN true
+esbuild       @theme --color-primary + :root --primary brand HSL         [29,82,198]    6.44  DARKEN true
+esbuild       @theme --color-primary + :root --primary 0 0% 0%           [29,82,198]    6.44  DARKEN true
+lightningcss  only --color-primary (repro)                               [64,120,240]   3.83  LIGHTEN true
+lightningcss  --color-primary + --primary brand HSL                      [29,82,198]    6.44  DARKEN true
+lightningcss  --color-primary + --primary 0 0% 0%                        [29,82,198]    6.44  DARKEN true
+lightningcss  --color-primary + --primary 24 10% 14% (near soot)         [29,82,198]    6.44  DARKEN true
+lightningcss  --color-primary + --primary brand + hover=default formula  [29,82,198]    6.44  DARKEN true
+lightningcss  only hover=default formula (limitation)                    [64,120,240]   3.83  LIGHTEN true
+lightningcss  only hover=85% (distinct)                                  [28,78,189]    6.88  OTHER true
+lightningcss  @theme --color-primary only (repro)                        [64,120,240]   3.83  LIGHTEN true
+lightningcss  @theme --color-primary + :root --primary brand HSL         [29,82,198]    6.44  DARKEN true
+lightningcss  @theme --color-primary + :root --primary 0 0% 0%           [29,82,198]    6.44  DARKEN true
