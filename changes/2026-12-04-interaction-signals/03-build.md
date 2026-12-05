@@ -1298,6 +1298,69 @@ S3（主工作樹）與 S5b（獨立 worktree）都從 `b48fb53` 開出，檔案
 
 - **收尾檢查**：`pnpm lint`、`pnpm typecheck` 通過；`pnpm test` 1,558；`keyboard-browser` 加 `style-browser` 579；`pnpm format:check` 只剩 `04-verify/` 底下驗證者未提交的檔案（不在本修正範圍，沒有動）。`interaction-baseline.json` 與生成檔沒有變動。
 
+## O-2/O-3/文件 修正（verify round-01 觀察，閘門 B 核准）
+
+2026-12-05，基底 `4972b0c`，於 repository 主工作樹（`feat/interaction-signals`，本機、未 push）進行。Wilson 在閘門 B 核准於本 change 修正 O-2、O-3，並補 O-1、O-4 的文件；不改 AC、revision 維持 3。
+
+- **Baseline（`4972b0c`）**：`pnpm lint`、`pnpm typecheck` 通過；`pnpm test` 104 檔 1,558；`keyboard-browser` 加 `style-browser` 23 檔 579；`pnpm format:check` 通過。
+
+### 改了什麼
+
+| 項目 | commit    | 內容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O-2  | `d9d9d72` | `utils/focus.ts` 的 `focusRingWithinTight` 由 `has-[:focus-visible]` 改為 `has-[input:focus-visible]`：外框只在包住的文字輸入聚焦時出現，標籤移除鈕聚焦時只剩移除鈕自己的框。另一個使用者 `ColorPicker` 的 hex 欄只包一個 input，行為不變。`__fixtures__/focus-source-scan.ts` 讓 `has-[<選擇器>:focus-visible]` 也算 focus variant（否則這類寫法的 `ring-*` 不會被掃描到），`focus-source.test.ts` 加一個 variant 案例                                                                                                                                                                                        |
+| O-3  | `03048ce` | `NavbarLink` 的 `<span>` 加 `px-1 py-0.5` 與等量的 `-mx-1 -my-0.5`：外框（offset 仍是 0，附錄 B 的緊貼幾何不變）離字左右 4px、上下 2px；連結寬度、文字位置、底緣標記不動                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 文件 | `d767231` | O-1：`MIGRATION.md`（需要你處理的情況，第 17 項補註）、`DESIGN.md`（Theming、Hover）、`ThemeSystem.mdx`（Overriding Tokens）、changeset：品牌色要設在 `--primary` 或用 `createTheme()`，只覆寫 `--color-primary` 不支援（預設 light 會把 hover 當墨色提亮），不得已時同時在 `:root` 覆寫 `--color-primary-hover`。O-4：今天的文字明寫為 `text-primary`、`font-medium`（`MIGRATION.md` 第 12 項、changeset、`DESIGN.md` Selected）。O-2、O-3 列入 `MIGRATION.md`（新增第 18 項、第 8 項補述）、changeset、`DESIGN.md` Focus。Proposal 3.3 新增第 18 項並補第 8、17 項。`llms-full.txt` 由 `pnpm build` 重新產生 |
+
+### 實作層決策
+
+1. **O-2 改在共用常數，不在 `TagInput` 局部覆寫。** 常數的註解本來就寫明是「包住裸文字輸入的框」，把觸發條件收窄到 `input` 正好是它的意思；兩個使用者都只包一個 text input。
+2. **O-3 用內距加負 margin，不加大 `outline-offset`。** 加大 offset 會變成第三種幾何，附錄 B 的 Navbar 是 offset 0。只加左右內距時，`Orders` 上緣與外框只差 1px（突變實測），所以上下也加 2px。span 是 flex item，上下負 margin 讓它的 margin box 高度不變，`items-center` 的位置不變。
+3. **新測試的寫法**：都走真 Tab（`tabTo`），讀值不等轉場（`tabTo` 的規則）。O-2 另外掃描整個 render 出的元素，確認畫外框的只有移除鈕一個。O-3 用 `Range` 量文字盒，比外框內緣（span 邊再加 offset）。
+
+### 新增的常駐測試
+
+- `src/theme/focus.style.test.tsx` › `focus frame: one focused element, one frame` › `TagInput remove button: the button is framed, the box is not`
+- `src/theme/current-marker.style.test.tsx` › `Navbar link: the focus frame` › `the frame clears the text by at least 2px on every side`
+- `src/theme/focus-source.test.ts` › `flags a ring utility under each focus variant`：加 `has-[input:focus-visible]`
+
+### 突變（每次以 `git show`／`git checkout --` 還原，結束時工作樹乾淨）
+
+| 突變                                                | 結果                                                             |
+| --------------------------------------------------- | ---------------------------------------------------------------- |
+| `focus.ts` 還原為 `has-[:focus-visible]`            | `TagInput remove button…` 失敗（1 failed／52）                   |
+| `focus-source-scan.ts` 還原（不認 `has-[input:…]`） | `flags a ring utility under each focus variant` 失敗             |
+| `Navbar.tsx` 還原為無內距的 span                    | `the frame clears the text…` 失敗：`Orders left: expected 0 ≥ 2` |
+| span 只加左右內距（`-mx-1 px-1`）                   | 同一測試失敗：`Orders top: expected 1 ≥ 2`                       |
+
+### AC-33 與 S7 證據
+
+- `04-verify/evidence/compare.mjs` 比的 19 個屬性不含 padding、margin、寬高，且 NavbarLink 的 span 依 `group-focus-visible/focus:outline-2` 這個 class 先被剔除（span 仍帶這個 class），所以 O-3 不會在 AC-33 比對中產生差異；O-2 只影響聚焦狀態，靜態畫面沒有差異。允許清單不需要改。沒有重跑 `capture.mjs`（需要重新打包三個 tarball），`interaction-baseline.json` 沒有動，`interaction-baseline.style.test.tsx` 照常通過。
+- **截圖已過時**：`evidence/screenshots/candidate/*/*/f-navbar-active.png`（六主題 × 兩模式）與 `evidence-r01` 的同名畫面是修正前的樣子，閘門 B 目視前要以新候選版重拍。S7 的畫面清單沒有 `TagInput` 移除鈕聚焦；O-2 的雙框是驗證者 `acceptance/focus.mjs` 的 Tab 掃描量到的，要以該腳本在新候選版重跑，或另拍一張。
+
+### 收尾檢查（`d767231`）
+
+| 指令                                                        | 結果                                                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `pnpm lint`、`pnpm typecheck`                               | 通過                                                                                 |
+| `pnpm test`                                                 | 104 檔、1,558                                                                        |
+| `vitest --project keyboard-browser --project style-browser` | 23 檔、581（新增 2）                                                                 |
+| `pnpm format:check`                                         | 通過                                                                                 |
+| `pnpm build`                                                | 通過；之後工作樹乾淨（`llms-full.txt` 已隨文件 commit）                              |
+| `pnpm size`                                                 | 965 B／1.29 kB／3.01 kB，未變                                                        |
+| `scripts/verify-tree-shaking.mjs`                           | PASS：10,844／11,552／66,551／13,483（full 比 round-01 的 66,526 多 25 B，門檻未動） |
+| `pnpm verify-changesets`                                    | 通過，3 個既有警告（版本與 tag 相同等，發版前處理）                                  |
+
+### 收斂比對（本次負責的項目）
+
+| 項目           | 狀態   | 說明                                                                                                                    |
+| -------------- | ------ | ----------------------------------------------------------------------------------------------------------------------- |
+| O-2 單一外框   | 已實作 | 移除鈕聚焦：只有移除鈕的 2px `ring` 框；文字輸入聚焦：欄位框照舊（既有案例 `TagInput (frame on the box)` 與新測試後半） |
+| O-3 外框不貼字 | 已實作 | 四邊 ≥ 2px；`text where it was`、`a text-only link measures as before`、視窗內、底緣標記等既有測試全過                  |
+| O-1 文件       | 已實作 | `MIGRATION.md`、`DESIGN.md`、`ThemeSystem.mdx`、changeset；`llms-full.txt` 重新產生                                     |
+| O-4 文件       | 已實作 | 同上四處的今天描述；Proposal 3.3 第 8 項                                                                                |
+| Proposal 3.3   | 已實作 | 第 18 項（O-2）、第 17 項（O-3）、第 8 項（O-4）；段首註明來源與閘門 B 核准                                             |
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -1328,3 +1391,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 7. （revision 3）S3 已完成，沒有需要回上游的事。README 的 `implementation_commits` 與 Build 列由 orchestrator 補。S6 的 `DESIGN.md` 不列出探針屬性（Q11）；`MIGRATION.md` 要寫 Design 第 5 節第 7 點（在 `<body>` 覆寫 hover 會被蓋掉）。剩下 S5b、S6、S7。
 8. （S6、S7）S6 是 `acd2de0`；S7 的 commit 是本節所在的 commit。change 的 status 已改為 `verifying`。下一步是獨立驗證：寫 AC 的驗收測試、在被驗證的 commit 上重跑 `04-verify/evidence/`、閘門 B 人工目視（清單在 evidence 的 README）。AC-42 需要 MR pipeline（需授權 push）；AC-44 的三處缺口已補（S7）。
 9. （F-1）verify round-01 的 F-1 已修（見「F-1 修正」一節，只動測試）。下一步是驗證者以 round-01 的 M17 突變複驗，進 round-02。
+10. （O-2/O-3/文件）已修（`d9d9d72`、`03048ce`、`d767231`）。round-02 要加驗 O-2、O-3，並以新候選版重拍 `f-navbar-active`、重跑 `acceptance/focus.mjs`（`TagInput` 移除鈕）供閘門 B 目視；README 的 `implementation_commits` 由 orchestrator 補。
