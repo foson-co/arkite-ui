@@ -1,8 +1,8 @@
 # 03 Build：互動訊號
 
-based_on_proposal_revision: 3
-based_on_design_revision: 3
-based_on_plan_revision: 3
+based_on_proposal_revision: 4
+based_on_design_revision: 4
+based_on_plan_revision: 4
 
 > **已重新確認（2026-12-05，S4b 開工前）：** `based_on_*` 由 1 改為 2。S4b 的開發者讀過 Proposal、Design、Plan 的 revision 2 與 README 的修訂紀錄，確認的範圍見 S4b 一節「開工前重新確認」。摘要：已完成的 S1、S2、S4、S5 與 revision 2 的差異只有 AC 措辭（AC-04、AC-05、AC-10、AC-30、AC-33）與 Navbar 標記的位置；Navbar 由 S4b 重做（本次）；S3 的「需要上游決定的事」第 1 到 4 點由 Design 3.2 revision 2 換機制取代，不再適用，S3 依 revision 2 重做（尚未開始）；S5 的「請 orchestrator 決定」1、2、4 與 S4 的待裁決 3 轉為 Proposal 待問 Q6、Q7、Q9、Q10（尚未裁決，S5b 等裁決）。本檔 S0 到 S5 各節是當時依 revision 1 寫的紀錄，內容不改寫。
 

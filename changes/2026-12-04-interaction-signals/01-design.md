@@ -1,7 +1,7 @@
 # 01 Design：互動訊號
 
-revision: 3
-based_on_proposal_revision: 3
+revision: 4
+based_on_proposal_revision: 4
 
 本文件依 Proposal revision 3：閘門 A 採納的 D1 到 D19，加上 2026-12-05 的兩次裁決——revision 2（Q1 定案方向 A、Navbar 標記貼底緣、hover 只修預設主題 light）與 revision 3（Q6 到 Q14 全數採建議）。
 
@@ -12,6 +12,7 @@ based_on_proposal_revision: 3
 | 1        | 2026-12-04 | 初版                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | —                                                                                 |
 | 2        | 2026-12-05 | 3.2 改寫：hover 改為 container style query 加內部探針屬性，只在預設主題 light 生效（取代 relative color 公式與門檻）；2.1、2.2 的 hover 模型與不變量 I-5 到 I-7 改寫，新增 I-12；3.1 補上靜止時的 `outline-ring`（S1 決策 1）、AC-04 的分類與例外、第三個擬似 focus（`calendar` trigger）；3.3 Navbar 標記改貼 Navbar 底緣，`renderLink` 的 `aria-current` 說明依 Q10 待定；3.4 「今天」文字鈕的 focus 依 Proposal D7（Q7 待定）；3.5 澄清外框取代 `bg-muted`；第 5 到 10 節同步；版本改為 0.24.0 | Plan revision 2：S3 重做、新增 S4b（Navbar）、S5b（視 Q6、Q7、Q9）、S6 與 S7 調整 |
 | 3        | 2026-12-05 | 依 Proposal revision 3（Q6 到 Q14 裁決），把 S3、S5b 已實作的行為寫回：3.1 常數表補 `focusRingWithinTight`、`focusGroup`、`focusRingInGroupTight`；3.3 Tree 標記改 `accent-foreground` 色、Navbar 連結內包 `<span>` 並由它畫緊貼 focus 外框、`renderLink` 的 `aria-current` 依版面分開寫（Q10 定案）；3.4 「今天」文字鈕依 D7（Q7 定案）、`CopyButton` `link` 盒子（Q9、AC-47）；3.6 DOM 列補 `NavbarLink` 的 `<span>`；第 5 節補三點                                                             | Plan revision 3：S5b 補 Q13、Q14 兩列；S6 的文件內容                              |
+| 4        | 2026-12-05 | 依 Proposal revision 4（Verify round-02 F-2）：機制不變；I-12、3.2 條件二的說明、第 5 節第 7 點、第 6 節「consumer 在 `:root` 覆寫」一列補上已知限制——與預設加深式同色的覆寫無法與預設值區分，預設主題 light 下仍提亮（AC-16 已排除）；文件的補救寫法改為同時設 `--primary`                                                                                                                                                                                                                       |
 
 ## 1. 現行架構
 
@@ -53,20 +54,20 @@ hover      src/styles/index.css  @theme
 
 ### 2.2 不變量
 
-| ID   | 不變量                                                                                                                                       | 對應 AC                    |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| I-1  | 元件庫以外框表示的 focus 指示，結構恆為：`outline-style: solid`、寬 ≥ 2px、不透明、顏色＝`ring`                                              | AC-01、AC-05、AC-09        |
-| I-2  | 五個 preset、兩個模式、四種底色：focus 外框對底色 ≥ 3:1                                                                                      | AC-02                      |
-| I-3  | 元件原始碼裡，拿掉 `outline` 的地方不是帶著 focus 定義，就是在固定數量的例外清單裡；沒有帶透明度的 `ring` 色，沒有以 `box-shadow` 畫的 focus | AC-08                      |
-| I-4  | focus 指示只在 `:focus-visible` 出現                                                                                                         | AC-04                      |
-| I-5  | `<body>` 上的主色不是松煙 light 值時，任何元素上的 `--color-primary-hover` 與松煙基準逐字相同                                                | AC-11、AC-14、AC-34、AC-46 |
-| I-6  | 五個 preset：hover 色上的 `primary-foreground` ≥ 4.5:1；hover 不使用不透明度；預設主題 light 的 hover 亮度比 ≥ 1.3                           | AC-12、AC-13、AC-14、AC-15 |
-| I-7  | `contrast.ts` 的 hover 算法（松煙 light 值往白、其餘往黑）與瀏覽器的結果一致                                                                 | AC-18                      |
-| I-8  | 「目前位置」與 Tree 選取列都有一條對底色 ≥ 3:1 的標記，且有對應的 ARIA 狀態；非作用中的項目沒有標記                                          | AC-19 到 AC-25、AC-29      |
-| I-9  | token、`createTheme()`、theme file、CLI、`violet.css`、公開 API 與松煙基準逐字相同                                                           | AC-31、AC-32               |
-| I-10 | 靜止狀態下，只有標了記號的元素與松煙基準不同                                                                                                 | AC-33、AC-35               |
-| I-11 | 生成檔只由生成流程產生，重跑後無差異                                                                                                         | AC-41                      |
-| I-12 | （revision 2）consumer 在 `:root` 覆寫 `--color-primary-hover` 時一律勝出；不支援 style query 的瀏覽器一律等於松煙基準                       | AC-16、AC-17               |
+| ID   | 不變量                                                                                                                                                                                  | 對應 AC                    |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| I-1  | 元件庫以外框表示的 focus 指示，結構恆為：`outline-style: solid`、寬 ≥ 2px、不透明、顏色＝`ring`                                                                                         | AC-01、AC-05、AC-09        |
+| I-2  | 五個 preset、兩個模式、四種底色：focus 外框對底色 ≥ 3:1                                                                                                                                 | AC-02                      |
+| I-3  | 元件原始碼裡，拿掉 `outline` 的地方不是帶著 focus 定義，就是在固定數量的例外清單裡；沒有帶透明度的 `ring` 色，沒有以 `box-shadow` 畫的 focus                                            | AC-08                      |
+| I-4  | focus 指示只在 `:focus-visible` 出現                                                                                                                                                    | AC-04                      |
+| I-5  | `<body>` 上的主色不是松煙 light 值時，任何元素上的 `--color-primary-hover` 與松煙基準逐字相同                                                                                           | AC-11、AC-14、AC-34、AC-46 |
+| I-6  | 五個 preset：hover 色上的 `primary-foreground` ≥ 4.5:1；hover 不使用不透明度；預設主題 light 的 hover 亮度比 ≥ 1.3                                                                      | AC-12、AC-13、AC-14、AC-15 |
+| I-7  | `contrast.ts` 的 hover 算法（松煙 light 值往白、其餘往黑）與瀏覽器的結果一致                                                                                                            | AC-18                      |
+| I-8  | 「目前位置」與 Tree 選取列都有一條對底色 ≥ 3:1 的標記，且有對應的 ARIA 狀態；非作用中的項目沒有標記                                                                                     | AC-19 到 AC-25、AC-29      |
+| I-9  | token、`createTheme()`、theme file、CLI、`violet.css`、公開 API 與松煙基準逐字相同                                                                                                      | AC-31、AC-32               |
+| I-10 | 靜止狀態下，只有標了記號的元素與松煙基準不同                                                                                                                                            | AC-33、AC-35               |
+| I-11 | 生成檔只由生成流程產生，重跑後無差異                                                                                                                                                    | AC-41                      |
+| I-12 | （revision 2；revision 4 補例外）consumer 在 `:root` 覆寫 `--color-primary-hover` 時一律勝出，與預設加深式同色的值除外（無法與預設值區分）；不支援 style query 的瀏覽器一律等於松煙基準 | AC-16、AC-17               |
 
 I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單裡的元件，原始碼掃描則擋住任何新寫的、不在清單裡的淡外框。
 
@@ -146,13 +147,13 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
 
 逐條說明（實測見 Proposal 附錄 A.5，代號 V6）：
 
-| 部分                                            | 作用                                                             | 為什麼這樣寫                                                                                                                                                                                                                                                                                                                                                      |
-| ----------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 條件一 `style(--primary: 24 10% 13%)`           | `<body>` 上的主色恰為松煙 light 值                               | 未註冊屬性逐 token 比對。`applyTheme()`、`themeToCSS()`、CLI、`violet.css`、`.dark` 換掉主色時不成立，hover 回到 `@theme` 的原宣告。五條建置路徑都沒有改寫 `24 10% 13%` 這段值                                                                                                                                                                                    |
-| 條件二 `style(--arkite-primary-hover-probe: …)` | `--color-primary-hover` 仍是元件庫的預設值                       | 探針註冊為 `<color>`，在 `:root` 等於當時的 hover 並解析成顏色往下繼承；查詢值以同一個 `var(--color-primary)` 在 `<body>` 上計算。兩邊比的是顏色，不受空白與壓縮影響（Next 的 cssnano 會改空白，字串比對失效，V3）。consumer 在 `:root` 覆寫 hover 時兩者不等，條件不成立（AC-16）。查詢值不能寫死 `hsl(24 10% 13%)`：Tailwind 4.2.1 會把它預先算成另一個值（V5） |
-| container 是 `<body>`，覆寫寫在 `body > *`      | 覆寫往下繼承到 `<body>` 的所有後代，含 portal 到 `<body>` 的浮層 | container style query 查祖先；Safari 18 的 document element 不能當 container。`<body>` 自己不會套到（它沒有 `hover:bg-primary-hover`）                                                                                                                                                                                                                            |
-| `@layer base`                                   | consumer 不分層的規則仍勝出                                      | 與 `@theme` 同屬分層樣式                                                                                                                                                                                                                                                                                                                                          |
-| 往白混 12%                                      | 預設主題 light：亮度比 1.07 → 1.37，前景對比 16.32 → 11.10       | 與 revision 1 公式在 L < 門檻時的結果相同                                                                                                                                                                                                                                                                                                                         |
+| 部分                                            | 作用                                                             | 為什麼這樣寫                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 條件一 `style(--primary: 24 10% 13%)`           | `<body>` 上的主色恰為松煙 light 值                               | 未註冊屬性逐 token 比對。`applyTheme()`、`themeToCSS()`、CLI、`violet.css`、`.dark` 換掉主色時不成立，hover 回到 `@theme` 的原宣告。五條建置路徑都沒有改寫 `24 10% 13%` 這段值                                                                                                                                                                                                                                                                                                                                          |
+| 條件二 `style(--arkite-primary-hover-probe: …)` | `--color-primary-hover` 仍是元件庫的預設值                       | 探針註冊為 `<color>`，在 `:root` 等於當時的 hover 並解析成顏色往下繼承；查詢值以同一個 `var(--color-primary)` 在 `<body>` 上計算。兩邊比的是顏色，不受空白與壓縮影響（Next 的 cssnano 會改空白，字串比對失效，V3）。consumer 在 `:root` 覆寫 hover 時兩者不等，條件不成立（AC-16）。反過來，覆寫值與預設加深式同色時兩者相等，條件成立、仍提亮——比顏色就分不出「沒覆寫」與「覆寫成同一個顏色」（revision 4 的已知限制，延至 GitHub #18）。查詢值不能寫死 `hsl(24 10% 13%)`：Tailwind 4.2.1 會把它預先算成另一個值（V5） |
+| container 是 `<body>`，覆寫寫在 `body > *`      | 覆寫往下繼承到 `<body>` 的所有後代，含 portal 到 `<body>` 的浮層 | container style query 查祖先；Safari 18 的 document element 不能當 container。`<body>` 自己不會套到（它沒有 `hover:bg-primary-hover`）                                                                                                                                                                                                                                                                                                                                                                                  |
+| `@layer base`                                   | consumer 不分層的規則仍勝出                                      | 與 `@theme` 同屬分層樣式                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 往白混 12%                                      | 預設主題 light：亮度比 1.07 → 1.37，前景對比 16.32 → 11.10       | 與 revision 1 公式在 L < 門檻時的結果相同                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 - `--color-destructive-hover` 不動。
 - Tailwind 編譯時會替覆寫的宣告加 sRGB fallback 與 `@supports (color: color-mix(in lab, red, red))`，行為相同。
@@ -227,7 +228,7 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
   4. 快照測試記錄 class 字串或 `aria-current`：需要更新快照。
   5. 依賴「滑鼠點擊後留下外框」的行為：不再成立（D3）。
   6. （revision 2）在 `Button`、`CopyButton`、`TabsTrigger` 上以 `className` 轉場寬、高、內距等版面屬性：`transition-all` 已改為 `transition`，這些屬性不再有動畫；需要時自己加 `transition-[…]`。
-  7. （revision 2）在 `<body>` 上覆寫 `--color-primary-hover`：預設主題 light 下會被 `body > *` 的覆寫蓋掉；請改寫在 `:root`。
+  7. （revision 2）在 `<body>` 上覆寫 `--color-primary-hover`：預設主題 light 下會被 `body > *` 的覆寫蓋掉；請改寫在 `:root`。（revision 4）寫在 `:root` 但值與預設加深式同色時也不會被偵測，請寫其他值。品牌色只設在 `--color-primary` 時，同時把 `--primary` 設成同一個顏色的 HSL 三個值。
   8. （revision 2）把 `NavbarLink`／`NavbarItem` 包在自己的容器裡而不是 `NavbarContent`：標記退回項目底部，不貼 Navbar 底緣。
   9. （revision 3）`renderLink` 依賴 `children` 是字串（例如拿來當 `title` 或做字串處理）：`children` 現在是包住內容的 `<span>` 元素；以 `getByText` 取 Navbar 連結的測試會取到這個 span，要改用 `getByRole('link')`。
   10. （revision 3）`NavbarContent`／`NavbarItem` 放進直向 flex 容器（例如自製的行動版選單）：`self-stretch` 會讓它們撐滿寬度。
@@ -246,7 +247,7 @@ I-3 是讓 I-1、I-2 能長期成立的關鍵：對比測試只能量到清單�
 | 建置流程改寫或刪掉 `@container`／`@property`                                     | 條件不成立或規則消失，維持加深；不會讓 hover 變透明                                                                                                                                                                                                        |
 | `forced-colors: active`                                                          | 外框保留，顏色由系統決定；標記與底色由系統色取代，`aria-current` 與底線仍在                                                                                                                                                                                |
 | consumer 覆寫 `--ring` 成對比不足的顏色                                          | 外框結構不變，對比跟著 consumer 的顏色；不在保證範圍（與 `createTheme()` 相同，D5）                                                                                                                                                                        |
-| consumer 在 `:root` 覆寫 `--color-primary-hover`                                 | 使用 consumer 的值，包含預設主題 light（條件二不成立，AC-16）；寫在 `<body>` 上則在預設主題 light 下被蓋掉（第 5 節第 7 點）                                                                                                                               |
+| consumer 在 `:root` 覆寫 `--color-primary-hover`                                 | 使用 consumer 的值，包含預設主題 light（條件二不成立，AC-16）；值與預設加深式同色時條件二成立、仍提亮（revision 4 已知限制）；寫在 `<body>` 上則在預設主題 light 下被蓋掉（第 5 節第 7 點）                                                                |
 | `--primary` 設在 `<html>` 以下的巢狀元素                                         | `--color-primary` 與 `--color-primary-hover` 仍以 `:root` 的主色計算（既有限制，松煙 O-1）。revision 2 的條件看 `<body>` 的 `--primary`：主色寫在 `<body>` 上時條件一不成立、維持加深；寫在更下層時條件以 `<body>` 為準，hover 與 `:root` 解析出的填色一致 |
 | 元件被放在四種底色以外的表面（例如品牌色的橫幅）                                 | 外框結構不變，對比不保證                                                                                                                                                                                                                                   |
 | Shadow DOM 內的元件                                                              | `:host` 重新宣告 `@theme` 變數與探針，`body > *` 的覆寫不進入；維持加深（沒有實測）                                                                                                                                                                        |
