@@ -1,0 +1,37 @@
+{
+  "stops": 5800,
+  "byKind": {
+    "solid": 5200,
+    "auto": 600
+  },
+  "failures": [
+    "ocean/light/background #20 button[] \"\" hover:bg-secondary-foreground/20 rounded -> self button: edge pixels {\"top\":{\"px\":[0,115,230]},\"bottom\":{\"px\":[26,128,232]},\"left\":{\"px\":[0,115,230]},\"right\":{\"px\":[23,127,232]}}",
+    "ocean/light/card #20 button[] \"\" hover:bg-secondary-foreground/20 rounded -> self button: edge pixels {\"top\":{\"px\":[0,115,230]},\"bottom\":{\"px\":[26,128,232]},\"left\":{\"px\":[0,115,230]},\"right\":{\"px\":[23,127,232]}}",
+    "ocean/light/muted #20 button[] \"\" hover:bg-secondary-foreground/20 rounded -> self button: edge pixels {\"top\":{\"px\":[0,115,230]},\"bottom\":{\"px\":[26,128,232]},\"left\":{\"px\":[0,115,230]},\"right\":{\"px\":[23,127,232]}}",
+    "ocean/light/secondary #20 button[] \"\" hover:bg-secondary-foreground/20 rounded -> self button: edge pixels {\"top\":{\"px\":[0,115,230]},\"bottom\":{\"px\":[26,128,232]},\"left\":{\"px\":[0,115,230]},\"right\":{\"px\":[23,127,232]}}"
+  ],
+  "minContrast": {
+    "default/light": 3.85,
+    "default/dark": 5.63,
+    "violet/light": 4.63,
+    "violet/dark": 3.03,
+    "neutral/light": 11.83,
+    "neutral/dark": 13.43,
+    "ocean/light": 4.18,
+    "ocean/dark": 4.68,
+    "forest/light": 4.06,
+    "forest/dark": 5.71
+  },
+  "auto": [
+    "button[] \"ID\" hover:text-foreground inline-flex items-center gap",
+    "div[] \"Alpha\" flex h-8 items-center gap-1 px-2 text-sm select-no",
+    "div[] \"Alpha one\" flex h-8 items-center gap-1 px-2 text-sm select-no",
+    "div[] \"Beta\" flex h-8 items-center gap-1 px-2 text-sm select-no",
+    "input[] \"\" sr-only",
+    "div[] \"Drop files here or click\" relative flex cursor-pointer flex-col items-center",
+    "button[] \"\" text-muted-foreground absolute top-1/2 right-3 -tr",
+    "button[] \"\" hover:bg-muted rounded-sm p-1",
+    "button[] \"Today\" text-primary underline underline-offset-4 hover:de"
+  ],
+  "noIndicatorUnique": []
+}

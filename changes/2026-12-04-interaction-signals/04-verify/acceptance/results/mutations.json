@@ -1,0 +1,252 @@
+[
+  {
+    "id": "M01",
+    "desc": "Button back to ring-ring/40",
+    "unit": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "14 failed | 565 passed (579)",
+    "failed_files": ["src/theme/focus-source.test.ts"],
+    "caught": true,
+    "secs": 33
+  },
+  {
+    "id": "M01b",
+    "desc": "Card back to ring-ring/40 (component without its own spec?)",
+    "unit": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "failed_files": ["src/theme/focus-source.test.ts"],
+    "caught": false,
+    "secs": 37
+  },
+  {
+    "id": "M02",
+    "desc": "new outline-none without focus recipe (Breadcrumb link)",
+    "unit": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "579 passed (579)",
+    "failed_files": ["src/theme/focus-source.test.ts"],
+    "caught": false,
+    "secs": 56
+  },
+  {
+    "id": "M03",
+    "desc": "Button transition back to transition-all",
+    "unit": "1558 passed (1558)",
+    "browser": "14 failed | 565 passed (579)",
+    "failed_files": [],
+    "caught": true,
+    "secs": 69
+  },
+  {
+    "id": "M03b",
+    "desc": "TabsTrigger transition back to transition-all",
+    "unit": "1558 passed (1558)",
+    "browser": "4 failed | 575 passed (579)",
+    "failed_files": [],
+    "caught": true,
+    "secs": 143
+  },
+  {
+    "id": "M04",
+    "desc": "probe condition: drop the second style()",
+    "unit": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "failed_files": ["src/theme/primary-hover-stylesheet.test.ts"],
+    "caught": false,
+    "secs": 133
+  },
+  {
+    "id": "M05a",
+    "desc": "hover override selector body > * -> :root (inside @container)",
+    "unit": "12 failed | 1546 passed (1558)",
+    "browser": "4 failed | 575 passed (579)",
+    "failed_files": [
+      "src/components/data-table/DataTable.test.tsx",
+      "src/components/date-picker/DatePicker.keyboard.test.tsx",
+      "src/components/date-picker/DateRangePicker.test.tsx"
+    ],
+    "caught": true,
+    "secs": 954
+  },
+  {
+    "id": "M05b",
+    "desc": "hover override unconditional on :root (naive)",
+    "unit": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "64 failed | 515 passed (579)",
+    "failed_files": ["src/theme/primary-hover-stylesheet.test.ts"],
+    "caught": true,
+    "secs": 35
+  },
+  {
+    "id": "M06",
+    "desc": "Sidebar/rail marker 1px",
+    "unit": "1558 passed (1558)",
+    "browser": "18 failed | 561 passed (579)",
+    "failed_files": [],
+    "caught": true,
+    "secs": 51
+  },
+  {
+    "id": "M07",
+    "desc": "Navbar marker not flush with the bottom edge",
+    "unit": "3 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "26 failed | 553 passed (579)",
+    "failed_files": ["src/components/navbar/Navbar.test.tsx"],
+    "caught": true,
+    "secs": 71
+  },
+  {
+    "id": "M07b",
+    "desc": "Navbar bordered: bar rests on the border (no -1px)",
+    "unit": "2 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "20 failed | 559 passed (579)",
+    "failed_files": ["src/components/navbar/Navbar.test.tsx"],
+    "caught": true,
+    "secs": 82
+  },
+  {
+    "id": "M08",
+    "desc": "Tree marker back to primary",
+    "unit": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "21 failed | 558 passed (579)",
+    "failed_files": ["src/components/tree/Tree.test.tsx"],
+    "caught": true,
+    "secs": 74
+  },
+  {
+    "id": "M09",
+    "desc": "CopyButton link box reverted (h-auto p-0 before size)",
+    "unit": "4 failed | 1554 passed (1558)",
+    "browser": "4 failed | 575 passed (579)",
+    "failed_files": ["src/components/copy-button/CopyButton.test.tsx"],
+    "caught": true,
+    "secs": 72
+  },
+  {
+    "id": "M10",
+    "desc": "Navbar span removed",
+    "unit": "2 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "15 failed | 564 passed (579)",
+    "failed_files": ["src/components/navbar/Navbar.test.tsx"],
+    "caught": true,
+    "secs": 150
+  },
+  {
+    "id": "M11a",
+    "desc": "SidebarItem aria-current removed",
+    "unit": "2 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "failed_files": [
+      "src/components/admin-layout/AdminLayout.test.tsx",
+      "src/components/sidebar/Sidebar.test.tsx"
+    ],
+    "caught": false,
+    "secs": 1129
+  },
+  {
+    "id": "M11b",
+    "desc": "NavbarLink aria-current removed",
+    "unit": "3 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "579 passed (579)",
+    "failed_files": ["src/components/navbar/Navbar.test.tsx"],
+    "caught": false,
+    "secs": 34
+  },
+  {
+    "id": "M11c",
+    "desc": "DatePicker today aria-current removed",
+    "unit": "2 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "5 failed | 574 passed (579)",
+    "failed_files": ["src/components/date-picker/DatePicker.test.tsx"],
+    "caught": true,
+    "secs": 44
+  },
+  {
+    "id": "M12",
+    "desc": "focus-source exception count +1 (DropdownMenu 4 -> 5)",
+    "unit": "2 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "579 passed (579)",
+    "failed_files": ["src/theme/focus-source.test.ts"],
+    "caught": false,
+    "secs": 57
+  },
+  {
+    "id": "M12b",
+    "desc": "exception +1 in table AND a fifth outline-none in DropdownMenu",
+    "unit": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "579 passed (579)",
+    "failed_files": ["src/theme/focus-source.test.ts"],
+    "caught": false,
+    "secs": 106
+  },
+  {
+    "id": "M13",
+    "desc": "interaction-baseline.json: change one value (rgb(36, 32, 30) -> \"rgb(43, 32, 30)\")",
+    "unit": "1558 passed (1558)",
+    "browser": "579 passed (579)",
+    "failed_files": [],
+    "caught": false,
+    "secs": 134
+  },
+  {
+    "id": "M14",
+    "desc": "Button focus-visible -> focus (mouse click shows frame)",
+    "unit": "1558 passed (1558)",
+    "browser": "3 ⎯⎯⎯⎯⎯⎯⎯",
+    "failed_files": [],
+    "caught": false,
+    "secs": 147
+  },
+  {
+    "id": "M15",
+    "desc": "DatePicker today: border removed, bg-muted back",
+    "unit": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "3 ⎯⎯⎯⎯⎯⎯⎯",
+    "failed_files": ["src/components/date-picker/DatePicker.test.tsx"],
+    "caught": false,
+    "secs": 1110
+  },
+  {
+    "id": "M16",
+    "desc": "Alert close: opacity on focus removed",
+    "unit": "1558 passed (1558)",
+    "browser": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "failed_files": [],
+    "caught": false,
+    "secs": 39
+  },
+  {
+    "id": "M17",
+    "desc": "error field border turns primary on focus again (Input)",
+    "unit": "1558 passed (1558)",
+    "browser": "579 passed (579)",
+    "failed_files": [],
+    "caught": false,
+    "secs": 52
+  },
+  {
+    "id": "M18",
+    "desc": "focusRing offset 2 -> 1 (outset geometry)",
+    "unit": "1558 passed (1558)",
+    "browser": "18 failed | 561 passed (579)",
+    "failed_files": [],
+    "caught": true,
+    "secs": 49
+  },
+  {
+    "id": "M19",
+    "desc": "focus outline color ring -> primary (violet-identical, soot ink)",
+    "unit": "1558 passed (1558)",
+    "browser": "20 failed | 559 passed (579)",
+    "failed_files": [],
+    "caught": true,
+    "secs": 67
+  },
+  {
+    "id": "M20",
+    "desc": "SearchInput clear button loses focus recipe",
+    "unit": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "browser": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "failed_files": ["src/theme/focus-source.test.ts"],
+    "caught": false,
+    "secs": 60
+  }
+]

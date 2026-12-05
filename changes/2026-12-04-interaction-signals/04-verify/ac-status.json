@@ -1,0 +1,241 @@
+{
+  "verified_commit": "7eb9f53",
+  "round": "round-01-fix.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "acceptance/focus.mjs（round-01）：真 Tab 走完 focus 頁，5 preset×light/dark×4 底色共 5,800 個停點，5,200 個 solid 外框全部 2px、alpha 1、顏色＝該主題 --ring（掃全頁 outline，不依清單）；overlay/navbar/alert 頁另 248 停點同樣成立；results/focus-*.summary.json"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "acceptance/focus.mjs：外框色對元素背後不透明底色的對比，最低 violet dark 3.03、default light 3.85（TagInput 標籤上）；Alert 四種 soft 底最低 violet dark 3.16；modal/drawer/popover 內最低 3.57；results/focus-full.summary.json minContrast"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "acceptance/focus.mjs：每個 solid 外框在 1:1 Playwright 截圖取四邊筆畫中點＝outline-color（容差 24），5,200 中 4 個為 TagInput 圓形移除鈕反鋸齒 26（非裁切）；offset 只出現 0／2 且依附錄 B；Navbar 在 y=0 的 span 外框四邊可見（signals.mjs 60/60）；modal/drawer/popover 內 0 裁切；evidence-r01 重跑 312/312"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs mouse：default/violet×light/dark 逐一滑鼠點擊 74 個可聚焦元素，判準「有 ring 外框 iff :focus-visible」276 PASS；12 個腳本標紅經查為 DRP 作用中框（被我的腳本歸類成 active-frame）與 Combobox 開啟後焦點移到附錄 C 的搜尋輸入，非違反；原生 select 點擊出框；colorpicker.mjs 色票點擊為 primary 已選框；DRP calendar trigger 開啟時有框、關閉後無框"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs errorBorder：10 主題，11 類 error 欄位鍵盤聚焦時邊線＝--destructive、外框＝--ring（90/90）。但 repo 內常駐守門對 Input 的這條是時序相依、在 CI 跑法下不會失敗，見 round-01 FIX F-1"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "acceptance/focus.mjs：兩個清除鈕有 2px ring 緊貼外框；Tree 節點列、DataTable 排序鈕為瀏覽器 auto 外框；Breadcrumb、Toast、ViewToggle 由 evidence-r01 重跑量到 auto（36 張對照差異 0）"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "acceptance/focus.mjs --forced：default light/dark 290 停點，260 個 solid 2px，截圖四邊可見（系統色）；Navbar span 外框在 forced-colors 下 solid 2px"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "src/theme/focus-source.test.ts 通過；突變 M01、M01b、M02、M12、M12b、M20 都被它擋下（results/mutations.json）"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "acceptance/focus.mjs brand-2563eb/4263EB/10b981/e11d48/f59e0b：1,300 個 solid 外框結構與顏色＝該主題 ring；只有 10b981、f59e0b light 對比 <3（2.36、1.94），屬 D5／Q2 文件化範圍"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs mouse（DRP input 正在編輯欄 solid 2px 0 ring；calendar trigger 開啟有框、關閉無框）＋ colorpicker.mjs（10 主題：已選色票 2px primary offset 1；鍵盤聚焦色票 2px ring offset 2）"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "acceptance/hover.mjs：candidate vs origin/main，4 條建置路徑×46 情境×light/dark＝368 列，主色非 24 10% 13% 的情境 deep/portal/直接掛 html/var/巢狀 dark/真指標 hover 字串逐字相同；含 violet.css、applyTheme、themeToCSS、themeFileToCSS（11 個 hex）、createTheme、巢狀 .dark、.dark on body、主色寫法變體；shadow-iframe.mjs Shadow DOM 與 iframe 亦逐字相同"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "acceptance/hover.mjs：default light、applyTheme(defaultTheme)、themeToCSS(default) 在四條路徑都是 oklab(0.339176 …)＝[59,55,52]，亮度比 1.37、文字 11.10"
+    },
+    {
+      "id": "AC-13",
+      "passes": true,
+      "evidence": "acceptance/ac13.mjs：真指標 hover，primary-foreground 最低 5.16（ocean dark），destructive 6.09"
+    },
+    {
+      "id": "AC-14",
+      "passes": true,
+      "evidence": "acceptance/hover.mjs：default light 1.37；其他九個與基準逐字相同（neutral light 1.136）"
+    },
+    {
+      "id": "AC-15",
+      "passes": true,
+      "evidence": "acceptance/hover.mjs：primary/destructive hover opacity 1、alpha 1（全部 368 列）"
+    },
+    {
+      "id": "AC-16",
+      "passes": true,
+      "evidence": "acceptance/hover.mjs rootHover（default、violet.css）四條路徑都用 consumer 值、未被提亮"
+    },
+    {
+      "id": "AC-17",
+      "passes": true,
+      "evidence": "原始碼：@theme 兩行與 origin/main 逐字相同、往白只在 @container 內、無 relative color；acceptance/hover.mjs --cand-key nosq（把 style() 改成未知函式模擬不支援）92 列無任何提亮，results/hover-no-style-query.summary.json"
+    },
+    {
+      "id": "AC-18",
+      "passes": true,
+      "evidence": "acceptance/ac18.ts：contrast.ts 與瀏覽器 hover 亮度差最大 0.0011（≤0.005）；destructive-hover 宣告逐字相同"
+    },
+    {
+      "id": "AC-19",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs sidebar：10 主題×展開/收合×LTR/RTL，::before 2px、色＝primary、高 ≥ 一半、1:1 截圖像素＝primary、對底色 ≥3（200/200）"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs：button 與 <a> 皆輸出 aria-current=page、consumer 傳 step 時保留、非作用中無（120/120）；突變 M11a 被 Sidebar/AdminLayout 測試擋下"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs：收合與 dir=rtl 都有標記，RTL 在右緣"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs：作用中/非作用中內容起點相同；項目寬高與 origin/main 相同（56/56）"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs rail：保留 aria-current=page，行首 2px primary 標記，像素與對比（30/30）"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs navbar：10 主題×高 48/64/80×bordered 0/1，標記下緣與 Navbar 下緣差 ≤1px、寬＝項目、像素＝primary、對比 ≥3、64px 時與文字距 ≥8px、巢狀只一條、aria-current（page、consumer 值優先）、文字位置與基準差 ≤1px（464/464）"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs：非作用中與 hover 中項目無標記（140/140）"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs links/today：Button link、CopyButton link、三個 Today 鈕底線、offset 4px、色＝primary"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs：hover 時 text-decoration-thickness 2px"
+    },
+    {
+      "id": "AC-28",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs：disabled 仍有底線、opacity 0.5＝基準"
+    },
+    {
+      "id": "AC-29",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs：兩種 Tree（含 showLines）×10 主題，2px accent-foreground、像素、對 accent 底 ≥3、aria-selected 保留、hover 未選列無標記（70/70）"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs today（時鐘固定 2026-12-04）：三個元件今天 aria-current=date；DatePicker/DRP 1px solid primary、無 muted 底（30/30）"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "git diff origin/main..HEAD 對 violet.css、presets.ts、create-theme.ts、theme-file.ts、apply-theme.ts、cli/ 為空；index.css :root/.dark 未動；create-theme/default-sync/violet-sync 測試通過"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "git diff origin/main..HEAD -- api-report.txt package.json src/index.ts 為空；pnpm build 後 api-surface.test.ts 12/12"
+    },
+    {
+      "id": "AC-33",
+      "passes": true,
+      "evidence": "evidence-r01（在 7eb9f53 的 tarball 上重跑 capture.mjs／compare.mjs）：PASS，8,860 元素、620 允許、0 不允許；竄改一筆背景色後 compare 判 FAIL（1 not allowed）"
+    },
+    {
+      "id": "AC-34",
+      "passes": true,
+      "evidence": "acceptance/hover.mjs：violet/neutral/ocean/forest（violet.css 與 applyTheme）、default dark、createTheme 2563eb/4263EB/10b981（applyTheme 與 themeFileToCSS）hover 字串與 origin/main 逐字相同"
+    },
+    {
+      "id": "AC-35",
+      "passes": true,
+      "evidence": "src/theme/interaction-baseline.style.test.tsx 通過；突變 fixture 的比對值（violet light hover、tabs-underline 邊線）都會失敗；compare 允許清單外 0 差異"
+    },
+    {
+      "id": "AC-36",
+      "passes": true,
+      "evidence": "松煙常駐測試全過；presets.test.ts 只新增 hover 斷言與 import。附註：changes/2026-12-04-default-theme-soot/ 對 origin/main 有 2 檔差異，來自分支上的 1434376（松煙驗證紀錄），非本 change 的 commit，見 round-01 待人裁決"
+    },
+    {
+      "id": "AC-37",
+      "passes": true,
+      "evidence": "git diff origin/main..HEAD -- *.keyboard.test.tsx 為空；keyboard-browser 通過"
+    },
+    {
+      "id": "AC-38",
+      "passes": true,
+      "evidence": "DESIGN.md 審閱：刪除 30–40% 段、Interaction signals 一節涵蓋作法/幾何/consumer class/3:1 範圍/附錄 C/hover 三條件/覆寫寫在 :root；未列探針屬性"
+    },
+    {
+      "id": "AC-39",
+      "passes": true,
+      "evidence": "MIGRATION.md v0.23.x → v0.24.0「互動訊號」小節 (a)–(g) 皆在；無 WCAG 2.2 AA 宣稱"
+    },
+    {
+      "id": "AC-40",
+      "passes": true,
+      "evidence": ".changeset/interaction-signals.md minor、含 Downstream；pnpm changeset status --since=origin/main 通過、verify-changesets 通過"
+    },
+    {
+      "id": "AC-41",
+      "passes": true,
+      "evidence": "pnpm build 後 git status 乾淨（llms.txt、llms-full.txt、api-report.txt 無變動）；api-surface.test.ts 通過"
+    },
+    {
+      "id": "AC-42",
+      "passes": false,
+      "evidence": "未驗證：未 push，MR pipeline 與 React 19 矩陣未跑。本機等價：lint、typecheck、test 1558、keyboard+style-browser 579（含冷快取）、format、audit、size、smoke:next、verify:treeshake（門檻未改）、changeset status 全過"
+    },
+    {
+      "id": "AC-43",
+      "passes": true,
+      "evidence": "npm pack --dry-run：405 個檔，不含 changes/、測試、fixture"
+    },
+    {
+      "id": "AC-44",
+      "passes": true,
+      "evidence": "evidence-r01：在 7eb9f53 打包的 tarball 上重跑 capture.mjs，1,812 張截圖重產、結果與 S7 第一版一致；人工目視仍待閘門 B"
+    },
+    {
+      "id": "AC-45",
+      "passes": true,
+      "evidence": "evidence-r01 compare：對照組 4,833 差異（>0）；竄改測試證實比對器非空轉"
+    },
+    {
+      "id": "AC-46",
+      "passes": true,
+      "evidence": "acceptance/hover.mjs：Vite＋@tailwindcss/vite 4.2.1 cssMinify 不壓縮/esbuild/lightningcss，及 next-css.cjs（smoke/next 的 @tailwindcss/postcss 4.3.3＋Next 15.5.23 cssnano-simple colormin:false 等價管線），產物保留 @container 與 @property，AC-11/12/16 皆成立；pnpm smoke:next PASS（不量 hover）。未跑真 next build 量 hover"
+    },
+    {
+      "id": "AC-47",
+      "passes": true,
+      "evidence": "acceptance/signals.mjs：sm/md/lg/icon 的高、四邊 padding、四角 radius 與 Button link 相等（40/40）；突變 M09 被 CopyButton 測試擋下"
+    }
+  ]
+}
