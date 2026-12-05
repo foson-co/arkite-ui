@@ -191,6 +191,7 @@ export interface NavbarLinkProps extends HTMLAttributes<HTMLAnchorElement> {
  * children stay in ordinary inline layout there (the space between an icon and
  * its label is kept), and the keyboard focus frame is drawn around that span —
  * a frame on the full-height link would reach past the top of the viewport.
+ * The span is padded so the frame clears the text by a few pixels.
  */
 export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
   ({ className, href, active, renderLink, children, ...props }, ref) => {
@@ -207,7 +208,12 @@ export const NavbarLink = forwardRef<HTMLAnchorElement, NavbarLinkProps>(
       className
     )
 
-    const content = <span className={focusRingInGroupTight}>{children}</span>
+    // The frame sits on the span's edge, so the span is padded to keep it off
+    // the glyphs; the matching negative margin keeps the link's width and the
+    // text where they were.
+    const content = (
+      <span className={cn('-mx-1 -my-0.5 px-1 py-0.5', focusRingInGroupTight)}>{children}</span>
+    )
 
     if (renderLink && href != null) {
       return <>{renderLink({ href, children: content, className: linkClassName, active })}</>

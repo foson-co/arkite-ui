@@ -669,6 +669,41 @@ describe('Navbar link: the focus frame', () => {
     }
   )
 
+  it('the frame clears the text by at least 2px on every side', async () => {
+    // Verify round-01, O-3: on the span's bare edge the frame touched the
+    // first and last glyphs ("Orders": the O and the s).
+    render(
+      <NavbarFixture>
+        <NavbarLink href="#a">Orders</NavbarLink>
+        <NavbarLink href="#b" active>
+          Settings
+        </NavbarLink>
+      </NavbarFixture>
+    )
+    for (const name of ['Orders', 'Settings']) {
+      const link = screen.getByRole('link', { name })
+      await tabTo(link)
+      const indicator = content(link)
+      const outline = readOutline(indicator)
+      expect(outline.style).toBe('solid')
+      // The frame's inner edge is the span's border box pushed out by the offset.
+      const frame = indicator.getBoundingClientRect()
+      const range = document.createRange()
+      range.selectNodeContents(indicator)
+      const text = range.getBoundingClientRect()
+      const inner = {
+        left: frame.left - outline.offset,
+        top: frame.top - outline.offset,
+        right: frame.right + outline.offset,
+        bottom: frame.bottom + outline.offset,
+      }
+      expect(text.left - inner.left, `${name} left`).toBeGreaterThanOrEqual(2)
+      expect(inner.right - text.right, `${name} right`).toBeGreaterThanOrEqual(2)
+      expect(text.top - inner.top, `${name} top`).toBeGreaterThanOrEqual(2)
+      expect(inner.bottom - text.bottom, `${name} bottom`).toBeGreaterThanOrEqual(2)
+    }
+  })
+
   it('renderLink: the same frame', async () => {
     render(
       <NavbarFixture>
