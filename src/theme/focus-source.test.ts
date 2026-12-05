@@ -116,6 +116,7 @@ describe('focus source scanner', () => {
       'focus-within',
       'peer-focus-visible',
       'has-[:focus-visible]',
+      'has-[input:focus-visible]',
     ]) {
       const source = `cn('border', '${variant}:ring-1 ${variant}:ring-destructive ${variant}:ring-offset-0')`
       expect(

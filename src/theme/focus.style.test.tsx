@@ -272,6 +272,36 @@ describe('focus frame: structure and geometry', () => {
   )
 })
 
+describe('focus frame: one focused element, one frame', () => {
+  // The TagInput box frames itself for its text input only. A tag's remove
+  // button inside the box draws its own frame; the box must not draw a second
+  // one around it (Verify round-01, O-2).
+  it('TagInput remove button: the button is framed, the box is not', async () => {
+    const { container } = render(
+      <SurfaceBlock surface="background">
+        <TagInput aria-label="Tags" value={['billing', 'support']} onChange={() => {}} />
+      </SurfaceBlock>
+    )
+    const box = screen.getByRole('textbox').parentElement!
+    const remove = screen.getByRole('button', { name: /billing/ })
+
+    await tabTo(remove)
+    expect(readOutline(box).style).toBe('none')
+    const outline = readOutline(remove)
+    expect(outline).toMatchObject({ style: 'solid', width: 2, offset: 0, alpha: 1 })
+    expect(outline.color).toEqual(tokenColor(DEFAULT_LIGHT.ring))
+    const framed = [...container.querySelectorAll('*')].filter(
+      (element) => getComputedStyle(element).outlineStyle !== 'none'
+    )
+    expect(framed).toEqual([remove])
+
+    // Focus moving on to the text input brings the box frame back.
+    await tabTo(screen.getByRole('textbox'))
+    expect(readOutline(box)).toMatchObject({ style: 'solid', width: 2, offset: 0, alpha: 1 })
+    expect(readOutline(remove).style).toBe('none')
+  })
+})
+
 describe('focus frame: contrast on every preset and surface', () => {
   // 5 presets × 2 modes × 4 surfaces × the three representative controls.
   it.each(PRESET_CASES)('$id: Button, Input and Checkbox are at least 3:1', async (themed) => {

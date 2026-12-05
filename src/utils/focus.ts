@@ -50,9 +50,13 @@ export const focusRingWithin =
 /**
  * As `focusRingWithin`, on the wrapper's edge — a bordered box around a bare
  * text input. TagInput, the ColorPicker hex field.
+ *
+ * Only the text input sets it off (`has-[input:focus-visible]`, not any
+ * focused descendant): a TagInput tag's remove button sits inside the box and
+ * draws its own frame, and one focused element shows one frame.
  */
 export const focusRingWithinTight =
-  'outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-0'
+  'outline-ring has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-0'
 
 /**
  * Marks the focusable element whose frame a descendant draws, for

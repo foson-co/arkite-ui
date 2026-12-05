@@ -87,7 +87,9 @@ export function splitClass(token: string): { variants: string[]; utility: string
   return { variants: parts, utility: utility.replace(/^!|!$/g, '') }
 }
 
-const isFocusVariant = (variant: string) => FOCUS_VARIANTS.has(variant)
+const isFocusVariant = (variant: string) =>
+  // `has-[input:focus-visible]`: a focus variant scoped to one kind of descendant.
+  FOCUS_VARIANTS.has(variant) || /^has-\[[^\]]*:focus(-visible)?\]$/.test(variant)
 
 /** A class that draws an outline while something has focus: `focus-visible:outline-2`. */
 function drawsFocusOutline(token: string): boolean {
