@@ -1,0 +1,20 @@
+[
+  {
+    "id": "M16",
+    "desc": "Alert close: opacity on focus removed",
+    "unit": "1558 passed (1558)",
+    "browser": "1 ⎯⎯⎯⎯⎯⎯⎯",
+    "failed_files": [],
+    "caught": false,
+    "secs": 53
+  },
+  {
+    "id": "M17",
+    "desc": "error field border turns primary on focus again (Input)",
+    "unit": "1558 passed (1558)",
+    "browser": "579 passed (579)",
+    "failed_files": [],
+    "caught": false,
+    "secs": 56
+  }
+]

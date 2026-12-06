@@ -7,6 +7,7 @@ import {
   type InputHTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { Upload, X, File, Image, FileText, FileArchive } from 'lucide-react'
 import { useLocale } from '../../locale'
 
@@ -309,7 +310,8 @@ export const FileUploadButton = forwardRef<HTMLButtonElement, FileUploadButtonPr
           disabled={disabled}
           className={cn(
             'bg-background inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors',
-            'hover:bg-muted focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+            'hover:bg-muted',
+            focusRing,
             'disabled:pointer-events-none disabled:opacity-50',
             className
           )}

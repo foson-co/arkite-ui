@@ -1,0 +1,14 @@
+candidate  no hover override                                                      [59,55,52,1] 11.1 true
+candidate  :root hover = color-mix(in oklab, var(--color-primary) 88%, black)     [59,55,52,1] 11.1 true
+candidate  :root hover = color-mix(in oklab, var(--color-primary) 85%, black)     [27,24,22,1] 16.64 true
+candidate  :root hover = color-mix(in oklab, #2563eb 88%, black)                  [29,82,198,1] 6.44 true
+candidate  :root hover = #1d4ed8                                                  [29,78,216,1] 6.31 true
+candidate  :root hover = rgb(200, 30, 30)                                         [200,30,30,1] 5.41 true
+candidate  @layer-free :root both                                                 [29,78,216,1] 6.31 true
+soot       no hover override                                                      [29,26,23,1] 16.32 true
+soot       :root hover = color-mix(in oklab, var(--color-primary) 88%, black)     [29,26,23,1] 16.32 true
+soot       :root hover = color-mix(in oklab, var(--color-primary) 85%, black)     [27,24,22,1] 16.64 true
+soot       :root hover = color-mix(in oklab, #2563eb 88%, black)                  [29,82,198,1] 6.44 true
+soot       :root hover = #1d4ed8                                                  [29,78,216,1] 6.31 true
+soot       :root hover = rgb(200, 30, 30)                                         [200,30,30,1] 5.41 true
+soot       @layer-free :root both                                                 [29,78,216,1] 6.31 true

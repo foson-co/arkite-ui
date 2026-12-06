@@ -10,6 +10,8 @@ import {
 } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
+import { linkText } from '../../utils/link-text'
 import type { ButtonVariant, ButtonSize } from '../button/Button'
 import { useLocale } from '../../locale'
 
@@ -24,7 +26,7 @@ const buttonVariantStyles: Record<ButtonVariant, string> = {
   ghost: 'hover:bg-secondary hover:text-secondary-foreground',
   destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover shadow-sm',
   gradient: 'gradient-primary text-white hover:opacity-90 shadow-sm',
-  link: 'text-primary underline-offset-4 hover:underline h-auto p-0 rounded-none',
+  link: linkText,
 }
 
 const buttonSizeStyles: Record<ButtonSize, string> = {
@@ -136,11 +138,14 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
         aria-label={copied ? locale.copyButton.copiedAria : locale.copyButton.copyAria}
         className={cn(
           'inline-flex items-center justify-center gap-2',
-          'font-medium transition-all duration-200',
-          'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+          'font-medium transition duration-200',
+          focusRing,
           'disabled:pointer-events-none disabled:opacity-50',
           buttonVariantStyles[variant],
           buttonSizeStyles[size],
+          // As in Button: the link variant keeps the size's text scale but no
+          // box dimensions. It comes after the size so that `cn()` keeps it.
+          variant === 'link' && 'h-auto rounded-none p-0',
           className
         )}
         onClick={copy}
@@ -211,7 +216,7 @@ export const CopyInput = forwardRef<HTMLInputElement, CopyInputProps>(
           className={cn(
             'border-input bg-muted flex w-full rounded-md border',
             'text-muted-foreground',
-            'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+            focusRing,
             'cursor-default select-all',
             'transition-colors duration-200',
             inputSizeStyles[size],
@@ -226,7 +231,7 @@ export const CopyInput = forwardRef<HTMLInputElement, CopyInputProps>(
             'absolute inset-y-0 right-0 flex items-center px-3',
             'text-muted-foreground hover:text-foreground',
             'transition-colors duration-200',
-            'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+            focusRing,
             'rounded-r-md'
           )}
           onClick={copy}

@@ -1,0 +1,416 @@
+{
+  "byAc": {
+    "AC-19": {
+      "pass": 200,
+      "fail": 0
+    },
+    "AC-20": {
+      "pass": 120,
+      "fail": 0
+    },
+    "AC-25": {
+      "pass": 140,
+      "fail": 0
+    },
+    "AC-22": {
+      "pass": 56,
+      "fail": 0
+    },
+    "AC-23": {
+      "pass": 30,
+      "fail": 0
+    },
+    "AC-24": {
+      "pass": 464,
+      "fail": 0
+    },
+    "AC-01/03": {
+      "pass": 60,
+      "fail": 0
+    },
+    "AC-03": {
+      "pass": 60,
+      "fail": 0
+    },
+    "AC-02": {
+      "pass": 60,
+      "fail": 0
+    },
+    "AC-26": {
+      "pass": 40,
+      "fail": 0
+    },
+    "AC-27": {
+      "pass": 30,
+      "fail": 0
+    },
+    "AC-28": {
+      "pass": 12,
+      "fail": 0
+    },
+    "AC-47": {
+      "pass": 40,
+      "fail": 0
+    },
+    "AC-29": {
+      "pass": 70,
+      "fail": 0
+    },
+    "AC-30": {
+      "pass": 30,
+      "fail": 0
+    },
+    "AC-04": {
+      "pass": 276,
+      "fail": 12
+    },
+    "AC-10": {
+      "pass": 8,
+      "fail": 10
+    },
+    "AC-04/10": {
+      "pass": 6,
+      "fail": 0
+    },
+    "AC-05": {
+      "pass": 90,
+      "fail": 0
+    },
+    "Design3.1/AC-01": {
+      "pass": 4,
+      "fail": 0
+    }
+  },
+  "failures": [
+    {
+      "ac": "AC-04",
+      "id": "default/light click #69 INPUT[text] \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": "text",
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": [
+          {
+            "tag": "INPUT",
+            "ringOutline": true,
+            "ringShadow": false,
+            "activeFrame": true,
+            "cls": "bg-background flex w-full rounded-md border h-10 p"
+          }
+        ]
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "default/light click #71 INPUT[text] \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": "text",
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": [
+          {
+            "tag": "INPUT",
+            "ringOutline": true,
+            "ringShadow": false,
+            "activeFrame": true,
+            "cls": "bg-background flex w-full rounded-md border h-10 p"
+          }
+        ]
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "default/light click #73 INPUT \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": null,
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": []
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "default/dark click #69 INPUT[text] \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": "text",
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": [
+          {
+            "tag": "INPUT",
+            "ringOutline": true,
+            "ringShadow": false,
+            "activeFrame": true,
+            "cls": "bg-background flex w-full rounded-md border h-10 p"
+          }
+        ]
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "default/dark click #71 INPUT[text] \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": "text",
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": [
+          {
+            "tag": "INPUT",
+            "ringOutline": true,
+            "ringShadow": false,
+            "activeFrame": true,
+            "cls": "bg-background flex w-full rounded-md border h-10 p"
+          }
+        ]
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "default/dark click #73 INPUT \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": null,
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": []
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "violet/light click #69 INPUT[text] \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": "text",
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": [
+          {
+            "tag": "INPUT",
+            "ringOutline": true,
+            "ringShadow": false,
+            "activeFrame": true,
+            "cls": "bg-background flex w-full rounded-md border h-10 p"
+          }
+        ]
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "violet/light click #71 INPUT[text] \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": "text",
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": [
+          {
+            "tag": "INPUT",
+            "ringOutline": true,
+            "ringShadow": false,
+            "activeFrame": true,
+            "cls": "bg-background flex w-full rounded-md border h-10 p"
+          }
+        ]
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "violet/light click #73 INPUT \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": null,
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": []
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "violet/dark click #69 INPUT[text] \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": "text",
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": [
+          {
+            "tag": "INPUT",
+            "ringOutline": true,
+            "ringShadow": false,
+            "activeFrame": true,
+            "cls": "bg-background flex w-full rounded-md border h-10 p"
+          }
+        ]
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "violet/dark click #71 INPUT[text] \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": "text",
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": [
+          {
+            "tag": "INPUT",
+            "ringOutline": true,
+            "ringShadow": false,
+            "activeFrame": true,
+            "cls": "bg-background flex w-full rounded-md border h-10 p"
+          }
+        ]
+      }
+    },
+    {
+      "ac": "AC-04",
+      "id": "violet/dark click #73 INPUT \"\" fv=true",
+      "ok": false,
+      "detail": {
+        "tag": "INPUT",
+        "type": null,
+        "role": null,
+        "text": "",
+        "aria": null,
+        "fv": true,
+        "related": []
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "default/light DRP calendar trigger frame while open",
+      "ok": false,
+      "detail": {
+        "open": false,
+        "o": ["solid", "2px", "0px"],
+        "color": [173, 102, 31, 1],
+        "ring": [173, 102, 31, 1]
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "default/dark DRP calendar trigger frame while open",
+      "ok": false,
+      "detail": {
+        "open": false,
+        "o": ["solid", "2px", "0px"],
+        "color": [226, 146, 54, 1],
+        "ring": [226, 146, 54, 1]
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "violet/light DRP calendar trigger frame while open",
+      "ok": false,
+      "detail": {
+        "open": false,
+        "o": ["solid", "2px", "0px"],
+        "color": [106, 77, 255, 1],
+        "ring": [106, 76, 255, 1]
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "violet/dark DRP calendar trigger frame while open",
+      "ok": false,
+      "detail": {
+        "open": false,
+        "o": ["solid", "2px", "0px"],
+        "color": [115, 87, 255, 1],
+        "ring": [115, 87, 255, 1]
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "default/light ColorPicker: exactly one selected swatch framed 2px primary",
+      "ok": false,
+      "detail": {
+        "selected": [],
+        "n": 3
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "default/dark ColorPicker: exactly one selected swatch framed 2px primary",
+      "ok": false,
+      "detail": {
+        "selected": [],
+        "n": 3
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "violet/light ColorPicker: exactly one selected swatch framed 2px primary",
+      "ok": false,
+      "detail": {
+        "selected": [],
+        "n": 3
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "violet/dark ColorPicker: exactly one selected swatch framed 2px primary",
+      "ok": false,
+      "detail": {
+        "selected": [],
+        "n": 3
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "neutral/light ColorPicker: exactly one selected swatch framed 2px primary",
+      "ok": false,
+      "detail": {
+        "selected": [],
+        "n": 3
+      }
+    },
+    {
+      "ac": "AC-10",
+      "id": "neutral/dark ColorPicker: exactly one selected swatch framed 2px primary",
+      "ok": false,
+      "detail": {
+        "selected": [],
+        "n": 3
+      }
+    }
+  ]
+}

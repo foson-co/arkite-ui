@@ -30,13 +30,19 @@ const NOT_A_CLASS = new Set([
   'from-error', // `--from-error`, a codemod CLI flag
   'border-box', // CSS keyword
   'accent-color', // CSS property name
+  'outline-color', // CSS property name
+  'outline-style', // CSS property name
+  'outline-width', // CSS property name
+  'outline-offset', // CSS property name
 ])
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
-    if (entry.isDirectory()) sourceFiles(path, out)
-    else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) out.push(path)
+    // Test fixtures are not shipped and talk about CSS, not in class names.
+    if (entry.isDirectory()) {
+      if (entry.name !== '__fixtures__') sourceFiles(path, out)
+    } else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) out.push(path)
   }
   return out
 }

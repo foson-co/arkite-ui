@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import {
   Sidebar,
@@ -306,5 +307,82 @@ describe('useSidebar', () => {
     }
 
     expect(() => render(<TestComponent />)).toThrow('useSidebar must be used within a Sidebar')
+  })
+})
+
+describe('SidebarItem current location', () => {
+  const renderItems = (items: ReactNode) =>
+    render(
+      <Sidebar>
+        <SidebarContent>{items}</SidebarContent>
+      </Sidebar>
+    )
+
+  it('sets aria-current="page" on the active button and on the active link', () => {
+    renderItems(
+      <>
+        <SidebarItem active>Dashboard</SidebarItem>
+        <SidebarItem active href="/reports">
+          Reports
+        </SidebarItem>
+      </>
+    )
+    expect(screen.getByRole('button', { name: 'Dashboard' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    )
+    expect(screen.getByRole('link', { name: 'Reports' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it("keeps the consumer's aria-current over its own", () => {
+    renderItems(
+      <>
+        <SidebarItem active aria-current="step">
+          Step
+        </SidebarItem>
+        <SidebarItem active href="/here" aria-current="location">
+          Here
+        </SidebarItem>
+        <SidebarItem aria-current="page">Routed</SidebarItem>
+      </>
+    )
+    expect(screen.getByRole('button', { name: 'Step' })).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByRole('link', { name: 'Here' })).toHaveAttribute('aria-current', 'location')
+    expect(screen.getByRole('button', { name: 'Routed' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('sets no aria-current on an item that is not active', () => {
+    renderItems(
+      <>
+        <SidebarItem>Plain</SidebarItem>
+        <SidebarItem active={false} href="/off">
+          Off
+        </SidebarItem>
+      </>
+    )
+    expect(screen.getByRole('button', { name: 'Plain' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Off' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('marks only the active item, expanded or collapsed', () => {
+    for (const defaultCollapsed of [false, true]) {
+      const { unmount } = render(
+        <Sidebar defaultCollapsed={defaultCollapsed}>
+          <SidebarContent>
+            <SidebarItem active aria-label="On" icon={<span>i</span>}>
+              On
+            </SidebarItem>
+            <SidebarItem aria-label="Off" icon={<span>i</span>}>
+              Off
+            </SidebarItem>
+          </SidebarContent>
+        </Sidebar>
+      )
+      expect(screen.getByRole('button', { name: 'On' }).className).toContain(
+        'before:border-primary'
+      )
+      expect(screen.getByRole('button', { name: 'Off' }).className).not.toContain('before:')
+      unmount()
+    }
   })
 })

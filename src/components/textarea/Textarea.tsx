@@ -1,5 +1,6 @@
 import { forwardRef, type TextareaHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 
 export type TextareaSize = 'sm' | 'md' | 'lg'
 
@@ -43,12 +44,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           className={cn(
             'bg-background flex w-full rounded-md border',
             'placeholder:text-muted-foreground',
-            'focus-visible:border-primary focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+            'focus-visible:border-primary',
+            focusRingTight,
             'disabled:cursor-not-allowed disabled:opacity-50',
             'transition-colors duration-200',
             sizeStyles[size],
             autoResize && 'resize-none overflow-hidden',
-            error ? 'border-destructive focus-visible:ring-destructive' : 'border-input',
+            error ? 'border-destructive focus-visible:border-destructive' : 'border-input',
             className
           )}
           {...props}

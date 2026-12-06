@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useId, useRef, type HTMLAttributes, type ReactNo
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 import { useReducedMotion } from './use-reduced-motion'
@@ -241,7 +242,10 @@ export const AnimatedDrawer = forwardRef<HTMLDivElement, AnimatedDrawerProps>(
                   {showCloseButton && (
                     <button
                       onClick={onClose}
-                      className="text-muted-foreground hover:text-foreground focus:ring-ring shrink-0 rounded-md p-1 focus:ring-2 focus:outline-none"
+                      className={cn(
+                        'text-muted-foreground hover:text-foreground shrink-0 rounded-md p-1',
+                        focusRing
+                      )}
                     >
                       <X className="h-5 w-5" />
                       <span className="sr-only">{locale.drawer.close}</span>

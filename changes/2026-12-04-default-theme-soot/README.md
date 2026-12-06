@@ -2,7 +2,7 @@
 
 ```yaml
 title: 預設主題改為松煙（暖墨主色、赭色 focus ring、2px 圓角、卡片邊線分層）
-status: verifying
+status: verified
 revision: 2
 lifecycle: full
 owner: arkite-ui
@@ -12,7 +12,7 @@ implementation_commits:
   [f8cb3cf, a5cd319, 992331f, bcff7a6, a9fb6fd, d35c05b, d0ba175, c2d1b48, dba68b5]
 ```
 
-狀態：兩輪獨立驗證（round-01 FIX、round-02 SHIP）；**閘門 B 已通過**（Wilson，2026-12-04）。AC-36 待 MR pipeline。發版順序：本 change 不單獨發版，等 change `2026-12-04-interaction-signals` 完成後一起發。
+狀態：兩輪獨立驗證（round-01 FIX、round-02 SHIP）；**閘門 B 已通過**（Wilson，2026-12-04）。AC-36 已由 MR !21 pipeline 3152623729 驗證（15 個 job 全過）；40 條 AC 全數通過。發版順序：本 change 不單獨發版，等 change `2026-12-04-interaction-signals` 完成後一起發。
 
 閘門 A 紀錄：**閘門 A 已通過**（Wilson，2026-12-04：「都依照你的建議處理」）。19 個決策點（D1 到 D19）全數採納 Proposal 的建議；待問 Q1 到 Q4 也採建議：Q1 以修正後的原型重新確認觀感並同意、Build 在 S1 到 S3 後另設真實截圖目視檢查點；Q2 圓角一律 2px；Q3 `accent` 改暖中性、Arkite UI 自身識別色本 change 不動；Q4 starter 直接換成松煙，但屬 Release 階段、屆時另行授權。分支 `feat/default-theme-soot`（自 `main` `4868a7c` 開出）。
 

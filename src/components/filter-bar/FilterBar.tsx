@@ -1,5 +1,6 @@
 import { createContext, forwardRef, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 /**
@@ -100,7 +101,8 @@ export const FilterBarSearch = forwardRef<HTMLDivElement, FilterBarSearchProps>(
           className={cn(
             'border-input bg-background flex h-9 w-full rounded-md border pr-3 pl-9 text-sm',
             'placeholder:text-muted-foreground',
-            'focus-visible:border-primary focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+            'focus-visible:border-primary',
+            focusRingTight,
             '[&::-webkit-search-cancel-button]:hidden'
           )}
         />

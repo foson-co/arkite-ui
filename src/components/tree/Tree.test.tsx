@@ -292,6 +292,19 @@ describe('Tree', () => {
     expect(node).toHaveAttribute('aria-selected', 'true')
   })
 
+  it('only the selected row carries the start-edge bar', () => {
+    render(<Tree data={sampleData} defaultExpandedKeys={['root']} defaultSelectedKey="child-2" />)
+    const hasBar = (row: Element) => row.className.split(' ').includes('before:border-s-2')
+    const rows = screen.getAllByRole('treeitem')
+    const selected = screen.getByText('Child 2').closest('[role="treeitem"]')!
+
+    expect(hasBar(selected)).toBe(true)
+    expect(selected.className).toContain('bg-accent')
+    // The bar takes the ink paired with the `accent` fill it lies on.
+    expect(selected.className.split(' ')).toContain('before:border-accent-foreground')
+    expect(rows.filter(hasBar)).toEqual([selected])
+  })
+
   it('updates uncontrolled selection on click', async () => {
     const user = userEvent.setup()
     render(<Tree data={sampleData} defaultExpandedKeys={['root']} defaultSelectedKey="child-2" />)

@@ -1,5 +1,6 @@
 import { forwardRef, type SelectHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { ChevronDown } from 'lucide-react'
 
 export type SelectSize = 'sm' | 'md' | 'lg'
@@ -70,11 +71,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             disabled={disabled}
             className={cn(
               'bg-background flex w-full appearance-none rounded-md border',
-              'focus-visible:border-primary focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+              'focus-visible:border-primary',
+              focusRingTight,
               'disabled:cursor-not-allowed disabled:opacity-50',
               'transition-colors duration-200',
               sizeStyles[size],
-              error ? 'border-destructive focus-visible:ring-destructive' : 'border-input',
+              error ? 'border-destructive focus-visible:border-destructive' : 'border-input',
               leftIcon && 'pl-10',
               className
             )}

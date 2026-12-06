@@ -1,5 +1,6 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingWithin } from '../../utils/focus'
 
 export type ToggleSize = 'sm' | 'md' | 'lg'
 
@@ -61,7 +62,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
           className={cn(
             'bg-input cursor-pointer rounded-full transition-colors duration-200',
             'has-[:checked]:bg-primary',
-            'has-[:focus-visible]:ring-ring/40 has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-offset-0',
+            focusRingWithin,
             'has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50',
             error && 'ring-destructive ring-1',
             styles.track

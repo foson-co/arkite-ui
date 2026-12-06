@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
 import { AlertCircle, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react'
 
@@ -93,7 +94,10 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
           <button
             type="button"
             onClick={handleClose}
-            className="shrink-0 rounded-md p-1 opacity-70 hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none"
+            className={cn(
+              'shrink-0 rounded-md p-1 opacity-70 hover:opacity-100 focus-visible:opacity-100',
+              focusRing
+            )}
           >
             <X className="h-4 w-4" />
             <span className="sr-only">Dismiss</span>

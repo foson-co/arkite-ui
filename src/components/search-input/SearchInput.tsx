@@ -1,5 +1,6 @@
 import { forwardRef, useState, useRef, useEffect, type InputHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { Search, X, Loader2 } from 'lucide-react'
 import { useLocale } from '../../locale'
 
@@ -124,7 +125,8 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           className={cn(
             'border-input bg-background w-full rounded-md border',
             'ring-offset-background placeholder:text-muted-foreground',
-            'focus-visible:border-primary focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+            'focus-visible:border-primary',
+            focusRingTight,
             'disabled:cursor-not-allowed disabled:opacity-50',
             '[&::-webkit-search-cancel-button]:hidden',
             sizeStyles[size],
@@ -141,7 +143,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             <button
               type="button"
               onClick={handleClear}
-              className="text-muted-foreground hover:text-foreground focus:outline-none"
+              className={cn('text-muted-foreground hover:text-foreground', focusRingTight)}
             >
               <X className={iconSizeStyles[size]} />
               <span className="sr-only">{locale.searchInput.clear}</span>

@@ -1,5 +1,6 @@
 import { useState, useRef, useId, forwardRef, type HTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { useGridKeyboard, toDayKey } from './use-grid-keyboard'
 
@@ -227,6 +228,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                       type="button"
                       disabled={disabled}
                       data-day={toDayKey(date)}
+                      aria-current={isToday ? 'date' : undefined}
                       onClick={() => {
                         if (!isValueControlled) setInternalValue(date)
                         onSelect?.(date)
@@ -234,7 +236,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                       onKeyDown={(event) => handleDayKeyDown(event, date)}
                       className={cn(
                         'mx-auto flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors',
-                        'hover:bg-muted focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+                        'hover:bg-muted',
+                        focusRingTight,
                         isSelected && 'bg-primary text-primary-foreground hover:bg-primary-hover',
                         !isSelected && isToday && 'border-primary text-primary border font-medium',
                         !isSelected && highlighted && 'bg-primary/10 text-foreground font-medium',

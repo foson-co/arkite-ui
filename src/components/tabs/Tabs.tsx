@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
 
 export type TabsVariant = 'default' | 'pills' | 'underline'
@@ -272,9 +273,9 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
         disabled={disabled}
         onClick={() => onChange(value)}
         className={cn(
-          'inline-flex items-center gap-2 font-medium transition-all',
+          'inline-flex items-center gap-2 font-medium transition',
           orientation === 'vertical' ? 'justify-start text-start' : 'justify-center',
-          'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+          focusRingTight,
           'disabled:pointer-events-none disabled:opacity-50',
           triggerSizeStyles[size],
           styles.base,
@@ -324,7 +325,7 @@ export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(
           // beside it and the Tabs root's flex gap already separates them, so
           // a top margin would only knock it out of line with the first tab.
           orientation === 'vertical' ? 'min-w-0 flex-1' : 'mt-2',
-          'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+          focusRingTight,
           className
         )}
         {...props}

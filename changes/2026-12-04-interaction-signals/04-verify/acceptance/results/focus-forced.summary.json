@@ -1,0 +1,24 @@
+{
+  "stops": 290,
+  "byKind": {
+    "solid": 260,
+    "auto": 30
+  },
+  "failures": [],
+  "minContrast": {
+    "default/light": 19.09,
+    "default/dark": 19.09
+  },
+  "auto": [
+    "button[] \"ID\" hover:text-foreground inline-flex items-center gap",
+    "div[] \"Alpha\" flex h-8 items-center gap-1 px-2 text-sm select-no",
+    "div[] \"Alpha one\" flex h-8 items-center gap-1 px-2 text-sm select-no",
+    "div[] \"Beta\" flex h-8 items-center gap-1 px-2 text-sm select-no",
+    "input[] \"\" sr-only",
+    "div[] \"Drop files here or click\" relative flex cursor-pointer flex-col items-center",
+    "button[] \"\" text-muted-foreground absolute top-1/2 right-3 -tr",
+    "button[] \"\" hover:bg-muted rounded-sm p-1",
+    "button[] \"Today\" text-primary underline underline-offset-4 hover:de"
+  ],
+  "noIndicatorUnique": []
+}

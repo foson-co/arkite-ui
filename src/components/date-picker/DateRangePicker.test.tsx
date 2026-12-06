@@ -478,3 +478,49 @@ describe('DateRangePicker labelPlacement', () => {
     expect(screen.getByLabelText('End')).toBeInTheDocument()
   })
 })
+
+describe('DateRangePicker today', () => {
+  const current = () => document.querySelectorAll('[aria-current]')
+
+  it.each(['input', 'calendar'] as const)(
+    '%s variant: marks today with aria-current="date" and an outline, not a fill',
+    (variant) => {
+      const today = new Date()
+      render(<DateRangePicker variant={variant} defaultOpen />)
+
+      expect(current()).toHaveLength(1)
+      const cell = current()[0]
+      expect(cell).toHaveAttribute('aria-current', 'date')
+      expect(cell).toHaveTextContent(String(today.getDate()))
+      expect(cell.tagName).toBe('BUTTON')
+      const classes = cell.className.split(' ')
+      expect(classes).toContain('border')
+      expect(classes).toContain('border-primary')
+      expect(classes).not.toContain('bg-muted')
+    }
+  )
+
+  it.each(['input', 'calendar'] as const)(
+    '%s variant: keeps aria-current on today when it is a selected end of the range',
+    (variant) => {
+      const today = new Date()
+      render(<DateRangePicker variant={variant} defaultOpen value={{ start: today, end: null }} />)
+
+      expect(current()).toHaveLength(1)
+      const classes = current()[0].className.split(' ')
+      expect(classes).toContain('bg-primary')
+      expect(classes).not.toContain('border-primary')
+    }
+  )
+
+  it.each(['input', 'calendar'] as const)(
+    '%s variant: underlines the Today shortcut at rest',
+    (variant) => {
+      render(<DateRangePicker variant={variant} defaultOpen />)
+      const classes = screen.getByRole('button', { name: 'Today' }).className.split(' ')
+      expect(classes).toContain('underline')
+      expect(classes).toContain('hover:decoration-2')
+      expect(classes).not.toContain('hover:underline')
+    }
+  )
+})

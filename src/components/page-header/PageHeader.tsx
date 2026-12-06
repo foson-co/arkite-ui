@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 export type PageHeaderSize = 'sm' | 'md' | 'lg'
@@ -71,7 +72,10 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
                 <button
                   type="button"
                   onClick={onBack}
-                  className="text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:ring-ring inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                  className={cn(
+                    'text-muted-foreground hover:bg-secondary hover:text-foreground inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors',
+                    focusRing
+                  )}
                   aria-label={backLabel ?? locale.pageHeader.back}
                 >
                   <ArrowLeftIcon />

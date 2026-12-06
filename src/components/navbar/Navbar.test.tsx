@@ -214,3 +214,208 @@ describe('NavbarSpacer', () => {
     expect(screen.getByTestId('spacer').className).toContain('flex-1')
   })
 })
+
+describe('Navbar current location', () => {
+  it('sets aria-current="page" on an active native link', () => {
+    render(
+      <NavbarLink href="/docs" active>
+        Docs
+      </NavbarLink>
+    )
+    expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it("keeps the consumer's aria-current over its own", () => {
+    render(
+      <NavbarLink href="/docs" active aria-current="location">
+        Docs
+      </NavbarLink>
+    )
+    expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'location')
+  })
+
+  it('sets no aria-current on a link that is not active', () => {
+    render(<NavbarLink href="/docs">Docs</NavbarLink>)
+    expect(screen.getByRole('link')).not.toHaveAttribute('aria-current')
+  })
+
+  it('marks an active link and an active item, and nothing else', () => {
+    render(
+      <>
+        <NavbarLink href="/a" active>
+          Active link
+        </NavbarLink>
+        <NavbarLink href="/b">Plain link</NavbarLink>
+        <NavbarItem active data-testid="active-item">
+          Item
+        </NavbarItem>
+        <NavbarItem data-testid="plain-item">Item</NavbarItem>
+      </>
+    )
+    expect(screen.getByRole('link', { name: 'Active link' }).className).toContain(
+      'before:border-primary'
+    )
+    expect(screen.getByRole('link', { name: 'Plain link' }).className).not.toContain('before:')
+    expect(screen.getByTestId('active-item').className).toContain('before:border-primary')
+    expect(screen.getByTestId('plain-item').className).not.toContain('before:')
+  })
+
+  it('leaves the mark to an active item around an active link', () => {
+    render(
+      <NavbarItem active data-testid="item">
+        <NavbarLink href="/a" active>
+          Docs
+        </NavbarLink>
+      </NavbarItem>
+    )
+    expect(screen.getByTestId('item').className).toContain('before:border-primary')
+    expect(screen.getByRole('link').className).not.toContain('before:')
+    expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('hands the mark to renderLink through className', () => {
+    render(
+      <NavbarLink
+        href="/docs"
+        active
+        renderLink={({ href, children, className }) => (
+          <a href={href} className={className} data-testid="custom-link">
+            {children}
+          </a>
+        )}
+      >
+        Docs
+      </NavbarLink>
+    )
+    expect(screen.getByTestId('custom-link').className).toContain('before:border-primary')
+  })
+})
+
+describe('Navbar current location: the bar on the Navbar edge', () => {
+  it('stretches NavbarContent, NavbarItem and NavbarLink to the Navbar height', () => {
+    render(
+      <Navbar>
+        <NavbarContent data-testid="content">
+          <NavbarItem data-testid="item">
+            <NavbarLink href="/a">Docs</NavbarLink>
+          </NavbarItem>
+        </NavbarContent>
+      </Navbar>
+    )
+    expect(screen.getByTestId('content').className).toContain('self-stretch')
+    expect(screen.getByTestId('item').className).toContain('self-stretch')
+    // Text stays vertically centered in the taller link.
+    expect(screen.getByRole('link').className).toMatch(/\binline-flex items-center self-stretch\b/)
+  })
+
+  it('draws the bar over the bottom border of a bordered Navbar', () => {
+    render(
+      <Navbar>
+        <NavbarContent>
+          <NavbarLink href="/a" active>
+            Link
+          </NavbarLink>
+          <NavbarItem active data-testid="item">
+            Item
+          </NavbarItem>
+        </NavbarContent>
+      </Navbar>
+    )
+    for (const marked of [screen.getByRole('link'), screen.getByTestId('item')]) {
+      expect(marked.className).toContain('before:-bottom-px')
+      expect(marked.className).not.toContain('before:bottom-0')
+    }
+  })
+
+  it('draws the bar on the bottom edge of a Navbar without a border, and outside a Navbar', () => {
+    render(
+      <>
+        <Navbar bordered={false}>
+          <NavbarLink href="/a" active>
+            Inside
+          </NavbarLink>
+        </Navbar>
+        <NavbarLink href="/b" active>
+          Outside
+        </NavbarLink>
+      </>
+    )
+    for (const name of ['Inside', 'Outside']) {
+      const link = screen.getByRole('link', { name })
+      expect(link.className).toContain('before:bottom-0')
+      expect(link.className).not.toContain('before:-bottom-px')
+    }
+  })
+
+  it('hands the bordered bar to renderLink, and keeps aria-current on a native link', () => {
+    render(
+      <Navbar>
+        <NavbarLink
+          href="/docs"
+          active
+          renderLink={({ href, children, className }) => (
+            <a href={href} className={className} data-testid="custom-link">
+              {children}
+            </a>
+          )}
+        >
+          Docs
+        </NavbarLink>
+        <NavbarLink href="/native" active>
+          Native
+        </NavbarLink>
+      </Navbar>
+    )
+    expect(screen.getByTestId('custom-link').className).toContain('before:-bottom-px')
+    expect(screen.getByRole('link', { name: 'Native' })).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+describe('NavbarLink content and focus frame', () => {
+  const content = (link: Element) => {
+    expect(link.children).toHaveLength(1)
+    return link.firstElementChild!
+  }
+
+  it('wraps its children in one span that draws the focus frame', () => {
+    render(
+      <NavbarLink href="/docs">
+        <svg data-testid="icon" /> Docs
+      </NavbarLink>
+    )
+    const link = screen.getByRole('link')
+    const span = content(link)
+    expect(span.tagName).toBe('SPAN')
+    expect(span).toContainElement(screen.getByTestId('icon'))
+    expect(span).toHaveTextContent('Docs')
+    expect(span.className.split(' ')).toEqual(
+      expect.arrayContaining([
+        'group-focus-visible/focus:outline-2',
+        'group-focus-visible/focus:outline-offset-0',
+        'group-focus-visible/focus:outline-ring',
+      ])
+    )
+    const classes = link.className.split(' ')
+    expect(classes).toContain('group/focus')
+    expect(classes).toContain('focus-visible:outline-none')
+  })
+
+  it('hands the same span and classes to renderLink', () => {
+    render(
+      <NavbarLink
+        href="/docs"
+        renderLink={({ href, children, className }) => (
+          <a href={href} className={className} data-testid="custom-link">
+            {children}
+          </a>
+        )}
+      >
+        Docs
+      </NavbarLink>
+    )
+    const link = screen.getByTestId('custom-link')
+    expect(content(link).tagName).toBe('SPAN')
+    expect(content(link).className).toContain('group-focus-visible/focus:outline-2')
+    expect(link.className.split(' ')).toContain('group/focus')
+  })
+})

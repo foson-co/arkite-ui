@@ -36,16 +36,16 @@ Colors are HSL triplets in CSS variables (`:root` light, `.dark` dark), exposed 
 | `card` / `card-foreground`           | `bg-card`                            | Elevated surfaces              |
 | `muted` / `muted-foreground`         | `text-muted-foreground`              | Secondary text, subtle fills   |
 | `primary` / `primary-foreground`     | `bg-primary text-primary-foreground` | Main actions (ink by default)  |
-| `primary-hover`, `destructive-hover` | `hover:bg-primary-hover`             | Solid-fill hover (darkened)    |
+| `primary-hover`, `destructive-hover` | `hover:bg-primary-hover`             | Solid-fill hover (see below)   |
 | `secondary` / `secondary-foreground` | `bg-secondary`                       | Low-emphasis actions           |
 | `accent` / `accent-foreground`       | `bg-accent`                          | Hover / highlighted-row fill   |
-| `border`, `input`, `ring`            | `border-border`, `ring-ring`         | Hairlines, form borders, focus |
+| `border`, `input`, `ring`            | `border-border`, `outline-ring`      | Hairlines, form borders, focus |
 
 Three things follow from the default values:
 
 - **`primary` is not a signal color.** It is close to the text color, so `text-primary` or `bg-primary/10` alone does not make something stand out. For "needs attention" use a status token; for a data series use `chart-*`.
 - **`accent` is a neutral fill** in the default theme (the same warm grey as `secondary`). Components use it as the hover background of menu items and tree rows. Do not reach for it as a second brand color — it is only colored when a preset or a brand theme makes it so.
-- **`ring` may differ from `primary`.** In the default theme the focus ring is ochre while `primary` is ink; in the other four presets, and in anything `createTheme()` produces, `ring` equals `primary`. Style focus with `ring-ring`, never with `ring-primary`.
+- **`ring` may differ from `primary`.** In the default theme the focus ring is ochre while `primary` is ink; in the other four presets, and in anything `createTheme()` produces, `ring` equals `primary`. Draw focus in `ring` (the outline recipe under [Interaction signals](#interaction-signals)), never in `primary` — and use `ring` for nothing but focus.
 
 ### Status (solid + soft layer)
 
@@ -61,15 +61,55 @@ Naming rule: the "dangerous/negative" semantic is always **`destructive`** (neve
 - Every built-in fg/bg pair — tokens, all five presets, light and dark, solid and soft — meets **WCAG AA (4.5:1)**, enforced by regression tests (`tokens.test.ts`, `presets.test.ts`). This is why rule 2 exists: paired tokens are guaranteed readable; hand-picked palette classes are not.
 - Foreground follows **background luminance, not semantics**: light backgrounds get dark text, dark backgrounds get light text (e.g. dark-mode `info` is black-on-blue, not white). Never re-pair a `-foreground` onto a different background.
 - `createTheme()` picks black/white foregrounds by real contrast ratio — any brand color yields AA-passing pairs automatically.
-- The opaque `ring` color meets the 3:1 non-text minimum against `background`, `card`, `muted` and `secondary` in every preset (`presets.test.ts`). That covers the token only: most components draw the ring 1px wide at 30–40% opacity, which lands below 3:1 once composited — true of every preset, and not something this guarantee extends to.
 - Custom palettes (raw CSS variable overrides): compute the ratios yourself, or generate the palette with `createTheme()`, which guarantees its own pairs. The Storybook **Foundation / Design Tokens → Contrast Audit** page audits the hex values of `@arkite-ui/core/tokens` (the JS tokens for non-DOM targets), **not** the CSS theme — it does not change when you override CSS variables, and it does not show the default theme's colors.
-- **Solid-fill hover darkens, never fades.** Use `hover:bg-primary-hover` / `hover:bg-destructive-hover`, not `hover:bg-primary/90`: on a white page the opacity form lightens the fill and drops white text below AA (the violet primary went 5.11 → 4.31:1, #27). The `-hover` tokens are `color-mix(in oklab, <color> 88%, black)`, so they follow any `--primary` / `--destructive` override automatically and only raise text contrast; the hover pair is part of the `presets.test.ts` guard. Tune the shade by overriding `--color-primary-hover` / `--color-destructive-hover`.
+- **Solid-fill hover changes the fill, never the opacity.** Use `hover:bg-primary-hover` / `hover:bg-destructive-hover`, not `hover:bg-primary/90`: on a white page the opacity form lightens the fill and drops white text below AA (the violet primary went 5.11 → 4.31:1, #27). The `-hover` tokens are `color-mix(in oklab, <color> 88%, black)` — 12% darker — so they follow any `--primary` / `--destructive` override automatically; the hover pair is part of the `presets.test.ts` guard. One exception, the default theme in light mode, is described under [Interaction signals](#interaction-signals). Tune the shade by overriding `--color-primary-hover` / `--color-destructive-hover` on `:root`.
 
 ### Charts & presence
 
 `chart-1`…`chart-5` for data series (use in order). In the default theme they are ochre, teal, olive, violet and blue; any two are at least ΔE00 15 apart in both modes, and `chart-1` keeps that distance from `warning` and `destructive` (`chart-palette.test.ts`). Chart colors are not part of `ThemeTokens`: `createTheme()`, `applyTheme()` and `arkite.theme.json` leave them alone, so override `--chart-N` in CSS when a brand needs its own series colors.
 
 `status-online/offline/busy/away` for presence dots (use `StatusDot`).
+
+## Interaction signals
+
+Focus, hover, "you are here", links and selection each have one look across the library. None of them rests on color alone: `primary` is close to the text color in the default theme, so every signal also has a shape — a frame, a bar, an underline, a border, a fill or a check mark.
+
+### Focus
+
+- **One recipe.** Every focus indicator the library draws is an `outline`: 2px, solid, opaque, in the `ring` color, shown only while the element matches `:focus-visible`. It is an outline and not a `ring-*` box-shadow because forced-colors mode (Windows High Contrast) removes box-shadows and keeps outlines.
+- **Keyboard, not mouse.** A mouse click on a button-like control leaves no frame. Text inputs and native `<select>` elements are framed on click as well, because browsers treat a click on them as `:focus-visible`.
+- **Two geometries.** _Outset_ (`outline-offset: 2px`): buttons, cards, checkboxes, radios, switches, color swatches — the frame stands on the surface around the control. _Tight_ (`outline-offset: 0`): text inputs, selects, combobox and date-picker triggers, and items packed into a container that would clip an outset frame — tabs, `SegmentedControl` options, sidebar and rail items, calendar days, clear buttons. A `NavbarLink` spans the Navbar's height, so the tight frame is drawn around its text (an inner `<span>`, padded so the frame clears the letters), not around the full-height link; the whole height stays clickable. The `TagInput` box is framed while its text input has focus; a tag's remove button frames only itself — one focused element, one frame.
+- **Errors.** The frame stays in the `ring` color on a field with `error`; the error is the `destructive` border, which stays red while the field is focused.
+- **Contrast.** In the five built-in presets, light and dark, the outline measures at least 3:1 against `background`, `card`, `muted` and `secondary`, checked in a real browser on every merge request. A theme from `createTheme()` gets the same structure, but its `ring` equals its `primary`, so the contrast is the brand color's own against the surface: a light brand color can fall below 3:1 (`#10b981` is 2.59:1 on white). Check it, or set `--ring` to a darker shade of the brand.
+- **Your own components.** Write `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` (`focus-visible:outline-offset-0` for inputs and packed items). Add a bare `outline-ring` as well when the element has `transition-colors`, so the frame does not fade in, and do not put `transition-all` on it. Never write `outline-none` without a replacement, never `ring-ring/40` or any translucent ring, never draw focus as a `ring-*` box-shadow.
+- **Clipping.** An outset frame needs 4px of room. Inside your own `overflow: hidden` container, give the container 2px or more of padding, or pass `focus-visible:outline-offset-0` in the component's `className`.
+- **Exceptions.** The items of `DropdownMenu`, the options of `Combobox` and the items of `CommandPalette` show the keyboard position with a highlight fill (`bg-secondary`), not an outline; the search inputs inside `Combobox` and `CommandPalette` show their caret; the `Popover` content container draws nothing when it takes focus. About forty other focusable elements keep the browser's own focus outline — `Breadcrumb` links, `Toast` buttons, `DataTable` sort buttons and column-menu items, `Tree` rows, `ViewToggle` options, `TenantSwitcher` items, calendar month buttons, the "Today" shortcuts of the date pickers. The 3:1 figure above is about the outlines the library draws, not about these.
+
+### Hover
+
+- **Solid fills** follow the rule under Contrast: `hover:bg-primary-hover` / `hover:bg-destructive-hover`, 12% darker, never an opacity change.
+- **The default theme in light mode is the exception for `primary`:** its ink primary barely changes when darkened, so its hover is 12% lighter instead. That happens only while, as seen from `<body>`, `--primary` is exactly `24 10% 13%` and the primary actually painted (`--color-primary`) is exactly that ink, `--color-primary-hover` has not been overridden on `:root` with a value other than the default darkening, and the browser supports style queries on custom properties (verified in Chromium and WebKit). Anywhere else — dark mode, any other preset, any `createTheme()` theme, a brand color set straight on `--color-primary` at `:root` / `html` level, browsers without style queries on custom properties — the hover darkens as before. A brand color on `--color-primary` of an element inside `<body>` is not supported (see [Theming](#theming)). `destructive` always darkens.
+- **Overriding the hover:** set `--color-primary-hover` on `:root`, unlayered, after the library styles. That wins in every theme, the default light theme included. An override written on `<body>` is replaced by the default light theme's lighter hover; put it on `:root`. On the default ink only, an override that resolves to the library's own darkening, `color-mix(in oklab, var(--color-primary) 88%, black)` or any value computing to the same color, cannot be told apart from the default and stays lightened; write a different value, such as a concrete color or another percentage.
+
+### You are here
+
+- **The active item of `Sidebar`, of the `AdminLayout` rail and of `Navbar` carries a 2px bar in `primary`**, next to the tint or text color it already had. Sidebar and rail: on the item's inline-start edge (right under `dir="rtl"`). Navbar: along the Navbar's bottom edge, tab style. The bar takes no room; an active item measures like an inactive one.
+- **Navbar items need `NavbarContent`.** Items inside it (directly, or wrapped in `NavbarItem`) stretch to the Navbar's height, so the bar meets the Navbar's bottom edge and the whole height is clickable. An item placed in a container of your own gets its bar at the bottom of the item instead. `NavbarContent` and `NavbarItem` stretch on the cross axis: inside your own vertical flex container (a mobile menu, say) they fill its width.
+- **`aria-current`.** `SidebarItem` and a `NavbarLink` rendered as `<a>` output `aria-current="page"` while `active` (a value you pass wins); the rail's own buttons already have it. With `renderLink`, the link is yours: for the `AdminLayout` rail and for `NavbarLink`, set `aria-current="page"` on your link when `active` is true; for the `AdminLayout` classic sidebar, do not — the `SidebarItem` button inside your link already carries it.
+- **`NavbarLink` wraps its content in a `<span>`.** That span keeps an icon and its label in normal inline layout and draws the focus frame. With `renderLink`, `children` is that span: render it as it is, and do not treat `children` as a string.
+
+### Links
+
+- **An action styled as a link is underlined at rest**, and the underline thickens to 2px under the pointer. The color stays `primary`. This applies to `Button variant="link"`, `CopyButton variant="link"` and the "Today" shortcuts of `DatePicker` / `DateRangePicker`. Do not remove the underline: it is what tells a link from the text around it.
+- A link has no button box: `variant="link"` keeps the size's text scale but no height, padding or radius, in `Button` and `CopyButton` alike.
+
+### Selected
+
+- **`Tree`:** the selected row keeps its `accent` fill and gets a 2px bar on its inline-start edge in `accent-foreground` (the color each theme pairs with `accent`), plus `aria-selected`.
+- **Today in `DatePicker` / `DateRangePicker`:** a 1px `primary` border and `text-primary` `font-medium` text, as in `Calendar`, instead of a `muted` fill; all three mark the day with `aria-current="date"`.
+- **`ColorPicker`:** the chosen swatch has a 2px `primary` outline; while focused, the `ring` focus frame takes its place.
+- **Unchanged and already shaped:** the active tab of `Tabs` (raised tile, solid pill or underline), the selected option of `SegmentedControl` and `ViewToggle`, the current page of `Pagination`, `Steps`, the selected day of `Calendar`, checked checkboxes, radios and switches, and selected `DataTable` rows (the row's checkbox).
+- **Rules for your own components:** never show selected, current or "this is a link" by color alone — add a bar, underline, border, fill or check mark. Do not use `ring` for selection or current location; it means keyboard focus.
 
 ## Typography
 
@@ -194,7 +234,9 @@ To get the previous default back, import the violet stylesheet **after** the lib
 @import '@arkite-ui/core/themes/violet.css';
 ```
 
-That restores every theme token, the 8px radius, and `--chart-1` / `--chart-3`, in light and dark. It cannot restore the card shadow, which is a component default rather than a token: pass `shadow="sm"` on the cards that need it. `applyTheme(themePresets.violet)` is the weaker runtime route — light tokens only (`applyDarkTheme` for dark), and it leaves the chart colors as they are.
+That restores every theme token, the 8px radius, and `--chart-1` / `--chart-3`, in light and dark. It cannot restore the card shadow, which is a component default rather than a token: pass `shadow="sm"` on the cards that need it. Nor does it bring back the old interaction signals: the focus outline, the link underline and the you-are-here and selection bars are component behavior and stay under every theme. `applyTheme(themePresets.violet)` is the weaker runtime route — light tokens only (`applyDarkTheme` for dark), and it leaves the chart colors as they are.
+
+**Set the brand color at `:root` / `html` level, on `--primary`** (HSL channels, e.g. `--primary: 221 83% 53%`) or generate it with `createTheme()` (recommended). Setting Tailwind's `--color-primary` directly also works when it is written in `@theme { --color-primary: … }`, a `:root` (or `html`) rule, a `:root` rule in `@layer base`, or a stylesheet loaded before the library's; the primary hover darkens as in any other theme. **Setting `--color-primary` on an element inside `<body>` (an app's `#root`, a section) is not supported:** the fill changes, but the hover is not recalculated for it. In the default light theme the hover there is lightened — on a direct child of `<body>` such as `#root` it is the brand itself lightened (`#2563eb`: white text 3.83:1); earlier versions showed the default ink's darkened hover there. On `<body>` itself the hover stays the default ink darkened, as before.
 
 `createTheme()` — and therefore `arkite.theme.json` and `theme apply` — builds on the **violet** preset's neutrals, not on the default theme's: borders, `muted`, `secondary` and text come out cool grey, `radius` defaults to `0.5rem`, and `ring` equals `primary`. Its output for a given input is the same as in v0.23.x, so an existing brand theme does not shift when the library's default does.
 

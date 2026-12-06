@@ -178,3 +178,46 @@ describe('DatePicker controlled open', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
+
+describe('DatePicker today', () => {
+  const current = () => document.querySelectorAll('[aria-current]')
+
+  it('marks today with aria-current="date" and an outline, not a fill', () => {
+    const today = new Date()
+    render(<DatePicker defaultOpen />)
+
+    expect(current()).toHaveLength(1)
+    const cell = current()[0]
+    expect(cell).toHaveAttribute('aria-current', 'date')
+    expect(cell).toHaveTextContent(String(today.getDate()))
+    expect(cell.tagName).toBe('BUTTON')
+    const classes = cell.className.split(' ')
+    expect(classes).toContain('border')
+    expect(classes).toContain('border-primary')
+    expect(classes).not.toContain('bg-muted')
+  })
+
+  it('keeps aria-current on today when it is the selected day', () => {
+    render(<DatePicker defaultOpen value={new Date()} />)
+
+    expect(current()).toHaveLength(1)
+    const classes = current()[0].className.split(' ')
+    // Selected wins the look: filled, no outline.
+    expect(classes).toContain('bg-primary')
+    expect(classes).not.toContain('border-primary')
+  })
+
+  it('has no aria-current in a month that is not the current one', () => {
+    const today = new Date()
+    render(<DatePicker defaultOpen value={new Date(today.getFullYear() - 1, 0, 15)} />)
+    expect(current()).toHaveLength(0)
+  })
+
+  it('underlines the Today shortcut at rest', () => {
+    render(<DatePicker defaultOpen />)
+    const classes = screen.getByRole('button', { name: 'Today' }).className.split(' ')
+    expect(classes).toContain('underline')
+    expect(classes).toContain('hover:decoration-2')
+    expect(classes).not.toContain('hover:underline')
+  })
+})

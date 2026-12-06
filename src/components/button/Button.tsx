@@ -1,5 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
+import { linkText } from '../../utils/link-text'
 import { Spinner } from '../spinner/Spinner'
 
 export type ButtonVariant =
@@ -37,7 +39,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   gradient: 'gradient-primary text-white hover:opacity-90 shadow-sm',
   // Inline text link *appearance* with button semantics — for actions styled
   // as links (e.g. inside table cells). For real navigation use an <a>.
-  link: 'text-primary underline-offset-4 hover:underline',
+  link: linkText,
 }
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -73,8 +75,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           // Base styles
           'inline-flex items-center justify-center gap-2',
-          'font-medium transition-all duration-200',
-          'focus-visible:ring-ring/40 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+          'font-medium transition duration-200',
+          focusRing,
           'disabled:pointer-events-none disabled:opacity-50',
           // Variant styles
           variantStyles[variant],

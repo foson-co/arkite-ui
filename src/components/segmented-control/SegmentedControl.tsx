@@ -1,5 +1,6 @@
 import { forwardRef, useState, type HTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 
 export type SegmentedControlSize = 'sm' | 'md' | 'lg'
 
@@ -88,7 +89,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
               }}
               className={cn(
                 'inline-flex items-center justify-center rounded-sm font-medium transition-colors',
-                'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none',
+                focusRingTight,
                 'disabled:pointer-events-none disabled:opacity-50',
                 styles.button,
                 fullWidth && 'flex-1',

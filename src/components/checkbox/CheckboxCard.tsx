@@ -1,5 +1,6 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingWithin } from '../../utils/focus'
 import { Check } from 'lucide-react'
 
 export interface CheckboxCardProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -30,7 +31,7 @@ export const CheckboxCard = forwardRef<HTMLInputElement, CheckboxCardProps>(
           'bg-background relative flex items-start gap-3 rounded-lg border p-4',
           'transition-colors duration-200',
           'has-[:checked]:bg-primary/5',
-          'has-[:focus-visible]:ring-ring/40 has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-offset-0',
+          focusRingWithin,
           error ? 'border-destructive' : 'border-input has-[:checked]:border-primary',
           disabled
             ? 'cursor-not-allowed opacity-50'

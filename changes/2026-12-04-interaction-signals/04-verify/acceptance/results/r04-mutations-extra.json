@@ -1,0 +1,18 @@
+{
+  "N9+T1": {
+    "what": "probe = hsl(var(--primary)) (revision-4 behaviour) AND the test's 'before the library stylesheet' prepend removed",
+    "style": "9 failed (N9 alone: 10)",
+    "dropped": "#2563eb 'with --primary too, before the library stylesheet' passes once the prepend is removed",
+    "conclusion": "the prepend in the resident test is load-bearing; T1 alone survives only because revision 5 darkens in both orders"
+  },
+  "N5-on-builds": {
+    "what": "@property --arkite-primary-probe removed from the built CSS (lightningcss and Next cssnano paths), full r04-hover matrix (164 rows each)",
+    "changedVsUnmutated": [
+      "colorPrimaryRoot:hsl(24deg 10% 13%) light",
+      "colorPrimaryRoot:hsl(24, 10%, 13%) light",
+      "colorPrimaryRoot:hsla(24 10% 13% / 1) light"
+    ],
+    "direction": "these three ink-equivalent spellings stop lightening (text compare); every brand, preset and dark row unchanged",
+    "conclusion": "the <color> registration only affects ink-equivalent spellings, safe direction; locked by the unit source test only (same class as O-13)"
+  }
+}

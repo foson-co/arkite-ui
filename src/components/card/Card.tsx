@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 
 export type CardDensity = 'default' | 'compact'
 
@@ -148,8 +149,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
               paddingStyles[padding],
               shadowStyles[shadow],
               hoverable && 'cursor-pointer transition-shadow hover:shadow-md',
-              isInteractive &&
-                'focus-visible:ring-ring/40 cursor-pointer transition-shadow hover:shadow-md focus-visible:ring-1 focus-visible:outline-none',
+              isInteractive && 'cursor-pointer transition-shadow hover:shadow-md',
+              isInteractive && focusRing,
               className
             )}
             {...props}

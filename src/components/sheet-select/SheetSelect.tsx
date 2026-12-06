@@ -1,5 +1,6 @@
 import { forwardRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { Check, ChevronDown } from 'lucide-react'
 import { Drawer } from '../drawer'
 import { useLocale } from '../../locale'
@@ -129,11 +130,12 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
           aria-expanded={open}
           className={cn(
             'bg-background flex w-full items-center justify-between gap-2 rounded-md border text-left',
-            'focus-visible:border-primary focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:ring-offset-0 focus-visible:outline-none',
+            'focus-visible:border-primary',
+            focusRingTight,
             'disabled:cursor-not-allowed disabled:opacity-50',
             'transition-colors duration-200',
             sizeStyles[size],
-            error ? 'border-destructive focus-visible:ring-destructive' : 'border-input',
+            error ? 'border-destructive focus-visible:border-destructive' : 'border-input',
             className,
             classNames?.trigger
           )}

@@ -1,0 +1,20 @@
+{
+  "stops": 80,
+  "byKind": {
+    "solid": 80
+  },
+  "failures": [],
+  "minContrast": {
+    "default/light": 4.47,
+    "default/dark": 6.79,
+    "violet/light": 5.1,
+    "violet/dark": 3.57,
+    "neutral/light": 13.02,
+    "neutral/dark": 16.54,
+    "ocean/light": 4.57,
+    "ocean/dark": 5.84,
+    "forest/light": 4.49,
+    "forest/dark": 7.34
+  },
+  "noIndicatorUnique": []
+}

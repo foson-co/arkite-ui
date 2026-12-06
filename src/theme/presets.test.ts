@@ -1,7 +1,16 @@
 import { afterEach, describe, it, expect } from 'vitest'
 import { applyTheme } from './apply-theme'
 import { defaultTheme, themePresets, violetTheme } from './presets'
-import { contrastRatio, hoverLuminance, hslLuminance, WCAG_AA } from './contrast'
+import fc from 'fast-check'
+import {
+  contrastRatio,
+  HOVER_MIX,
+  hoverLuminance,
+  hslLuminance,
+  mixLuminance,
+  primaryHoverLightens,
+  WCAG_AA,
+} from './contrast'
 import baseline from './__fixtures__/baseline-0.23.1.json'
 
 /** WCAG 1.4.11 threshold for non-text UI such as a focus indicator. */
@@ -72,6 +81,55 @@ describe('theme presets contrast (WCAG AA regression guard)', () => {
     expect(rest).toBeCloseTo(5.11, 1)
     expect(hover).toBeGreaterThan(rest)
     expect(hover).toBeGreaterThanOrEqual(WCAG_AA)
+  })
+
+  // D8 (interaction signals): the ink primary of the default light theme
+  // barely darkens (1.07x), so there — and only there — the primary hover mixes
+  // with white instead. Every other preset and mode keeps the darkening exactly.
+  it('default.light: the primary hover lightens enough to see (luminance ratio >= 1.3)', () => {
+    const primary = defaultTheme.light.primary
+    const rest = hslLuminance(primary)
+    const hover = hoverLuminance(primary)
+    const darkened = mixLuminance(primary, HOVER_MIX, 'black')
+    expect(primaryHoverLightens(primary)).toBe(true)
+    expect(hover).toBe(mixLuminance(primary, HOVER_MIX, 'white'))
+    expect((hover + 0.05) / (rest + 0.05)).toBeGreaterThanOrEqual(1.3)
+    // What the soot baseline did (and what browsers without style queries still do).
+    expect((rest + 0.05) / (darkened + 0.05)).toBeLessThan(1.1)
+  })
+
+  for (const [name, preset] of Object.entries(themePresets)) {
+    for (const mode of ['light', 'dark'] as const) {
+      if (name === 'default' && mode === 'light') continue
+      it(`${name}.${mode}: the primary hover still darkens by HOVER_MIX`, () => {
+        const primary = preset[mode].primary
+        expect(primaryHoverLightens(primary)).toBe(false)
+        expect(hoverLuminance(primary)).toBe(mixLuminance(primary, HOVER_MIX, 'black'))
+        expect(hoverLuminance(primary)).toBeLessThan(hslLuminance(primary))
+      })
+    }
+  }
+
+  it('only the default light primary, written exactly, lightens on hover', () => {
+    const soot = defaultTheme.light.primary
+    // The stylesheet's @container condition compares tokens, so other spellings
+    // of the same color keep the darkening in the browser — and here.
+    for (const spelling of ['24deg 10% 13%', '24  10% 13%', ' 24 10% 13%', '24 10% 13.0%']) {
+      expect(primaryHoverLightens(spelling), JSON.stringify(spelling)).toBe(false)
+    }
+    const hsl = fc
+      .tuple(
+        fc.integer({ min: 0, max: 359 }),
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: 0, max: 100 })
+      )
+      .map(([h, s, l]) => `${h} ${s}% ${l}%`)
+      .filter((value) => value !== soot)
+    fc.assert(
+      fc.property(hsl, (primary) => {
+        expect(hoverLuminance(primary)).toBe(mixLuminance(primary, HOVER_MIX, 'black'))
+      })
+    )
   })
 
   // Until v0.23 this was one rule: "ring always equals primary". The default

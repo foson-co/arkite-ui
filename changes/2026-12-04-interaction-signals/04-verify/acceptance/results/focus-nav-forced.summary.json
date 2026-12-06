@@ -1,0 +1,12 @@
+{
+  "stops": 8,
+  "byKind": {
+    "solid": 8
+  },
+  "failures": [],
+  "minContrast": {
+    "default/light": 13.99,
+    "default/dark": 13.99
+  },
+  "noIndicatorUnique": []
+}

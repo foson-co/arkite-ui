@@ -1,0 +1,176 @@
+{
+  "M1 drop condition 1 (--primary text)": {
+    "style-browser": {
+      "failed": 64,
+      "names": [
+        "primary button hover fill 'default dark'",
+        "primary button hover fill 'violet light'",
+        "primary button hover fill 'violet dark'",
+        "primary button hover fill 'neutral light'",
+        "primary button hover fill 'neutral dark'",
+        "primary button hover fill 'ocean light'",
+        "primary button hover fill 'ocean dark'",
+        "primary button hover fill 'forest light'",
+        "primary button hover fill 'forest dark'",
+        "primary button hover fill '#2563eb light'",
+        "primary button hover fill '#2563eb dark'",
+        "primary button hover fill '#4263EB light'",
+        "primary button hover fill '#4263EB dark'",
+        "primary hover with violet.css light: the baseline darkening",
+        "primary hover with violet.css dark (<html class=\"dark\">): the baseline darkening",
+        "primary hover with violet.css nested .dark: the baseline darkening",
+        "every other theme: the primary hover is the baseline, verbatim 'default dark' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim 'violet light' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim 'violet dark' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim 'neutral light' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim 'neutral dark' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim 'ocean light' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim 'ocean dark' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim 'forest light' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim 'forest dark' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim '#2563eb light' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim '#2563eb dark' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim '#4263EB light' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim '#4263EB dark' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim '#10b981 light' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim '#10b981 dark' with applyTheme()",
+        "every other theme: the primary hover is the baseline, verbatim 'violet light' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim 'violet dark' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim 'neutral light' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim 'neutral dark' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim 'ocean light' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim 'ocean dark' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim 'forest light' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim 'forest dark' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim '#2563eb light' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim '#2563eb dark' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim '#4263EB light' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim '#4263EB dark' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim '#10b981 light' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim '#10b981 dark' from a themeToCSS() :root rule",
+        "every other theme: the primary hover is the baseline, verbatim '#2563eb light' from themeFileToCSS() (CLI theme apply)",
+        "every other theme: the primary hover is the baseline, verbatim '#2563eb dark' from themeFileToCSS() (CLI theme apply)",
+        "every other theme: the primary hover is the baseline, verbatim '#4263EB light' from themeFileToCSS() (CLI theme apply)",
+        "every other theme: the primary hover is the baseline, verbatim '#4263EB dark' from themeFileToCSS() (CLI theme apply)",
+        "every other theme: the primary hover is the baseline, verbatim '#10b981 light' from themeFileToCSS() (CLI theme apply)",
+        "every other theme: the primary hover is the baseline, verbatim '#10b981 dark' from themeFileToCSS() (CLI theme apply)",
+        "every other theme: the primary hover is the baseline, verbatim nested .dark under the default dark theme",
+        "every other theme: the primary hover is the baseline, verbatim nested .dark under applyTheme(violet)",
+        "every other theme: the primary hover is the baseline, verbatim nested .dark under a themeToCSS(violet) rule",
+        "every other theme: the primary hover is the baseline, verbatim a primary that is the same color written differently keeps the darkening",
+        "contrast.ts agrees with the browser (AC-18) 'default dark'",
+        "contrast.ts agrees with the browser (AC-18) 'violet light'",
+        "contrast.ts agrees with the browser (AC-18) 'violet dark'",
+        "contrast.ts agrees with the browser (AC-18) 'neutral light'",
+        "contrast.ts agrees with the browser (AC-18) 'neutral dark'",
+        "contrast.ts agrees with the browser (AC-18) 'ocean light'",
+        "contrast.ts agrees with the browser (AC-18) 'ocean dark'",
+        "contrast.ts agrees with the browser (AC-18) 'forest light'",
+        "contrast.ts agrees with the browser (AC-18) 'forest dark'"
+      ]
+    },
+    "unit": {
+      "failed": 1,
+      "names": [
+        "primary hover in styles/index.css the @container condition is the default light primary and the library hover"
+      ]
+    }
+  },
+  "M2 drop condition 2 (painted primary probe) = old rev-4 behaviour": {
+    "style-browser": {
+      "failed": 10,
+      "names": [
+        "a consumer override of --color-primary-hover on :root wins (AC-16) an override equal to the default darkening, with a brand color on --color-primary, is the darkening",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'on :root'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'in @layer theme (Tailwind @theme)'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'in @layer base'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'before the library stylesheet'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'with --primary too, both in @layer th\u2026'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'with --primary too, both in @layer ba\u2026'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'with --primary too, before the librar\u2026'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'with --primary set to the default ink\u2026'",
+        "a brand color set on --color-primary keeps the darkening the default ink's own sRGB (#24201d) is a brand, not the default"
+      ]
+    },
+    "unit": {
+      "failed": 1,
+      "names": [
+        "primary hover in styles/index.css the @container condition is the default light primary and the library hover"
+      ]
+    }
+  },
+  "M3 drop condition 3 (hover-override probe)": {
+    "style-browser": {
+      "failed": 2,
+      "names": [
+        "a consumer override of --color-primary-hover on :root wins (AC-16) in the default light theme",
+        "a consumer override of --color-primary-hover on :root wins (AC-16) a value other than the default darkening (85 percent) wins 'in the default light theme'"
+      ]
+    },
+    "unit": {
+      "failed": 1,
+      "names": [
+        "primary hover in styles/index.css the @container condition is the default light primary and the library hover"
+      ]
+    }
+  },
+  "M4 probe compares --primary again (probe := hsl(var(--primary)))": {
+    "style-browser": {
+      "failed": 10,
+      "names": [
+        "a consumer override of --color-primary-hover on :root wins (AC-16) an override equal to the default darkening, with a brand color on --color-primary, is the darkening",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'on :root'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'in @layer theme (Tailwind @theme)'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'in @layer base'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'before the library stylesheet'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'with --primary too, both in @layer th\u2026'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'with --primary too, both in @layer ba\u2026'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'with --primary too, before the librar\u2026'",
+        "a brand color set on --color-primary keeps the darkening #2563eb 'with --primary set to the default ink\u2026'",
+        "a brand color set on --color-primary keeps the darkening the default ink's own sRGB (#24201d) is a brand, not the default"
+      ]
+    },
+    "unit": {
+      "failed": 1,
+      "names": [
+        "primary hover in styles/index.css registers the primary probe as an inheriting <color>, set from the primary on <body>"
+      ]
+    }
+  },
+  "M5 probe set on :root,:host instead of <body>": {
+    "style-browser": {
+      "failed": 0,
+      "names": []
+    },
+    "unit": {
+      "failed": 1,
+      "names": [
+        "primary hover in styles/index.css registers the primary probe as an inheriting <color>, set from the primary on <body>"
+      ]
+    }
+  },
+  "M6 literal hsl(24 10% 13%) in condition 2": {
+    "style-browser": {
+      "failed": 0,
+      "names": []
+    },
+    "unit": {
+      "failed": 1,
+      "names": [
+        "primary hover in styles/index.css the @container condition is the default light primary and the library hover"
+      ]
+    }
+  },
+  "M7 primary probe registered as '*'": {
+    "style-browser": {
+      "failed": 0,
+      "names": []
+    },
+    "unit": {
+      "failed": 1,
+      "names": [
+        "primary hover in styles/index.css registers the primary probe as an inheriting <color>, set from the primary on <body>"
+      ]
+    }
+  }
+}

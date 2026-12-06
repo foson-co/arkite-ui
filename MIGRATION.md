@@ -89,7 +89,9 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 ---
 
-## v0.24.x → v0.25.0
+## v0.23.x → v0.24.0
+
+這個版本有兩組視覺上的改變：新的預設主題（松煙），以及「互動訊號」——focus 外框、主要按鈕 hover、目前位置、連結與選中的外觀。兩者都不需要改程式碼。
 
 ### 預設主題改版（視覺上的 breaking change）
 
@@ -128,6 +130,8 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 這會在 light 與 dark 還原全部主題 token（顏色與 8px 圓角）以及 `--chart-1`、`--chart-3`，不需要任何 JavaScript。
 
+**但書：它不會還原互動訊號。** focus 外框、連結底線、目前位置與選取列的標記是元件的行為，不是主題 token；加了 `violet.css` 之後仍是新的外觀（顏色換成 violet 的主色）。所以「加一行切回」得到的是 v0.23 的顏色與圓角，不是逐元素等於 v0.23。見下方「互動訊號」。
+
 - **順序不能反。** 兩個檔案用同樣權重的選擇器設定同一批變數，後面的才會生效；放在 `styles.css` 之前等於沒有 import，也不會報錯。
 - **卡片陰影不會還原。** 那是 `Card` 的預設 prop，不是 CSS 變數，主題檔碰不到。需要陰影的卡片要逐處傳 `shadow="sm"`：
 
@@ -159,10 +163,73 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 #### 升版後建議檢查
 
-- **用主色當「作用中」訊號的地方。** 主色現在接近文字色，`text-primary`、`bg-primary/10` 這類寫法不再醒目。元件庫內建的作用中狀態（`Sidebar` 的目前項目、`DataTable` 的選取列、`Steps` 的目前步驟、`Calendar` 的今天）會跟著變淡，請在自己的頁面目視確認可辨識。
-- **自己寫的 `ring-primary`。** 預設主題的 focus 外框是 `ring`（赭色），不是 `primary`。自訂元件請用 `ring-ring`。
+- **用主色當「作用中」訊號的地方。** 主色現在接近文字色，`text-primary`、`bg-primary/10` 這類寫法不再醒目。元件庫內建的目前位置與選中狀態已補上不靠顏色的訊號（見下方「互動訊號」）；你自己用顏色表示作用中的地方，請在自己的頁面目視確認可辨識，必要時加上標記、底線或外框。
+- **自己寫的 `ring-primary`。** 預設主題的 focus 外框是 `ring`（赭色），不是 `primary`。自訂元件的 focus 請改用下方「互動訊號」的 `outline` 寫法。
 - **在子元素上覆寫 `--radius`。** `rounded-lg`、`rounded-md`、`rounded-sm` 的值都是在 `:root` 算好再往下繼承的，所以在子元素上覆寫 `--radius`，那個區域裡這三個 class 的圓角都不會變；只有你自己直接寫 `var(--radius)` 的地方會讀到新值。要換圓角請把 `--radius` 設在 `:root`（也就是 `<html>`）。這個行為之前就是如此，只是 2px 的預設值讓它比較容易被注意到。
 - **`arkite-ui init` 產生的檔案。** 新版 `init` 不再把紫色主題寫進 `src/lib/theme.ts`。既有專案裡先前產生的 `theme.ts` 不會被改動；如果它呼叫了 `createTheme({ primary: '#635bff', … })` 並在啟動時套用，你的專案會維持紫色主色（中性色與圓角也維持原樣），直到你移除那段呼叫。
+
+### 互動訊號（focus、hover、目前位置、連結、選中）
+
+主色變成墨色後，「這是選中的」「這是可以點的」不能再只靠紫色表示，所以這一版讓這些訊號都有形狀（外框、標記、底線），並把 focus 外框改成不透明的 2px。API、props、型別、token 的值都沒有改；以下改變**不隨主題切換**，在每個 preset、每個 `createTheme()` 主題、加了 `violet.css` 之後都會出現（顏色是各主題自己的 `ring`／`primary`）。
+
+#### 改了什麼
+
+| #   | 改變                                                                                                                                                                                                                                                                                                                                                               | 影響範圍                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| 1   | focus 外框由 1px、30–40% 透明的 `box-shadow`，改為 2px、實線、不透明、`ring` 色的 `outline`。按鈕類外推 2px；輸入類與排在窄容器裡的項目緊貼（offset 0）。Windows 高對比模式下也看得到                                                                                                                                                                              | 全部用元件庫外框的元件                                                                                     |
+| 2   | 用滑鼠點擊按鈕類元件（浮層與 `Alert` 的關閉鈕、日期格、分頁、勾選框等）後不再留下外框；只有鍵盤聚焦（`:focus-visible`）才畫。文字輸入與原生 `<select>` 被點擊時仍會出框                                                                                                                                                                                            | 原本用 `focus:` 的 13 處                                                                                   |
+| 3   | 錯誤狀態的輸入框，focus 外框由紅色改為 `ring` 色；**聚焦時邊線維持紅色**（之前聚焦時邊線會變成主色）                                                                                                                                                                                                                                                               | `Input`、`Textarea`、`Select`、`NumberInput`、`SheetSelect`、`DatePicker`、`DateRangePicker` 等輸入類      |
+| 4   | `SearchInput`、`DatePicker` 的清除鈕開始有 focus 外框（之前沒有任何指示）                                                                                                                                                                                                                                                                                          | 這兩個元件                                                                                                 |
+| 5   | 作用中的 `SidebarItem`、`AdminLayout` 收合導覽列的群組在行首多一條 2px `primary` 色標記；`SidebarItem` 在 `active` 時輸出 `aria-current="page"`                                                                                                                                                                                                                    | `Sidebar`、`AdminLayout`                                                                                   |
+| 6   | 作用中的 `NavbarLink`／`NavbarItem` 在 Navbar 底緣多一條 2px 標記（tab 式）；`NavbarContent` 與其中的項目撐滿 Navbar 高度，**連結的點擊範圍變成整個 Navbar 高**，文字位置不變；原生 `<a>` 的 `NavbarLink` 輸出 `aria-current="page"`                                                                                                                               | `Navbar`                                                                                                   |
+| 7   | `NavbarLink` 的內容多包一層 `<span>`；`renderLink` 收到的 `children` 變成這個 `<span>`                                                                                                                                                                                                                                                                             | `Navbar`，特別是 `renderLink`                                                                              |
+| 8   | Navbar 連結的 focus 外框由瀏覽器預設外框改為畫在內層 `<span>` 上的 `ring` 色緊貼外框：點擊範圍是整個 Navbar 高，外框只框住文字，左右留 4px、上下留 2px 間距，不貼字；連結寬度與文字位置不變                                                                                                                                                                        | `Navbar`                                                                                                   |
+| 9   | `Tree` 的選取列在行首多一條 2px 標記，顏色是 `accent-foreground`                                                                                                                                                                                                                                                                                                   | `Tree`                                                                                                     |
+| 10  | `link` 外觀的文字鈕常態就有底線，hover 時底線加粗到 2px                                                                                                                                                                                                                                                                                                            | `Button variant="link"`、`CopyButton variant="link"`、日期選擇器的「今天」                                 |
+| 11  | `CopyButton variant="link"` 不再有按鈕的盒子：高度由按鈕高（sm 32、md 40、lg 48、icon 40px）變為文字高（16、20、24、16px），內距與圓角歸 0，與 `Button variant="link"` 相同                                                                                                                                                                                        | `CopyButton variant="link"`                                                                                |
+| 12  | `DatePicker`、`DateRangePicker` 的「今天」由 `bg-muted` 底色改為 1px `primary` 色外框，日期文字改為 `text-primary`、`font-medium`（與 `Calendar` 相同）；三者的今天輸出 `aria-current="date"`                                                                                                                                                                      | 日期元件                                                                                                   |
+| 13  | `DateRangePicker` 正在編輯的欄位由 1px 淡框改為 2px 不透明外框；`calendar` variant 的 trigger 在月曆開啟時畫同一個框（滑鼠點擊開啟時也會出現）                                                                                                                                                                                                                     | `DateRangePicker`                                                                                          |
+| 14  | `ColorPicker` 已選的色票由 `ring` 色的 `box-shadow` 改為 2px `primary` 色的 `outline`；色票 hover 的框改為 `primary` 色                                                                                                                                                                                                                                            | `ColorPicker`                                                                                              |
+| 15  | `Alert` 關閉鈕被鍵盤聚焦時 `opacity` 由 0.7 變 1（X 圖示同時變深），讓外框不是半透明                                                                                                                                                                                                                                                                               | `Alert` 的 `dismissible`                                                                                   |
+| 16  | `Button`、`CopyButton`、`TabsTrigger` 的轉場由 `transition-all` 改為 `transition`                                                                                                                                                                                                                                                                                  | 在這些元件上以 `className` 轉場寬、高、內距的 consumer                                                     |
+| 17  | 主要按鈕的 hover：**只有預設主題 light** 由加深改為提亮（亮度比 1.07 → 1.37）；只在實際畫出的主色恰好是預設墨色時才提亮；其他主題、預設主題 dark、設在 `:root`／`html` 層級的品牌色（不論設在 `--primary`、`createTheme()` 或直接設 `--color-primary`）都與之前逐字相同。把 `--color-primary` 設在 `<body>` 裡的元素（例如 `#root`）上不支援，見下方「品牌色」一項 | 預設主題 light，且瀏覽器支援自訂屬性的 style query（已在 Chromium 與 WebKit 實測）；不支援的瀏覽器維持加深 |
+| 18  | `TagInput` 的 focus 外框：游標在文字輸入時框住整個欄位；鍵盤聚焦到標籤的移除鈕時只框移除鈕，欄位外框不出現（一個焦點只有一個框）                                                                                                                                                                                                                                   | `TagInput`                                                                                                 |
+
+沒有改的：所有 token 的值；`createTheme()`、`themeFileToCSS()`、`arkite-ui theme apply` 的輸出；`themes/violet.css`；`Tabs`、`SegmentedControl`、`ViewToggle`、`Pagination`、`Steps`、`Calendar` 選取日、勾選類控制項、`DataTable` 選取列的選中外觀。
+
+內建 preset（`default`、`violet`、`neutral`、`ocean`、`forest`，light 與 dark）的 focus 外框對 `background`、`card`、`muted`、`secondary` 都達 3:1，由真瀏覽器的常駐測試保護。選單項目的鍵盤高亮（`DropdownMenu`、`Combobox`、`CommandPalette`）與約 40 個沿用瀏覽器預設外框的元素不在這個範圍內。
+
+#### `violet.css` 不會還原這些改變
+
+上面的改變都是元件層的行為，`violet.css` 只換 token。加了它之後，focus 外框、連結底線、目前位置與選取列的標記仍在，只是顏色變成 violet 的 `ring`／`primary`。這些是無障礙修正，沒有提供關閉的開關。
+
+#### 需要你處理或確認的情況
+
+- **元件被自己的 `overflow: hidden` 窄容器包住。** 外推的外框需要 4px 空間（2px 間距＋2px 線寬），可能被裁掉。給容器 2px 以上的內距，或在該元件的 `className` 傳 `focus-visible:outline-offset-0`。
+- **自己照抄的舊寫法不會自動更新。** 自訂元件裡的 `focus-visible:ring-1 ring-ring/40`、`outline-none` 請改成：
+
+  ```tsx
+  className = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  ```
+
+  輸入類用 `focus-visible:outline-offset-0`。元素若有 `transition-colors`，再加一個沒有前綴的 `outline-ring`，外框才不會淡入；不要在它上面用 `transition-all`。
+
+- **在元件上傳了 `focus-visible:ring-*`。** 會與新的 `outline` 同時出現，移除自己的 `ring` 即可。
+- **`transition-all` 改為 `transition`（第 16 項）。** `transition` 只轉場顏色、`opacity`、`box-shadow`、`transform`、`filter` 等；你以 `className` 加在 `Button`、`CopyButton`、`TabsTrigger` 上的寬、高、內距、`margin` 轉場不再有動畫。需要時自己加 `transition-[width]` 之類的 class。
+- **覆寫 `--color-primary-hover`。** 仍然有效，在每個主題（含預設主題 light）都勝出，但要寫在 `:root`、不分層、放在 `styles.css` 之後。**寫在 `<body>` 上的覆寫，在預設主題 light 下會被元件庫的提亮蓋掉**；寫在 `<body>` 更下層的元素則仍然勝出。**限制**：只在主色是預設墨色時，覆寫值若算出來就是元件庫預設的加深色（`color-mix(in oklab, var(--color-primary) 88%, black)` 或任何算出同一顏色的值），會與預設值無從區分，不會被偵測為覆寫（仍是提亮）；請改寫成其他值，例如具體顏色或不同比例。
+- **品牌色要設在 `:root`／`html` 層級。** 建議設在 `--primary`（HSL 三個值，例如 `--primary: 221 83% 53%`）或用 `createTheme()` 產生。直接覆寫 Tailwind 的 `--color-primary` 也可以，但只限 `@theme { --color-primary: … }`、`:root`（或 `html`）規則、`@layer base` 裡的 `:root`，或放在 `styles.css` 之前的這幾種寫法；主要按鈕的 hover 和其他主題一樣加深。**把 `--color-primary` 設在 `<body>` 裡的元素上（例如 `#root`、某個區塊）不支援**：填色會變，hover 不會依它重新計算。預設主題 light 下，這些位置的 hover 會被提亮；寫在 `<body>` 的直接子元素（例如 `#root`）上時，提亮的是品牌色本身，`#2563eb` 的白字只剩 3.83:1。之前的版本在這些位置顯示的是預設墨色的加深 hover。寫在 `<body>` 本身時，hover 仍是預設墨色的加深，與之前相同。
+- **`createTheme()` 主題的 focus 對比取決於品牌色。** 品牌主題的 `ring` 等於 `primary`，外框結構相同，但對比就是品牌色對底色的對比；偏亮的品牌色不到 3:1（例如 `#10b981` 對白底 2.59:1）。需要時另外設一個較深的 `--ring`。`createTheme()` 的輸出本身沒有改。
+- **`renderLink` 的 `aria-current` 依版面不同。** 元件庫只能替自己渲染的元素加 `aria-current`。`AdminLayout` 收合導覽列（rail）與 `NavbarLink` 的 `renderLink`：`active` 為 true 時請在你的連結上設 `aria-current="page"`。`AdminLayout` classic 版面的 `renderLink`：**不要**再設，內層 `SidebarItem` 的按鈕已經有。
+- **`NavbarLink` 的 `renderLink` 收到的 `children` 是 `<span>`（第 7 項）。** 直接渲染它即可；若你的 `renderLink` 把 `children` 當字串用（當 `title`、做字串處理），要改成自己另外傳文字。測試裡用 `getByText` 取 Navbar 連結會取到 span，請改用 `getByRole('link')`。
+- **`NavbarContent`／`NavbarItem` 放在直向 flex 容器裡**（例如自製的行動版選單）：兩者在交叉軸上撐滿，會變成撐滿寬度，原本父層 `items-center` 的置中不再生效。需要時傳 `className="self-center"`。
+- **把 `NavbarLink`／`NavbarItem` 放在自己的容器、不在 `NavbarContent` 裡**：標記會畫在項目本身的底部，不貼 Navbar 底緣，點擊範圍也不會撐高。
+- **快照測試** 若記錄了 class 字串或 `aria-current`，升版後需要更新。
+
+#### 已知限制（不在這一版處理）
+
+- **部分 preset 的連結文字對比不到 4.5:1**：violet dark、ocean light、forest light 的 `primary` 當文字色在 `background`／`card` 上是 3.57 到 4.49。這是 preset 本來的顏色，之前也一樣。追蹤：[#16](https://github.com/foson-co/arkite-ui/issues/16)。
+- **`createTheme()` 主題的主要按鈕 hover 文字對比可能不到 4.5:1**：深色前景配加深的 hover，例如 `#2563eb` dark 4.04:1、`#4263EB` dark 4.41:1。之前也一樣，這一版沒有改其他主題的 hover。追蹤：[#17](https://github.com/foson-co/arkite-ui/issues/17)。
+- `neutral` light 的主要按鈕 hover 仍偏弱（亮度比 1.14）；`Tree` 選取列被 hover 時，`neutral` dark 的標記對 hover 底色是 2.95:1。
 
 ---
 

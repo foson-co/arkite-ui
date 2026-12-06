@@ -414,3 +414,45 @@ describe('AdminLayout', () => {
     })
   })
 })
+
+describe('AdminLayout current location', () => {
+  const railNavigation = [
+    { label: 'Market', path: '/market', items: [{ path: '/market/tw', label: 'TW Stocks' }] },
+    { label: 'Admin', path: '/admin', items: [{ path: '/admin/users', label: 'Users' }] },
+    { label: 'Research', items: [{ path: '/research/reports', label: 'Reports' }] },
+  ]
+
+  it('marks the active rail group and keeps its aria-current', () => {
+    renderLayout({ sidebarVariant: 'rail', navigation: railNavigation, currentPath: '/market/tw' })
+    const active = screen.getByRole('button', { name: 'Market' })
+    const inactive = screen.getByRole('button', { name: 'Research' })
+    expect(active.className).toContain('before:border-primary')
+    expect(active).toHaveAttribute('aria-current', 'page')
+    expect(inactive.className).not.toContain('before:')
+    expect(inactive).not.toHaveAttribute('aria-current')
+  })
+
+  it('hands the rail mark to renderLink through className', () => {
+    renderLayout({
+      sidebarVariant: 'rail',
+      navigation: railNavigation,
+      currentPath: '/market/tw',
+      renderLink: ({ href, children, className }) => (
+        <a href={href} className={className} data-testid={`rail-link-${href}`}>
+          {children}
+        </a>
+      ),
+    })
+    expect(screen.getByTestId('rail-link-/market').className).toContain('before:border-primary')
+    expect(screen.getByTestId('rail-link-/admin').className).not.toContain('before:')
+  })
+
+  it('marks the active item of the classic sidebar with aria-current', () => {
+    renderLayout()
+    expect(screen.getByRole('button', { name: 'Dashboard' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    )
+    expect(screen.getByRole('button', { name: 'Users' })).not.toHaveAttribute('aria-current')
+  })
+})
