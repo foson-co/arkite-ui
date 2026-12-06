@@ -223,13 +223,9 @@ Override any token in your project's CSS:
 Set `--ring` together with `--primary` if the focus ring should follow your brand — in the default
 theme the two are different colors.
 
-Set the brand color on `--primary` (HSL channels) or generate it with `createTheme()`. Overriding only
-Tailwind's `--color-primary` (for example `@theme { --color-primary: #2563eb; }`) while `--primary`
-keeps the default is not supported: the library still sees the default ink primary, so in light mode
-the primary hover is lightened as if the fill were that ink, and white text on it can drop below
-4.5:1. If you must set `--color-primary` directly, also set `--primary` to the same color's HSL
-channels (`--color-primary: #2563eb; --primary: 221 83% 53%;` on `:root`); the hover then darkens as
-in any other theme.
+Set the brand color on `--primary` (HSL channels) or generate it with `createTheme()` (recommended).
+Setting Tailwind's `--color-primary` directly (for example `@theme { --color-primary: #2563eb; }`)
+also works; the primary hover darkens as in any other theme.
 
 ## Interaction Signals
 
@@ -241,13 +237,13 @@ follow the tokens.
   components write `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`,
   never `outline-none` or a translucent `ring-ring/40`.
 - **Primary hover** is the fill 12% darker (`--color-primary-hover`). The default theme in light mode
-  is the one exception: its ink primary would barely change, so it lightens instead. That needs a
-  browser with style queries on custom properties (Chrome and Edge 111, Firefox 151, Safari 18);
-  older ones darken. Override `--color-primary-hover` on `:root` — an override on `<body>` is replaced
-  in the default light theme. An override equal to the default darkening,
+  is the one exception: its ink primary would barely change, so it lightens instead — only while the
+  primary actually painted is exactly that ink. That needs a browser with style queries on custom
+  properties (Chrome and Edge 111, Firefox 151, Safari 18); older ones darken. Override
+  `--color-primary-hover` on `:root` — an override on `<body>` is replaced in the default light theme.
+  On the default ink only, an override equal to the default darkening,
   `color-mix(in oklab, var(--color-primary) 88%, black)`, cannot be told apart from the default and
-  is not detected in the default light theme; use a different value (a concrete color or another
-  percentage, [#18](https://github.com/foson-co/arkite-ui/issues/18)).
+  stays lightened; use a different value (a concrete color or another percentage).
 - **The current page** in `Sidebar`, the `AdminLayout` rail and `Navbar` is marked by a 2px
   `--primary` bar, and the selected `Tree` row by a 2px `--accent-foreground` bar on its `accent`
   fill. Text links (`variant="link"`) are underlined at rest.

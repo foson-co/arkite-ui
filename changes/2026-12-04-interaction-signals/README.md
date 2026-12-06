@@ -3,11 +3,11 @@
 ```yaml
 title: 互動訊號（focus 指示達 3:1、墨色主色的 hover、目前位置與連結的非顏色訊號）
 status: implementing
-revision: 4
+revision: 5
 lifecycle: full
 owner: arkite-ui
 depends_on: [2026-12-04-default-theme-soot]
-related_issues: []
+related_issues: ['foson-co/arkite-ui#18']
 implementation_commits:
   [
     89a602f,
@@ -35,17 +35,17 @@ implementation_commits:
 
 分級為 Full path 的理由：`@arkite-ui/core` 是所有 Ark 前端共用的套件；本 change 改的是公開的視覺與無障礙契約（全部 preset 的 focus 外觀、`--color-primary-hover` 的語意、多個元件的選中外觀與 `aria-current`），會隨套件發版並需要 consumer 採用，屬 lifecycle 所列的「shared package、公開契約、production rollout」。不新增任何匯出或 token（revision 2 的 hover 機制在樣式表新增一個內部註冊屬性，見 Q11）。
 
-`related_issues` 留空：GitHub issue #5、#6、#7、#8 是松煙驗證時記下的既有問題，僅供對照，明確不在本 change 範圍。
+`related_issues`：revision 5 起列入 #18（本 change 一併修正並關閉）。GitHub issue #5、#6、#7、#8 是松煙驗證時記下的既有問題，僅供對照，明確不在本 change 範圍。
 
 ## 階段文件
 
 | 階段     | 文件             | 狀態                                              | 備註                                                                                                                                                                 |
 | -------- | ---------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 4，Q1 到 Q14 全數裁決                    | 問題與量測、盤點、三個方向（已定 A）、決策點 D1 到 D19、AC-01 到 AC-47、待問 Q1 到 Q14、hover 機制的實證（附錄 A.5）                                                 |
-| Design   | `01-design.md`   | revision 4                                        | 依 Proposal revision 4；3.2 hover 改為 container style query、3.3 Navbar 貼底緣、Tree 標記 `accent-foreground`、Navbar 連結的 span 與 focus 外框                     |
-| Plan     | `02-plan.md`     | revision 4                                        | 依 Design revision 4；S0 到 S7 加 S4b、S5b（含 Q13、Q14），readiness check 與建議順序                                                                                |
-| Build    | `03-build.md`    | S0 到 S7 完成                                     | `based_on_*` 為 revision 4；S3（`4f9baab`）與 S5b（`5a5ff20` 到 `ba4ecd7`）已合入；S6（`acd2de0`）文件、遷移、changeset；S7 證據第一版；全部 AC 的收斂比對在 S7 一節 |
-| Verify   | `04-verify/`     | round-02 FIX（F-2）→ revision 4 修正，待 round-03 | Q1 對照頁（`q1-marker/`）；`evidence/` 是 S7 實作者的第一版（AC-33 PASS），正式證據由獨立驗證者重跑                                                                  |
+| Proposal | `00-proposal.md` | revision 5，Q1 到 Q14 全數裁決                    | 問題與量測、盤點、三個方向（已定 A）、決策點 D1 到 D19、AC-01 到 AC-47、待問 Q1 到 Q14、hover 機制的實證（附錄 A.5）                                                 |
+| Design   | `01-design.md`   | revision 5                                        | 依 Proposal revision 5；3.2 hover 改為 container style query、3.3 Navbar 貼底緣、Tree 標記 `accent-foreground`、Navbar 連結的 span 與 focus 外框                     |
+| Plan     | `02-plan.md`     | revision 5                                        | 依 Design revision 5；S0 到 S7 加 S4b、S5b（含 Q13、Q14），readiness check 與建議順序                                                                                |
+| Build    | `03-build.md`    | S0 到 S7 完成                                     | `based_on_*` 為 revision 5；S3（`4f9baab`）與 S5b（`5a5ff20` 到 `ba4ecd7`）已合入；S6（`acd2de0`）文件、遷移、changeset；S7 證據第一版；全部 AC 的收斂比對在 S7 一節 |
+| Verify   | `04-verify/`     | round-03 FIX（F-3）→ revision 5 修正，待 round-04 | Q1 對照頁（`q1-marker/`）；`evidence/` 是 S7 實作者的第一版（AC-33 PASS），正式證據由獨立驗證者重跑                                                                  |
 | Release  | `05-release.md`  | 尚未建立                                          | 與松煙同一個 minor 0.24.0；切版、npm、GitHub mirror、starter 金絲雀各自需要另行授權                                                                                  |
 
 ## 待問 Q6 到 Q12（revision 2 新增；revision 3 已全數採建議裁決）
@@ -69,9 +69,10 @@ implementation_commits:
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                                                                  | 受影響下游                                                                                                                                                   |
-| -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1        | 2026-12-04 | 初版                                                                                                                                                                                                                                                                                                                                                  | —                                                                                                                                                            |
-| 2        | 2026-12-05 | Wilson 2026-12-05 裁決：Q1＝A；Navbar 標記貼底緣；hover 只修預設主題 light（新機制，AC-11 到 AC-18 重寫、新增 AC-46、D9 取消）；AC-04、AC-05、AC-10、AC-30、AC-33 措辭修訂；AC-13 縮小範圍（基準就不成立）；版本 0.24.0；新增待問 Q6 到 Q12                                                                                                           | Design、Plan → revision 2；Build：S3 重做、S4 的 Navbar 部分重做（S4b）、S5 視 Q6／Q7／Q9 補做（S5b）、S6／S7 調整；`03-build.md` 的 `based_on_*` 需重新確認 |
-| 3        | 2026-12-05 | Wilson 裁決 Q6 到 Q14 全數採建議：Tree 標記用 `accent-foreground`；今天文字鈕不加 focus；`CopyButton` link 盒子併入（AC-47）；`aria-current` 文件分開寫；接受內部 hover 探針屬性；Navbar 連結包 `<span>` 並改用緊貼 focus 外框；#16、#17 另開 GitHub issue                                                                                            | Design 3.3／3.4、S3、S5b、S6                                                                                                                                 |
-| 4        | 2026-12-05 | Verify round-02 F-2，Wilson 核准：與預設加深式 `color-mix(in oklab, var(--color-primary) 88%, black)` 同色的 `:root` hover 覆寫無法被偵測（預設主題 light 仍提亮），AC-16 排除此情況並記為 D8 的已知限制，機制修正延至 GitHub #18；四處文件的補救改為「品牌色設在 `--primary`／`createTheme()`，一定要直接設 `--color-primary` 時同時設 `--primary`」 | Design、Plan → revision 4；Build：文件與 `primary-hover.style.test.tsx` 三個常駐測試                                                                         |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                                                                                                                                           | 受影響下游                                                                                                                                                                             |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1        | 2026-12-04 | 初版                                                                                                                                                                                                                                                                                                                                                                                                                           | —                                                                                                                                                                                      |
+| 2        | 2026-12-05 | Wilson 2026-12-05 裁決：Q1＝A；Navbar 標記貼底緣；hover 只修預設主題 light（新機制，AC-11 到 AC-18 重寫、新增 AC-46、D9 取消）；AC-04、AC-05、AC-10、AC-30、AC-33 措辭修訂；AC-13 縮小範圍（基準就不成立）；版本 0.24.0；新增待問 Q6 到 Q12                                                                                                                                                                                    | Design、Plan → revision 2；Build：S3 重做、S4 的 Navbar 部分重做（S4b）、S5 視 Q6／Q7／Q9 補做（S5b）、S6／S7 調整；`03-build.md` 的 `based_on_*` 需重新確認                           |
+| 3        | 2026-12-05 | Wilson 裁決 Q6 到 Q14 全數採建議：Tree 標記用 `accent-foreground`；今天文字鈕不加 focus；`CopyButton` link 盒子併入（AC-47）；`aria-current` 文件分開寫；接受內部 hover 探針屬性；Navbar 連結包 `<span>` 並改用緊貼 focus 外框；#16、#17 另開 GitHub issue                                                                                                                                                                     | Design 3.3／3.4、S3、S5b、S6                                                                                                                                                           |
+| 4        | 2026-12-05 | Verify round-02 F-2，Wilson 核准：與預設加深式 `color-mix(in oklab, var(--color-primary) 88%, black)` 同色的 `:root` hover 覆寫無法被偵測（預設主題 light 仍提亮），AC-16 排除此情況並記為 D8 的已知限制，機制修正延至 GitHub #18；四處文件的補救改為「品牌色設在 `--primary`／`createTheme()`，一定要直接設 `--color-primary` 時同時設 `--primary`」                                                                          | Design、Plan → revision 4；Build：文件與 `primary-hover.style.test.tsx` 三個常駐測試                                                                                                   |
+| 5        | 2026-12-06 | Verify round-03 F-3，Wilson 核准改機制並在本 change 關閉 GitHub #18：提亮的條件改為比較**實際畫出的主色**（新增內部註冊屬性 `--arkite-primary-probe`，設在 `<body>`，須等於 `hsl(var(--primary))`），不再只看 `--primary` 變數；品牌色直接設在 `--color-primary`（`:root`、`@theme`、`@layer base`、在 `styles.css` 之前）一律加深。AC-16 的排除縮小為「實際畫出的主色是預設墨色時」；四處文件移除 revision 4 的補救與位置規則 | Design 3.2／I-12、Plan → revision 5；Build：`index.css` 機制、`primary-hover*.test` 常駐測試、四處文件；Verify：AC-11、AC-12、AC-16、AC-46 的 hover 建置路徑與 round-03 `adv/*` 需重跑 |
