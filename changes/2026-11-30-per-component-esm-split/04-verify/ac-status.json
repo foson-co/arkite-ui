@@ -145,8 +145,8 @@
     },
     {
       "id": "AC-29",
-      "passes": false,
-      "evidence": "未驗證：屬 Release 階段，於 05-release.md 以 registry 上的新版 tarball 重跑閘門並確認 starter 金絲雀"
+      "passes": true,
+      "evidence": "05-release.md：registry 上的 0.24.0 tarball（shasum 前 12 碼 2f6a8ff87ce3，與 dist.shasum 相符）以 verify-tree-shaking.mjs --source 重跑，Tree-shaking gate: PASS（AC-01 到 AC-08、AC-15、AC-16、AC-30、AC-31）；button-only 10,844、lazy-route 11,552、full 66,551、motion 13,483 gzip bytes。release:finish 的 starter 金絲雀全數通過（starter main 236b0ec）。"
     },
     {
       "id": "AC-30",

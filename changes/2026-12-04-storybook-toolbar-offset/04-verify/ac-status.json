@@ -1,31 +1,31 @@
 {
-  "verified_commit": "c871b9a",
-  "round": "round-01-ship.md",
+  "verified_commit": "14739b2",
+  "round": "round-02-ship.md",
   "criteria": [
     {
       "id": "AC-01",
       "passes": true,
-      "evidence": "verify-header-offset.mjs 於重新 build 的產物 8 個情境通過（工具列按鈕 top 62、頁首 bottom 56）；04-verify/acceptance/manager-layouts.mjs（round-01）全部情境「nothing under the header」成立；突變（拿掉 position: fixed、top 改 48px）兩支腳本皆失敗"
+      "evidence": "round-02 acceptance/r02-manager-offset.mjs 對 14739b2 的 pnpm build-storybook 產物（Chromium）：8 個情境工具列按鈕 top ≥ 56（最小 62），中心點都不命中頁首；evidence/r02-after.jsonl。突變 S1（拿掉修正）工具列 top 6，中心點命中頁首，evidence/r02-mutant-no-fix.jsonl"
     },
     {
       "id": "AC-02",
       "passes": true,
-      "evidence": "verify-header-offset.mjs 8 個情境以真實點擊切到 Violet，選項在頁首下方；04-verify/acceptance/manager-layouts.mjs「desktop theme menu open」通過（round-01）"
+      "evidence": "round-02 r02-manager-offset.mjs：8 個情境以 Playwright 真實點擊 Theme preset、選 Violet，選項 top 142，aria-label 變成 ... Violet，URL globals 變成 theme:violet；Color mode 仍會切換（canvas 頁 preview html 的 dark class 跟著變）。S1 突變下點擊逾時"
     },
     {
       "id": "AC-03",
       "passes": true,
-      "evidence": "04-verify/evidence/manager-layouts.after.jsonl（round-01）：全部情境 #root 與版面 top 56，側欄 top 56、寬 299，預覽區 top 96（工具列隱藏時 56）"
+      "evidence": "round-02 r02-manager-offset.mjs：#root（fixed）、版面、桌面側欄 top 56，預覽區 top 96，版面所有直接子區塊 top ≥ 56；8 個情境，加上 extra 的設定頁、面板在右側、縮放視窗也成立"
     },
     {
       "id": "AC-04",
       "passes": true,
-      "evidence": "verify-header-offset.mjs 8 個情境 #root、版面、各區塊 bottom 等於視窗高，文件不捲動，行動版面導覽列 760 到 800；04-verify/acceptance/manager-layouts.mjs 於 AC 量測條件內的頁面皆通過；突變（拿掉 #root > div 規則）兩支腳本皆失敗。400px 的 /settings/shortcuts 為修正前即有的現象（round-01 觀察 O-1）"
+      "evidence": "round-02 r02-manager-offset.mjs：#root 與版面 bottom = 視窗高，子區塊 bottom ≤ 視窗高，document scroll 尺寸 = 視窗尺寸；8 個情境。突變 S2（只拿掉 #root > div 高度）8 個情境 AC-04 全紅（版面 56–956／56–856），evidence/r02-mutant-no-child-height.jsonl"
     },
     {
       "id": "AC-05",
       "passes": true,
-      "evidence": "全部情境頁首在 0 到 56；git diff origin/main..HEAD -- .storybook/manager-head.html 只動 #root 規則、#root > div 規則與註解；c871b9a 不含 src、dist、package.json（round-01）"
+      "evidence": "round-02：頁首量到 0–56、position fixed；git diff 8de6c96 14739b2 -- .storybook/manager-head.html 只動 #root 規則、新增 #root > div 規則與註解；.storybook 不在 package.json files，npm pack --dry-run 沒有 storybook 路徑；本 change 的 commit c871b9a 不含 src／dist"
     }
   ]
 }

@@ -1,26 +1,26 @@
 {
-  "verified_commit": "c871b9a",
-  "round": "round-01-fix.md",
+  "verified_commit": "14739b2",
+  "round": "round-03-ship.md",
   "criteria": [
     {
       "id": "AC-01",
       "passes": true,
-      "evidence": "04-verify/acceptance/menu-suite.tsx（round-01，Chromium）：「AC-01: the surface is opaque and is --card」「AC-01: nothing underneath shows through (pixels)」於預設 light／dark、violet light／dark、自訂主題共 5 個情境通過；文字對比最低 5.56:1（04-verify/evidence/contrast-report.*.json）；突變 D1、D3 轉紅"
+      "evidence": "round-03 acceptance/r03-datatable-menu.style.test.tsx（Chromium，r03-run.sh，21/21 通過）：5 preset × light/dark 共 10 例，欄位顯示選單 background alpha=1、RGB 等於 hsl(var(--card))，文字色等於 --card-foreground、對比 ≥ 4.5，6×6 格點 hit-test 都命中選單；切換欄位顯示仍有效。突變 M1 bg-popover、M3 bg-card/95 各 10 例轉紅，M2 bg-background 7 例轉紅"
     },
     {
       "id": "AC-02",
       "passes": true,
-      "evidence": "04-verify/acceptance/menu-suite.tsx（round-01，Chromium）：「AC-02: the surface is opaque and is --card」「AC-02: nothing underneath shows through (pixels)」於同 5 個情境通過；突變 D2、D6 轉紅"
+      "evidence": "round-03 r03-datatable-menu.style.test.tsx：10 例，篩選選單斷言同 AC-01；勾選 Admin 後剩 4 列。突變 M1／M3 各 10 例、M2 7 例、M4（拿掉 text-card-foreground）10 例轉紅"
     },
     {
       "id": "AC-03",
       "passes": true,
-      "evidence": "src/styles/color-utilities.test.ts 通過，突變 D1、D2、D5 時轉紅並列出 utility 與檔案；04-verify/acceptance/probe-color-scan.sh 34 個探針被抓到；04-verify/acceptance/independent-color-scan.mjs 掃 420 個檔無其他未定義色彩（round-01）。假陰性見 round-01 第 3 節"
+      "evidence": "round-03：src/theme/color-utilities.test.ts 在 unit 全套通過；acceptance/r03-scan-probe.sh 放 27 個未定義色彩 utility，22 種寫法（各種 variant、前置 !、/NN、border-s/e/x/t、ring-offset 等）都被列出並轉紅；5 種寫法沒抓到（後置 !、inset-ring、/[x]、drop-shadow、inset-shadow），src 目前都沒有使用，列為觀察 O-1"
     },
     {
       "id": "AC-04",
       "passes": true,
-      "evidence": "git diff origin/main..HEAD -- src/styles/index.css 無差異；pnpm build 後 git status 為空（api-report.txt 無差異）；04-verify/acceptance/menu-suite.tsx「AC-04: position, size, border, radius, shadow and option layout match 0.23.1」5 個情境 × 2 個選單通過，突變 D8 轉紅（round-01）"
+      "evidence": "round-03：@theme 的 --color-* 清單在 8de6c96 與 14739b2 都是 46 個，diff 為空；兩個選單的 className 與 8de6c96 相比只換了背景與文字色 class；computed z-index 20、min-width 160px、邊線、陰影、圓角都在；api-report.txt 沒有差異"
     }
   ]
 }

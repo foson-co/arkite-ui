@@ -1,31 +1,31 @@
 {
-  "verified_commit": "c871b9a",
-  "round": "round-01-ship.md",
+  "verified_commit": "14739b2",
+  "round": "round-02-ship.md",
   "criteria": [
     {
       "id": "AC-01",
       "passes": true,
-      "evidence": "04-verify/acceptance/verify-avatar.style.test.tsx（round-01，Chromium）：「AC-01 [property]: the status dot and its ring are painted whole (pixels)」3 variant × 6 size × 4 種內容共 72 種組合窮舉，圓點與 2px 外圈逐點讀像素；0.23.1 對照組失敗；突變 A1、A2、A5、A6、A9 轉紅"
+      "evidence": "round-02 acceptance/r02-avatar.style.test.tsx（Chromium style-browser，以 r02-run.sh 執行，293/293 通過）：3 variant × 6 size × 圖片/縮寫 × default/violet × light/dark 共 144 例窮舉，圓點沒有任何會裁切的祖先（overflow／clip-path／clip／contain），圓心加圓周 16 點 elementFromPoint 都命中圓點，right/bottom 與根元素相等；className=rounded-xl 一例。突變 M1（還原修正前）、M4（圓點移進內層）、M5（根元素加回 overflow-hidden）各 145–151 例轉紅"
     },
     {
       "id": "AC-02",
       "passes": true,
-      "evidence": "04-verify/acceptance/verify-avatar.style.test.tsx（round-01）：「AC-02: the root box keeps its size」72 種組合，24／32／40／48／64／80px"
+      "evidence": "round-02 r02-avatar.style.test.tsx「AC-02 root box size unchanged」36 例：24/32/40/48/64/80px，寬高相等，三種 variant 皆同"
     },
     {
       "id": "AC-03",
       "passes": true,
-      "evidence": "04-verify/acceptance/verify-avatar.style.test.tsx（round-01）：「AC-03: image and initials are still clipped to the shape (pixels)」circle、rounded、square 各 6 個 size 的像素檢查，className 覆寫圓角 2 例，縮寫置中 18 種組合；突變 A3、A4、A8 轉紅"
+      "evidence": "round-02 r02-avatar.style.test.tsx：圖片 5 preset × 3 variant × 6 size 共 90 例，有圓角時角落往內 0.5px 不命中 img、square 角落命中 img、中心命中 img；className=rounded-none 覆寫時跟著走；縮寫 18 例置中誤差 ≤ 0.5px。突變 M2（內層拿掉 overflow-hidden）、M3（內層拿掉 rounded-[inherit]）各 54 例轉紅"
     },
     {
       "id": "AC-04",
       "passes": true,
-      "evidence": "04-verify/acceptance/verify-avatar.style.test.tsx（round-01）：「AC-04: AvatarGroup overlap, child size and the +N counter are unchanged」3 種 spacing × 6 個 size，重疊 12／8／4px、「+2」計數，並與 0.23.1 逐項相同"
+      "evidence": "round-02 r02-avatar.style.test.tsx「AC-04 AvatarGroup overlap」tight/normal/loose 重疊 12/8/4px（含 +N 計數），top 相同，子項 40×40，子項含帶 status 的 Avatar"
     },
     {
       "id": "AC-05",
       "passes": true,
-      "evidence": "pnpm build 後 git status 為空（api-report.txt 無差異）；dist/index.d.ts 的 AvatarProps、AvatarGroupProps、AvatarSize、AvatarVariant 與 Avatar／AvatarGroup 宣告和 0.23.1 的 dist/index.d.ts 逐字相同（round-01 第 1 節）"
+      "evidence": "round-02：git diff 8de6c96 14739b2 -- api-report.txt 沒有輸出；AvatarProps 與 forwardRef<HTMLImageElement, AvatarProps> 宣告與 8de6c96 逐字相同；pnpm build 後 git status 沒有變動；unit 全套（含 api-surface.test.ts）1559/1559 通過"
     }
   ]
 }
