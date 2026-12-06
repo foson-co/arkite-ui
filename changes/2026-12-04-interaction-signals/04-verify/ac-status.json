@@ -209,8 +209,8 @@
     },
     {
       "id": "AC-42",
-      "passes": false,
-      "evidence": "未驗證：未 push，MR pipeline 與 React 19 矩陣未跑。round-05 本機（f60b6f2）：lint、typecheck、unit 1,559、keyboard-browser 74、style-browser 524、format:check、build（樹乾淨）、verify:treeshake PASS、verify-changesets 0 失敗、npm pack 405 檔無 changes/、check-changes 0 errors"
+      "passes": true,
+      "evidence": "MR !24 pipeline 3160192100（906bfeb）全綠：lint、typecheck、typecheck:react19、test、test:react19、keyboard:browser、format、build、size、treeshake、smoke:next、audit、changeset:check、frontend-compliance、publish:npmjs:dryrun。前一輪 pipeline 3160151487 的 frontend-compliance（驗收腳本 innerHTML，906bfeb 修）與 changeset:check（淺層 clone 找不到 merge base，792913e 修）失敗已排除。round-05 本機（f60b6f2）亦全過。"
     },
     {
       "id": "AC-43",

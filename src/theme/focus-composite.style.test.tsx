@@ -429,6 +429,16 @@ describe('focus frame: inside overlays', () => {
 })
 
 describe('focus frame: only for keyboard focus', () => {
+  // Split by group: one test clicking every control serially ran 4–21 s
+  // depending on the CI runner and timed out on a slow one (MR !25).
+  const expectPointerClicksDrawNoFrame = async (controls: Element[]) => {
+    for (const control of controls) {
+      await clickAndPark(control)
+      expect(document.activeElement).toBe(control)
+      expectNoFocusFrame(control)
+    }
+  }
+
   it('a pointer click on a button-like control draws no frame', async () => {
     render(
       <SurfaceBlock surface="background">
@@ -437,11 +447,9 @@ describe('focus frame: only for keyboard focus', () => {
         <SegmentedControl defaultValue="week" options={SEGMENTS} />
         {tabs('default')}
         <Calendar value={JAN_15} month={JAN} />
-        <DataTable data={ROWS} columns={COLUMNS} getRowKey={(row) => row.id} selectable />
-        <Tree data={NODES} checkable />
       </SurfaceBlock>
     )
-    const controls = [
+    await expectPointerClicksDrawNoFrame([
       screen.getByRole('button', { name: /back/i }),
       screen.getByRole('button', { name: 'Dismiss' }),
       // Each of the next three becomes the selected one when clicked; selected
@@ -449,13 +457,25 @@ describe('focus frame: only for keyboard focus', () => {
       screen.getByRole('radio', { name: 'Day' }),
       screen.getByRole('tab', { name: 'Activity' }),
       dayButton(20),
-      ...screen.getAllByRole('checkbox'),
-    ]
-    for (const control of controls) {
-      await clickAndPark(control)
-      expect(document.activeElement).toBe(control)
-      expectNoFocusFrame(control)
-    }
+    ])
+  })
+
+  it('a pointer click on a DataTable checkbox draws no frame', async () => {
+    render(
+      <SurfaceBlock surface="background">
+        <DataTable data={ROWS} columns={COLUMNS} getRowKey={(row) => row.id} selectable />
+      </SurfaceBlock>
+    )
+    await expectPointerClicksDrawNoFrame(screen.getAllByRole('checkbox'))
+  })
+
+  it('a pointer click on a Tree checkbox draws no frame', async () => {
+    render(
+      <SurfaceBlock surface="background">
+        <Tree data={NODES} checkable />
+      </SurfaceBlock>
+    )
+    await expectPointerClicksDrawNoFrame(screen.getAllByRole('checkbox'))
   })
 
   it('a pointer click on an overlay close button draws no frame', async () => {

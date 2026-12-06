@@ -2,7 +2,7 @@
 
 ```yaml
 title: 互動訊號（focus 指示達 3:1、墨色主色的 hover、目前位置與連結的非顏色訊號）
-status: verifying
+status: verified
 revision: 5
 lifecycle: full
 owner: arkite-ui
@@ -32,10 +32,12 @@ implementation_commits:
     8ee0f6a,
     b0d3fd7,
     d6c1e62,
+    792913e,
+    906bfeb,
   ]
 ```
 
-狀態：五輪獨立驗證（round-01 到 round-04 FIX、round-05 SHIP，verified `f60b6f2`）；**閘門 B 已通過**（Wilson，2026-12-06：「都依照你的建議處理」）。裁決：接受 AC-11／AC-12 的 rev 5 補記 F-4 範圍註記（品牌色設在 `<body>` 子元素上不在範圍，hover 3.83:1 為已知限制）；品牌色支援位置定為 `:root`／`html` 層級；#20 排在 0.24.0 之後優先處理；round-05 O-1 措辭不另驗、下次改文件時補；對照頁目視確認。46/47 AC 通過，AC-42 待 MR pipeline 補驗。發版：與松煙、tree-shaking 一起發 0.24.0。
+狀態：五輪獨立驗證（round-01 到 round-04 FIX、round-05 SHIP，verified `f60b6f2`）；**閘門 B 已通過**（Wilson，2026-12-06：「都依照你的建議處理」）。裁決：接受 AC-11／AC-12 的 rev 5 補記 F-4 範圍註記（品牌色設在 `<body>` 子元素上不在範圍，hover 3.83:1 為已知限制）；品牌色支援位置定為 `:root`／`html` 層級；#20 排在 0.24.0 之後優先處理；round-05 O-1 措辭不另驗、下次改文件時補；對照頁目視確認。47/47 AC 通過；AC-42 已由 MR !24 pipeline 3160192100 驗證（另修兩項 CI 失敗：792913e changeset:check 淺層 clone、906bfeb 驗收腳本 innerHTML）。發版：與松煙、tree-shaking 一起發 0.24.0。
 
 閘門 A 紀錄：**閘門 A 已通過**（Wilson，2026-12-04：「都依照你的建議處理」）。D1 到 D19 全數採納建議；待問 Q1 到 Q5 採建議：Q1 先以方向 A（墨色標記）實作，S4 後出 A 與 A′（導覽用赭色）的真實截圖再定；Q2 `createTheme()` 主題的 focus 對比接受並文件化，自動加深另案；Q3 接受 `violet.css` 不還原互動訊號；Q4 另開 MR；Q5 七個既有問題已開在 GitHub（#9 到 #15）。跨 change 確認：D8 取代松煙 AC-29 的一部分、D17 使松煙 AC-39 之後不再逐元素成立，均已同意。
 
