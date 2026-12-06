@@ -1,0 +1,337 @@
+[
+  {
+    "id": "N1",
+    "mutation": "condition two compares the probe with var(--color-primary) (tautology)",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 1,
+      "failed": [
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'before the library stylesheet'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer base'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer theme (Tailwind @theme)'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'on :root'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary set to the default ink…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, before the librar…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer ba…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer th…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > the default ink's own sRGB (#24201d) is a brand, not the default",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > an override equal to the default darkening, with a brand color on --color-primary, is the darkening"
+      ],
+      "summary": "Tests 10 ⎯⎯⎯⎯⎯⎯⎯"
+    },
+    "unit": {
+      "exit": 1,
+      "failed": [
+        "|unit| src/theme/primary-hover-stylesheet.test.ts > primary hover in styles/index.css > the @container condition is the default light primary and the library hover"
+      ],
+      "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+    }
+  },
+  {
+    "id": "N2",
+    "mutation": "primary probe set on body > * instead of body (container never sees it)",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 1,
+      "failed": [
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > known limitation: on the default ink, an override equal to the default darkening is not detected and stays lightened",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'default light'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > also inside a nested .dark, whose fill is still the default light ink",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with applyTheme(defaultTheme) on <html>",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with the stylesheet alone"
+      ],
+      "summary": "Tests 5 ⎯⎯⎯⎯⎯⎯⎯"
+    },
+    "unit": {
+      "exit": 1,
+      "failed": [
+        "|unit| src/theme/primary-hover-stylesheet.test.ts > primary hover in styles/index.css > registers the primary probe as an inheriting <color>, set from the primary on <body>"
+      ],
+      "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+    }
+  },
+  {
+    "id": "N3",
+    "mutation": "probe never assigned, initial-value is the ink (condition two always true)",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 1,
+      "failed": [
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > known limitation: on the default ink, an override equal to the default darkening is not detected and stays lightened",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'default light'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > also inside a nested .dark, whose fill is still the default light ink",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with applyTheme(defaultTheme) on <html>",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with the stylesheet alone"
+      ],
+      "summary": "Tests 5 ⎯⎯⎯⎯⎯⎯⎯"
+    },
+    "unit": {
+      "exit": 1,
+      "failed": [
+        "|unit| src/theme/primary-hover-stylesheet.test.ts > primary hover in styles/index.css > registers the primary probe as an inheriting <color>, set from the primary on <body>"
+      ],
+      "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+    }
+  },
+  {
+    "id": "N3b",
+    "mutation": "(paired with N3) initial-value of the primary probe = hsl(24 10% 13%)",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 1,
+      "failed": [
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'before the library stylesheet'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer base'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer theme (Tailwind @theme)'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'on :root'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary set to the default ink…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, before the librar…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer ba…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer th…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > the default ink's own sRGB (#24201d) is a brand, not the default",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > an override equal to the default darkening, with a brand color on --color-primary, is the darkening"
+      ],
+      "summary": "Tests 10 ⎯⎯⎯⎯⎯⎯⎯"
+    },
+    "unit": {
+      "exit": 1,
+      "failed": [
+        "|unit| src/theme/primary-hover-stylesheet.test.ts > primary hover in styles/index.css > registers the primary probe as an inheriting <color>, set from the primary on <body>"
+      ],
+      "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+    }
+  },
+  {
+    "id": "N4",
+    "mutation": "primary probe registered with inherits: false",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 0,
+      "failed": [],
+      "summary": "Tests  433 passed (433)"
+    },
+    "unit": {
+      "exit": 1,
+      "failed": [
+        "|unit| src/theme/primary-hover-stylesheet.test.ts > primary hover in styles/index.css > registers the primary probe as an inheriting <color>, set from the primary on <body>"
+      ],
+      "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+    }
+  },
+  {
+    "id": "N5",
+    "mutation": "@property --arkite-primary-probe removed (unregistered, text compare)",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 0,
+      "failed": [],
+      "summary": "Tests  433 passed (433)"
+    },
+    "unit": {
+      "exit": 1,
+      "failed": [
+        "|unit| src/theme/primary-hover-stylesheet.test.ts > primary hover in styles/index.css > registers the primary probe as an inheriting <color>, set from the primary on <body>"
+      ],
+      "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+    }
+  },
+  {
+    "id": "N6",
+    "mutation": "lighten rule mixes the --primary ink, not the painted --color-primary",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 0,
+      "failed": [],
+      "summary": "Tests  433 passed (433)"
+    },
+    "unit": {
+      "exit": 1,
+      "failed": [
+        "|unit| src/theme/primary-hover-stylesheet.test.ts > primary hover in styles/index.css > lightens only inside the @container rule, on body > *"
+      ],
+      "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+    }
+  },
+  {
+    "id": "N7",
+    "mutation": "condition one dropped AND condition two kept (probe vs hsl(var(--primary)) only)",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 1,
+      "failed": [
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > '#2563eb dark'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > '#2563eb light'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > '#4263EB dark'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > '#4263EB light'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > 'default dark'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > 'forest dark'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > 'forest light'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > 'neutral dark'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > 'neutral light'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > 'ocean dark'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > 'ocean light'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > 'violet dark'",
+        "|style-browser (chromium)| src/theme/interaction-baseline.style.test.tsx > primary button hover fill > 'violet light'",
+        "|style-browser (chromium)| src/theme/primary-hover-violet.style.test.tsx > primary hover with violet.css > dark (<html class=\"dark\">): the baseline darkening",
+        "|style-browser (chromium)| src/theme/primary-hover-violet.style.test.tsx > primary hover with violet.css > light: the baseline darkening",
+        "|style-browser (chromium)| src/theme/primary-hover-violet.style.test.tsx > primary hover with violet.css > nested .dark: the baseline darkening",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'default dark'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'forest dark'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'forest light'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'neutral dark'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'neutral light'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'ocean dark'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'ocean light'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'violet dark'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'violet light'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#10b981 dark' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#10b981 dark' from themeFileToCSS() (CLI theme apply)",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#10b981 dark' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#10b981 light' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#10b981 light' from themeFileToCSS() (CLI theme apply)",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#10b981 light' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#2563eb dark' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#2563eb dark' from themeFileToCSS() (CLI theme apply)",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#2563eb dark' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#2563eb light' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#2563eb light' from themeFileToCSS() (CLI theme apply)",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#2563eb light' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#4263EB dark' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#4263EB dark' from themeFileToCSS() (CLI theme apply)",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#4263EB dark' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#4263EB light' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#4263EB light' from themeFileToCSS() (CLI theme apply)",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > '#4263EB light' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'default dark' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'forest dark' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'forest dark' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'forest light' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'forest light' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'neutral dark' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'neutral dark' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'neutral light' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'neutral light' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'ocean dark' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'ocean dark' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'ocean light' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'ocean light' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'violet dark' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'violet dark' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'violet light' from a themeToCSS() :root rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > 'violet light' with applyTheme()",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > a primary that is the same color written differently keeps the darkening",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > nested .dark under a themeToCSS(violet) rule",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > nested .dark under applyTheme(violet)",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > every other theme: the primary hover is the baseline, verbatim > nested .dark under the default dark theme"
+      ],
+      "summary": "Tests 64 ⎯⎯⎯⎯⎯⎯⎯"
+    },
+    "unit": {
+      "exit": 1,
+      "failed": [
+        "|unit| src/theme/primary-hover-stylesheet.test.ts > primary hover in styles/index.css > the @container condition is the default light primary and the library hover"
+      ],
+      "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+    }
+  },
+  {
+    "id": "N8",
+    "mutation": "condition two negated: (not style(--arkite-primary-probe: ...))",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 1,
+      "failed": [
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'before the library stylesheet'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer base'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer theme (Tailwind @theme)'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'on :root'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary set to the default ink…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, before the librar…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer ba…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer th…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > the default ink's own sRGB (#24201d) is a brand, not the default",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > an override equal to the default darkening, with a brand color on --color-primary, is the darkening",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > known limitation: on the default ink, an override equal to the default darkening is not detected and stays lightened",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'default light'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > also inside a nested .dark, whose fill is still the default light ink",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with applyTheme(defaultTheme) on <html>",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with the stylesheet alone"
+      ],
+      "summary": "Tests 15 ⎯⎯⎯⎯⎯⎯⎯"
+    },
+    "unit": {
+      "exit": 0,
+      "failed": [],
+      "summary": "Tests  7 passed (7)"
+    }
+  },
+  {
+    "id": "N9",
+    "mutation": "probe reads --primary channels in hsl() (painted colour ignored; = revision 4)",
+    "file": "src/styles/index.css",
+    "style": {
+      "exit": 1,
+      "failed": [
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'before the library stylesheet'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer base'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer theme (Tailwind @theme)'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'on :root'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary set to the default ink…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, before the librar…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer ba…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer th…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > the default ink's own sRGB (#24201d) is a brand, not the default",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > an override equal to the default darkening, with a brand color on --color-primary, is the darkening"
+      ],
+      "summary": "Tests 10 ⎯⎯⎯⎯⎯⎯⎯"
+    },
+    "unit": {
+      "exit": 1,
+      "failed": [
+        "|unit| src/theme/primary-hover-stylesheet.test.ts > primary hover in styles/index.css > registers the primary probe as an inheriting <color>, set from the primary on <body>"
+      ],
+      "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+    }
+  },
+  {
+    "id": "T1",
+    "mutation": "test: \"before the library stylesheet\" no longer prepends (runs after)",
+    "file": "src/theme/primary-hover.style.test.tsx",
+    "style": {
+      "exit": 0,
+      "failed": [],
+      "summary": "Tests  433 passed (433)"
+    },
+    "unit": {
+      "exit": 0,
+      "failed": [],
+      "summary": "Tests  7 passed (7)"
+    }
+  },
+  {
+    "id": "T2",
+    "mutation": "test: brand cases use the ink as \"brand\" (expectBaseline would be vacuous?)",
+    "file": "src/theme/primary-hover.style.test.tsx",
+    "style": {
+      "exit": 1,
+      "failed": [
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'before the library stylesheet'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer base'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'in @layer theme (Tailwind @theme)'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'on :root with --primary too'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'on :root with any other --primary'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'on :root'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary set to the default ink…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, before the librar…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer ba…'",
+        "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a brand color set on --color-primary keeps the darkening > #2563eb 'with --primary too, both in @layer th…'"
+      ],
+      "summary": "Tests 10 ⎯⎯⎯⎯⎯⎯⎯"
+    },
+    "unit": {
+      "exit": 0,
+      "failed": [],
+      "summary": "Tests  7 passed (7)"
+    }
+  }
+]

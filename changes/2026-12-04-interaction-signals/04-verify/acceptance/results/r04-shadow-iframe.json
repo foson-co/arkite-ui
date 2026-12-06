@@ -1,0 +1,32 @@
+[
+  {
+    "case": "shadow-default",
+    "candidate": "oklab(0.219177 0.00386954 0.00572634)",
+    "soot": "oklab(0.219177 0.00386954 0.00572634)",
+    "same": true
+  },
+  {
+    "case": "shadow-brand",
+    "candidate": "oklab(0.479475 -0.0239316 -0.188001)",
+    "soot": "oklab(0.479475 -0.0239316 -0.188001)",
+    "same": true
+  },
+  {
+    "case": "shadow-soot-on-host",
+    "candidate": "oklab(0.219177 0.00386954 0.00572634)",
+    "soot": "oklab(0.219177 0.00386954 0.00572634)",
+    "same": true
+  },
+  {
+    "case": "iframe-brand",
+    "candidate": "oklab(0.479475 -0.0239316 -0.188001)",
+    "soot": "oklab(0.479475 -0.0239316 -0.188001)",
+    "same": true
+  },
+  {
+    "case": "iframe-default",
+    "candidate": "oklab(0.339176 0.00387501 0.00572875)",
+    "soot": "oklab(0.219177 0.00386954 0.00572634)",
+    "same": false
+  }
+]

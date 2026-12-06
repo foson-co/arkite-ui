@@ -1,6 +1,6 @@
 {
-  "verified_commit": "a3ce252",
-  "round": "round-03-fix.md",
+  "verified_commit": "a5e7f51",
+  "round": "round-04-fix.md",
   "criteria": [
     {
       "id": "AC-01",
@@ -55,12 +55,12 @@
     {
       "id": "AC-11",
       "passes": true,
-      "evidence": "acceptance/hover.mjs：candidate vs origin/main，4 條建置路徑×46 情境×light/dark＝368 列，主色非 24 10% 13% 的情境 deep/portal/直接掛 html/var/巢狀 dark/真指標 hover 字串逐字相同；含 violet.css、applyTheme、themeToCSS、themeFileToCSS（11 個 hex）、createTheme、巢狀 .dark、.dark on body、主色寫法變體；shadow-iframe.mjs Shadow DOM 與 iframe 亦逐字相同"
+      "evidence": "round-04（a5e7f51 新 tarball）acceptance/r04-hover.mjs：164 情境×模式×4 條路徑（Vite 不壓縮/esbuild/lightningcss、@tailwindcss/postcss+cssnano-simple）＝656 列，四條路徑逐值相同；<body> 的 --primary 非墨色或畫出的主色非墨色時全部與 origin/main 逐字相同：preset×applyTheme/themeToCSS、violet.css、applyTheme(violet, body)、body.dark、11 hex×createTheme/themeFileToCSS、巢狀 .dark、portal、html 子元素；revision 5 情境 --color-primary 品牌色（11 種 hex/hsl/oklch/color-mix）於 :root、@layer theme、@layer base、樣式表之前、html，含同時設 --primary、--primary 照抄墨色。r03-remedy.mjs 重跑 212 列（含 F-3 三列）加深、與基準相同；真的 next build（r04-next-real.mjs）@theme/@layer base/:root 加深 6.44；WebKit 26 328 列同。shadow-iframe 逐字相同。results/r04-hover-chromium.rows.json、r04-remedy-rows.json、r04-next-real.json。注意 F-4（品牌色寫在 body > * 上提亮）落在 AC-11 條件之外（<body> 看到的是墨色），見 round-04-fix.md"
     },
     {
       "id": "AC-12",
       "passes": true,
-      "evidence": "acceptance/hover.mjs：default light、applyTheme(defaultTheme)、themeToCSS(default) 在四條路徑都是 oklab(0.339176 …)＝[59,55,52]，亮度比 1.37、文字 11.10"
+      "evidence": "round-04：預設 light、applyTheme(defaultTheme) 於 <html>/<body>、themeToCSS(default)、--color-primary 寫成墨色等價式，四條路徑與真的 next build 都是 [59,55,52]，亮度比 1.37、白字 11.10；WebKit 26 同。results/r04-hover-chromium.rows.json、r04-next-real.json"
     },
     {
       "id": "AC-13",
@@ -70,22 +70,22 @@
     {
       "id": "AC-14",
       "passes": true,
-      "evidence": "acceptance/hover.mjs：default light 1.37；其他九個與基準逐字相同（neutral light 1.136）"
+      "evidence": "round-04 r04-hover.mjs：default light 1.37；其他 preset 模式 hover 與基準逐字相同"
     },
     {
       "id": "AC-15",
       "passes": true,
-      "evidence": "acceptance/hover.mjs：primary/destructive hover opacity 1、alpha 1（全部 368 列）"
+      "evidence": "round-04 r04-hover.mjs 656 列 hover opacity 1、alpha 1（僅 consumer 自寫的 hsl(var(--primary) / 0.99) 主色 alpha<1，基準相同）"
     },
     {
       "id": "AC-16",
       "passes": true,
-      "evidence": "round-03（a3ce252，revision 4 修訂後的 AC-16）：新打包 tarball，consumer CSS 編進建置，四條路徑（Vite 不壓縮/esbuild/lightningcss、@tailwindcss/postcss+cssnano-simple），真指標 hover：:root 不分層覆寫 rgb(200,30,30)、#1d4ed8、85% 式在預設 light 與品牌色寫在 --color-primary 時都勝出；與預設加深式同色的值（88%、88.0%）仍提亮，屬 AC-16 排除的已知限制，與文件相符。常駐測試 primary-hover.style.test.tsx 新增 6 個；突變 M2（拿掉探針條件）被 85% 測試擋下。acceptance/r03-remedy.mjs、results/r03-rows.json"
+      "evidence": "round-04（revision 5）四條路徑＋r03-remedy 重跑：:root 覆寫 #1d4ed8、rgb(200,30,30)、85% 式、提亮式皆為 consumer 的值；品牌色 --color-primary＋預設加深式由提亮改為加深 6.44（=基準）；墨色＋預設加深式（88%、88.0%）提亮＝唯一排除；常駐測試突變 N1/N3b/N8/N9 擋下。results/r04-remedy-rows.json、r04-mutations.json"
     },
     {
       "id": "AC-17",
       "passes": true,
-      "evidence": "原始碼：@theme 兩行與 origin/main 逐字相同、往白只在 @container 內、無 relative color；acceptance/hover.mjs --cand-key nosq（把 style() 改成未知函式模擬不支援）92 列無任何提亮，results/hover-no-style-query.summary.json"
+      "evidence": "原始碼斷言不變（@theme 兩行與 origin/main 逐字相同）；round-04 把建置產物的 @container style( 改為無效前綴模擬不支援：不壓縮與 Next 兩條路徑 2×164 列 0 列與基準不同。results/r04-hover-no-style-query.summary.json"
     },
     {
       "id": "AC-18",
@@ -170,7 +170,7 @@
     {
       "id": "AC-34",
       "passes": true,
-      "evidence": "acceptance/hover.mjs：violet/neutral/ocean/forest（violet.css 與 applyTheme）、default dark、createTheme 2563eb/4263EB/10b981（applyTheme 與 themeFileToCSS）hover 字串與 origin/main 逐字相同"
+      "evidence": "round-04 r04-hover.mjs：violet/neutral/ocean/forest（violet.css 與 applyTheme）、default dark、createTheme 2563eb/4263EB/10b981（applyTheme 與 themeFileToCSS）hover 與 origin/main 逐字相同，四條路徑"
     },
     {
       "id": "AC-35",
@@ -189,33 +189,33 @@
     },
     {
       "id": "AC-38",
-      "passes": true,
-      "evidence": "round-03：DESIGN.md hover 段與 Theming 段的 revision 4 文字與實測一致（同色覆寫仍提亮、具體色/其他比例勝出、:root 同時設 --color-primary 與 --primary 時加深 6.44:1）。F-3 建議同步補上 --primary 的位置（:root、不分層、styles.css 之後），見 round-03-fix.md"
+      "passes": false,
+      "evidence": "round-04 FAIL（F-4）：DESIGN.md 第 91 行 'Anywhere else — … a brand color set straight on --color-primary … — the hover darkens as before' 未限定位置；品牌色寫在 body > *（如 #root）時四條路徑、真的 next build、WebKit 皆提亮 [64,120,240] 白字 3.83（松煙 16.32）。其餘 hover 段敘述與實測相符。results/r04-hover-chromium.rows.json css:cp-on-#root、r04-next-real.json"
     },
     {
       "id": "AC-39",
-      "passes": true,
-      "evidence": "round-03：MIGRATION.md 覆寫 hover 一項（含限制、<body> 被蓋掉、更下層勝出）與品牌色一項的 :root 範例與實測一致。F-3 建議補「不分層、styles.css 之後」，見 round-03-fix.md"
+      "passes": false,
+      "evidence": "round-04 FAIL（F-4）：MIGRATION.md 第 17 列「所有品牌色（不論…或直接設 --color-primary）都與之前逐字相同」不成立：body > * 上的品牌色提亮 3.83（基準 16.32）、更下層為墨色提亮（基準墨色加深）。覆寫 hover 一項、限制縮小的敘述相符。revision 4 補救文字已移除"
     },
     {
       "id": "AC-40",
-      "passes": false,
-      "evidence": "round-03 FAIL（F-3）：changeset 的補救句「also set --primary to the same color's HSL channels … the hover then darkens as before」沒有寫要設在哪裡，而前一句剛舉 `@theme { --color-primary: … }`；把 --primary 一起寫進 @theme（或寫在 @layer base、styles.css 之前）時，四條路徑 hover 都仍提亮、白字 3.83（松煙基準 6.44）。results/r03-rows.json 的 adv/* 列、r03-rows-soot-all.json。verify-changesets 通過"
+      "passes": true,
+      "evidence": "round-04：changeset 列出的三個位置（:root、@theme、@layer base）在五條路徑實測加深，與敘述相符；revision 4 補救句已移除；#18 連結指向 github.com/foson-co/arkite-ui；verify-changesets 通過（3 警告 0 失敗）、changeset status 為 @arkite-ui/core minor。建議隨 F-4 讓 'Setting --color-primary directly also works' 一句同步限定位置"
     },
     {
       "id": "AC-41",
       "passes": true,
-      "evidence": "round-03（a3ce252）：pnpm build 與 verify:treeshake 後工作樹乾淨（只剩開工前的 README.md），llms-full.txt 與 HEAD 一致；api-report.txt、package.json、src/index.ts 自 origin/main 無 diff"
+      "evidence": "round-04（a5e7f51）：pnpm build 後工作樹乾淨（llms.txt、llms-full.txt 無變動）；api-surface.test.ts 12 通過；api-report.txt、package.json、src/index.ts 自 origin/main 無 diff"
     },
     {
       "id": "AC-42",
       "passes": false,
-      "evidence": "未驗證：未 push，MR pipeline 與 React 19 矩陣未跑。round-03 本機（a3ce252）：lint、typecheck、test 1,558、keyboard+style-browser 587、format:check、size 965 B／1.29 kB／3.01 kB、verify:treeshake PASS（10,844／11,552／66,551／13,483）、verify-changesets、check-changes 全過"
+      "evidence": "未驗證：未 push，MR pipeline 與 React 19 矩陣未跑。round-04 本機（a5e7f51）：lint、typecheck、test 1,559、keyboard+style-browser 597、format:check、build、size 965 B／1.29 kB／3.01 kB、verify:treeshake PASS（10,844／11,552／66,551／13,483）、verify-changesets、check-changes 全過"
     },
     {
       "id": "AC-43",
       "passes": true,
-      "evidence": "npm pack --dry-run：405 個檔，不含 changes/、測試、fixture"
+      "evidence": "round-04 npm pack --dry-run：405 個檔，不含 changes/"
     },
     {
       "id": "AC-44",
@@ -230,7 +230,7 @@
     {
       "id": "AC-46",
       "passes": true,
-      "evidence": "round-03（a3ce252 新 tarball）：四條路徑（Vite 不壓縮/esbuild/lightningcss、@tailwindcss/postcss+cssnano-simple）上 AC-16（revision 4）全部成立，預設 light 提亮、品牌補救加深；AC-11/12 的完整矩陣沿用 round-01 hover.mjs（自 ff703aa 起 src 產品碼未變）。results/r03-rows.json"
+      "evidence": "round-04（a5e7f51）：五條路徑——Vite 不壓縮/esbuild/lightningcss、@tailwindcss/postcss 4.3.3+cssnano-simple，以及真的 next build 15.5.23——產物皆保留三個 style() 條件（含 hsl(var(--primary))）與兩個 @property；AC-11/12/16（revision 5）在每條路徑成立（656＋212＋12 列）。results/r04-hover-chromium.rows.json、r04-remedy-rows.json、r04-next-real.json"
     },
     {
       "id": "AC-47",
