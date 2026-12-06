@@ -1,5 +1,121 @@
 # Changelog
 
+## 0.24.0
+### Minor Changes
+
+- dba68b5: New default theme: ink-colored primary on white, warm-grey neutrals, an ochre focus ring, a 2px corner radius, and cards separated by a border instead of a shadow. The previous default stays available as the `violet` preset and as a one-line stylesheet.
+  
+  **Breaking (visual).** No export, prop or type is removed or renamed, and no code has to change to compile. But an app that imports `@arkite-ui/core/styles.css` and sets no theme of its own will look different after upgrading, in light and dark:
+  
+  - `--primary` goes from violet (`250 100% 65%`) to ink (`24 10% 13%`; warm white `40 15% 94%` in dark). Neutrals (`secondary`, `muted`, `border`, `input`, text, and the dark `background` / `card`) go from cool grey to warm grey.
+  - `--ring` is now ochre (`30 70% 40%`, dark `32 75% 55%`) and **no longer equals `--primary`**. Style custom focus states with `ring-ring`, not `ring-primary`.
+  - `--radius` goes from `0.5rem` to `0.125rem`.
+  - `--accent` goes from teal to the same warm grey as `secondary`. Components use it as a hover fill; it is no longer a second brand color in the default theme.
+  - `--chart-1` goes from violet to ochre and `--chart-3` from amber to olive, so the first data series is not mistaken for `warning`. `chart-2`, `chart-4` and `chart-5` are unchanged.
+  - **`Card` has no shadow by default** (`shadow` now defaults to `'none'` instead of `'sm'`; `bordered` still defaults to `true`). This is a component default, so it applies under every preset and every custom theme. An explicit `shadow="sm" | "md" | "lg"` renders what it rendered before, and hoverable / clickable cards still lift on hover.
+  
+  Unchanged: the four status colors and their soft layers, the presence colors, fonts, and every `--shadow-*` value — popovers, menus, dialogs, toasts and your own `shadow-*` classes look as before.
+  
+  **To keep the previous look**, import the violet stylesheet after the library styles:
+  
+  ```css
+  @import '@arkite-ui/core/styles.css';
+  @import '@arkite-ui/core/themes/violet.css';
+  ```
+  
+  That restores every theme token, the 8px radius, and `--chart-1` / `--chart-3`, in light and dark. Order matters — imported before `styles.css` it does nothing. It cannot restore the card shadow, which is not a variable: pass `shadow="sm"` on the cards that need it. `applyTheme(themePresets.violet)` also works at runtime but is partial: light tokens only (`applyDarkTheme` for dark), and it does not restore the two chart colors.
+  
+  **Brand themes are not affected.** `createTheme()`, `arkite.theme.json` and `npx arkite-ui theme apply` still build on the violet preset's neutrals, with `radius` defaulting to `0.5rem` and `ring` equal to `primary`; for a given input the output is identical to 0.23.1, so a committed `arkite-theme.css` does not need regenerating. What such a project does pick up is everything that is not a theme token: shadowless cards, and the new `chart-1` / `chart-3` unless it overrides them.
+  
+  Also in this release:
+  
+  - New exports: `violetTheme`, `themePresets.violet`, and the `@arkite-ui/core/themes/violet.css` path. `ThemePresetName` gains `'violet'`.
+  - `rounded-md` and `rounded-sm` are floored at `min(--radius, 2px)` instead of going to zero or negative for a small `--radius`. From 6px up the result is the same as before; a custom theme with `--radius` under 6px gets a slightly larger `rounded-sm` (and `rounded-md` under 4px), 2px at most. The `@arkite-ui/core/tailwind` preset carries the same expressions.
+  - Components that used a bare `rounded` (Tailwind's fixed 4px) now use `rounded-sm`, so they follow the theme: `Checkbox`, `CheckboxCard`, `Kbd`, `InlineCode`, `Skeleton`, `Stat`'s loading state, the key hints in `CommandPalette`, and the month buttons of `DatePicker` / `DateRangePicker`. At an 8px radius that is the same 4px; under the `neutral` preset (6px) these go from 4px to 2px.
+  - `npx arkite-ui init` no longer writes a violet `createTheme()` call into new projects. The generated `src/lib/theme.ts` is a commented-out example. Existing projects are not touched: a `theme.ts` generated earlier that applies `createTheme({ primary: '#635bff', … })` keeps that project violet until the call is removed.
+  
+  Not changed here, and worth knowing: `@arkite-ui/core/tokens` (the hex tokens for non-DOM targets) still carries its own palette and does not reflect the new default; the `gradient` button variant keeps its fixed violet gradient.
+  
+  `MIGRATION.md` has the full before / after table and a checklist.
+  
+  **Downstream:**
+  
+  - Apps with no theme of their own get the full new look on upgrade: arkite-admin-starter, ark-rendoc-web, ark-connect, ark-crew, ark-forge, ark-finance. ark-shield too — it has an `arkite.theme.json` but does not apply it, so today it renders the library default.
+  - ark-crm (committed `arkite-theme.css`) and mutant-go (`applyTheme(createTheme(...))` at startup): colors and radius stay as they are. Cards that do not pass `shadow` lose their shadow, and `chart-1` / `chart-3` change. The result is a mix — brand colors on cool grey, shadowless cards, an ochre first series — so look at it before shipping, and either add `shadow="sm"` / override the two chart variables, or accept it.
+  - ark-harvest (its own `@theme`, does not import `styles.css`): token values are untouched. The component-level changes apply — shadowless cards, and `rounded-sm` where components used a bare `rounded` (still 4px at its 8px radius).
+  - ark-museum: has both CSS variable overrides and runtime theme code; which tokens it overrides was not checked here, so verify in the repo.
+  - Each consumer upgrades on its own schedule: `^0.23.x` does not resolve to a new minor.
+- acd2de0: Interaction signals: focus, hover, the current page, links and selection each get one look across the library, and none of them rests on color alone. With the ink primary of the new default theme, "this is selected" and "this is a link" can no longer be told by color.
+  
+  **Breaking (visual).** No export, prop, type or token value changes, and no code has to change to compile. These are component-level changes, so they show under every preset, every `createTheme()` theme, and with `themes/violet.css` imported — that stylesheet restores colors and radius, not these:
+  
+  - **Focus outline.** Every focus indicator the library draws is now a 2px, solid, opaque `outline` in `--ring` (it was a 1px box-shadow at 30–40% opacity), 2px clear of buttons, checkboxes and switches, flush with inputs and items packed into a container. It survives forced-colors mode. In the five built-in presets, light and dark, it measures at least 3:1 against `background`, `card`, `muted` and `secondary`.
+  - **Keyboard only.** A mouse click on a button-like control (overlay close buttons, date-picker days, the `Alert` close button) no longer leaves a frame; text inputs and native `<select>` elements are still framed on click.
+  - **Error fields** are framed in `--ring`, not red; the border stays `destructive` while the field is focused (it used to turn `primary`).
+  - The clear buttons of `SearchInput` and `DatePicker` get a focus frame (they had none).
+  - **Current page.** The active `SidebarItem` and `AdminLayout` rail group carry a 2px `primary` bar on their inline-start edge; the active `NavbarLink` / `NavbarItem` a 2px bar along the Navbar's bottom edge. `SidebarItem` and an `<a>`-rendered `NavbarLink` output `aria-current="page"` when `active` (a value you pass wins).
+  - **Navbar.** `NavbarContent` and its items stretch to the Navbar's height, so a Navbar link is clickable across the whole height (text does not move). `NavbarLink` wraps its content in a `<span>`, which draws the focus frame around the text, 4px clear of it at the sides and 2px above and below (the link's width and the text position do not change); **`renderLink` now receives that `<span>` as `children`**.
+  - **Tree.** The selected row gets a 2px `accent-foreground` bar on its inline-start edge.
+  - **Links.** `Button variant="link"`, `CopyButton variant="link"` and the "Today" shortcuts of `DatePicker` / `DateRangePicker` are underlined at rest; the underline is 2px on hover.
+  - **`CopyButton variant="link"`** drops the button box: no height, padding or radius from its size (md was 40px tall with 16px side padding, now 20px and 0), the same as `Button variant="link"`.
+  - **Today** in `DatePicker` / `DateRangePicker` is a 1px `primary` border instead of a `muted` fill, and its date text is `text-primary` and `font-medium`, as in `Calendar`; all three mark it with `aria-current="date"`.
+  - The field being edited in `DateRangePicker` (and the `calendar` variant's trigger while its calendar is open) has a 2px opaque frame. The chosen `ColorPicker` swatch has a 2px `primary` outline. The `Alert` close button is fully opaque while keyboard-focused.
+  - **`TagInput`** frames the whole field while its text input has focus; a keyboard-focused tag remove button frames only itself (one focused element, one frame).
+  - `Button`, `CopyButton` and `TabsTrigger` use `transition` instead of `transition-all`: width, height or padding transitions added through `className` no longer animate.
+  - **Primary hover, default theme in light mode only:** the ink primary lightens 12% on hover instead of darkening (in browsers with style queries on custom properties, verified in Chromium and WebKit). This applies only while the primary actually painted is exactly the default ink. Every other theme, dark mode, every brand color set at `:root` / `html` level — whether on `--primary`, through `createTheme()` or straight on `--color-primary` (`:root`, `@theme`, `@layer base`) — and browsers without those style queries keep the darkening, unchanged.
+  
+  Not changed: token values, `createTheme()`, `themeFileToCSS()` and `arkite-ui theme apply` output, `themes/violet.css`, and the selected look of `Tabs`, `SegmentedControl`, `ViewToggle`, `Pagination`, `Steps`, `Calendar`, checkboxes and `DataTable` rows.
+  
+  Worth knowing:
+  
+  - Set a brand color at `:root` / `html` level, on `--primary` (HSL channels) or through `createTheme()` (recommended). Setting Tailwind's `--color-primary` directly there (`:root`, `@theme`, `@layer base`) also works: the hover darkens as before. This fixes [#18](https://github.com/foson-co/arkite-ui/issues/18), where a brand set only on `--color-primary` got the lighter hover. Setting `--color-primary` on an element inside `<body>` (an app's `#root`, a section) is not supported: the hover is not recalculated for it, and in the default light theme it is lightened (on `#root`, `#2563eb` gets white text at 3.83:1); earlier versions showed the default ink's darkened hover there.
+  - Override `--color-primary-hover` on `:root`; that wins in every theme. Written on `<body>`, it is replaced in the default light theme. On the default ink primary only, an override equal to the default darkening, `color-mix(in oklab, var(--color-primary) 88%, black)`, cannot be told apart from the default and stays lightened; use a different value.
+  - A theme from `createTheme()` uses its brand color as the focus outline, so the outline's contrast is the brand color's own; a light brand color can fall below 3:1 (`#10b981` is 2.59:1 on white). Set a darker `--ring` if needed.
+  - With `renderLink`: set `aria-current="page"` on your link for the `AdminLayout` rail and `NavbarLink`; do not for the `AdminLayout` classic sidebar, whose inner button already has it.
+  - Menu items in `DropdownMenu`, `Combobox` and `CommandPalette` keep their highlight fill as the keyboard indicator, and about forty elements (Breadcrumb links, Toast buttons, DataTable sort buttons, Tree rows and others) keep the browser's own focus outline.
+  - Known, tracked separately: link text below 4.5:1 in some presets ([#16](https://github.com/foson-co/arkite-ui/issues/16)); primary hover text below 4.5:1 for some `createTheme()` colors in dark mode ([#17](https://github.com/foson-co/arkite-ui/issues/17)).
+  
+  `MIGRATION.md` lists every change with what to check; `DESIGN.md` has the rules under "Interaction signals".
+  
+  **Downstream:**
+  
+  - Every consumer gets the new focus outline, link underlines and current-page bars on upgrade, whatever its theme.
+  - Custom components that copied the old focus classes (`focus-visible:ring-1 ring-ring/40 outline-none`) are not updated; switch them to `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`. Remove any `focus-visible:ring-*` you pass to library components, or both frames show.
+  - Components inside your own `overflow: hidden` containers may have the outset frame clipped: give the container 2px of padding or pass `focus-visible:outline-offset-0`.
+  - Apps using `Navbar` with `renderLink` (check the AdminLayout shells and any app with its own top bar): render `children` as given — it is an element now, not the link text — and update tests that find Navbar links with `getByText`.
+  - `NavbarContent` / `NavbarItem` inside your own vertical flex container (a mobile menu) now stretch to its width.
+  - Snapshot tests that record class strings or `aria-current` need updating.
+- dcd09f0: ESM build is now one module per component, so bundlers can tree-shake the library and split it by route (GitHub #4). The public API is unchanged and **no import needs to change** — keep writing `import { Button } from '@arkite-ui/core'`.
+  
+  Until now the whole library was a single `dist/index.js`. `sideEffects` was already declared, but it can only drop whole unused modules, and there was only one: importing `Button` alone shipped every component plus Radix, floating-ui, cmdk and zustand. Measured with Vite, gzip, React excluded:
+  
+  - an entry that imports only `Button`: 91.5 kB → **10.8 kB**
+  - the same entry plus a `React.lazy` route using `Popover`, `DropdownMenu`, `Tooltip`, `Modal` and `Tabs`: the entry stays at 11.5 kB and the Radix code lands in the route's own chunk (32.8 kB) instead of the entry
+  
+  Route-level splitting was measured with Rollup (Vite) and webpack (Next.js). esbuild's own bundler gets the tree-shaking but, in our measurement, still kept a lazy route's Radix in the entry. In the two cases measured — an entry that imports a few components, and a lazy route — no bundler does worse than 0.23.1. An app that uses the entire library ships about 4% more after bundling (63.5 kB → 66.2 kB gzip), the cost of the module boundaries.
+  
+  **Fixed — CommonJS:** `@arkite-ui/core` and `@arkite-ui/core/motion` now share one toast store and one locale context when loaded with `require` (for example Jest in its default CommonJS mode). Until now each entry bundled its own copy, so `toast()` from `@arkite-ui/core` never appeared in `AnimatedToastContainer` from `@arkite-ui/core/motion`, and `LocaleProvider` had no effect on motion components. ESM was never affected.
+  
+  What stays the same: every export and its types (identical in ESM and CommonJS), the `exports` map, `sideEffects` and the declaration files. The CommonJS build is still one file per entry point rather than one per component — `dist/index.cjs` and `dist/motion.cjs` — but they are no longer self-contained: both `require` the stateful modules from internal files under `dist/shared/`, which is what the fix above consists of. `require('@arkite-ui/core/motion')` still does not load the main entry or need its optional peers.
+  
+  **Downstream:**
+  
+  - Components that were hand-rolled only to keep Radix out of the first load can go back to the library's own (`Popover`, `DropdownMenu`, `Tooltip`, `Combobox`): import them in the lazily loaded route that renders them and they stay out of the entry. Example: mutant-go `apps/play`'s `Select`-based language menu.
+  - Files under `dist/` other than the documented entry points are **not public API**. `dist/components/**`, `dist/shared/**` and `dist/chunk-*.js` are not in `exports` (deep imports fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and chunk names change with every release.
+  - Don't override this package's `sideEffects` in bundler config and don't `import * as` the package: either one brings the whole library back. `DESIGN.md` has a new "Imports and load budget" section (also in `llms.txt`) with the rules and a table of which exports pull in which optional peer.
+  
+  A CI gate now bundles the packed tarball on every merge request and fails if any of this regresses.
+
+### Patch Changes
+
+- 23a4034: `Avatar` no longer clips its status dot. The dot sits on the avatar's bottom-right corner, and the avatar clipped everything to its own shape — on the default circle most of the dot was cut off. The image and the initials are still clipped to the shape; the dot is now drawn outside that clip. Size, props and `AvatarGroup` overlap are unchanged.
+  
+  If you style `Avatar`'s root through `className` and relied on it having `overflow: hidden`, add `overflow-hidden` to that `className`.
+  
+  The image (or the initials) is now wrapped in an inner `<span>`, so it is no longer a direct child of the root element. A selector such as `.my-avatar > img`, or a test that reads `img.parentElement` to reach the root, needs updating.
+- d515d59: `CopyButton` and `CopyInput` clear their "Copied!" reset timer on unmount. Unmounting within `feedbackDuration` of a copy no longer leaves a pending state update behind (seen as an unhandled `window is not defined` error at the end of a test run).
+- 3429bc9: `DataTable`'s column visibility menu and column filter menu have a background again. Both used a color the theme does not define, so the menus were transparent and the table rows showed through the options. They now use the same surface and text color as `Popover` and `DropdownMenu` (`card` / `card-foreground`).
+
 ## 0.23.1
 ### Patch Changes
 
