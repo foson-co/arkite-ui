@@ -57,6 +57,13 @@ function portalProbe(): HTMLElement {
   return probe
 }
 
+/** `bg` resolved on an element under <body>, the way the override's value is. */
+function resolvedOnPage(bg: string): string {
+  const probe = portalProbe()
+  probe.style.backgroundColor = bg
+  return getComputedStyle(probe).backgroundColor
+}
+
 // Only the settled hover color matters here, not the 200ms on the way to it.
 // The style is scoped to this file's iframe and removed afterwards.
 const noTransitions = document.createElement('style')
@@ -265,13 +272,6 @@ describe('a consumer override of --color-primary-hover on :root wins (AC-16)', (
     },
   ]
 
-  /** `bg` resolved on an element under <body>, the way the override's value is. */
-  function resolvedOnPage(bg: string): string {
-    const probe = portalProbe()
-    probe.style.backgroundColor = bg
-    return getComputedStyle(probe).backgroundColor
-  }
-
   it.each(overrideCases)(
     'a value other than the default darkening (85 percent) wins $where',
     async ({ brand }) => {
@@ -287,29 +287,59 @@ describe('a consumer override of --color-primary-hover on :root wins (AC-16)', (
     }
   )
 
-  // Known limitation (revision 4, GitHub #18): the probe compares colors, so an
-  // override that resolves to the library's own darkening cannot be told apart
-  // from no override, and the default light theme still lightens. A fix for
-  // #18 should flip these to expectBaseline() deliberately.
-  it.each(overrideCases)(
-    'known limitation (#18): an override equal to the default darkening is not detected and stays lightened $where',
-    async ({ brand }) => {
-      addStyle(`${brand} :root { --color-primary-hover: ${DARKEN}; }`)
-      expectLightened(await read())
-    }
-  )
+  // With a brand on --color-primary the painted primary is not the default
+  // ink, so the lightening never applies (revision 5, #18) and an override
+  // equal to the default darkening is simply the darkening.
+  it('an override equal to the default darkening, with a brand color on --color-primary, is the darkening', async () => {
+    addStyle(`:root { --color-primary: #2563eb; --color-primary-hover: ${DARKEN}; }`)
+    const reading = await read()
+    expectBaseline(reading)
+    expect(reading.rest).toEqual([37, 99, 235])
+  })
+
+  // Known limitation (revision 5, narrowed from #18): the probe compares
+  // colors, so on the default ink an override that resolves to the library's
+  // own darkening cannot be told apart from no override, and stays lightened.
+  it('known limitation: on the default ink, an override equal to the default darkening is not detected and stays lightened', async () => {
+    addStyle(`:root { --color-primary-hover: ${DARKEN}; }`)
+    expectLightened(await read())
+  })
 })
 
-// The documented remedy for a brand color set straight on --color-primary
-// (Tailwind's `@theme { --color-primary: … }` lands on :root the same way):
-// also set --primary to that color's HSL channels. Condition one then fails,
-// so the hover is the usual darkening and white text keeps AA.
-describe('a brand color on --color-primary with --primary set too keeps the darkening', () => {
+// A brand color set on --color-primary, wherever the consumer writes it, keeps
+// the darkening (revision 5, F-3 / #18): the condition compares the painted
+// primary, not the --primary variable, so it holds even where the library's
+// own unlayered `:root { --primary }` wins. `@layer theme` is where Tailwind's
+// `@theme { --color-primary: … }` lands; a style placed before the library
+// stylesheet loses every unlayered tie to it.
+describe('a brand color set on --color-primary keeps the darkening', () => {
+  const brand = '--color-primary: #2563eb;'
+  const both = `${brand} --primary: 221 83% 53%;`
+
   it.each([
-    { name: 'its HSL channels', channels: '221 83% 53%' },
-    { name: 'any non-default value', channels: '0 0% 0%' },
-  ])('#2563eb with --primary set to $name', async ({ channels }) => {
-    addStyle(`:root { --color-primary: #2563eb; --primary: ${channels}; }`)
+    { where: 'on :root', css: `:root { ${brand} }` },
+    { where: 'in @layer theme (Tailwind @theme)', css: `@layer theme { :root { ${brand} } }` },
+    { where: 'in @layer base', css: `@layer base { :root { ${brand} } }` },
+    { where: 'before the library stylesheet', css: `:root { ${brand} }`, before: true },
+    { where: 'on :root with --primary too', css: `:root { ${both} }` },
+    { where: 'on :root with any other --primary', css: `:root { ${brand} --primary: 0 0% 0%; }` },
+    {
+      where: 'with --primary too, both in @layer theme',
+      css: `@layer theme { :root { ${both} } }`,
+    },
+    { where: 'with --primary too, both in @layer base', css: `@layer base { :root { ${both} } }` },
+    {
+      where: 'with --primary too, before the library stylesheet',
+      css: `:root { ${both} }`,
+      before: true,
+    },
+    {
+      where: 'with --primary set to the default ink channels',
+      css: `:root { ${brand} --primary: 24 10% 13%; }`,
+    },
+  ])('#2563eb $where', async ({ css, before }) => {
+    addStyle(css)
+    if (before) document.head.prepend(extraStyles[extraStyles.length - 1])
     const reading = await read()
     expectBaseline(reading)
     expect(reading.rest).toEqual([37, 99, 235])
@@ -318,6 +348,27 @@ describe('a brand color on --color-primary with --primary set too keeps the dark
       contrast(reading.foreground, hover),
       'primary-foreground on hover'
     ).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('on <body>: the hover computed on :root stays the darkened ink, never a lightened brand', async () => {
+    // As in the soot baseline, --color-primary-hover resolves on :root, so a
+    // brand on <body> does not reach the hover. The probe sits on <body> and
+    // sees the brand, so the lightening does not apply either.
+    addStyle('body { --color-primary: #2563eb; }')
+    const reading = await read()
+    const darkenedInk = resolvedOnPage('color-mix(in oklab, hsl(24 10% 13%) 88%, black)')
+    expect(reading.rest).toEqual([37, 99, 235])
+    expect(reading.hover).toBe(darkenedInk)
+    expect(reading.portal).toBe(darkenedInk)
+  })
+
+  it("the default ink's own sRGB (#24201d) is a brand, not the default", async () => {
+    // hsl(24 10% 13%) is not an 8-bit color; the nearest hex paints a
+    // different color, so it keeps the baseline.
+    addStyle(':root { --color-primary: #24201d; }')
+    const reading = await read()
+    expectBaseline(reading)
+    expect(reading.rest).toEqual([36, 32, 29])
   })
 })
 

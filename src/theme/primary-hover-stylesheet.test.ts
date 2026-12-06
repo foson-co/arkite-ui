@@ -53,11 +53,15 @@ describe('primary hover in styles/index.css', () => {
     // Three places hold this value: :root, defaultTheme and the condition.
     expect(primary).toBe(defaultTheme.light.primary)
     expect(primary).toBe(cssVars(css, ':root').primary)
-    // The second condition compares the registered probe with the @theme
-    // declaration, computed on <body>. A hard-coded color here would be
-    // pre-computed by Tailwind 4.2 into a value that never matches.
+    // The second condition compares the painted primary (the registered
+    // probe) with the default ink, the third the hover probe with the @theme
+    // declaration, both computed on <body>. A hard-coded color here would be
+    // pre-computed by Tailwind 4.2 into a value that never matches (a literal
+    // hsl(24 10% 13%) becomes the hex #24201e), so both go through var().
+    expect(containerPrelude).toContain('style(--arkite-primary-probe: hsl(var(--primary)))')
     expect(containerPrelude).toContain(`style(--arkite-primary-hover-probe: ${DARKEN_PRIMARY})`)
-    expect(containerPrelude).not.toMatch(/hsl\(|oklab\(|rgb\(/)
+    const literals = containerPrelude.replace('hsl(var(--primary))', '')
+    expect(literals).not.toMatch(/#[0-9a-f]{3,8}\b|hsla?\(|oklab\(|oklch\(|rgba?\(/i)
   })
 
   it('lightens only inside the @container rule, on body > *', () => {
@@ -84,6 +88,23 @@ describe('primary hover in styles/index.css', () => {
     expect(assignments.map((m) => m[1])).toEqual(['var(--color-primary-hover)'])
     const rule = css.slice(css.lastIndexOf('}', assignments[0].index) + 1, assignments[0].index)
     expect(rule.replace(/\s+/g, ' ').trim()).toBe('@layer base { :root, :host {')
+  })
+
+  it('registers the primary probe as an inheriting <color>, set from the primary on <body>', () => {
+    const at = css.indexOf('@property --arkite-primary-probe')
+    expect(at).toBeGreaterThan(-1)
+    const body = blockAt(css, at)
+    expect(body).toMatch(/syntax:\s*'<color>';/)
+    expect(body).toMatch(/inherits:\s*true;/)
+    expect(body).toMatch(/initial-value:\s*transparent;/)
+    const assignments = [...css.matchAll(/^\s*--arkite-primary-probe:\s*([^;]+);/gm)]
+    expect(assignments.map((m) => m[1])).toEqual(['var(--color-primary)'])
+    // On the container itself, so it reads the --color-primary <body> inherits.
+    const rule = css.slice(css.lastIndexOf('}', assignments[0].index) + 1, assignments[0].index)
+    expect(rule.replace(/\s+/g, ' ').trim()).toBe('body {')
+    expect(css.lastIndexOf('@layer base', assignments[0].index)).toBe(
+      css.lastIndexOf('@layer base', containerAt)
+    )
   })
 
   it('uses no relative color syntax', () => {

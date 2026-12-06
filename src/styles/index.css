@@ -301,18 +301,33 @@
 
 /* Default light theme only: its ink primary barely darkens (hover 1.07x the
    resting luminance), so there the primary hover lightens instead. The
-   override applies only while <body> sees the exact default light primary
-   AND --color-primary-hover is still the library's own value; any other
-   primary (dark mode, presets, applyTheme(), themeToCSS(), violet.css) and any
-   consumer override on :root keep the darkening in @theme above. Browsers
-   without container style queries also keep it.
-   Internal: --arkite-primary-hover-probe is not a token — do not set it. It is
-   registered as <color> so the second condition compares colors, not text
-   (minifiers rewrite the declaration's whitespace). The container is <body>,
-   not <html> (Safari cannot query the document element); body > * inherits.
+   override applies only while <body> sees all three:
+   1. --primary is the default light value, and
+   2. the primary actually painted (--color-primary) is that same color — so a
+      brand set on --color-primary directly (:root, @theme, @layer base, or a
+      file imported before this one) is not mistaken for the default, and
+   3. --color-primary-hover is still the library's own value.
+   Any other primary (dark mode, presets, applyTheme(), themeToCSS(),
+   violet.css, a --color-primary brand) and any consumer override on :root keep
+   the darkening in @theme above. Browsers without container style queries
+   also keep it.
+   Internal: the --arkite-*-probe properties are not tokens — do not set them.
+   They are registered as <color> so conditions 2 and 3 compare colors, not
+   text (minifiers rewrite whitespace and number forms). Condition 2 compares
+   with hsl(var(--primary)), not a literal color: Tailwind and lightningcss
+   round a literal hsl() to a hex that is not the painted color. The primary
+   probe is set on <body>, the container, so it reads the --color-primary that
+   <body> inherits. The container is <body>, not <html> (Safari cannot query
+   the document element); body > * inherits.
    Keep the condition's primary in sync with :root above and defaultTheme in
    theme/presets.ts, and the lighten rule with hoverLuminance() in
    theme/contrast.ts (test-enforced). */
+@property --arkite-primary-probe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 @property --arkite-primary-hover-probe {
   syntax: '<color>';
   inherits: true;
@@ -325,7 +340,11 @@
     --arkite-primary-hover-probe: var(--color-primary-hover);
   }
 
-  @container style(--primary: 24 10% 13%) and style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, black)) {
+  body {
+    --arkite-primary-probe: var(--color-primary);
+  }
+
+  @container style(--primary: 24 10% 13%) and style(--arkite-primary-probe: hsl(var(--primary))) and style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, black)) {
     body > * {
       --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, white);
     }
