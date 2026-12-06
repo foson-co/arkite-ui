@@ -96,8 +96,14 @@ interface Reading {
   lighten: string
 }
 
-/** Render the button and probes, optionally inside a `dark` wrapper. */
-async function read({ nestedDark = false } = {}): Promise<Reading> {
+/**
+ * Render the button and probes, optionally inside a `dark` wrapper, and
+ * optionally into a given container (a child of <body>, like an app's #root).
+ */
+async function read({
+  nestedDark = false,
+  container,
+}: { nestedDark?: boolean; container?: HTMLElement } = {}): Promise<Reading> {
   render(
     <div className={nestedDark ? 'dark' : undefined}>
       <section>
@@ -108,7 +114,8 @@ async function read({ nestedDark = false } = {}): Promise<Reading> {
           <div data-testid="lighten" style={{ backgroundColor: LIGHTEN }} />
         </div>
       </section>
-    </div>
+    </div>,
+    { container }
   )
   const portal = portalProbe()
   const button = screen.getByRole('button', { name: 'Save' })
@@ -369,6 +376,40 @@ describe('a brand color set on --color-primary keeps the darkening', () => {
     const reading = await read()
     expectBaseline(reading)
     expect(reading.rest).toEqual([36, 32, 29])
+  })
+})
+
+// Known limitation (F-4, round-04): the condition can only look at <body>,
+// and the lighter hover is computed on each child of <body> from that
+// element's own --color-primary. A brand color set on --color-primary of a
+// child of <body> (an app's #root, a wrapper) is therefore not seen by the
+// condition, and in the default light theme its hover is the brand
+// *lightened* (white text 3.83:1); the soot baseline showed the darkened ink
+// there. Brand colors are supported at :root / html / body only, and the
+// docs say so. This asserts today's behaviour so that a future fix flips it
+// on purpose.
+describe('known limitation (F-4): a brand color on a child of <body> is not recalculated', () => {
+  it('#root { --color-primary: #2563eb } in the default light theme: the hover is the brand lightened', async () => {
+    const root = document.createElement('div')
+    root.id = 'root'
+    document.body.appendChild(root)
+    addStyle('#root { --color-primary: #2563eb; }')
+    const reading = await read({ container: root })
+
+    expect(reading.rest).toEqual([37, 99, 235])
+    // The lightening applies to #root and is computed from #root's brand.
+    expect(reading.hover, 'button under the pointer').toBe(reading.lighten)
+    expect(reading.deep, 'bg-primary-hover, deep').toBe(reading.lighten)
+    const hover = resolveColor(reading.hover).rgb
+    expect(channelDistance(hover, [64, 120, 240]), `hover ${hover}`).toBeLessThanOrEqual(1)
+    expect(contrast(reading.foreground, hover), 'primary-foreground on hover').toBeLessThan(4.5)
+    // Not the soot baseline's darkened ink.
+    const darkenedInk = resolvedOnPage('color-mix(in oklab, hsl(24 10% 13%) 88%, black)')
+    expect(reading.hover).not.toBe(darkenedInk)
+    // Outside #root the page is still the default ink, lightened.
+    expect(reading.portal, 'bg-primary-hover, another child of <body>').toBe(
+      resolvedOnPage(LIGHTEN)
+    )
   })
 })
 
