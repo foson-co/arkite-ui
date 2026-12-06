@@ -1,0 +1,33 @@
+{
+  "commit": "f60b6f2",
+  "engine": "chromium (vitest style-browser)",
+  "note": "Round-05 verifier ad-hoc probe (temporary test file in src/theme, deleted after the run). Primary Button inside #root (direct child of <body>) or #root > .wrap; brand #2563eb on --color-primary at the given placement; transitions off. text = primary-foreground contrast on the hover colour.",
+  "rows": {
+    "default light, #root (body > *)": {
+      "hover": "oklab(0.600594 -0.0234499 -0.18791)",
+      "rgb_approx": [64, 120, 240],
+      "text": 3.83,
+      "meaning": "brand lightened"
+    },
+    "default light, .wrap (deeper)": {
+      "hover": "oklab(0.339176 0.00387501 0.00572875)",
+      "text": 11.1,
+      "meaning": "ink lightened [59,55,52]"
+    },
+    "violet (applyTheme), #root": {
+      "hover": "oklab(0.495396 0.0474097 -0.213945)",
+      "text": 6.76,
+      "meaning": "violet primary darkened (not recalculated for the brand), same as baseline mechanism"
+    },
+    "default light, body": {
+      "hover": "oklab(0.219177 0.00386954 0.00572634)",
+      "text": 16.32,
+      "meaning": "ink darkened (as baseline)"
+    },
+    "default light, html": {
+      "hover": "oklab(0.480594 -0.0234554 -0.187913)",
+      "text": 6.44,
+      "meaning": "brand darkened"
+    }
+  }
+}

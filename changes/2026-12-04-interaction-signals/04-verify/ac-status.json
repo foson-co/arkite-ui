@@ -1,6 +1,6 @@
 {
-  "verified_commit": "a5e7f51",
-  "round": "round-04-fix.md",
+  "verified_commit": "f60b6f2",
+  "round": "round-05-ship.md",
   "criteria": [
     {
       "id": "AC-01",
@@ -55,12 +55,12 @@
     {
       "id": "AC-11",
       "passes": true,
-      "evidence": "round-04（a5e7f51 新 tarball）acceptance/r04-hover.mjs：164 情境×模式×4 條路徑（Vite 不壓縮/esbuild/lightningcss、@tailwindcss/postcss+cssnano-simple）＝656 列，四條路徑逐值相同；<body> 的 --primary 非墨色或畫出的主色非墨色時全部與 origin/main 逐字相同：preset×applyTheme/themeToCSS、violet.css、applyTheme(violet, body)、body.dark、11 hex×createTheme/themeFileToCSS、巢狀 .dark、portal、html 子元素；revision 5 情境 --color-primary 品牌色（11 種 hex/hsl/oklch/color-mix）於 :root、@layer theme、@layer base、樣式表之前、html，含同時設 --primary、--primary 照抄墨色。r03-remedy.mjs 重跑 212 列（含 F-3 三列）加深、與基準相同；真的 next build（r04-next-real.mjs）@theme/@layer base/:root 加深 6.44；WebKit 26 328 列同。shadow-iframe 逐字相同。results/r04-hover-chromium.rows.json、r04-remedy-rows.json、r04-next-real.json。注意 F-4（品牌色寫在 body > * 上提亮）落在 AC-11 條件之外（<body> 看到的是墨色），見 round-04-fix.md"
+      "evidence": "round-04（a5e7f51 新 tarball）acceptance/r04-hover.mjs：164 情境×模式×4 條路徑（Vite 不壓縮/esbuild/lightningcss、@tailwindcss/postcss+cssnano-simple）＝656 列，四條路徑逐值相同；<body> 的 --primary 非墨色或畫出的主色非墨色時全部與 origin/main 逐字相同：preset×applyTheme/themeToCSS、violet.css、applyTheme(violet, body)、body.dark、11 hex×createTheme/themeFileToCSS、巢狀 .dark、portal、html 子元素；revision 5 情境 --color-primary 品牌色（11 種 hex/hsl/oklch/color-mix）於 :root、@layer theme、@layer base、樣式表之前、html，含同時設 --primary、--primary 照抄墨色。r03-remedy.mjs 重跑 212 列（含 F-3 三列）加深、與基準相同；真的 next build（r04-next-real.mjs）@theme/@layer base/:root 加深 6.44；WebKit 26 328 列同。shadow-iframe 逐字相同。results/r04-hover-chromium.rows.json、r04-remedy-rows.json、r04-next-real.json。注意 F-4（品牌色寫在 body > * 上提亮）落在 AC-11 條件之外（<body> 看到的是墨色），見 round-04-fix.md。round-05（f60b6f2）：產品碼無變動，證據仍有效；rev 5 補記 F-4 的範圍註記（排除 consumer 將 --color-primary 設在 <body> 以下元素）不影響任何先前驗證情境，但該位置 #root 對比 3.83（基準 16.32），註記屬 AC 文字變更，待閘門 B 使用者簽核；新常駐測試 known limitation (F-4) 擋下突變 N6/N10/N12/N13（results/r05v-mutations.json）"
     },
     {
       "id": "AC-12",
       "passes": true,
-      "evidence": "round-04：預設 light、applyTheme(defaultTheme) 於 <html>/<body>、themeToCSS(default)、--color-primary 寫成墨色等價式，四條路徑與真的 next build 都是 [59,55,52]，亮度比 1.37、白字 11.10；WebKit 26 同。results/r04-hover-chromium.rows.json、r04-next-real.json"
+      "evidence": "round-04：預設 light、applyTheme(defaultTheme) 於 <html>/<body>、themeToCSS(default)、--color-primary 寫成墨色等價式，四條路徑與真的 next build 都是 [59,55,52]，亮度比 1.37、白字 11.10；WebKit 26 同。results/r04-hover-chromium.rows.json、r04-next-real.json。round-05（f60b6f2）：產品碼無變動，證據仍有效；rev 5 補記 F-4 的範圍註記（排除 consumer 將 --color-primary 設在 <body> 以下元素）不影響任何先前驗證情境，但該位置 #root 對比 3.83（基準 16.32），註記屬 AC 文字變更，待閘門 B 使用者簽核；新常駐測試 known limitation (F-4) 擋下突變 N6/N10/N12/N13（results/r05v-mutations.json）"
     },
     {
       "id": "AC-13",
@@ -189,28 +189,28 @@
     },
     {
       "id": "AC-38",
-      "passes": false,
-      "evidence": "round-04 FAIL（F-4）：DESIGN.md 第 91 行 'Anywhere else — … a brand color set straight on --color-primary … — the hover darkens as before' 未限定位置；品牌色寫在 body > *（如 #root）時四條路徑、真的 next build、WebKit 皆提亮 [64,120,240] 白字 3.83（松煙 16.32）。其餘 hover 段敘述與實測相符。results/r04-hover-chromium.rows.json css:cp-on-#root、r04-next-real.json"
+      "passes": true,
+      "evidence": "round-05（f60b6f2）：DESIGN.md hover 段改為『a brand color set straight on --color-primary at :root / html level』並寫明『A brand color on --color-primary of an element inside <body> is not supported』；Theming 段列 @theme、:root/html、@layer base 的 :root、樣式表之前，並寫 #root 3.83、body 本身墨色加深。HEAD 實測 html 6.44 加深、body 墨色加深 16.32、#root 品牌提亮 3.83、更下層墨色提亮 11.10、violet#root 不隨品牌（results/r05v-adhoc-placements.json），與文件相符；其餘 hover 段敘述沿用 round-04 證據。產品碼 a5e7f51..f60b6f2 無變動"
     },
     {
       "id": "AC-39",
-      "passes": false,
-      "evidence": "round-04 FAIL（F-4）：MIGRATION.md 第 17 列「所有品牌色（不論…或直接設 --color-primary）都與之前逐字相同」不成立：body > * 上的品牌色提亮 3.83（基準 16.32）、更下層為墨色提亮（基準墨色加深）。覆寫 hover 一項、限制縮小的敘述相符。revision 4 補救文字已移除"
+      "passes": true,
+      "evidence": "round-05（f60b6f2）：MIGRATION.md 第 17 列限定『設在 :root／html 層級的品牌色』並指向品牌色一項；品牌色一項列出支援寫法、<body> 內不支援、#root 3.83、之前版本墨色加深、body 本身墨色加深，與 HEAD 實測相符（results/r05v-adhoc-placements.json）；影響範圍改為『已在 Chromium 與 WebKit 實測』。(a)-(g) 其餘內容沿用 round-04"
     },
     {
       "id": "AC-40",
       "passes": true,
-      "evidence": "round-04：changeset 列出的三個位置（:root、@theme、@layer base）在五條路徑實測加深，與敘述相符；revision 4 補救句已移除；#18 連結指向 github.com/foson-co/arkite-ui；verify-changesets 通過（3 警告 0 失敗）、changeset status 為 @arkite-ui/core minor。建議隨 F-4 讓 'Setting --color-primary directly also works' 一句同步限定位置"
+      "evidence": "round-05（f60b6f2）：changeset 改為『every brand color set at :root / html level』，Worth knowing 一句已限定位置並寫明 <body> 內不支援（#root 3.83:1）；移除未實測的瀏覽器版本號；連結僅 github.com/foson-co/arkite-ui/issues/18；verify-changesets 0 失敗 3 警告"
     },
     {
       "id": "AC-41",
       "passes": true,
-      "evidence": "round-04（a5e7f51）：pnpm build 後工作樹乾淨（llms.txt、llms-full.txt 無變動）；api-surface.test.ts 12 通過；api-report.txt、package.json、src/index.ts 自 origin/main 無 diff"
+      "evidence": "round-05（f60b6f2）：pnpm build 後工作樹乾淨（llms.txt、llms-full.txt 無變動，llms-full.txt 等於生成結果）；verify-tree-shaking PASS 後 api-report.txt 0 diff；api-report.txt 自 origin/main 無 diff"
     },
     {
       "id": "AC-42",
       "passes": false,
-      "evidence": "未驗證：未 push，MR pipeline 與 React 19 矩陣未跑。round-04 本機（a5e7f51）：lint、typecheck、test 1,559、keyboard+style-browser 597、format:check、build、size 965 B／1.29 kB／3.01 kB、verify:treeshake PASS（10,844／11,552／66,551／13,483）、verify-changesets、check-changes 全過"
+      "evidence": "未驗證：未 push，MR pipeline 與 React 19 矩陣未跑。round-05 本機（f60b6f2）：lint、typecheck、unit 1,559、keyboard-browser 74、style-browser 524、format:check、build（樹乾淨）、verify:treeshake PASS、verify-changesets 0 失敗、npm pack 405 檔無 changes/、check-changes 0 errors"
     },
     {
       "id": "AC-43",

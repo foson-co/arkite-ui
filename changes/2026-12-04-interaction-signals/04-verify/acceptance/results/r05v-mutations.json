@@ -1,0 +1,80 @@
+[
+  {
+    "id": "N6",
+    "mutation": "(round-04 N6) lighten rule mixes the --primary ink, not the painted --color-primary",
+    "file": "src/styles/index.css",
+    "exit": 1,
+    "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯",
+    "f4_test_failed": true,
+    "failed": [
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > known limitation (F-4): a brand color on a child of <body> is not recalculated > #root { --color-primary: #2563eb } in the default light theme: the hover is the brand lightened"
+    ]
+  },
+  {
+    "id": "N10",
+    "mutation": "lighten rule on body instead of body > * (inherited, computed from body's ink)",
+    "file": "src/styles/index.css",
+    "exit": 1,
+    "summary": "Tests 6 ⎯⎯⎯⎯⎯⎯⎯",
+    "f4_test_failed": true,
+    "failed": [
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > known limitation: on the default ink, an override equal to the default darkening is not detected and stays lightened",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'default light'",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > also inside a nested .dark, whose fill is still the default light ink",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with applyTheme(defaultTheme) on <html>",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with the stylesheet alone",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > known limitation (F-4): a brand color on a child of <body> is not recalculated > #root { --color-primary: #2563eb } in the default light theme: the hover is the brand lightened"
+    ]
+  },
+  {
+    "id": "N11",
+    "mutation": "lighten rule on every descendant (body *) instead of body > *",
+    "file": "src/styles/index.css",
+    "exit": 0,
+    "summary": "Tests  434 passed (434)",
+    "f4_test_failed": false,
+    "failed": []
+  },
+  {
+    "id": "N12",
+    "mutation": "lighten rule mixes the probe (the colour <body> paints) — a remedy-(b)-like change",
+    "file": "src/styles/index.css",
+    "exit": 1,
+    "summary": "Tests 5 ⎯⎯⎯⎯⎯⎯⎯",
+    "f4_test_failed": true,
+    "failed": [
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > known limitation: on the default ink, an override equal to the default darkening is not detected and stays lightened",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > also inside a nested .dark, whose fill is still the default light ink",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with applyTheme(defaultTheme) on <html>",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with the stylesheet alone",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > known limitation (F-4): a brand color on a child of <body> is not recalculated > #root { --color-primary: #2563eb } in the default light theme: the hover is the brand lightened"
+    ]
+  },
+  {
+    "id": "N13",
+    "mutation": "lighten rule removed entirely (whole feature off)",
+    "file": "src/styles/index.css",
+    "exit": 1,
+    "summary": "Tests 6 ⎯⎯⎯⎯⎯⎯⎯",
+    "f4_test_failed": true,
+    "failed": [
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > a consumer override of --color-primary-hover on :root wins (AC-16) > known limitation: on the default ink, an override equal to the default darkening is not detected and stays lightened",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > contrast.ts agrees with the browser (AC-18) > 'default light'",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > also inside a nested .dark, whose fill is still the default light ink",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with applyTheme(defaultTheme) on <html>",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > default light: the primary hover lightens > with the stylesheet alone",
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > known limitation (F-4): a brand color on a child of <body> is not recalculated > #root { --color-primary: #2563eb } in the default light theme: the hover is the brand lightened"
+    ]
+  },
+  {
+    "id": "T3",
+    "mutation": "test: F-4 case no longer writes the #root brand rule",
+    "file": "src/theme/primary-hover.style.test.tsx",
+    "exit": 1,
+    "summary": "Tests 1 ⎯⎯⎯⎯⎯⎯⎯",
+    "f4_test_failed": true,
+    "failed": [
+      "|style-browser (chromium)| src/theme/primary-hover.style.test.tsx > known limitation (F-4): a brand color on a child of <body> is not recalculated > #root { --color-primary: #2563eb } in the default light theme: the hover is the brand lightened"
+    ]
+  }
+]
