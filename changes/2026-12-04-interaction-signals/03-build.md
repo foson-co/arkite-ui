@@ -1,8 +1,8 @@
 # 03 Build：互動訊號
 
-based_on_proposal_revision: 4
-based_on_design_revision: 4
-based_on_plan_revision: 4
+based_on_proposal_revision: 5
+based_on_design_revision: 5
+based_on_plan_revision: 5
 
 > **已重新確認（2026-12-05，S4b 開工前）：** `based_on_*` 由 1 改為 2。S4b 的開發者讀過 Proposal、Design、Plan 的 revision 2 與 README 的修訂紀錄，確認的範圍見 S4b 一節「開工前重新確認」。摘要：已完成的 S1、S2、S4、S5 與 revision 2 的差異只有 AC 措辭（AC-04、AC-05、AC-10、AC-30、AC-33）與 Navbar 標記的位置；Navbar 由 S4b 重做（本次）；S3 的「需要上游決定的事」第 1 到 4 點由 Design 3.2 revision 2 換機制取代，不再適用，S3 依 revision 2 重做（尚未開始）；S5 的「請 orchestrator 決定」1、2、4 與 S4 的待裁決 3 轉為 Proposal 待問 Q6、Q7、Q9、Q10（尚未裁決，S5b 等裁決）。本檔 S0 到 S5 各節是當時依 revision 1 寫的紀錄，內容不改寫。
 
@@ -530,7 +530,141 @@ S0 不滿足任何 AC，是 AC-01、AC-02、AC-07、AC-11、AC-34、AC-35 的前
 
 `pnpm smoke:next` 這個切片沒有跑。
 
-### 沒有驗證的事項（S2）
+### revision 5（F-3／#18）
+
+2026-12-06，基底 `a71f8b3`，於 repository 主工作樹（`feat/interaction-signals`，本機、未 push）進行。來源：Verify round-03 的 F-3；Wilson 核准改機制，提亮條件改比對實際畫出的主色，並在本 change 關閉 [#18](https://github.com/foson-co/arkite-ui/issues/18)。`based_on_*` 已改為 5：讀過 Proposal、Design、Plan 的 revision 5，本節即其實作。
+
+- **Baseline（`a71f8b3`，改動前）**：lint、typecheck、format:check 通過；`pnpm test` 104 檔 1,558；keyboard＋style 23 檔 587。
+
+### 第一步：原型（改程式之前先量）
+
+1. **字面顏色不可用。** `@tailwindcss/node` 的 `optimize`（Vite 建置一律經過）與 lightningcss 都把 `style(--p: hsl(24 10% 13%))` 改寫成 `style(--p: #24201e)`；esbuild 不改。Chromium 145 拋棄式頁面：探針為 `hsl(24 10% 13%)`（或經 `hsl(var(--primary))`）時，`style(--p: hsl(24 10% 13%))`、`style(--p: hsl(var(--ch)))`、`style(--p: hsl(var(--primary)))` 成立；`style(--p: #24201e)`、`#24201d`、`rgb(36.465 32.385 29.835)` 都不成立（`<color>` 以浮點比較，computed 字串雖都是 `rgb(36, 32, 30)`）。所以任務單建議的 `style(--arkite-primary-probe: hsl(24 10% 13%))` 在每個 consumer 建置下都永遠不成立（預設 light 不再提亮，AC-12 失效）。改用 `hsl(var(--primary))`：它在四條路徑都原樣保留，`var()` 以 container 解析。
+2. **tarball 量測。** `04-verify/acceptance/r05-proto.mjs`（沿用 verifier 的 `lib.mjs` 與 `next-css.cjs`），以本次 `index.css` 的 `pnpm pack` 產物，consumer CSS 寫進建置入口，四條路徑（Vite 不壓縮、esbuild、lightningcss；Next 的 cssnano-simple），真指標 hover，共 96 個產物、204 列，`hovered` 全為 true，**每個情境四條路徑逐值相同**。結果：`results/r05-proto-rows.json`、`results/r05-proto.txt`。分類以同頁 `color-mix(in oklab, <靜止色> 88%, black|white)` 為準；松煙基準一律加深，所以「加深」等於與基準相同。
+
+| 情境                                                                                                                                                                                                                                                    | 結果                                         | 白字對比 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------- |
+| 預設 light                                                                                                                                                                                                                                              | 提亮 `[59,55,52]`                            | 11.10    |
+| 預設 dark；neutral、ocean、forest、`createTheme('#2563eb'／'#10b981')` 以 `applyTheme()` light／dark；`themeToCSS(violet／#2563eb)`、`themeFileToCSS(#2563eb)` light／dark；`violet.css` light／dark；`applyTheme(violet, body)`；`<body class="dark">` | 加深                                         | —        |
+| `--color-primary: #2563eb` 只設在 `:root`、`@theme`、`@layer base`、`styles.css` 之前、`html`                                                                                                                                                           | 加深 `[29,82,198]`                           | 6.44     |
+| 兩者都設（`:root`、`@theme`、`@layer base`、之前；light 與 dark），以及 `--primary` 照抄 `24 10% 13%`                                                                                                                                                   | 加深 `[29,82,198]`                           | 6.44     |
+| `--primary: 221 83% 53%` 只設在 `:root`                                                                                                                                                                                                                 | 加深 `[28,82,198]`                           | 6.44     |
+| `--color-primary` 只設在 `body`                                                                                                                                                                                                                         | 墨色加深 `[29,26,23]`（與基準相同，O-16）    | 16.32    |
+| `--color-primary: #24201d`；`--color-primary: hsl(24 10% 13%)`（建置時被改成 `#24201e`）                                                                                                                                                                | 加深                                         | 16.44    |
+| AC-16：`:root` 覆寫 `rgb(200,30,30)`、`#1d4ed8`、`… 85%, black)`；`#root` 覆寫；品牌色＋85%                                                                                                                                                             | consumer 的值                                | —        |
+| `:root` 覆寫預設加深式（預設墨色）                                                                                                                                                                                                                      | 提亮（已知限制，縮小後仍在）                 | 11.10    |
+| 品牌色 `--color-primary` 加預設加深式                                                                                                                                                                                                                   | 加深 `[29,82,198]`（revision 4 為提亮 3.83） | 6.44     |
+| `body` 覆寫 `rgb(200,30,30)`                                                                                                                                                                                                                            | 提亮（被蓋掉，與文件相符）                   | 11.10    |
+
+產物裡的條件（例：lightningcss）：`@container style(--primary:24 10% 13%) and style(--arkite-primary-probe:hsl(var(--primary))) and style(--arkite-primary-hover-probe:color-mix(in oklab, var(--color-primary) 88%, black))`；`@property --arkite-primary-probe{syntax:"<color>";inherits:true;initial-value:#0000}`；`body{--arkite-primary-probe:var(--color-primary)}`。四條路徑都保留。
+
+### 改了什麼
+
+| 項目           | commit            | 內容                                                                                                                                                                                                                                                                                                                                                        |
+| -------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 機制與常駐測試 | `08768e7`         | `src/styles/index.css`：新增 `@property --arkite-primary-probe`（`<color>`、inherits、`transparent`），`@layer base` 內 `body { --arkite-primary-probe: var(--color-primary) }`，`@container` 加條件 `style(--arkite-primary-probe: hsl(var(--primary)))`；註解改寫。`src/theme/primary-hover.style.test.tsx`、`src/theme/primary-hover-stylesheet.test.ts` |
+| 文件、規格     | `8ee0f6a`         | `DESIGN.md`、`MIGRATION.md`、`ThemeSystem.mdx`、changeset：移除 revision 4 的補救寫法；品牌色建議 `--primary`／`createTheme()`，直接設 `--color-primary` 也可以；已知限制縮小為預設墨色；changeset 寫明修正 #18。`llms-full.txt` 由 `pnpm build` 重新產生。規格 revision 5（README、Proposal、Design、Plan）                                                |
+| 建置紀錄       | 本節所在的 commit | 本節；`04-verify/acceptance/r05-proto.mjs`、`r05-mutate.py` 與 `results/r05-*`                                                                                                                                                                                                                                                                              |
+
+最終的 CSS 區塊（`index.css`，註解略）：
+
+```css
+@property --arkite-primary-probe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --arkite-primary-hover-probe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer base {
+  :root,
+  :host {
+    --arkite-primary-hover-probe: var(--color-primary-hover);
+  }
+
+  body {
+    --arkite-primary-probe: var(--color-primary);
+  }
+
+  @container style(--primary: 24 10% 13%) and style(--arkite-primary-probe: hsl(var(--primary))) and style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, black)) {
+    body > * {
+      --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, white);
+    }
+  }
+}
+```
+
+### 實作層決策
+
+1. **比對值寫 `hsl(var(--primary))`，不寫字面顏色**（偏離任務單的範例，方法不變）。理由見第一步第 1 點。因此保留條件一（`--primary` 文字比對）：它鎖定 `hsl(var(--primary))` 就是松煙 light 值，條件二再確認畫出的顏色是它。等價於「實際畫出的主色恰為預設墨色，且 `--primary` 是預設字串」。比「只比顏色」嚴一點：`--primary: 24deg 10% 13%` 這類同色異寫仍維持加深（revision 2 起的既有行為與測試不變，安全方向）。不需要另一個內部常數屬性。
+2. **主色探針設在 `<body>`**，不是 `:root, :host`。註冊屬性繼承的是 computed 顏色；設在 container 上才讀得到 consumer 寫在 `<body>` 上的 `--color-primary`。實測發現條件三在這個情況本來就不成立（hover 探針是 `:root` 的墨色加深，查詢值以 `<body>` 的品牌色計算），所以放在 `:root` 行為也相同（突變 M5 的行為測試 0 失敗），位置由原始碼測試鎖定。Shadow DOM 內 `body > *` 本來就不適用，所以不加 `:host`。
+3. **品牌色寫在不同層的測試**：`style-browser` 不在執行期編譯 Tailwind，以 `@layer theme { :root { … } }` 代表 `@theme`（同一層、較晚出現，與 Tailwind 產物相同）；「在樣式表之前」以把 `<style>` 移到 `<head>` 最前面模擬。tarball 實測（上表）與這些模擬一致。
+4. **`#24201d` 的測試**：墨色的 8-bit 色碼與 `hsl(24 10% 13%)` 不是同一個顏色，記為品牌色（加深）。這是比對浮點顏色的直接後果，文件說「恰為預設墨色」即此意。
+5. **`resolvedOnPage()` 移到模組層**，讓 `<body>` 品牌色的測試共用。
+
+### 常駐測試（新增與改寫）
+
+`src/theme/primary-hover.style.test.tsx`：
+
+- **刪除**：`a brand color on --color-primary with --primary set too keeps the darkening`（revision 4 的補救，2 個）；`known limitation (#18) … stays lightened` 的 `it.each`（2 個）。
+- **改寫**：已知限制只留預設墨色一個：`known limitation: on the default ink, an override equal to the default darkening is not detected and stays lightened`。品牌色那一半翻成 `an override equal to the default darkening, with a brand color on --color-primary, is the darkening`（`expectBaseline`、靜止 `[37,99,235]`）。
+- **新增** `a brand color set on --color-primary keeps the darkening`：`#2563eb` 寫在 `:root`、`@layer theme`、`@layer base`、樣式表之前；同時設 `--primary` 的 `:root`、任意 `--primary`、兩者都在 `@layer theme`、都在 `@layer base`、都在樣式表之前；`--primary` 照抄 `24 10% 13%`（10 個，每個斷言 `expectBaseline`、靜止 `[37,99,235]`、白字 ≥ 4.5）；`on <body>: the hover computed on :root stays the darkened ink, never a lightened brand`；`the default ink's own sRGB (#24201d) is a brand, not the default`。
+- 合計 style 測試 587 → 597（＋10）。
+
+`src/theme/primary-hover-stylesheet.test.ts`：條件斷言加 `style(--arkite-primary-probe: hsl(var(--primary)))`，並禁止條件裡出現 `hsl(var(--primary))` 以外的字面顏色（hex、`hsl()`、`rgb()`、`oklab()`、`oklch()`）；新增 `registers the primary probe as an inheriting <color>, set from the primary on <body>`（`@property` 三項、唯一宣告是 `var(--color-primary)`、規則是 `body {`、與 `@container` 同一個 `@layer base`）。unit 1,558 → 1,559。
+
+### 突變（`r05-mutate.py`，只改 `src/styles/index.css`，每次以 `git checkout --` 還原，結束時 `git status -- src` 沒有 `index.css`）
+
+跑 `style-browser` 的 `src/theme/`（12 檔）與 unit 的 `primary-hover-stylesheet`。結果 `results/r05-mutations.json`。
+
+| ID  | 突變                                                       | style 失敗 | unit 失敗 | 擋下的測試（節錄）                                                                                                |
+| --- | ---------------------------------------------------------- | ---------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| M1  | 拿掉條件一（`--primary` 文字）                             | 64         | 1         | `interaction-baseline` 的 `primary button hover fill` 各主題、`every other theme …` 等                            |
+| M2  | 拿掉條件二（＝revision 4 的行為）                          | 10         | 1         | **F-3 的新測試**：`:root`、`@layer theme`、`@layer base`、樣式表之前、兩者在 `@layer theme`… 與品牌色＋預設加深式 |
+| M3  | 拿掉條件三（hover 探針）                                   | 2          | 1         | AC-16：`in the default light theme`（`rgb(1, 2, 3)`）、`85 percent … in the default light theme`                  |
+| M4  | 探針改為 `hsl(var(--primary))`（比對 `--primary`，舊行為） | 10         | 1         | 同 M2 的 F-3 測試                                                                                                 |
+| M5  | 探針改設在 `:root, :host`                                  | 0          | 1         | 只有原始碼測試（見實作層決策 2：條件三本來就擋住 `<body>` 品牌色）                                                |
+| M6  | 條件二改寫字面 `hsl(24 10% 13%)`                           | 0          | 1         | 只有原始碼測試；`style-browser` 不經 Tailwind 的 `optimize`，建置路徑上的失效見第一步第 1 點                      |
+| M7  | 主色探針註冊為 `'*'`                                       | 0          | 1         | 只有原始碼測試（與 round-03 O-13 同性質）                                                                         |
+
+### 收尾檢查（`8ee0f6a` 的工作樹）
+
+| 指令                                                        | 結果                                                                                              |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`、`pnpm format:check`          | 通過                                                                                              |
+| `pnpm test`                                                 | 104 檔、1,559                                                                                     |
+| `vitest --project keyboard-browser --project style-browser` | 23 檔、597                                                                                        |
+| `pnpm verify:treeshake`（含 `pnpm build`）                  | PASS：10,844／11,552／66,551／13,483（與 round-03 相同）                                          |
+| `pnpm build` 後工作樹                                       | 只有 `llms-full.txt`（文件改動的生成結果，已併入 `8ee0f6a`）；`api-report.txt`、`llms.txt` 無差異 |
+| `pnpm size`                                                 | 965 B／1.29 kB／3.01 kB（不變）                                                                   |
+| `pnpm verify-changesets`                                    | 通過（3 個既有警告、0 失敗）                                                                      |
+| `check-changes changes/`                                    | 錯誤 0（本檔 `based_on_*` 更新前的 3 個 stale 警告，本 commit 消除）                              |
+
+`interaction-baseline.json` 沒有變動。
+
+### 收斂比對（本次負責的項目）
+
+| 項目                                                 | 狀態   | 說明                                                                                                              |
+| ---------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------- |
+| 1. 原型（各主題、各寫法、AC-16、壓縮器）             | 已完成 | 上表；四條路徑逐值相同；字面 `hsl()` 被改寫的問題以 `hsl(var(--primary))` 解決                                    |
+| 2. `index.css` 機制與註解                            | 已實作 | `08768e7`；探針內部、`arkite-` 前綴，不在 `ThemeTokens`、不寫進文件                                               |
+| 3. 測試：翻轉 F-2 的限制、F-3 案例、窄化的限制、突變 | 已實作 | 見上；M2、M4 讓 F-3 測試失敗                                                                                      |
+| 4. 四處文件                                          | 已實作 | `8ee0f6a`；補救與位置規則已移除，留一句窄化的限制，changeset 連到 #18                                             |
+| 5. 規格 revision 5                                   | 已實作 | README（含 `related_issues`）、Proposal D8／D16／AC-11／AC-12／AC-16／風險／A.5／摘要、Design、Plan（O-15）、本檔 |
+| 6. 閘門                                              | 已完成 | 上表                                                                                                              |
+| AC-11、AC-12、AC-16、AC-46（revision 5）             | 已實作 | 待驗證者重跑                                                                                                      |
+
+### 交給驗證者
+
+- 要重跑：AC-11、AC-12、AC-16、AC-46 的 hover 部分（round-01 的 `hover.mjs` 完整矩陣與 AC-46 五條建置路徑）、round-03 `r03-remedy.mjs` 的全部列（`adv/*` 與 `ac16/*` 的預期已改變：品牌色只設在 `--color-primary` 一律加深，`ac16/brand-root+default-formula` 由提亮改為加深）、AC-18（`contrast.ts` 沒改，preset 不受影響，可沿用）、文件對照（AC-38 到 AC-40）。
+- 沒變的：AC-33 的靜止畫面（只動 hover 的條件），focus／signals。
+- 沒驗證：Firefox 與 Safari（本機 Playwright 只有 Chromium；WebKit 快取版本不符，沒有下載）。`style()` 值裡的 `var()` 在 Firefox 151、Safari 18 是否同樣以 container 解析，沒有實測；若不支援，條件不成立、退回加深（安全方向，但預設 light 不提亮）。
+
+## 沒有驗證的事項（S2）
 
 1. **截圖層級的裁切**（AC-03 的驗法）。只有幾何判斷；開發時另外截了七張圖目視（分頁、`SegmentedControl`、`Alert`、清除鈕、勾選框、作用中的 `calendar` trigger），沒有留在 repository。
 2. **原生 `<select>` 被滑鼠點擊後有沒有框**（`Pagination`、`DataTable` 的每頁筆數）。headless Chromium 點 `<select>` 會開原生選單，沒有寫成測試；附錄 B 把它們與輸入框列在同一種幾何，但 AC-04 沒有說 `<select>` 算哪一類。
@@ -1476,3 +1610,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 9. （F-1）verify round-01 的 F-1 已修（見「F-1 修正」一節，只動測試）。下一步是驗證者以 round-01 的 M17 突變複驗，進 round-02。
 10. （O-2/O-3/文件）已修（`d9d9d72`、`03048ce`、`d767231`）。round-02 要加驗 O-2、O-3，並以新候選版重拍 `f-navbar-active`、重跑 `acceptance/focus.mjs`（`TagInput` 移除鈕）供閘門 B 目視；README 的 `implementation_commits` 由 orchestrator 補。
 11. （F-2，revision 4）文件、規格 revision 4、常駐測試已完成（`64cbe57` 與「F-2 修正（revision 4）」一節所在的 commit）。下一步是 round-03 驗證 F-2；README 的 `implementation_commits` 由 orchestrator 補。
+12. （F-3／#18，revision 5）機制、常駐測試、文件、規格 revision 5 已完成（`08768e7`、`8ee0f6a` 與「revision 5（F-3／#18）」一節所在的 commit）。下一步是 round-04 驗證，重跑清單見該節「交給驗證者」；README 的 `implementation_commits` 由 orchestrator 補。
