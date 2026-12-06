@@ -29,7 +29,12 @@ for (const pkg of ['candidate', 'soot']) {
       const host = document.createElement('div')
       document.querySelector('#root').appendChild(host)
       const root = host.attachShadow({ mode: 'open' })
-      root.innerHTML = `<style>${css}\n${hostCss}</style><div class="bg-primary-hover h-4 w-4" id="t"></div>`
+      const style = document.createElement('style')
+      style.textContent = `${css}\n${hostCss}`
+      const target = document.createElement('div')
+      target.className = 'bg-primary-hover h-4 w-4'
+      target.id = 't'
+      root.append(style, target)
       out[name] = getComputedStyle(root.getElementById('t')).backgroundColor
     }
     // iframe with a brand theme, inside the default light page
