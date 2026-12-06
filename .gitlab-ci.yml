@@ -424,13 +424,18 @@ changeset:check:
   # `git fetch` — so it died on `git: not found` (exit 127) the first time
   # it ever ran. It only triggers on MR pipelines, and this repo had no MRs
   # until !1, so the job sat unexercised since the day it was written.
+  # The default shallow clone (GIT_DEPTH 20) cut off the merge base once a
+  # branch ran more than 20 commits ahead of main (MR !24 at 40), and
+  # `changeset status --since` failed with "Failed to find where HEAD
+  # diverged". A full clone keeps the merge base reachable.
+  variables:
+    GIT_DEPTH: 0
   before_script:
     - apk add --no-cache git
     - corepack enable && corepack prepare --activate
     - pnpm install --frozen-lockfile --ignore-scripts
   script:
-    # The runner clones shallow (GIT_DEPTH 20); fetch main so --since can
-    # resolve it.
+    # Fetch main so --since can resolve it.
     - git fetch origin main:refs/remotes/origin/main
     - pnpm changeset status --since=origin/main
   rules:
