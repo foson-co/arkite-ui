@@ -1578,6 +1578,78 @@ S3（主工作樹）與 S5b（獨立 worktree）都從 `b48fb53` 開出，檔案
 | 常駐測試 (c) 不同值的覆寫勝出 | 已實作 | 兩個案例；拿掉第二個條件時失敗                                               |
 | AC-16（revision 4）           | 已實作 | 機制未變；新文字排除的情況由 (b) 鎖住現況                                    |
 
+## F-4 修正（revision 5 補記）
+
+2026-12-06，基底 `add89a7`，於 repository 主工作樹（`feat/interaction-signals`，本機、未 push）進行。來源：Verify round-04 的 F-4（品牌色寫在 `<body>` 子元素的 `--color-primary` 上，預設 light 的 hover 把品牌色提亮，白字 3.83:1）。Wilson 核准方案 (a)：只改文件、規格並加常駐測試，**機制不變**，`src/styles/index.css` 沒有改動。
+
+Commit：`b0d3fd7`（常駐測試）、`d6c1e62`（文件、規格補記、`llms-full.txt`），以及本節所在的 commit（建置紀錄、README 的 `status: implementing`）。
+
+### Baseline（`add89a7`，動手前）
+
+`pnpm lint`、`pnpm typecheck` 通過；`style-browser` 的 `primary-hover.style.test.tsx` 72 個測試通過。
+
+### 改了什麼
+
+- `MIGRATION.md` 第 17 列與「品牌色」一項、`DESIGN.md` Hover 一段與 Theming 一段、`ThemeSystem.mdx` 品牌色一段與 Primary hover 一項、changeset 的 Primary hover 一項與 "Worth knowing" 第一點：
+  - 品牌色要設在 `:root`／`html` 層級；直接設 `--color-primary` 時列出支援的寫法（`@theme`、`:root`／`html` 規則、`@layer base` 的 `:root`、樣式表之前），取代原本的「例如」。
+  - 寫明把 `--color-primary` 設在 `<body>` 裡的元素（`#root`、某個區塊）上不支援：填色會變、hover 不重新計算；預設 light 下會被提亮（`#root` 上是品牌色本身提亮，`#2563eb` 白字 3.83:1）；之前的版本在這裡是預設墨色的加深 hover。
+  - 瀏覽器清單「Chrome／Edge 111、Firefox 151、Safari 18」改為「已在 Chromium 與 WebKit 實測」，「較舊的瀏覽器」改為「不支援這種 style query 的瀏覽器」。
+- 規格（revision 不升，修訂紀錄加「5（補記 F-4）」列，Proposal 文末加補記段）：
+  - Design：I-12、第 5 節第 7 點、第 6 節品牌色一列限定 `:root`／`html` 層級；第 6 節新增「品牌色設在 `<body>` 以下元素」一列（不支援、已知限制）；瀏覽器一列註明實測範圍。
+  - Proposal：AC-11、AC-12 各加一段標明為 **「AC 文字變更：範圍註記」** 的文字，把 `<body>` 以下元素上的 `--color-primary` 排除在外；第 6 節瀏覽器一列與品牌色一列補記，hover 風險表新增一列。
+- `llms-full.txt` 由 `pnpm build` 重新產生。
+
+### 實作層決策
+
+1. **位置寫 `:root`／`html`，不含 `<body>`。** orchestrator 的指示是 `:root`／`html`／`body`。但 `body { --color-primary: 品牌 }` 的 hover 是 `:root` 算好的墨色加深（round-04 O-16，與松煙基準相同），不是品牌色的 hover；`--primary` 寫在 `<body>` 時填色也仍是墨色（松煙 O-1）。所以文件把支援範圍寫成 `:root`／`html`，`<body>` 另寫一句「hover 仍是預設墨色的加深，與之前相同」（MIGRATION、DESIGN）。
+2. **AC-11／AC-12 加範圍註記。** AC-12 的 WHEN 只看 `<body>`，字面上會涵蓋 `#root` 品牌色的情況並要求 `[59,55,52]`，與要鎖住的現行行為矛盾。為了不讓規格與常駐測試互相矛盾，兩條都加了明確標示的範圍註記。這是把一個從未支援的位置排除在外，不是放寬已支援的情況；仍請 orchestrator 確認。
+3. **瀏覽器清單在規格裡保留版本號。** Proposal 的風險表與 Design 第 6 節保留 MDN 的版本號（那是資料來源），加註「只有 Chromium 145 與 Playwright WebKit 26 實測」；對外文件不再列版本號。
+4. **測試的寫法。** `read()` 加一個可選的 `container`，把元件渲染進一個 `id="root"` 的 `<body>` 子元素；其餘案例不受影響。
+
+### 新增的常駐測試
+
+`src/theme/primary-hover.style.test.tsx`：`known limitation (F-4): a brand color on a child of <body> is not recalculated` › `#root { --color-primary: #2563eb } in the default light theme: the hover is the brand lightened`。斷言：
+
+- 靜止填色 `[37,99,235]`；hover 與深層的 `bg-primary-hover` 等於 `#root` 上解析的提亮式；hover 與 `[64,120,240]` 每個 channel 相差 ≤ 1；白字對比 < 4.5。
+- hover 不等於松煙基準的墨色加深。
+- `#root` 以外的 `<body>` 子元素仍是墨色提亮。
+
+日後修正機制時，這個測試應該刻意翻轉。
+
+### 突變（以 `git checkout -- src/styles/index.css` 還原，結束時 `git status -- src` 為空）
+
+| ID  | 突變                                                                          | style（`src/theme/`，434 個） | unit（`src/styles`、`src/theme`） | 判讀                                         |
+| --- | ----------------------------------------------------------------------------- | ----------------------------- | --------------------------------- | -------------------------------------------- |
+| N6  | 提亮式改用 `color-mix(in oklab, hsl(var(--primary)) 88%, white)`（第 349 行） | 1 失敗（新的 F-4 測試）       | 1 失敗（原始碼測試，與前一輪同）  | round-04 存活（style 0）→ 現在由行為測試擋下 |
+
+### 收尾檢查（本節所在的 commit 之前的工作樹）
+
+| 指令                                                        | 結果                                                      |
+| ----------------------------------------------------------- | --------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`                               | 通過                                                      |
+| `pnpm test`                                                 | 104 檔、1,559                                             |
+| `vitest --project keyboard-browser --project style-browser` | 23 檔、598（新增 1）                                      |
+| `pnpm format:check`                                         | 通過                                                      |
+| `pnpm build`                                                | 通過；`llms-full.txt` 隨 `d6c1e62` commit，之後工作樹乾淨 |
+| `pnpm verify-changesets`                                    | 通過，3 個既有警告、0 失敗                                |
+| `check-changes changes/`                                    | 錯誤 0                                                    |
+
+`src/styles/index.css`、`interaction-baseline.json`、`api-report.txt`、`llms.txt` 沒有變動。
+
+### 收斂比對（本次負責的項目）
+
+| 項目                                | 狀態   | 說明                                                                          |
+| ----------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| 文件限定 `:root`／`html` 層級       | 已實作 | 四處文件；`<body>` 本身另寫（決策 1）                                         |
+| 文件寫明 `<body>` 以下元素不支援    | 已實作 | 含預設 light 會提亮、之前的版本是墨色加深                                     |
+| 修正「例如」的不精確措辭            | 已實作 | MIGRATION 第 220 行附近、DESIGN Theming、`ThemeSystem.mdx` 改為列出支援的寫法 |
+| 瀏覽器清單不宣稱未實測的瀏覽器      | 已實作 | 四處文件改為「已在 Chromium 與 WebKit 實測」；規格保留 MDN 版本號並加註       |
+| 規格：I-12、第 5 節第 7 點、第 6 節 | 已實作 | Design 補記；revision 維持 5，`check-changes` 錯誤 0                          |
+| 規格：Proposal 風險表、AC 註記      | 已實作 | AC-11、AC-12 的範圍註記明確標為「AC 文字變更」（決策 2，請確認）              |
+| 常駐測試鎖定現行行為                | 已實作 | 見上                                                                          |
+| N6 被擋下                           | 已確認 | style 1 失敗                                                                  |
+| 不開 GitHub issue                   | 遵守   | 由 orchestrator 處理                                                          |
+
 ## 沒有驗證的事項
 
 1. **舊瀏覽器與部分支援的瀏覽器。** 沒有在 Chrome 118 到 122、Safari 16.4 到 17.x、Firefox 127／128 上執行過這條公式。曾嘗試下載 Chrome for Testing 的 118 到 122 來量，執行這些下載回來的瀏覽器被權限系統擋下，沒有繞過；它們從未被執行，檔案留在 session 的 scratch 目錄，不在 repository 內。發現 4 對這些版本的描述來自 MDN 的相容資料加推論。
@@ -1611,3 +1683,4 @@ S3 要等第 1 到 4 點；S1、S2、S4、S5 不受影響。
 10. （O-2/O-3/文件）已修（`d9d9d72`、`03048ce`、`d767231`）。round-02 要加驗 O-2、O-3，並以新候選版重拍 `f-navbar-active`、重跑 `acceptance/focus.mjs`（`TagInput` 移除鈕）供閘門 B 目視；README 的 `implementation_commits` 由 orchestrator 補。
 11. （F-2，revision 4）文件、規格 revision 4、常駐測試已完成（`64cbe57` 與「F-2 修正（revision 4）」一節所在的 commit）。下一步是 round-03 驗證 F-2；README 的 `implementation_commits` 由 orchestrator 補。
 12. （F-3／#18，revision 5）機制、常駐測試、文件、規格 revision 5 已完成（`08768e7`、`8ee0f6a` 與「revision 5（F-3／#18）」一節所在的 commit）。下一步是 round-04 驗證，重跑清單見該節「交給驗證者」；README 的 `implementation_commits` 由 orchestrator 補。
+13. （F-4，revision 5 補記）文件、規格補記與常駐測試已完成（`b0d3fd7`、`d6c1e62` 與「F-4 修正」一節所在的 commit），機制不變。下一步是 round-05 驗證：文件、規格與新測試，加上 `r04-hover.mjs` 的 `css:*` 列；AC-11／AC-12 範圍註記待 orchestrator 確認；README 的 `implementation_commits` 與 status 由 orchestrator 推進。
