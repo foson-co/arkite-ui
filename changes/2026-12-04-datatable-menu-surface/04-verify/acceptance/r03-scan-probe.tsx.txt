@@ -1,0 +1,17 @@
+// Round 03 probe for AC-03 (copied to src/__verify_r03_probe__/probe.tsx by
+// r03-scan-probe.sh). Every class below names a colour the theme does not
+// define; each name is unique (qqNN) so the scan's report says which were seen.
+import { cn } from '../utils/cn'
+
+export function Probe({ on }: { on: boolean }) {
+  return (
+    <div className="bg-qq01 text-qq02 hover:border-qq03">
+      <span className={cn('dark:bg-qq04', on && 'focus-visible:ring-qq05', on ? 'bg-qq06/40' : 'text-qq07')} />
+      <span className="!border-t-qq08 data-[state=open]:bg-qq09 [&>svg]:fill-qq10 group-hover/row:text-qq11" />
+      <span className="ring-offset-qq12 outline-qq13 divide-qq14 from-qq15 to-qq16 shadow-qq17 caret-qq18" />
+      <span className={`border-x-qq19 ${on ? 'stroke-qq20' : ''}`} />
+      {/* forms the scan pattern does not recognise */}
+      <span className="bg-qq21! border-e-qq22 inset-ring-qq23 bg-qq24/[0.5] drop-shadow-qq25 border-s-qq26 inset-shadow-qq27" />
+    </div>
+  )
+}
