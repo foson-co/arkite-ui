@@ -1,6 +1,6 @@
 {
-  "verified_commit": "ff703aa",
-  "round": "round-02-fix.md",
+  "verified_commit": "a3ce252",
+  "round": "round-03-fix.md",
   "criteria": [
     {
       "id": "AC-01",
@@ -79,8 +79,8 @@
     },
     {
       "id": "AC-16",
-      "passes": false,
-      "evidence": "round-02 FAIL（F-2）：consumer 在不分層 :root 設 `--color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, black)`（即元件庫自己的預設加深式，想取消提亮時最自然的寫法）時，預設主題 light 的 hover 仍是提亮的 [59,55,52]，不是 consumer 的值 [29,26,23]（松煙基準）；探針以顏色比對，與預設值同色的覆寫被當成沒有覆寫。品牌色寫在 --color-primary 時，文件建議的同一寫法（或 `color-mix(in oklab, #2563eb 88%, black)`）hover 仍是 [64,120,240]、白字 3.83。其他值（rgb(200,30,30)、#1d4ed8、85%）都勝出。results/r02-hover-override-*.txt，acceptance/r02-hover-override.mjs"
+      "passes": true,
+      "evidence": "round-03（a3ce252，revision 4 修訂後的 AC-16）：新打包 tarball，consumer CSS 編進建置，四條路徑（Vite 不壓縮/esbuild/lightningcss、@tailwindcss/postcss+cssnano-simple），真指標 hover：:root 不分層覆寫 rgb(200,30,30)、#1d4ed8、85% 式在預設 light 與品牌色寫在 --color-primary 時都勝出；與預設加深式同色的值（88%、88.0%）仍提亮，屬 AC-16 排除的已知限制，與文件相符。常駐測試 primary-hover.style.test.tsx 新增 6 個；突變 M2（拿掉探針條件）被 85% 測試擋下。acceptance/r03-remedy.mjs、results/r03-rows.json"
     },
     {
       "id": "AC-17",
@@ -190,27 +190,27 @@
     {
       "id": "AC-38",
       "passes": true,
-      "evidence": "round-02：DESIGN.md 新增 TagInput 一框、Navbar span 內距、品牌色設 --primary 的說明，與實測行為一致；但「同時覆寫 --color-primary-hover」的補救寫法有例外未寫明，見 F-2（AC-16）"
+      "evidence": "round-03：DESIGN.md hover 段與 Theming 段的 revision 4 文字與實測一致（同色覆寫仍提亮、具體色/其他比例勝出、:root 同時設 --color-primary 與 --primary 時加深 6.44:1）。F-3 建議同步補上 --primary 的位置（:root、不分層、styles.css 之後），見 round-03-fix.md"
     },
     {
       "id": "AC-39",
       "passes": true,
-      "evidence": "round-02：MIGRATION.md 第 8、12、17、18 項與「品牌色要設在 --primary」段與實測一致（Navbar 左右 4／上下 2px、寬度與文字位置不變；today text-primary font-medium；TagInput 一框）；補救寫法的例外見 F-2"
+      "evidence": "round-03：MIGRATION.md 覆寫 hover 一項（含限制、<body> 被蓋掉、更下層勝出）與品牌色一項的 :root 範例與實測一致。F-3 建議補「不分層、styles.css 之後」，見 round-03-fix.md"
     },
     {
       "id": "AC-40",
-      "passes": true,
-      "evidence": "round-02：changeset 補 Navbar 內距、today 文字、TagInput、品牌色段；verify-changesets 通過"
+      "passes": false,
+      "evidence": "round-03 FAIL（F-3）：changeset 的補救句「also set --primary to the same color's HSL channels … the hover then darkens as before」沒有寫要設在哪裡，而前一句剛舉 `@theme { --color-primary: … }`；把 --primary 一起寫進 @theme（或寫在 @layer base、styles.css 之前）時，四條路徑 hover 都仍提亮、白字 3.83（松煙基準 6.44）。results/r03-rows.json 的 adv/* 列、r03-rows-soot-all.json。verify-changesets 通過"
     },
     {
       "id": "AC-41",
       "passes": true,
-      "evidence": "round-02：pnpm build（及 verify:treeshake 內的 build）後工作樹乾淨，llms-full.txt 與 HEAD 一致；api-report.txt、package.json、src/index.ts 自 7eb9f53 無 diff"
+      "evidence": "round-03（a3ce252）：pnpm build 與 verify:treeshake 後工作樹乾淨（只剩開工前的 README.md），llms-full.txt 與 HEAD 一致；api-report.txt、package.json、src/index.ts 自 origin/main 無 diff"
     },
     {
       "id": "AC-42",
       "passes": false,
-      "evidence": "未驗證：未 push，MR pipeline 與 React 19 矩陣未跑。round-02 本機（ff703aa）：lint、typecheck、test 1,558、keyboard+style-browser 581、format:check、size 965 B／1.29 kB／3.01 kB、verify:treeshake PASS（10,844／11,552／66,551／13,483，門檻未改）、verify-changesets、check-changes 全過"
+      "evidence": "未驗證：未 push，MR pipeline 與 React 19 矩陣未跑。round-03 本機（a3ce252）：lint、typecheck、test 1,558、keyboard+style-browser 587、format:check、size 965 B／1.29 kB／3.01 kB、verify:treeshake PASS（10,844／11,552／66,551／13,483）、verify-changesets、check-changes 全過"
     },
     {
       "id": "AC-43",
@@ -230,7 +230,7 @@
     {
       "id": "AC-46",
       "passes": true,
-      "evidence": "acceptance/hover.mjs：Vite＋@tailwindcss/vite 4.2.1 cssMinify 不壓縮/esbuild/lightningcss，及 next-css.cjs（smoke/next 的 @tailwindcss/postcss 4.3.3＋Next 15.5.23 cssnano-simple colormin:false 等價管線），產物保留 @container 與 @property，AC-11/12/16 皆成立；pnpm smoke:next PASS（不量 hover）。未跑真 next build 量 hover"
+      "evidence": "round-03（a3ce252 新 tarball）：四條路徑（Vite 不壓縮/esbuild/lightningcss、@tailwindcss/postcss+cssnano-simple）上 AC-16（revision 4）全部成立，預設 light 提亮、品牌補救加深；AC-11/12 的完整矩陣沿用 round-01 hover.mjs（自 ff703aa 起 src 產品碼未變）。results/r03-rows.json"
     },
     {
       "id": "AC-47",
