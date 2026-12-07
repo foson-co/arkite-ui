@@ -53,8 +53,9 @@ export function hslLuminance(hsl: string): number {
  * `color-mix(in oklab, <color> 88%, black)`. Black is the oklab origin, so the
  * mix simply scales L, a and b by this factor.
  *
- * The default light primary is the one exception: its hover mixes the same
- * share with white instead (the `@container` block in styles/index.css).
+ * The primary hover mixes the same share with white instead where the theme
+ * says so (`primary-hover-mix: 0 0% 100%`, see `primaryHoverMix()`) and for
+ * the default light primary (the `@container` block in styles/index.css).
  */
 export const HOVER_MIX = 0.88
 
@@ -68,15 +69,44 @@ export function primaryHoverLightens(primary: string): boolean {
   return primary === defaultTheme.light.primary
 }
 
+/** `--primary-hover-mix` values `createTheme()` writes: darken (black) or lighten (white). */
+export const HOVER_MIX_BLACK = '0 0% 0%'
+export const HOVER_MIX_WHITE = '0 0% 100%'
+
 /**
  * Luminance of the hover shade of an `"H S% L%"` color, computed exactly like the
- * browser resolves the hover tokens: `color-mix(in oklab, color 88%, black)`
- * (#27: hover must not fade), except that the default light primary mixes with
- * white (`primaryHoverLightens()`). No preset's destructive equals that value,
- * so the same function serves `--color-destructive-hover`, which never lightens.
+ * browser resolves the hover tokens: `color-mix(in oklab, color 88%,
+ * hsl(var(--primary-hover-mix, 0 0% 0%)))` (#27: hover must not fade), except
+ * that the default light primary mixes with white (`primaryHoverLightens()`).
+ *
+ * `mix` is the theme mode's `primary-hover-mix` (#17); leave it out for a theme
+ * without the key, which darkens. Only the two values the library generates
+ * are supported. No preset's destructive equals the ink primary and
+ * `--color-destructive-hover` ignores the mix, so `hoverLuminance(destructive)`
+ * serves that token too.
  */
-export function hoverLuminance(hsl: string, keep: number = HOVER_MIX): number {
-  return mixLuminance(hsl, keep, primaryHoverLightens(hsl) ? 'white' : 'black')
+export function hoverLuminance(hsl: string, mix?: string, keep: number = HOVER_MIX): number {
+  if (mix !== undefined && mix !== HOVER_MIX_BLACK && mix !== HOVER_MIX_WHITE) {
+    throw new Error(`hoverLuminance: unsupported primary-hover-mix ${JSON.stringify(mix)}`)
+  }
+  const lightens = primaryHoverLightens(hsl) || mix === HOVER_MIX_WHITE
+  return mixLuminance(hsl, keep, lightens ? 'white' : 'black')
+}
+
+/**
+ * The `primary-hover-mix` a generated theme mode needs (#17): darken unless
+ * `foreground` (an `"H S% L%"` triplet) would drop below WCAG AA on the
+ * darkened hover — then lighten. Darkening first keeps the hover visible for
+ * light brand colors whose black text already clears AA on the darker shade.
+ */
+export function primaryHoverMix(
+  primary: string,
+  foreground: string
+): typeof HOVER_MIX_BLACK | typeof HOVER_MIX_WHITE {
+  const darkened = mixLuminance(primary, HOVER_MIX, 'black')
+  return contrastRatio(hslLuminance(foreground), darkened) < WCAG_AA
+    ? HOVER_MIX_WHITE
+    : HOVER_MIX_BLACK
 }
 
 /**

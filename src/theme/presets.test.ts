@@ -73,6 +73,24 @@ describe('theme presets contrast (WCAG AA regression guard)', () => {
     }
   }
 
+  // #17: presets darken their hover (or, default light, lighten it through the
+  // stylesheet); none of them carries the createTheme()-only direction key.
+  it('no preset sets primary-hover-mix', () => {
+    for (const [name, preset] of Object.entries(themePresets)) {
+      for (const mode of ['light', 'dark'] as const) {
+        expect('primary-hover-mix' in preset[mode], `${name}.${mode}`).toBe(false)
+      }
+    }
+  })
+
+  it('hoverLuminance follows primary-hover-mix', () => {
+    const primary = '221 83% 61%'
+    expect(hoverLuminance(primary, '0 0% 100%')).toBe(mixLuminance(primary, HOVER_MIX, 'white'))
+    expect(hoverLuminance(primary, '0 0% 0%')).toBe(mixLuminance(primary, HOVER_MIX, 'black'))
+    expect(hoverLuminance(primary)).toBe(mixLuminance(primary, HOVER_MIX, 'black'))
+    expect(() => hoverLuminance(primary, '0 100% 50%')).toThrow(/unsupported/)
+  })
+
   it('hover math matches the issue #27 measurement and only raises white-text contrast', () => {
     // Default light primary: resting 5.11:1, old /90 on white 4.31:1 (below AA).
     const white = hslLuminance('0 0% 100%')

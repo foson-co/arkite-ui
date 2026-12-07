@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, it, expect } from 'vitest'
 import { Button } from '../components/button'
-import { applyTheme, themeToCSS } from './apply-theme'
+import { applyDarkTheme, applyTheme, themeToCSS } from './apply-theme'
 import { hoverLuminance } from './contrast'
 import { createTheme } from './create-theme'
 import { defaultTheme, themePresets, type ThemePreset } from './presets'
@@ -191,13 +191,16 @@ describe('default light: the primary hover lightens', () => {
   })
 })
 
+/** createTheme() themes whose dark mode lightens its hover (#17, AC-15). */
+const LIGHTENED_BY_17 = ['#2563eb dark', '#4263EB dark']
+
 describe('every other theme: the primary hover is the baseline, verbatim', () => {
   const others: ThemeCase[] = [
     ...PRESET_CASES.filter((themed) => themed.id !== 'default light'),
     ...brandCases('#2563eb'),
     ...brandCases('#4263EB'),
     ...brandCases('#10b981'),
-  ]
+  ].filter((themed) => !LIGHTENED_BY_17.includes(themed.id))
 
   it.each(others)('$id with applyTheme()', async (themed) => {
     setTheme(themed)
@@ -213,9 +216,9 @@ describe('every other theme: the primary hover is the baseline, verbatim', () =>
     ),
   ]
   const modes: ThemeMode[] = ['light', 'dark']
-  const stylesheetCases = stylesheetThemes.flatMap(([id, theme]) =>
-    modes.map((mode) => ({ id: `${id} ${mode}`, theme, mode }))
-  )
+  const stylesheetCases = stylesheetThemes
+    .flatMap(([id, theme]) => modes.map((mode) => ({ id: `${id} ${mode}`, theme, mode })))
+    .filter(({ id }) => !LIGHTENED_BY_17.includes(id))
 
   it.each(stylesheetCases)('$id from a themeToCSS() :root rule', async ({ theme, mode }) => {
     useStylesheetTheme(themeToCSS(theme), mode)
@@ -248,6 +251,44 @@ describe('every other theme: the primary hover is the baseline, verbatim', () =>
   it('a primary that is the same color written differently keeps the darkening', async () => {
     // The condition compares tokens; the safe direction is the baseline.
     addStyle(':root { --primary: 24deg 10% 13%; }')
+    expectBaseline(await read())
+  })
+})
+
+// #17: in dark mode createTheme('#2563eb') and createTheme('#4263EB') get a
+// black foreground that drops below AA on the darkened hover, so the theme
+// carries primary-hover-mix: 0 0% 100% and the hover lightens instead.
+describe('createTheme() dark modes that lighten their hover (#17)', () => {
+  const ways: Array<[string, (primary: string) => void]> = [
+    ['applyDarkTheme()', (primary) => setTheme({ theme: createTheme({ primary }), mode: 'dark' })],
+    [
+      'a themeToCSS() :root rule',
+      (primary) => useStylesheetTheme(themeToCSS(createTheme({ primary })), 'dark'),
+    ],
+    [
+      'themeFileToCSS() (CLI theme apply)',
+      (primary) => useStylesheetTheme(themeFileToCSS({ primary }), 'dark'),
+    ],
+  ]
+  const cases = ['#2563eb', '#4263EB'].flatMap((primary) =>
+    ways.map(([how, apply]) => ({ id: `${primary} dark with ${how}`, primary, apply }))
+  )
+
+  it.each(cases)('$id', async ({ apply, primary }) => {
+    apply(primary)
+    const reading = await read()
+    expectLightened(reading)
+    const hover = resolveColor(reading.hover).rgb
+    expect(
+      contrast(reading.foreground, hover),
+      'primary-foreground on hover'
+    ).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('switching back to a theme without the key drops the lightening', async () => {
+    setTheme({ theme: createTheme({ primary: '#2563eb' }), mode: 'dark' })
+    applyDarkTheme(themePresets.violet)
+    expect(document.documentElement.style.getPropertyValue('--primary-hover-mix')).toBe('')
     expectBaseline(await read())
   })
 })
@@ -437,11 +478,15 @@ describe('the destructive hover is untouched', () => {
   })
 })
 
-describe('contrast.ts agrees with the browser (AC-18)', () => {
-  it.each(PRESET_CASES)('$id', async (themed) => {
-    setTheme(themed)
-    const reading = await read()
-    const painted = luminance(resolveColor(reading.hover).rgb)
-    expect(Math.abs(painted - hoverLuminance(themed.tokens.primary))).toBeLessThanOrEqual(0.005)
-  })
+describe('contrast.ts agrees with the browser', () => {
+  it.each([...PRESET_CASES, ...brandCases('#2563eb'), ...brandCases('#10b981')])(
+    '$id',
+    async (themed) => {
+      setTheme(themed)
+      const reading = await read()
+      const painted = luminance(resolveColor(reading.hover).rgb)
+      const computed = hoverLuminance(themed.tokens.primary, themed.tokens['primary-hover-mix'])
+      expect(Math.abs(painted - computed)).toBeLessThanOrEqual(0.005)
+    }
+  )
 })

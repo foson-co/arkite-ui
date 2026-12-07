@@ -62,6 +62,14 @@ const HOVER_CASES = [...PRESET_CASES, ...brandCases('#2563eb'), ...brandCases('#
  */
 const HOVER_REDEFINED_BY_D8 = ['default light']
 
+/**
+ * Hover signals (#17): createTheme() gives these two dark modes
+ * primary-hover-mix: 0 0% 100%, so their hover lightens on purpose. Their rest
+ * fill is still compared; the hover is covered by primary-hover.style.test.tsx.
+ * Listed row by row — the fixture itself is never regenerated on a change branch.
+ */
+const HOVER_REDEFINED_BY_17 = ['#2563eb dark', '#4263EB dark']
+
 afterEach(() => {
   resetTheme()
 })
@@ -101,6 +109,10 @@ describe('primary button hover fill', () => {
     const expected = frozen.hover[themed.id]
     expect(expected, `no baseline for "${themed.id}"`).toBeDefined()
     expect(rgbString(rest)).toBe(expected.rest)
+    if (HOVER_REDEFINED_BY_17.includes(themed.id)) {
+      expect(rgbString(hover), 'deliberately different (#17)').not.toBe(expected.hover)
+      return
+    }
     // AC-34 (revision 2): identical, not within one step. The fixture holds the
     // painted 8-bit color; the computed string is compared against the @theme
     // expression in primary-hover.style.test.tsx.

@@ -1,6 +1,6 @@
 import type { ThemeTokens, ThemePreset } from './presets'
 import { violetTheme } from './presets'
-import { pickForeground } from './contrast'
+import { HOVER_MIX_WHITE, pickForeground, primaryHoverMix } from './contrast'
 
 /**
  * Parse a hex color to HSL components.
@@ -41,6 +41,19 @@ function hexToHsl(hex: string): string {
   }
 
   return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`
+}
+
+/**
+ * `tokens` with `primary-hover-mix` inserted right after `primary-foreground`,
+ * so themeToCSS() writes it next to the primary it belongs to.
+ */
+function withPrimaryHoverMix(tokens: ThemeTokens, mix: string): ThemeTokens {
+  const entries: Array<[string, string]> = []
+  for (const [key, value] of Object.entries(tokens)) {
+    entries.push([key, value])
+    if (key === 'primary-foreground') entries.push(['primary-hover-mix', mix])
+  }
+  return Object.fromEntries(entries) as unknown as ThemeTokens
 }
 
 /**
@@ -111,6 +124,22 @@ export function createTheme(options: CreateThemeOptions): ThemePreset {
     'accent-foreground': pickForeground(darkAccentHsl),
     ring: darkPrimaryHsl,
     radius,
+  }
+
+  // #17: the darkened primary hover can drop a black foreground below AA
+  // (bright brand colors, mostly in dark mode). Such a mode lightens instead.
+  // The key is written only when some mode needs it, and then in both modes:
+  // the .dark block sits on the same <html> as :root, so a lighten left only
+  // in :root would leak into dark mode. Every other input stays exactly what
+  // v0.23.1 returned (create-theme.test.ts).
+  const lightMix = primaryHoverMix(light.primary, light['primary-foreground'])
+  const darkMix = primaryHoverMix(dark.primary, dark['primary-foreground'])
+  if (lightMix === HOVER_MIX_WHITE || darkMix === HOVER_MIX_WHITE) {
+    return {
+      name: options.name ?? 'custom',
+      light: withPrimaryHoverMix(light, lightMix),
+      dark: withPrimaryHoverMix(dark, darkMix),
+    }
   }
 
   return {

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import fc from 'fast-check'
 import { createTheme, type CreateThemeOptions } from './create-theme'
-import { contrastRatio, hslLuminance, WCAG_AA } from './contrast'
-import { defaultTheme, violetTheme } from './presets'
+import { contrastRatio, hoverLuminance, hslLuminance, WCAG_AA } from './contrast'
+import { defaultTheme, violetTheme, type ThemePreset, type ThemeTokens } from './presets'
 import { themeFileToCSS } from './theme-file'
 import { createThemeBaseline, themeFileToCSSBaseline } from './__fixtures__/create-theme-0.23.1'
 
@@ -147,7 +147,7 @@ describe('createTheme', () => {
   })
 })
 
-describe('createTheme is stable across the default-theme change (vs v0.23.1)', () => {
+describe('createTheme is stable across the default-theme change (vs v0.23.1, narrowed by #17)', () => {
   const hexDigit = fc.constantFrom(...'0123456789abcdefABCDEF')
   const hex = fc
     .oneof(
@@ -176,18 +176,35 @@ describe('createTheme is stable across the default-theme change (vs v0.23.1)', (
     { requiredKeys: ['primary'] }
   )
 
-  it('returns what v0.23.1 returned for any valid options', () => {
+  /** The theme without the one key #17 may add. */
+  const withoutHoverMix = (theme: ThemePreset) => {
+    const strip = (tokens: ThemeTokens) => {
+      const rest: Partial<ThemeTokens> = { ...tokens }
+      delete rest['primary-hover-mix']
+      return rest
+    }
+    return { ...theme, light: strip(theme.light), dark: strip(theme.dark) }
+  }
+  const lightens = (theme: ThemePreset) => 'primary-hover-mix' in theme.light
+
+  // #17 narrowed the v0.23.1 promise: an input whose hover has to lighten in
+  // some mode gains `primary-hover-mix`; every other key, and every other
+  // input as a whole, stays exactly what v0.23.1 returned.
+  it('returns what v0.23.1 returned for any valid options, apart from primary-hover-mix', () => {
     fc.assert(
       fc.property(options, (input) => {
-        expect(createTheme(input)).toEqual(createThemeBaseline(input))
+        const theme = createTheme(input)
+        expect(withoutHoverMix(theme)).toEqual(createThemeBaseline(input))
+        if (!lightens(theme)) expect(theme).toEqual(createThemeBaseline(input))
       }),
       { numRuns: 500 }
     )
   })
 
-  it('renders the same theme CSS v0.23.1 rendered for any valid theme file', () => {
+  it('renders the same theme CSS v0.23.1 rendered when no mode has to lighten', () => {
     fc.assert(
       fc.property(options, (input) => {
+        if (lightens(createTheme(input))) return
         expect(themeFileToCSS(input)).toBe(themeFileToCSSBaseline(input))
       }),
       { numRuns: 500 }
@@ -200,8 +217,47 @@ describe('createTheme is stable across the default-theme change (vs v0.23.1)', (
       { name: 'mutantgo', primary: '#4263EB' },
       { primary: '#10b981' },
     ]) {
-      expect(createTheme(input)).toEqual(createThemeBaseline(input))
-      expect(themeFileToCSS(input)).toBe(themeFileToCSSBaseline(input))
+      expect(withoutHoverMix(createTheme(input))).toEqual(createThemeBaseline(input))
+    }
+    const unaffected = { primary: '#10b981' }
+    expect(createTheme(unaffected)).toEqual(createThemeBaseline(unaffected))
+    expect(themeFileToCSS(unaffected)).toBe(themeFileToCSSBaseline(unaffected))
+  })
+})
+
+describe('createTheme primary-hover-mix (#17)', () => {
+  it('lightens the dark-mode hover of ark-crm and mutant-go and keeps light darkening', () => {
+    for (const primary of ['#2563eb', '#4263EB']) {
+      const theme = createTheme({ primary })
+      expect(theme.light['primary-hover-mix'], primary).toBe('0 0% 0%')
+      expect(theme.dark['primary-hover-mix'], primary).toBe('0 0% 100%')
+    }
+  })
+
+  it('writes no key when both modes can darken', () => {
+    for (const primary of ['#10b981', '#635bff', '#1a1a2e', '#FFFFFF']) {
+      const theme = createTheme({ primary })
+      expect('primary-hover-mix' in theme.light, primary).toBe(false)
+      expect('primary-hover-mix' in theme.dark, primary).toBe(false)
+    }
+  })
+
+  it('puts the key right after primary-foreground', () => {
+    const keys = Object.keys(createTheme({ primary: '#2563eb' }).dark)
+    expect(keys[keys.indexOf('primary-foreground') + 1]).toBe('primary-hover-mix')
+  })
+
+  it('keeps the foreground at AA on the hover shade it picked (sampled)', () => {
+    for (const primary of ['#2563eb', '#4263EB', '#10b981', '#635bff', '#885544', '#f16', '#854']) {
+      const theme = createTheme({ primary })
+      for (const mode of ['light', 'dark'] as const) {
+        const tokens = theme[mode]
+        const ratio = contrastRatio(
+          hslLuminance(tokens['primary-foreground']),
+          hoverLuminance(tokens.primary, tokens['primary-hover-mix'])
+        )
+        expect(ratio, `${primary} ${mode}`).toBeGreaterThanOrEqual(WCAG_AA)
+      }
     }
   })
 })

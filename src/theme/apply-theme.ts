@@ -27,6 +27,12 @@ function applyTokens(element: HTMLElement, tokens: ThemeTokens): void {
   for (const [key, value] of Object.entries(tokens)) {
     element.style.setProperty(`--${key}`, value)
   }
+  // The one optional token: a theme without it must not inherit the previous
+  // theme's value — switching from a createTheme() theme that lightens its
+  // hover to a preset would otherwise keep lightening the preset's primary.
+  if (tokens['primary-hover-mix'] === undefined) {
+    element.style.removeProperty('--primary-hover-mix')
+  }
 }
 
 /**

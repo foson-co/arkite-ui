@@ -105,7 +105,12 @@ Foregrounds are computed from the actual WCAG contrast ratio — black or white,
 `createTheme()` builds on the **violet** preset's neutrals, not on the default theme's: borders, muted
 surfaces and text come out cool grey, `radius` defaults to `0.5rem`, and the focus ring equals
 `primary`. For a given input it returns exactly what it returned in v0.23.x, so an existing brand theme
-does not shift when the library's default changes.
+does not shift when the library's default changes — with one addition since v0.25.0: when the
+darkened primary hover would drop a mode's foreground below 4.5:1 (bright brand colors with black
+text, mostly in dark mode), the theme also carries `primary-hover-mix: 0 0% 100%` for that mode and
+its hover lightens instead. The key is then written in both modes; every other key is unchanged. A
+committed `arkite-theme.css` from an older version lacks it and keeps darkening — re-run
+`theme apply`.
 
 Because the focus ring equals `primary`, a brand theme's focus outline has the brand color's own
 contrast against the page. The built-in presets keep it at 3:1 or more on all four surfaces; a light
@@ -172,6 +177,7 @@ const css = themeToCSS(themePresets.ocean)
 | `--foreground` | `24 10% 12%` | Main text color |
 | `--border` | `35 10% 87%` | Border color |
 | `--ring` | `30 70% 40%` | Focus outline only (ochre; not the same color as `--primary`) |
+| `--primary-hover-mix` | unset (black) | Optional: what the primary hover mixes 12% of; `createTheme()` sets `0 0% 100%` where the hover has to lighten |
 | `--radius` | `0.125rem` | Border radius base |
 
 `rounded-lg` is `--radius`; `rounded-md` and `rounded-sm` step down by 2px and 4px but never below

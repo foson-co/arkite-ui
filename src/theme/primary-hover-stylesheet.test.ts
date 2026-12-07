@@ -12,11 +12,18 @@ import { cssVars, readStylesheet } from './__fixtures__/css-vars'
  */
 
 const source = readStylesheet()
-const theme = cssVars(source, '@theme')
+/** Prettier wraps long values; compare them on one line. */
+const oneLine = (value: string) =>
+  value.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')')
+const theme = Object.fromEntries(
+  Object.entries(cssVars(source, '@theme')).map(([key, value]) => [key, oneLine(value)])
+)
 // Comments mention `@container` and the probe by name; parse the rules only.
 const css = source.replace(/\/\*[\s\S]*?\*\//g, '')
 
-const DARKEN_PRIMARY = 'color-mix(in oklab, var(--color-primary) 88%, black)'
+// #17: the primary hover mixes toward the theme's --primary-hover-mix (black when unset).
+const DARKEN_PRIMARY =
+  'color-mix(in oklab, var(--color-primary) 88%, hsl(var(--primary-hover-mix, 0 0% 0%)))'
 const DARKEN_DESTRUCTIVE = 'color-mix(in oklab, var(--color-destructive) 88%, black)'
 const LIGHTEN_PRIMARY = 'color-mix(in oklab, var(--color-primary) 88%, white)'
 
@@ -36,7 +43,7 @@ const containerPrelude = css.slice(containerAt, css.indexOf('{', containerAt))
 const containerBody = containerAt < 0 ? '' : blockAt(css, containerAt)
 
 describe('primary hover in styles/index.css', () => {
-  it('@theme keeps both hover declarations exactly as in the soot baseline', () => {
+  it('@theme keeps both hover declarations (primary mixes toward --primary-hover-mix)', () => {
     expect(theme['color-primary-hover']).toBe(DARKEN_PRIMARY)
     expect(theme['color-destructive-hover']).toBe(DARKEN_DESTRUCTIVE)
   })
@@ -60,7 +67,9 @@ describe('primary hover in styles/index.css', () => {
     // hsl(24 10% 13%) becomes the hex #24201e), so both go through var().
     expect(containerPrelude).toContain('style(--arkite-primary-probe: hsl(var(--primary)))')
     expect(containerPrelude).toContain(`style(--arkite-primary-hover-probe: ${DARKEN_PRIMARY})`)
-    const literals = containerPrelude.replace('hsl(var(--primary))', '')
+    const literals = containerPrelude
+      .replace('hsl(var(--primary))', '')
+      .replace('hsl(var(--primary-hover-mix, 0 0% 0%))', '')
     expect(literals).not.toMatch(/#[0-9a-f]{3,8}\b|hsla?\(|oklab\(|oklch\(|rgba?\(/i)
   })
 
@@ -105,6 +114,10 @@ describe('primary hover in styles/index.css', () => {
     expect(css.lastIndexOf('@layer base', assignments[0].index)).toBe(
       css.lastIndexOf('@layer base', containerAt)
     )
+  })
+
+  it('never sets --primary-hover-mix itself: unset means darken (#17)', () => {
+    expect(css).not.toMatch(/--primary-hover-mix\s*:/)
   })
 
   it('uses no relative color syntax', () => {

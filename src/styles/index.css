@@ -32,9 +32,17 @@
      5.11 -> 4.31:1). Mixing 12% black in oklab only raises text contrast, and follows
      any brand override of --primary / --destructive automatically. Override these two
      tokens (on :root) to tune the hover shade; keep HOVER_MIX in theme/contrast.ts in
-     sync. The default light theme's primary hover is the one exception: it lightens,
-     see the @container block after the .dark tokens. */
-  --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, black);
+     sync. The primary hover mixes toward hsl(var(--primary-hover-mix)) instead of
+     plain black: unset (every preset, hand-written theme and older theme file) it is
+     black; createTheme() sets it to white for a mode whose foreground would drop
+     below 4.5:1 on the darkened shade (#17). This stylesheet never sets it. The
+     default light theme's primary hover lightens too, see the @container block
+     after the .dark tokens. */
+  --color-primary-hover: color-mix(
+    in oklab,
+    var(--color-primary) 88%,
+    hsl(var(--primary-hover-mix, 0 0% 0%))
+  );
   --color-destructive-hover: color-mix(in oklab, var(--color-destructive) 88%, black);
 
   --color-success: hsl(var(--success));
@@ -344,7 +352,7 @@
     --arkite-primary-probe: var(--color-primary);
   }
 
-  @container style(--primary: 24 10% 13%) and style(--arkite-primary-probe: hsl(var(--primary))) and style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, black)) {
+  @container style(--primary: 24 10% 13%) and style(--arkite-primary-probe: hsl(var(--primary))) and style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, hsl(var(--primary-hover-mix, 0 0% 0%)))) {
     body > * {
       --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, white);
     }

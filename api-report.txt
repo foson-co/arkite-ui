@@ -1453,6 +1453,7 @@ type ThemeTokens {
   muted-foreground: string
   muted: string
   primary-foreground: string
+  primary-hover-mix?: string | undefined
   primary: string
   radius: string
   ring: string

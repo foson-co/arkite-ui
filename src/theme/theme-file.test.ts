@@ -89,6 +89,14 @@ describe('themeFileToCSS', () => {
     )
   })
 
+  it('writes primary-hover-mix in both blocks when a mode has to lighten (#17)', () => {
+    const brand = themeFileToCSS({ primary: '#2563eb' })
+    const [light, dark] = brand.split('.dark {')
+    expect(light).toContain('--primary-hover-mix: 0 0% 0%;')
+    expect(dark).toContain('--primary-hover-mix: 0 0% 100%;')
+    expect(themeFileToCSS({ primary: '#10b981' })).not.toContain('--primary-hover-mix')
+  })
+
   it('honors a custom selector for scoped theming', () => {
     const scoped = themeFileToCSS({ primary: '#6a4dff' }, { selector: '[data-tenant="acme"]' })
     expect(scoped).toContain('[data-tenant="acme"] {')

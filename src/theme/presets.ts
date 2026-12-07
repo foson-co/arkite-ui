@@ -8,6 +8,14 @@
 export interface ThemeTokens {
   primary: string
   'primary-foreground': string
+  /**
+   * Optional: the color the primary hover mixes 12% of into the primary, as an
+   * `"H S% L%"` triplet (`--primary-hover-mix`). Unset means black — the hover
+   * darkens. `createTheme()` sets `0 0% 100%` (lighten) for a mode where
+   * `primary-foreground` would drop below 4.5:1 on the darkened hover, and then
+   * writes the key in both modes. Presets leave it out.
+   */
+  'primary-hover-mix'?: string
   secondary: string
   'secondary-foreground': string
   accent: string
