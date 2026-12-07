@@ -9,7 +9,17 @@ owner: arkite-ui
 depends_on: []
 related_issues: ['foson-co/arkite-ui#12', 'foson-co/arkite-ui#14', 'foson-co/arkite-ui#19']
 implementation_commits:
-  ['c4f7819', '5b48072', '3705949', '86bfa74', '370aa7d', '1dfbcff', '7551e7c', 'ba81237']
+  [
+    'c4f7819',
+    '5b48072',
+    '3705949',
+    '86bfa74',
+    '370aa7d',
+    '1dfbcff',
+    '7551e7c',
+    'ba81237',
+    '53670a1',
+  ]
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-07：「都照建議」）。D1–D13 全採建議值；Q1 同意 D2（`AdminLayout` 於 classic 與 rail 自動對 `renderLink` 回傳元素加 `aria-current="page"`，consumer 已設者不覆寫）；Q2 同意 D12 分工（drop zone 歸本 change，已轉告 contrast-focus）；Q3 不另開 issue：ImageUpload 遮罩鍵盤可見性由 contrast-focus D5 處理；Q4 consumer workaround 不在本 change 清除，changeset 註明可移除；D7、D8 納入。
@@ -22,12 +32,13 @@ Standard path 理由：三個都是既有缺陷的修正，建議方案**不新�
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態       | 備註                                                                                    |
-| -------- | ---------------- | ---------- | --------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 1 | 現況與落差（含本機 consumer 盤點）、D1 到 D13、AC-01 到 AC-63、待問 Q1 到 Q4            |
-| Design   | `01-design.md`   | revision 1 | 三條契約、元件對照表、不變量 I-1 到 I-10、failure semantics、測試策略                   |
-| Plan     | `02-plan.md`     | revision 1 | S1 到 S6 垂直切片、與 B 的重疊、readiness check                                         |
-| Build    | `03-build.md`    | built      | 分支 `feat/a11y-semantics`；baseline、偏離（`aria-labelledby`、lint disable）、收斂比對 |
+| 階段     | 文件             | 狀態         | 備註                                                                                                                         |
+| -------- | ---------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 1   | 現況與落差（含本機 consumer 盤點）、D1 到 D13、AC-01 到 AC-63、待問 Q1 到 Q4                                                 |
+| Design   | `01-design.md`   | revision 1   | 三條契約、元件對照表、不變量 I-1 到 I-10、failure semantics、測試策略                                                        |
+| Plan     | `02-plan.md`     | revision 1   | S1 到 S6 垂直切片、與 B 的重疊、readiness check                                                                              |
+| Build    | `03-build.md`    | built        | 分支 `feat/a11y-semantics`；baseline、偏離（axe `label-title-only`、lint disable）、收斂比對；round-01 FIX 修正（`53670a1`） |
+| Verify   | `04-verify/`     | round-01 FIX | FIX-1：`aria-labelledby` 蓋掉其他 label；已依 (a) 修正，待 round-02                                                          |
 
 ## 修訂紀錄
 
