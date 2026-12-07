@@ -1,0 +1,1206 @@
+{
+  "r02 Checkbox | label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "r02 Checkbox | no label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div></div>"
+  },
+  "r02 Checkbox | no label + aria-label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "AL",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\" aria-label=\"AL\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div></div>"
+  },
+  "r02 Checkbox | label + aria-label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "AL",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\" aria-label=\"AL\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "r02 Checkbox | label + consumer aria-labelledby": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Ext",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"Checkbox-ext\">Ext</span><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\" aria-labelledby=\"Checkbox-ext\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "r02 Checkbox | no label + consumer aria-labelledby": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Ext2",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"Checkbox-ext2\">Ext2</span><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\" aria-labelledby=\"Checkbox-ext2\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div></div>"
+  },
+  "r02 Checkbox | FormLabel + label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div></div>"
+  },
+  "r02 Checkbox | FormLabel no label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Group",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div></div></div></div>"
+  },
+  "r02 Checkbox | FormLabel + label + errorMessage(FormField)": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div></div>"
+  },
+  "r02 Checkbox | FormLabel + label + aria-label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "AL",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\" aria-label=\"AL\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div></div>"
+  },
+  "r02 Checkbox | consumer htmlFor + label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Outside Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Checkbox-cid\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\"Checkbox-cid\" class=\"peer sr-only\"/><label for=\"Checkbox-cid\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\"Checkbox-cid\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "r02 Checkbox | consumer htmlFor no label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Outside",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Checkbox-cid2\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\"Checkbox-cid2\" class=\"peer sr-only\"/><label for=\"Checkbox-cid2\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div></div>"
+  },
+  "r02 Checkbox | wrapping label + label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Wrap Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></label>"
+  },
+  "r02 Checkbox | wrapping label no label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Wrap",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div></div></label>"
+  },
+  "r02 Checkbox | label + error + errorMessage + description": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-muted-foreground text-xs\">Desc</p><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "r02 Checkbox | label + disabled": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" disabled=\"\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"font-medium text-sm cursor-not-allowed opacity-50\">Inner</label></div></div>"
+  },
+  "r02 Radio | label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "r02 Radio | no label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div></div>"
+  },
+  "r02 Radio | no label + aria-label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "AL",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp\" aria-label=\"AL\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div></div>"
+  },
+  "r02 Radio | label + aria-label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "AL",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp\" aria-label=\"AL\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "r02 Radio | label + consumer aria-labelledby": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Ext",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"Radio-ext\">Ext</span><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R2:\" class=\"peer sr-only\" name=\"grp\" aria-labelledby=\"Radio-ext\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "r02 Radio | no label + consumer aria-labelledby": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Ext2",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"Radio-ext2\">Ext2</span><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R2:\" class=\"peer sr-only\" name=\"grp\" aria-labelledby=\"Radio-ext2\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div></div>"
+  },
+  "r02 Radio | FormLabel + label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div></div>"
+  },
+  "r02 Radio | FormLabel no label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Group",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div></div></div></div>"
+  },
+  "r02 Radio | FormLabel + label + errorMessage(FormField)": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div></div>"
+  },
+  "r02 Radio | FormLabel + label + aria-label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "AL",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp\" aria-label=\"AL\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div></div>"
+  },
+  "r02 Radio | consumer htmlFor + label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Outside Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Radio-cid\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\"Radio-cid\" class=\"peer sr-only\" name=\"grp\"/><label for=\"Radio-cid\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\"Radio-cid\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "r02 Radio | consumer htmlFor no label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Outside",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Radio-cid2\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\"Radio-cid2\" class=\"peer sr-only\" name=\"grp\"/><label for=\"Radio-cid2\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div></div>"
+  },
+  "r02 Radio | wrapping label + label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Wrap Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R2:\" class=\"peer sr-only\" name=\"grp\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></label>"
+  },
+  "r02 Radio | wrapping label no label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Wrap",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R2:\" class=\"peer sr-only\" name=\"grp\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div></div></label>"
+  },
+  "r02 Radio | label + error + errorMessage + description": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-muted-foreground text-xs\">Desc</p><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "r02 Radio | label + disabled": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" disabled=\"\" class=\"peer sr-only\" name=\"grp\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"font-medium text-sm cursor-not-allowed opacity-50\">Inner</label></div></div>"
+  },
+  "r02 Toggle | label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div>"
+  },
+  "r02 Toggle | no label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div></div>"
+  },
+  "r02 Toggle | no label + aria-label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "AL",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\" aria-label=\"AL\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div></div>"
+  },
+  "r02 Toggle | label + aria-label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "AL",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\" aria-label=\"AL\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div>"
+  },
+  "r02 Toggle | label + consumer aria-labelledby": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Ext",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"Toggle-ext\">Ext</span><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R2:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R2:\" class=\"sr-only\" aria-labelledby=\"Toggle-ext\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div>"
+  },
+  "r02 Toggle | no label + consumer aria-labelledby": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Ext2",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"Toggle-ext2\">Ext2</span><div><div class=\"group relative flex items-center\"><label for=\":R2:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R2:\" class=\"sr-only\" aria-labelledby=\"Toggle-ext2\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div></div>"
+  },
+  "r02 Toggle | FormLabel + label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div></div></div>"
+  },
+  "r02 Toggle | FormLabel no label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Group",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div></div></div></div>"
+  },
+  "r02 Toggle | FormLabel + label + errorMessage(FormField)": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div></div></div>"
+  },
+  "r02 Toggle | FormLabel + label + aria-label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "AL",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\" aria-label=\"AL\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div></div></div>"
+  },
+  "r02 Toggle | consumer htmlFor + label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Outside Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Toggle-cid\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\"Toggle-cid\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\"Toggle-cid\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\"Toggle-cid\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div>"
+  },
+  "r02 Toggle | consumer htmlFor no label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Outside",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Toggle-cid2\">Outside</label><div><div class=\"group relative flex items-center\"><label for=\"Toggle-cid2\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\"Toggle-cid2\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div></div>"
+  },
+  "r02 Toggle | wrapping label + label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Wrap Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R2:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R2:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div></label>"
+  },
+  "r02 Toggle | wrapping label no label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Wrap",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <div><div class=\"group relative flex items-center\"><label for=\":R2:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R2:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div></div></label>"
+  },
+  "r02 Toggle | label + error + errorMessage + description": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label><p class=\"text-muted-foreground text-xs\">Desc</p><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "r02 Toggle | label + disabled": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" disabled=\"\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"text-sm leading-none font-medium cursor-not-allowed opacity-50\">Inner</label></div></div>"
+  },
+  "r02 RadioGroup | label + options": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "A",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "B",
+        "desc": ""
+      }
+    ],
+    "groups": [
+      {
+        "name": "",
+        "desc": ""
+      }
+    ],
+    "ssr": "<div role=\"radiogroup\" class=\"flex flex-col gap-3\"><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R1:\" class=\"peer sr-only\" name=\"rg\" value=\"a\"/><label for=\":R1:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R1:\" class=\"cursor-pointer font-medium text-sm\">A</label></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R2:\" class=\"peer sr-only\" name=\"rg\" value=\"b\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">B</label></div></div></div>"
+  },
+  "r02 RadioGroup | FormLabel + error": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "A",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "B",
+        "desc": ""
+      }
+    ],
+    "groups": [
+      {
+        "name": "",
+        "desc": ""
+      }
+    ],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Plan</label></div><div><div><div role=\"radiogroup\" class=\"flex flex-col gap-3\"><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":Rbl:\" class=\"peer sr-only\" name=\"rg2\" value=\"a\"/><label for=\":Rbl:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":Rbl:\" class=\"cursor-pointer font-medium text-sm\">A</label></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":Rjl:\" class=\"peer sr-only\" name=\"rg2\" value=\"b\"/><label for=\":Rjl:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":Rjl:\" class=\"cursor-pointer font-medium text-sm\">B</label></div></div></div><p class=\"text-destructive mt-1.5 text-xs\">Pick one</p></div></div></div>"
+  },
+  "Checkbox | label + error only": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "Checkbox | label + errorMessage, no error": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Checkbox | label + error + empty errorMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "Checkbox | FormField errorMessage + FormMessage + label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div><p class=\"text-destructive text-sm\">Bad</p></div>"
+  },
+  "Checkbox | FormField errorMessage + FormMessage + own error message (AC-32)": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div></div><p class=\"text-destructive text-sm\">Bad</p></div>"
+  },
+  "Checkbox | FormField no errorMessage + FormMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div></div>"
+  },
+  "Checkbox | consumer htmlFor + label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Outside Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Checkbox-c3\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\"Checkbox-c3\" class=\"peer sr-only\"/><label for=\"Checkbox-c3\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\"Checkbox-c3\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Checkbox | consumer htmlFor no label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Outside",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Checkbox-c4\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\"Checkbox-c4\" class=\"peer sr-only\"/><label for=\"Checkbox-c4\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Checkbox | consumer aria-describedby + errorMessage (AC-25)": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner",
+        "desc": "Hint"
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"Checkbox-hint\">Hint</span><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\" aria-describedby=\"Checkbox-hint\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Checkbox | two instances with errors (AC-22)": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "One",
+        "desc": ""
+      },
+      {
+        "role": "checkbox",
+        "name": "Two",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R1:\" class=\"peer sr-only\"/><label for=\":R1:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R1:\" class=\"cursor-pointer font-medium text-sm\">One</label><p class=\"text-destructive text-xs\">E1</p></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Two</label><p class=\"text-destructive text-xs\">E2</p></div></div>"
+  },
+  "Checkbox | wrapping label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Wrap Inner Req",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div></label>"
+  },
+  "CheckboxCard | label + error only": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\":R0:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-destructive hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Inner</div></div></label>"
+  },
+  "CheckboxCard | label + errorMessage, no error": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner Req",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\":R0:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-input has-[:checked]:border-primary hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Inner</div><p class=\"text-destructive text-xs\">Req</p></div></label>"
+  },
+  "CheckboxCard | label + error + empty errorMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\":R0:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-destructive hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Inner</div></div></label>"
+  },
+  "CheckboxCard | FormField errorMessage + FormMessage + label": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><label for=\":R0:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-input has-[:checked]:border-primary hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Inner</div></div></label></div><p class=\"text-destructive text-sm\">Bad</p></div>"
+  },
+  "CheckboxCard | FormField errorMessage + FormMessage + own error message (AC-32)": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Group Inner Req",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><label for=\":R0:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-destructive hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Inner</div><p class=\"text-destructive text-xs\">Req</p></div></label></div><p class=\"text-destructive text-sm\">Bad</p></div>"
+  },
+  "CheckboxCard | FormField no errorMessage + FormMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><label for=\":R0:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-input has-[:checked]:border-primary hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R0:\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-input peer-checked:border-primary peer-checked:bg-primary\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Inner</div></div></label></div></div>"
+  },
+  "CheckboxCard | consumer htmlFor + label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Outside Inner Req",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"CheckboxCard-c3\">Outside</label><label for=\"CheckboxCard-c3\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-destructive hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\"CheckboxCard-c3\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Inner</div><p class=\"text-destructive text-xs\">Req</p></div></label>"
+  },
+  "CheckboxCard | consumer htmlFor no label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Outside Req",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"CheckboxCard-c4\">Outside</label><label for=\"CheckboxCard-c4\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-destructive hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\"CheckboxCard-c4\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\"></div><p class=\"text-destructive text-xs\">Req</p></div></label>"
+  },
+  "CheckboxCard | consumer aria-describedby + errorMessage (AC-25)": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Inner Req",
+        "desc": "Hint"
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"CheckboxCard-hint\">Hint</span><label for=\":R2:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-destructive hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\" aria-describedby=\"CheckboxCard-hint\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Inner</div><p class=\"text-destructive text-xs\">Req</p></div></label>"
+  },
+  "CheckboxCard | two instances with errors (AC-22)": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "One E1",
+        "desc": ""
+      },
+      {
+        "role": "checkbox",
+        "name": "Two E2",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\":R1:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-destructive hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R1:\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">One</div><p class=\"text-destructive text-xs\">E1</p></div></label><label for=\":R2:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-destructive hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Two</div><p class=\"text-destructive text-xs\">E2</p></div></label>"
+  },
+  "CheckboxCard | wrapping label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Wrap Inner Req",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <label for=\":R2:\" class=\"bg-background relative flex items-start gap-3 rounded-lg border p-4 transition-colors duration-200 has-[:checked]:bg-primary/5 outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 border-destructive hover:border-muted-foreground/50 cursor-pointer\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\"/><div class=\"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 peer-checked:[&amp;&gt;svg]:opacity-100 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground h-3.5 w-3.5 opacity-0 transition-opacity\"><path d=\"M20 6 9 17l-5-5\"></path></svg></div><div class=\"space-y-1\"><div class=\"text-sm leading-none font-medium\">Inner</div><p class=\"text-destructive text-xs\">Req</p></div></label></label>"
+  },
+  "Radio | label + error only": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp3\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "Radio | label + errorMessage, no error": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp3\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Radio | label + error + empty errorMessage": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp3\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div>"
+  },
+  "Radio | FormField errorMessage + FormMessage + label": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp3\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div><p class=\"text-destructive text-sm\">Bad</p></div>"
+  },
+  "Radio | FormField errorMessage + FormMessage + own error message (AC-32)": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp3\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div></div><p class=\"text-destructive text-sm\">Bad</p></div>"
+  },
+  "Radio | FormField no errorMessage + FormMessage": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R0:\" class=\"peer sr-only\" name=\"grp3\"/><label for=\":R0:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer font-medium text-sm\">Inner</label></div></div></div></div>"
+  },
+  "Radio | consumer htmlFor + label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Outside Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Radio-c3\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\"Radio-c3\" class=\"peer sr-only\" name=\"grp3\"/><label for=\"Radio-c3\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\"Radio-c3\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Radio | consumer htmlFor no label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Outside",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Radio-c4\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\"Radio-c4\" class=\"peer sr-only\" name=\"grp3\"/><label for=\"Radio-c4\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Radio | consumer aria-describedby + errorMessage (AC-25)": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Inner",
+        "desc": "Hint"
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"Radio-hint\">Hint</span><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R2:\" class=\"peer sr-only\" name=\"grp3\" aria-describedby=\"Radio-hint\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Radio | two instances with errors (AC-22)": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "One",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "Two",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R1:\" class=\"peer sr-only\" name=\"grp3\"/><label for=\":R1:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R1:\" class=\"cursor-pointer font-medium text-sm\">One</label><p class=\"text-destructive text-xs\">E1</p></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R2:\" class=\"peer sr-only\" name=\"grp3\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Two</label><p class=\"text-destructive text-xs\">E2</p></div></div>"
+  },
+  "Radio | wrapping label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "Wrap Inner Req",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R2:\" class=\"peer sr-only\" name=\"grp3\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div></label>"
+  },
+  "Toggle | label + error only": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div>"
+  },
+  "Toggle | label + errorMessage, no error": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Toggle | label + error + empty errorMessage": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div>"
+  },
+  "Toggle | FormField errorMessage + FormMessage + label": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div></div><p class=\"text-destructive text-sm\">Bad</p></div>"
+  },
+  "Toggle | FormField errorMessage + FormMessage + own error message (AC-32)": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div></div><p class=\"text-destructive text-sm\">Bad</p></div>"
+  },
+  "Toggle | FormField no errorMessage + FormMessage": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Group Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"space-y-2\"><div class=\"space-y-1\"><label class=\"text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70\" for=\":R0:\">Group</label></div><div><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label></div></div></div></div>"
+  },
+  "Toggle | consumer htmlFor + label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Outside Inner",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Toggle-c3\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\"Toggle-c3\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\"Toggle-c3\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\"Toggle-c3\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Toggle | consumer htmlFor no label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Outside",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label for=\"Toggle-c4\">Outside</label><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\"Toggle-c4\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\"Toggle-c4\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Toggle | consumer aria-describedby + errorMessage (AC-25)": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Inner",
+        "desc": "Hint"
+      }
+    ],
+    "groups": [],
+    "ssr": "<span id=\"Toggle-hint\">Hint</span><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R2:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R2:\" class=\"sr-only\" aria-describedby=\"Toggle-hint\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div>"
+  },
+  "Toggle | two instances with errors (AC-22)": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "One",
+        "desc": ""
+      },
+      {
+        "role": "switch",
+        "name": "Two",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R1:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R1:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R1:\" class=\"cursor-pointer text-sm leading-none font-medium\">One</label><p class=\"text-destructive text-xs\">E1</p></div></div><div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R2:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R2:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer text-sm leading-none font-medium\">Two</label><p class=\"text-destructive text-xs\">E2</p></div></div>"
+  },
+  "Toggle | wrapping label + error + errorMessage": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Wrap Inner Req",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<label>Wrap <div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R2:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R2:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer text-sm leading-none font-medium\">Inner</label><p class=\"text-destructive text-xs\">Req</p></div></div></label>"
+  },
+  "Checkbox story Error": {
+    "ctrls": [
+      {
+        "role": "checkbox",
+        "name": "Accept terms",
+        "desc": ""
+      },
+      {
+        "role": "checkbox",
+        "name": "Checked with error",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex flex-col gap-3\"><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R1:\" class=\"peer sr-only\"/><label for=\":R1:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R1:\" class=\"cursor-pointer font-medium text-sm\">Accept terms</label><p class=\"text-destructive text-xs\">You must accept the terms</p></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"checkbox\" id=\":R2:\" class=\"peer sr-only\" checked=\"\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-checked:[&amp;&gt;svg]:opacity-100 transition-colors duration-200 h-5 w-5 border-destructive\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check text-primary-foreground opacity-0 transition-opacity h-3.5 w-3.5\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">Checked with error</label></div></div></div>"
+  },
+  "Toggle story WithError": {
+    "ctrls": [
+      {
+        "role": "switch",
+        "name": "Accept the terms",
+        "desc": ""
+      }
+    ],
+    "groups": [],
+    "ssr": "<div class=\"flex items-start gap-3\"><div class=\"group relative flex items-center\"><label for=\":R0:\" class=\"bg-input cursor-pointer rounded-full transition-colors duration-200 has-[:checked]:bg-primary outline-ring has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ring-destructive ring-1 h-6 w-11\"><input type=\"checkbox\" role=\"switch\" id=\":R0:\" class=\"sr-only\"/><div class=\"bg-background pointer-events-none rounded-full shadow-sm transition-transform duration-200 translate-x-0.5 group-has-[:checked]:translate-x-5 h-5 w-5 mt-0.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R0:\" class=\"cursor-pointer text-sm leading-none font-medium\">Accept the terms</label><p class=\"text-destructive text-xs\">You must accept the terms to continue</p></div></div>"
+  },
+  "RadioGroup | error only": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "A",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "B",
+        "desc": ""
+      }
+    ],
+    "groups": [
+      {
+        "name": "",
+        "desc": ""
+      }
+    ],
+    "ssr": "<div role=\"radiogroup\" class=\"flex flex-col gap-3\"><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R1:\" class=\"peer sr-only\" name=\"g1\" value=\"a\"/><label for=\":R1:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R1:\" class=\"cursor-pointer font-medium text-sm\">A</label></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R2:\" class=\"peer sr-only\" name=\"g1\" value=\"b\"/><label for=\":R2:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R2:\" class=\"cursor-pointer font-medium text-sm\">B</label></div></div></div>"
+  },
+  "RadioGroup | errorMessage only": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "A",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "B",
+        "desc": ""
+      }
+    ],
+    "groups": [
+      {
+        "name": "",
+        "desc": ""
+      }
+    ],
+    "ssr": "<div><div role=\"radiogroup\" class=\"flex flex-col gap-3\"><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R5:\" class=\"peer sr-only\" name=\"g2\" value=\"a\"/><label for=\":R5:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R5:\" class=\"cursor-pointer font-medium text-sm\">A</label></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R9:\" class=\"peer sr-only\" name=\"g2\" value=\"b\"/><label for=\":R9:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-input peer-checked:border-primary\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R9:\" class=\"cursor-pointer font-medium text-sm\">B</label></div></div></div><p class=\"text-destructive mt-1.5 text-xs\">Pick</p></div>"
+  },
+  "RadioGroup | two groups with errors": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "A",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "B",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "A",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "B",
+        "desc": ""
+      }
+    ],
+    "groups": [
+      {
+        "name": "",
+        "desc": ""
+      },
+      {
+        "name": "",
+        "desc": ""
+      }
+    ],
+    "ssr": "<div><div role=\"radiogroup\" class=\"flex flex-col gap-3\"><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":Rl:\" class=\"peer sr-only\" name=\"g3\" value=\"a\"/><label for=\":Rl:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":Rl:\" class=\"cursor-pointer font-medium text-sm\">A</label></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R15:\" class=\"peer sr-only\" name=\"g3\" value=\"b\"/><label for=\":R15:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R15:\" class=\"cursor-pointer font-medium text-sm\">B</label></div></div></div><p class=\"text-destructive mt-1.5 text-xs\">P1</p></div><div><div role=\"radiogroup\" class=\"flex flex-col gap-3\"><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":Rm:\" class=\"peer sr-only\" name=\"g4\" value=\"a\"/><label for=\":Rm:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":Rm:\" class=\"cursor-pointer font-medium text-sm\">A</label></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R16:\" class=\"peer sr-only\" name=\"g4\" value=\"b\"/><label for=\":R16:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R16:\" class=\"cursor-pointer font-medium text-sm\">B</label></div></div></div><p class=\"text-destructive mt-1.5 text-xs\">P2</p></div>"
+  },
+  "RadioGroup | default + error, disabled option": {
+    "ctrls": [
+      {
+        "role": "radio",
+        "name": "A",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "B",
+        "desc": ""
+      },
+      {
+        "role": "radio",
+        "name": "C",
+        "desc": ""
+      }
+    ],
+    "groups": [
+      {
+        "name": "",
+        "desc": ""
+      }
+    ],
+    "ssr": "<div><div role=\"radiogroup\" class=\"flex flex-col gap-3\"><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R5:\" class=\"peer sr-only\" name=\"g5\" value=\"a\"/><label for=\":R5:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R5:\" class=\"cursor-pointer font-medium text-sm\">A</label></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":R9:\" class=\"peer sr-only\" name=\"g5\" checked=\"\" value=\"b\"/><label for=\":R9:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":R9:\" class=\"cursor-pointer font-medium text-sm\">B</label></div></div><div class=\"flex items-start gap-3\"><div class=\"relative flex items-center\"><input type=\"radio\" id=\":Rd:\" disabled=\"\" class=\"peer sr-only\" name=\"g5\" value=\"c\"/><label for=\":Rd:\" class=\"flex shrink-0 cursor-pointer items-center justify-center rounded-full border outline-ring peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 transition-colors duration-200 peer-checked:[&amp;&gt;div]:scale-100 h-5 w-5 border-destructive\"><div class=\"bg-primary scale-0 rounded-full transition-transform h-2.5 w-2.5\"></div></label></div><div class=\"space-y-1\"><label for=\":Rd:\" class=\"font-medium text-sm cursor-not-allowed opacity-50\">C</label></div></div></div><p class=\"text-destructive mt-1.5 text-xs\">Pick</p></div>"
+  }
+}
