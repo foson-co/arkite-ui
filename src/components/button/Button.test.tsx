@@ -89,6 +89,17 @@ describe('Button', () => {
     expect(classes).not.toContain('hover:underline')
   })
 
+  it.each(['secondary', 'outline', 'ghost'] as const)(
+    'variant="%s" hovers to the opaque secondary-hover fill (#13)',
+    (variant) => {
+      render(<Button variant={variant}>Action</Button>)
+      const classes = screen.getByRole('button', { name: 'Action' }).className.split(' ')
+      expect(classes).toContain('hover:bg-secondary-hover')
+      expect(classes).not.toContain('hover:bg-secondary/80')
+      expect(classes).not.toContain('hover:bg-secondary')
+    }
+  )
+
   it('only the link variant is underlined', () => {
     render(<Button variant="ghost">Ghost</Button>)
     expect(screen.getByRole('button', { name: 'Ghost' }).className.split(' ')).not.toContain(

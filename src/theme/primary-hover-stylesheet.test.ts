@@ -150,6 +150,13 @@ describe('primary hover in styles/index.css', () => {
     }
   )
 
+  it('@theme: the secondary hover is 10% toward the text color, declared once (#13)', () => {
+    expect(theme['color-secondary-hover']).toBe(
+      'color-mix(in oklab, var(--color-secondary) 90%, var(--color-foreground))'
+    )
+    expect(css.match(/--color-secondary-hover\s*:/g)).toHaveLength(1)
+  })
+
   it('never sets --primary-hover-mix itself: unset means darken (#17)', () => {
     expect(css).not.toMatch(/--primary-hover-mix\s*:/)
   })

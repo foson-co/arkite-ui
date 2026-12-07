@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { Button } from '../button'
 import { CopyButton, CopyInput } from './CopyButton'
 
 describe('CopyButton', () => {
@@ -45,6 +46,23 @@ describe('CopyButton', () => {
       expect(classes).toEqual(expect.arrayContaining(['h-auto', 'p-0', 'rounded-none']))
       // The size's own height, padding and radius are gone, not just outranked.
       expect(classes.filter((c) => /^(h-\d|px-|rounded-(md|lg)$)/.test(c))).toEqual([])
+    }
+  )
+
+  // buttonVariantStyles is a copy of Button's variantStyles, not an import:
+  // keep the two in step (#13, #9).
+  it.each(['primary', 'secondary', 'outline', 'ghost', 'destructive', 'gradient', 'link'] as const)(
+    'variant="%s" carries exactly the classes Button carries',
+    (variant) => {
+      render(
+        <>
+          <Button variant={variant}>Reference</Button>
+          <CopyButton value="hello" variant={variant} />
+        </>
+      )
+      const button = screen.getByRole('button', { name: 'Reference' })
+      const copy = screen.getByRole('button', { name: 'Copy to clipboard' })
+      expect(copy.className.split(' ').sort()).toEqual(button.className.split(' ').sort())
     }
   )
 

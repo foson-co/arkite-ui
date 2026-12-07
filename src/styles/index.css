@@ -23,6 +23,12 @@
 
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
+  /* Hover of the secondary / outline / ghost buttons (#13): 10% toward the text
+     color, so it darkens a light theme and lightens a dark one with one rule.
+     The old hover:bg-secondary/80 faded toward the page and was nearly
+     invisible (1.01-1.08x). More than 10% drops forest light's
+     secondary-foreground below 4.5:1. */
+  --color-secondary-hover: color-mix(in oklab, var(--color-secondary) 90%, var(--color-foreground));
 
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
