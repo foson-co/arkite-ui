@@ -2,7 +2,7 @@
 
 ```yaml
 title: 已棄用 JS preset 下巢狀 --radius 覆寫的行為與 styles.css 不同（#8）
-status: approved
+status: implementing
 revision: 1
 lifecycle: standard
 owner: arkite-ui
