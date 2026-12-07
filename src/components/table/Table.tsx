@@ -9,6 +9,7 @@ import {
   type ThHTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
 import { ScrollFade, type DataAttributes } from '../scroll-fade/ScrollFade'
@@ -145,7 +146,14 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
     // height limit, so `position: sticky` inside resolves against a scrollport
     // that actually scrolls. Nesting another overflow box around it silently
     // kills stickyHeader.
-    const scrollClass = cn('relative w-full', fillHeight && 'h-full', wrapperClassName)
+    // Focusable only when the consumer passes `wrapperProps={{ tabIndex: 0 }}`
+    // (see the JSDoc above); the frame is ready for that case.
+    const scrollClass = cn(
+      'relative w-full',
+      focusRingTight,
+      fillHeight && 'h-full',
+      wrapperClassName
+    )
     const { style: wrapperStyle, ...restWrapperProps } = wrapperProps ?? {}
     // Merged rather than spread-over, so wrapperProps.style can't drop maxHeight.
     const scrollStyle = maxHeight != null ? { maxHeight, ...wrapperStyle } : wrapperStyle

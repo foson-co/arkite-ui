@@ -1,0 +1,137 @@
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, it, expect } from 'vitest'
+import { Breadcrumb } from '../components/breadcrumb/Breadcrumb'
+import { Calendar } from '../components/calendar/Calendar'
+import { CollapsibleSection } from '../components/collapsible-section/CollapsibleSection'
+import { DataTable } from '../components/data-table/DataTable'
+import { ImageUpload } from '../components/file-upload/ImageUpload'
+import { Toast } from '../components/toast/Toast'
+import { TenantSwitcher } from '../components/tenant-switcher/TenantSwitcher'
+import { channelDistance, tokenColor } from './__fixtures__/browser-color'
+import { clickAndPark, parkPointer, readOutline, tabTo } from './__fixtures__/interaction'
+import { PRESET_CASES, SurfaceBlock, resetTheme } from './__fixtures__/theme-matrix'
+
+// Implementer regression checks for contrast-focus (#15): a sample of the
+// elements that used to keep the browser's default outline now draw the
+// library frame, in the geometry the change assigns them. The full catalog,
+// every theme and the contrast matrix are the acceptance suite's job.
+
+const DEFAULT_LIGHT = PRESET_CASES.find((themed) => themed.id === 'default light')!.tokens
+const RING = tokenColor(DEFAULT_LIGHT.ring)
+const noop = () => {}
+// 1×1 white PNG: the scrim must be what makes the white frame visible.
+const WHITE_PIXEL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='
+
+afterEach(async () => {
+  cleanup()
+  resetTheme()
+  await parkPointer()
+})
+
+async function expectFrame(target: Element, offset: number, color = RING) {
+  await tabTo(target)
+  const outline = readOutline(target)
+  expect(outline).toMatchObject({ style: 'solid', width: 2, offset, alpha: 1 })
+  expect(channelDistance(outline.color, color)).toBeLessThanOrEqual(1)
+}
+
+describe('library frame on elements once left on the browser outline', () => {
+  it('outset: a Breadcrumb link and the Calendar month buttons', async () => {
+    render(
+      <SurfaceBlock surface="background">
+        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Here' }]} />
+        <Calendar value={new Date(2026, 0, 15)} onChange={noop} />
+      </SurfaceBlock>
+    )
+    await expectFrame(screen.getByRole('link', { name: /home/i }), 2)
+    await expectFrame(screen.getAllByRole('button')[0], 2)
+  })
+
+  it('inset: CollapsibleSection header and a clickable DataTable row', async () => {
+    render(
+      <SurfaceBlock surface="background">
+        <CollapsibleSection title="Details">Body</CollapsibleSection>
+        <DataTable
+          data={[{ id: 1, name: 'Alpha' }]}
+          columns={[{ key: 'name', header: 'Name' }]}
+          getRowKey={(row) => row.id}
+          onRowClick={noop}
+        />
+      </SurfaceBlock>
+    )
+    await expectFrame(screen.getByRole('button', { name: /details/i }), -2)
+    await expectFrame(screen.getByText('Alpha').closest('tr')!, -2)
+  })
+
+  it('inset: TenantSwitcher option', async () => {
+    render(
+      <SurfaceBlock surface="background">
+        <TenantSwitcher
+          tenants={[
+            { id: 'a', name: 'Acme' },
+            { id: 'b', name: 'Globex' },
+          ]}
+          value={null}
+          onChange={noop}
+          showAllOption
+        />
+      </SurfaceBlock>
+    )
+    const trigger = screen.getAllByRole('button')[0]
+    await expectFrame(trigger, 2)
+    await clickAndPark(trigger)
+    const option = await screen.findByRole('button', { name: /globex/i })
+    await expectFrame(option, -2)
+  })
+
+  it('a pointer click on a converted button shows no frame', async () => {
+    render(
+      <SurfaceBlock surface="background">
+        <Calendar value={new Date(2026, 0, 15)} onChange={noop} />
+      </SurfaceBlock>
+    )
+    const previous = screen.getAllByRole('button')[0]
+    await clickAndPark(previous)
+    expect(readOutline(previous).style).toBe('none')
+  })
+})
+
+describe('focus made visible where it was hidden', () => {
+  it('Toast close turns opaque on keyboard focus', async () => {
+    render(
+      <SurfaceBlock surface="card">
+        <Toast id="t" title="Saved" duration={0} onClose={noop} />
+      </SurfaceBlock>
+    )
+    const close = screen.getByRole('button', { name: /close/i })
+    expect(getComputedStyle(close).opacity).toBe('0.7')
+    await expectFrame(close, 2)
+    expect(getComputedStyle(close).opacity).toBe('1')
+  })
+
+  it('ImageUpload: the scrim shows and the frame is white while a button inside has keyboard focus', async () => {
+    render(
+      <SurfaceBlock surface="background">
+        <ImageUpload value={[WHITE_PIXEL]} max={1} onRemove={noop} />
+      </SurfaceBlock>
+    )
+    const replace = screen.getByRole('button', { name: /replace|更換/i })
+    const scrim = replace.parentElement!
+    expect(getComputedStyle(scrim).opacity).toBe('0')
+    await expectFrame(replace, 0, [255, 255, 255])
+    expect(getComputedStyle(scrim).opacity).toBe('1')
+  })
+
+  it('ImageUpload grid: the remove button shows with a white frame on keyboard focus', async () => {
+    render(
+      <SurfaceBlock surface="background">
+        <ImageUpload value={[WHITE_PIXEL, WHITE_PIXEL + '#2']} max={4} onRemove={noop} />
+      </SurfaceBlock>
+    )
+    const [remove] = screen.getAllByRole('button', { name: /remove|移除/i })
+    expect(getComputedStyle(remove).opacity).toBe('0')
+    await expectFrame(remove, 0, [255, 255, 255])
+    expect(getComputedStyle(remove).opacity).toBe('1')
+  })
+})

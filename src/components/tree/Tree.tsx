@@ -9,7 +9,7 @@ import {
 import { Check, ChevronRight, Minus } from 'lucide-react'
 import { cn } from '../../utils/cn'
 import { selectedMarkerStart } from '../../utils/current-marker'
-import { focusRing } from '../../utils/focus'
+import { focusRing, focusRingOnAccent, focusRingTight } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
 import { useLocale } from '../../locale'
 
@@ -185,6 +185,7 @@ function TreeNodeRow({
       tabIndex={0}
       className={cn(
         'flex h-8 items-center gap-1 px-2 text-sm select-none',
+        focusRingTight,
         !node.disabled && 'hover:bg-accent/50 cursor-pointer',
         isSelected && 'bg-accent text-accent-foreground',
         isSelected && selectedMarkerStart,
@@ -209,7 +210,11 @@ function TreeNodeRow({
         <button
           type="button"
           aria-label={`${expanded ? locale.tree.collapse : locale.tree.expand} ${typeof node.label === 'string' ? node.label : node.key}`}
-          className="hover:bg-accent inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm"
+          className={cn(
+            'hover:bg-accent inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm',
+            // Inside a selected row the fill is accent, where ring is under 3:1.
+            isSelected ? focusRingOnAccent : focusRing
+          )}
           onClick={(e) => {
             e.stopPropagation()
             onToggleExpand(node.key)

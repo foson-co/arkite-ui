@@ -101,15 +101,7 @@ const FOCUSABLE_WITHOUT_RECIPE: Record<string, { count: number; why: string }> =
 }
 
 /** Files whose focusable elements are still on the browser default outline, by Plan slice. */
-const PENDING_FOCUSABLE: Record<string, string[]> = {
-  S3: [
-    'data-table/DataTable.tsx',
-    'file-upload/FileUpload.tsx',
-    'file-upload/ImageUpload.tsx',
-    'tree/Tree.tsx',
-    'virtual-list/VirtualList.tsx',
-  ],
-}
+const PENDING_FOCUSABLE: Record<string, string[]> = {}
 
 const pendingFocusable = new Set(Object.values(PENDING_FOCUSABLE).flat())
 
