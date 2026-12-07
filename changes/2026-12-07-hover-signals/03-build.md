@@ -1,8 +1,8 @@
 # 03 Build：Hover 訊號
 
-based_on_proposal_revision: 5
-based_on_design_revision: 5
-based_on_plan_revision: 5
+based_on_proposal_revision: 6
+based_on_design_revision: 6
+based_on_plan_revision: 6
 
 - Repository：`arkite-ui`，分支 `feat/hover-signals`（自 `c77bf1b` 開出；`c77bf1b` 是 `feat/a11y-0.25` 上本 change rev 2 規格的 commit，base `main` `1b6b106`）
 - 工作樹：獨立 git worktree（agent 專屬），未 push
@@ -22,6 +22,7 @@ based_on_plan_revision: 5
 | S7   | 完成 | `397a6f5`                              | （rev 3）FIX-2：`DefaultDark` story 在預設 globals 下畫成 dark                                          |
 | S8   | 完成 | `78d786a`（追加 `633305c`、`f020025`） | （rev 4）FIX-3：子樹整套重新解析寫法改四行、AC-38 回歸測試、O-7、O-8；見「verify round-02 FIX 修正」    |
 | S9   | 完成 | `979b5ed`                              | （rev 5）FIX-4：`applyTheme(theme, el)` 寫子樹的三個 `--color-primary*`；見「verify round-03 FIX 修正」 |
+| S10  | 完成 | `b38409a`                              | （rev 6）FIX-5：`applyTheme(theme, document.body)` 不寫 `--color-*`；見「verify round-04 FIX 修正」     |
 
 rev 3 閘門 A 通過後的 README 狀態 commit：`30fbbe9`（`proposed` → `approved` → `implementing`）。
 
@@ -502,3 +503,96 @@ S6 時此突變在 style 測試 0 紅（當時判斷「行為相同」不正確�
 - `r03-docs.test.ts` 依 rev 4 斷言四行寫法，需依 rev 5 的 AC-30 (g)／32 (g) 重寫。
 - `hover20.mjs` 的 DOC、AC-38、ADV38 情境改為只呼叫 `applyTheme()`（ADV38 的 inline 與主題 CSS 排後兩類即 AC-39 (a)(b)）；WebKit 跑 AC-36–AC-40 具名情境（AC-12）。
 - 消費端可見改變：`applyTheme(theme, el)` 套在子容器時子樹主色跟著換（MIGRATION 第 7 項），可在 AC-34 對照頁以外另行確認。
+
+## verify round-04 FIX 修正（rev 6，S10）
+
+依 Proposal／Design／Plan rev 6（閘門 A 2026-12-07 通過，使用者選「`<body>` 比照 `<html>`」）。同一分支 `feat/hover-signals`、專屬 worktree，自 `3b883ab` 起；未 push。
+
+| Commit    | 內容                                                                                                                                                                                                     |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0ea9eb2` | 規格 rev 6：Proposal 坑 17、D20、AC-12、AC-17、AC-30 (g)、AC-32 (g) 改寫、新 AC-41；Design I-8、I-15、3.3、3.9、4.1、8、9.1、9.2 C-10、10；Plan S10 與 readiness；README revision 6、狀態 `implementing` |
+| `b38409a` | S10（FIX-5）：`apply-theme.ts` 排除 `<body>`、unit（`<body>`、iframe）與 style-browser（AC-41）回歸測試、DESIGN／ThemeSystem／MIGRATION／changeset／JSDoc 範圍說明、`llms-full.txt` 重產                 |
+| 本節所在  | 本檔 `based_on_*` 改為 6、進度表 S10、本節、README `implementation_commits` 與狀態 `built`                                                                                                               |
+
+### 開工前 baseline（`3b883ab`，`pnpm install --frozen-lockfile` 後，未建置）
+
+| 指令                                                              | 結果                                                                  |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`                                     | 通過                                                                  |
+| `pnpm test`（`unit`）                                             | 通過：105 檔（1 skipped）、1598 測試（1587 passed、11 skipped）       |
+| `pnpm vitest run --project style-browser`（`primary-hover` 一檔） | 通過：165 測試（全套 style-browser 627 為 round-04 紀錄，未重跑全套） |
+
+沒有既有失敗。
+
+### S10：`<body>` 比照 `<html>`（FIX-5）
+
+- `src/theme/apply-theme.ts`：`applyTokens()` 的條件改為取 `element.ownerDocument` 的 `documentElement` 與 `body`，兩者都不呼叫 `applySubtreePrimary()`。`applyTheme()`／`applyDarkTheme()` JSDoc 改為「`<body>` 內的元素」才寫三個值、`<html>` 與 `<body>` 只寫主題 token、portal 不在子樹內、只換三個 primary 值；`applySubtreePrimary()` 註解補「為何不寫 `<body>`」。簽章、export 不變。
+- 文件：`DESIGN.md` Hover「A whole theme on a subtree」一點改為「On an element inside `<body>`」，「The other `--color-*` …」一句換成範圍說明（其他 token `ring`、`input`、背景、邊框、`secondary` 沿用頁面；portal 不在子樹內；`<html>` 與 `<body>` 只寫主題 token、與 v0.25.0 前相同；整頁主題套 `<html>`、子樹主題套 `<body>` 內的元素），Theming 段補「when `el` is inside `<body>`」。`ThemeSystem.mdx`、`MIGRATION.md`（第 7 項標題與影響範圍、處理清單）、changeset 同義改寫。`ThemeTokens['primary-hover-mix']` JSDoc「on another element」改為「on an element inside `<body>`」。`llms-full.txt` 只由 `pnpm build` 重產。
+- 未改：`src/styles/index.css`、`create-theme.ts`、`theme-file.ts`、`contrast.ts`、`themeToCSS()`、凍結 fixture、驗證者的 `04-verify/acceptance/*`。
+- 測試：
+  - `src/theme/apply-theme.test.ts`（unit）：rev 5 的「also on `<body>`, which is not `<html>`」改為「writes no --color-\* on `<body>`, only the theme tokens」（先 `applyDarkTheme(brand, body)` 再 `applyTheme(violet, body)`，`<body>` 無任何 `--color-*`、`--primary` 照寫）；新增 iframe 一例（verify round-04 O-11）：iframe 的 `<html>`、`<body>` 不寫，iframe 內的 `<div>` 寫 violet dark 三值。describe 標題改為「other than `<html>` and `<body>`」。
+  - `src/theme/primary-hover.style.test.tsx`（style-browser）：新 describe「a theme applied to `<body>` is the 0.24.0 call (FIX-5)」，AC-41 三個頁面（預設、`applyTheme(violet)`、`createTheme('#2563eb')` dark 往白）× 五個 preset 與 `#2563eb`、`#4263EB` × 兩模式 = 42 例。每例在 `<body>` 下建 `#root`、render 主要 `Button` 與 `bg-primary-hover` 探針，先讀不呼叫時的常態 `background-color`、`color`、真指標 hover、探針，再 `applyTheme`／`applyDarkTheme(T, document.body)` 後重讀，四值逐字相同；`<body>` 的 `--primary` 照寫、無 `--color-*`；前景對 hover ≥ 4.5。
+
+### 回歸測試：修正前失敗、修正後通過
+
+測試先寫好、在 `3b883ab` 的 `apply-theme.ts` 上執行：
+
+- unit `apply-theme.test.ts`：**2 failed／9 passed**（`<body>` 例：`expected [ 'hsl(250 100% 65%)', …(2) ] to deeply equal [ '', '', '' ]`；iframe 例：`the iframe’s <body>: expected [ 'hsl(250 100% 67%)', …(2) ] …`，iframe 的 `<html>` 本來就不寫）。
+- style-browser AC-41：**42 failed／42**。41 例在「#root after the call」不同（填色換成主題）；`default light on the default page` 的主題填色恰為頁面墨色，讀值相同，紅在「no --color-\* on `<body>`」。FIX-5 的最小重現與 round-04 數字一致：
+
+```text
+× '#2563eb dark on the default page': #root paints and hovers as before the call
+  #root after the call
+  - "rest": "rgb(36, 32, 30)",   "foreground": "rgb(249, 248, 246)", "hover": "oklab(0.339176 0.00387501 0.00572875)"
+  + "rest": "rgb(73, 125, 238)", "foreground": "rgb(0, 0, 0)",       "hover": "oklab(0.219177 0.00386954 0.00572634)"
+```
+
+（修正前：藍底黑字，hover 為墨色加深 `oklab(0.219…)`，即 round-04 的 `rgb(29, 26, 23)`、黑字 1.21；期望為頁面原本的墨色提亮。）實作後：unit 11／11、`primary-hover.style.test.tsx` 207／207。
+
+### 定向突變自查（改 `apply-theme.ts` 跑完即還原）
+
+| 突變                                                       | unit `apply-theme.test.ts`   | style AC-41 |
+| ---------------------------------------------------------- | ---------------------------- | ----------- |
+| M0：拿掉 `<body>` 的排除（即 `3b883ab`）                   | 2 紅                         | 42 紅       |
+| M1：判斷改用全域 `document`（verify round-04 的 M6，O-11） | 1 紅（iframe 例的 `<html>`） | 未跑        |
+
+### 實作決策（實作層，未動範圍／合約／AC）
+
+- **S10-1 `ownerDocument` 解構一次**：`const { documentElement, body } = element.ownerDocument`，兩個判斷共用；iframe 內的 `<html>`、`<body>` 都以該元素自己的文件判斷。
+- **S10-2 AC-41 以「同頁不呼叫」為對照**：AC-41 依機制定義；往白頁面的 dark 本來就與 0.24.0 不同（AC-18 刻意差異），用凍結基準會把 #17 的修正誤判為回歸。同一次 render 在呼叫前後各讀一次，排除 render 差異。
+- **S10-3 範圍說明的 token 清單**：AC-30 (g)／32 (g) 要求寫明「子樹只換三個 primary 值，其他 token 沿用頁面」。本分支沒有連結色 token：`link` variant 與 Sidebar／Navbar 的作用中項目畫 `text-primary`（`--color-primary`），在 el 子樹內**會**跟主題走。所以文件列的是本分支確實沿用頁面的 `ring`、`input`、背景、邊框、`secondary`，沒有寫「連結沿用頁面」；contrast-focus（B）合入連結色 token 後在同一句補上（Design 9.2 C-10）。
+- **S10-4 驗證者檔案未動**：見收尾檢查。
+
+### 收尾檢查（`b38409a`，`pnpm build` 之後）
+
+| 指令                                         | 結果                                                                                                                                                                                                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm lint`、`pnpm typecheck`                | 通過                                                                                                                                                                                                                                                               |
+| `pnpm test`（`unit`）                        | 通過：104 檔（1 skipped）、1588 passed、11 skipped（1599；+1 為 iframe 例）                                                                                                                                                                                        |
+| `pnpm vitest run --project style-browser`    | 通過：17 檔、669 測試（+42 為 AC-41）                                                                                                                                                                                                                              |
+| `pnpm vitest run --project keyboard-browser` | 通過：7 檔、74 測試                                                                                                                                                                                                                                                |
+| `pnpm build`                                 | 通過；`llms-full.txt` 重產並納入 `b38409a`，之後工作樹無差異；`api-report.txt` 不變                                                                                                                                                                                |
+| `pnpm format:check`                          | 通過                                                                                                                                                                                                                                                               |
+| `pnpm verify-changesets`（build 後）         | Passed 6、Warned 3、Failed 0（警告同前）                                                                                                                                                                                                                           |
+| `pnpm verify:treeshake`                      | PASS（full 67,644／77,000、motion 13,483／16,600 等）                                                                                                                                                                                                              |
+| `pnpm size`                                  | 通過：965 B、1.29 kB、3.82 kB（brotli）                                                                                                                                                                                                                            |
+| `check-changes changes/`                     | 錯誤 0；本 change 無 WARN（`0ea9eb2` 後本檔 stale 3 個 WARN，本節更新 `based_on_*` 為 6 後消除）                                                                                                                                                                   |
+| 驗證者 `r01-run.sh`（參考）                  | 112 綠、8 紅，全在 `r03-docs.test.ts` 的 round-04 兩項 × 4 份文件：斷言 rev 5 措辭「other than `<html>`」與「other `--color-*` … keep the page」；rev 6 文件改為「inside `<body>`」與「every other token」，屬預期；`r04-apply.test.ts` 全綠。依指示未改驗證者檔案 |
+
+### 收斂比對（rev 6 新增與改寫的 AC）
+
+| AC    | 狀態                          | 依據（diff）                                                                                                                                                                                                                           |
+| ----- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-12 | 部分實作（正式驗證屬 Verify） | AC-41 在 Chromium 全綠；WebKit 同 S9-5，由 Verify 處理                                                                                                                                                                                 |
+| AC-17 | 已實作                        | 元素版既有測試不變且綠；`<body>` 不寫任何 `--color-*`（unit）；iframe 的 `<html>`、`<body>` 不寫、iframe 內元素照寫（unit）；`<html>` 部分不變                                                                                         |
+| AC-30 | 已實作                        | (g)：`DESIGN.md` Hover 與 Theming、`ThemeSystem.mdx` 寫明子樹主題套在 `<body>` 內的元素、`<html>`／`<body>` 只寫主題 token 與 0.24.0 相同、portal 不在子樹內、其他 token 沿用頁面；`llms-full.txt` 由 build 重產（token 清單見 S10-3） |
+| AC-32 | 已實作                        | (g)：`MIGRATION.md` 第 7 項改為「`<body>` 內的元素」、影響範圍註明 `<html>`／`<body>` 不變；處理清單補範圍說明                                                                                                                         |
+| AC-41 | 已實作                        | style-browser 42 例，`3b883ab` 下全紅、現全綠                                                                                                                                                                                          |
+
+其餘 AC 未改寫，既有測試全綠（AC-36–AC-40 的 el 都是 `<body>` 的後代，不受影響）。觀察 O-11 已處理（iframe 例併入實作者 unit）；O-12 以文件範圍說明處理（非新行為）；O-13–O-15 未處理（觀察，不擋）。未實作：無。
+
+### 給 verify round-05
+
+- `r03-docs.test.ts` 的 round-04 兩項需依 rev 6 的 AC-30 (g)／32 (g) 改寫（「inside `<body>`」、範圍說明）。
+- `hover20.mjs` ADV39 的 `el=<body>` 9 例改為 AC-41 的期望（與同頁不呼叫相同）；`r04-body.mjs` 的四列應全部回到頁面值。
+- WebKit 跑 AC-41（AC-12）。
