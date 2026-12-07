@@ -93,6 +93,26 @@ export function luminance(rgb: Rgb): number {
   return hexLuminance(`#${rgb.map((value) => value.toString(16).padStart(2, '0')).join('')}`)
 }
 
+/**
+ * WCAG 2.1 relative luminance of a computed `oklab(L a b)` string, before it is
+ * rounded to 8 bits — the precision `theme/contrast.ts` (`mixLuminance()`)
+ * guarantees its 4.5:1 at. Rounding to a pixel can move a ratio that clears AA
+ * by a hair (createTheme() bottoms out at 4.501) just under it.
+ */
+export function oklabLuminance(color: string): number {
+  const match = color.match(/^oklab\(\s*(-?[\d.e-]+)\s+(-?[\d.e-]+)\s+(-?[\d.e-]+)\s*\)$/)
+  if (!match) throw new Error(`Not an opaque oklab() color: ${JSON.stringify(color)}`)
+  const [L, A, B] = match.slice(1).map(Number)
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
+  const clamp = (v: number) => Math.min(1, Math.max(0, v))
+  const r = clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)
+  const g = clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)
+  const b = clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
 /** WCAG 2.1 contrast ratio between two 8-bit colors, by `theme/contrast.ts`. */
 export function contrast(a: Rgb, b: Rgb): number {
   return contrastRatio(luminance(a), luminance(b))

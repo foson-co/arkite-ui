@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { afterAll, afterEach, beforeAll, describe, it, expect } from 'vitest'
 import { Button } from '../components/button'
 import { applyDarkTheme, applyTheme, themeToCSS } from './apply-theme'
-import { hoverLuminance } from './contrast'
+import { contrastRatio, hoverLuminance } from './contrast'
 import { createTheme } from './create-theme'
 import { defaultTheme, themePresets, type ThemePreset } from './presets'
 import { themeFileToCSS } from './theme-file'
@@ -11,10 +11,13 @@ import {
   channelDistance,
   contrast,
   luminance,
+  oklabLuminance,
   paintedBackground,
   resolveColor,
+  rgbString,
   type Rgb,
 } from './__fixtures__/browser-color'
+import baseline from './__fixtures__/interaction-baseline.json'
 import { whileHovered } from './__fixtures__/interaction'
 import {
   PRESET_CASES,
@@ -492,11 +495,284 @@ describe('a brand color on an element inside <body> (#20)', () => {
     expectLightened(await read({ container: root }))
   })
 
-  it('a subtree brand under a theme that sets primary-hover-mix mixes toward it', async () => {
+  // AC-02: the direction is the one <html> resolves — white for
+  // createTheme('#2563eb') dark, however the theme is put on <html>.
+  const pageThemes: Array<[string, () => void]> = [
+    [
+      'applyDarkTheme() on <html>',
+      () => setTheme({ theme: createTheme({ primary: '#2563eb' }), mode: 'dark' }),
+    ],
+    [
+      'a themeToCSS() rule',
+      () => useStylesheetTheme(themeToCSS(createTheme({ primary: '#2563eb' })), 'dark'),
+    ],
+  ]
+  it.each(pageThemes.map(([how, apply]) => ({ how, apply })))(
+    'a subtree brand under a theme that sets primary-hover-mix mixes toward it ($how)',
+    async ({ apply }) => {
+      apply()
+      const root = scope('root', '#root { --color-primary: #10b981; }')
+      const reading = await read({ container: root })
+      const expected = resolvedOnPage('color-mix(in oklab, #10b981 88%, white)')
+      expect(reading.hover).toBe(expected)
+      expect(reading.deep).toBe(expected)
+    }
+  )
+})
+
+// Verify round-01 FIX-1 (hover signals rev 3, D17): the hover direction
+// resolves once on :root as --color-primary-hover-mix and is inherited, like
+// the fill and the foreground. Rules that rewrite the raw --primary-hover-mix
+// further down — a theme file's `.dark { … }` hitting a nested .dark, a theme
+// applied to a sub-container — no longer change it. Read on each element
+// (rev 2), a nested .dark under createTheme('#2563eb') light mixed the light
+// fill toward white: white text 6.84 -> 4.08.
+describe('nested .dark and sub-container themes keep the page hover direction (FIX-1)', () => {
+  /**
+   * 0.24.0's hover for these light themes: the Chromium string (AC-35); the
+   * 8-bit color is frozen in interaction-baseline.json.
+   */
+  const NAMED = {
+    '#2563eb': 'oklab(0.479475 -0.0239316 -0.188001)',
+    '#4263EB': 'oklab(0.490831 -0.00583595 -0.182643)',
+  } as const
+  type Named = keyof typeof NAMED
+
+  interface NestedReading {
+    /** `bg-primary-hover` on a direct child of <body>, outside the subtree. */
+    page: string
+    /** `bg-primary-hover` on elements at every depth of the `.dark` subtree. */
+    inside: Record<string, string>
+    /** The two primary Buttons in the subtree, under the real pointer. */
+    buttons: Record<string, string>
+  }
+
+  /** A `.dark` subtree with a `.dark` nested in it, rendered under <body>. */
+  async function readNestedDark(): Promise<NestedReading> {
+    render(
+      <div data-testid="dark" className="dark bg-primary-hover">
+        <section data-testid="section" className="bg-primary-hover">
+          <div>
+            <Button>Outer</Button>
+            <div data-testid="deep" className="bg-primary-hover" />
+            <div data-testid="inner dark" className="dark bg-primary-hover">
+              <div>
+                <Button>Inner</Button>
+                <div data-testid="inner deep" className="bg-primary-hover" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    )
+    const page = getComputedStyle(portalProbe()).backgroundColor
+    const inside = Object.fromEntries(
+      ['dark', 'section', 'deep', 'inner dark', 'inner deep'].map((id) => [
+        id,
+        getComputedStyle(screen.getByTestId(id)).backgroundColor,
+      ])
+    )
+    const buttons: Record<string, string> = {}
+    for (const name of ['Outer', 'Inner']) {
+      const button = screen.getByRole('button', { name })
+      buttons[name] = await whileHovered(button, () => getComputedStyle(button).backgroundColor)
+    }
+    return { page, inside, buttons }
+  }
+
+  function expectAllEqual(reading: NestedReading, expected: string): void {
+    expect(reading.page, 'child of <body>').toBe(expected)
+    for (const [id, value] of Object.entries(reading.inside)) expect(value, id).toBe(expected)
+    for (const [name, value] of Object.entries(reading.buttons)) {
+      expect(value, `${name} button under the pointer`).toBe(expected)
+    }
+  }
+
+  const ways: Array<[string, (primary: string) => void]> = [
+    [
+      'a themeToCSS() rule',
+      (primary) => useStylesheetTheme(themeToCSS(createTheme({ primary })), 'light'),
+    ],
+    [
+      'themeFileToCSS() (CLI theme apply)',
+      (primary) => useStylesheetTheme(themeFileToCSS({ primary }), 'light'),
+    ],
+    [
+      'applyTheme() on <html>',
+      (primary) => setTheme({ theme: createTheme({ primary }), mode: 'light' }),
+    ],
+  ]
+  const named = (Object.keys(NAMED) as Named[]).flatMap((primary) =>
+    ways.map(([how, apply]) => ({ id: `${primary} light with ${how}`, primary, apply }))
+  )
+
+  it.each(named)(
+    'AC-35: $id — a nested .dark matches the page and 0.24.0',
+    async ({ primary, apply }) => {
+      apply(primary)
+      const reading = await readNestedDark()
+      expectAllEqual(reading, NAMED[primary])
+      const frozen = baseline.hover[`${primary} light` as keyof typeof baseline.hover]
+      expect(rgbString(resolveColor(reading.page).rgb)).toBe(frozen.hover)
+      const button = screen.getByRole('button', { name: 'Inner' })
+      expect(
+        contrast(
+          resolveColor(getComputedStyle(button).color).rgb,
+          resolveColor(NAMED[primary]).rgb
+        ),
+        'primary-foreground on the nested hover'
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+  )
+
+  it('AC-35: every three-digit hex through themeFileToCSS(): a nested .dark matches the page, text at AA', () => {
+    const style = document.createElement('style')
+    document.head.appendChild(style)
+    extraStyles.push(style)
+    const host = document.createElement('div')
+    host.innerHTML = `
+      <div data-id="page" class="bg-primary-hover"></div>
+      <div class="dark">
+        <div>
+          <div data-id="nested" class="bg-primary-hover"></div>
+          <div class="dark"><div data-id="nested twice" class="bg-primary-hover"></div></div>
+          <div data-id="text" style="color: var(--color-primary-foreground)"></div>
+        </div>
+      </div>`
+    document.body.appendChild(host)
+    portals.push(host)
+    const at = (id: string) => host.querySelector(`[data-id="${id}"]`) as HTMLElement
+    const failures: string[] = []
+    const digits = '0123456789abcdef'
+    let checked = 0
+    for (const r of digits) {
+      for (const g of digits) {
+        for (const b of digits) {
+          const primary = `#${r}${g}${b}`
+          style.textContent = themeFileToCSS({ primary })
+          const page = getComputedStyle(at('page')).backgroundColor
+          const nested = getComputedStyle(at('nested')).backgroundColor
+          const twice = getComputedStyle(at('nested twice')).backgroundColor
+          // Unrounded, as contrast.ts guarantees it: rounded to 8 bits, #399
+          // (4.501) reads 4.49 — at the page's top level just the same.
+          const ratio = contrastRatio(
+            luminance(resolveColor(getComputedStyle(at('text')).color).rgb),
+            oklabLuminance(nested)
+          )
+          checked++
+          if (nested !== page || twice !== page || ratio < 4.5) {
+            failures.push(
+              `${primary}: page ${page}, nested ${nested}, twice ${twice}, ${ratio.toFixed(2)}`
+            )
+          }
+        }
+      }
+    }
+    expect(checked).toBe(4096)
+    expect(
+      failures.length,
+      [`${failures.length} of 4096 differ, e.g.`, ...failures.slice(0, 5)].join('\n')
+    ).toBe(0)
+  })
+
+  // AC-36: a theme applied to a sub-container rewrites --primary and
+  // --primary-hover-mix there, but not the --color-* resolved on :root, so
+  // its descendants keep the page's fill and the page's hover.
+  const subContainer = [
+    {
+      id: "applyDarkTheme(createTheme('#2563eb'), el)",
+      apply: (el: HTMLElement) => applyDarkTheme(createTheme({ primary: '#2563eb' }), el),
+    },
+    {
+      id: "applyTheme(createTheme('#4263EB'), el)",
+      apply: (el: HTMLElement) => applyTheme(createTheme({ primary: '#4263EB' }), el),
+    },
+  ]
+  const pages = [
+    { page: 'the default theme', setPage: () => {}, expected: LIGHTEN },
+    {
+      page: 'applyTheme(violet)',
+      setPage: () => applyTheme(themePresets.violet),
+      expected: DARKEN,
+    },
+  ]
+
+  it.each(pages.flatMap((page) => subContainer.map((sub) => ({ ...page, ...sub }))))(
+    'AC-36: $id on $page keeps the page hover',
+    async ({ setPage, apply, expected }) => {
+      setPage()
+      const el = document.createElement('div')
+      document.body.appendChild(el)
+      portals.push(el)
+      apply(el)
+      const reading = await read({ container: el })
+      const onPage = resolvedOnPage(expected)
+      expect(reading.portal, 'child of <body>').toBe(onPage)
+      expect(reading.deep, 'bg-primary-hover, deep').toBe(onPage)
+      expect(reading.hover, 'button under the pointer').toBe(onPage)
+      expect(
+        contrast(reading.foreground, resolveColor(reading.hover).rgb),
+        'primary-foreground on hover'
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+  )
+
+  /** A child of <body> with the class `scope`, styled by `css`. */
+  function subtree(css: string): HTMLElement {
+    const element = document.createElement('div')
+    element.className = 'scope'
+    document.body.appendChild(element)
+    portals.push(element)
+    addStyle(css)
+    return element
+  }
+
+  // AC-37: a subtree that needs another direction sets --color-primary-hover-mix.
+  it("AC-37 (a): a white-text brand under createTheme('#2563eb') dark darkens with --color-primary-hover-mix", async () => {
     setTheme({ theme: createTheme({ primary: '#2563eb' }), mode: 'dark' })
-    const root = scope('root', '#root { --color-primary: #10b981; }')
-    const reading = await read({ container: root })
-    expect(reading.hover).toBe(resolvedOnPage('color-mix(in oklab, #10b981 88%, white)'))
+    const scope = subtree(
+      '.scope { --color-primary: #7c3aed; --color-primary-hover-mix: hsl(0 0% 0%); }'
+    )
+    const reading = await read({ container: scope })
+    const expected = resolvedOnPage('color-mix(in oklab, #7c3aed 88%, hsl(0 0% 0%))')
+    expect(reading.hover).toBe(expected)
+    expect(reading.deep).toBe(expected)
+    expect(
+      contrast([255, 255, 255], resolveColor(expected).rgb),
+      'white on hover'
+    ).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it("AC-37 (b): a subtree re-resolving createTheme('#2563eb') dark on a violet page lightens, black text at AA", async () => {
+    applyTheme(themePresets.violet)
+    const scope = subtree(
+      '.scope { --color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground)); --color-primary-hover-mix: hsl(var(--primary-hover-mix)); }'
+    )
+    applyDarkTheme(createTheme({ primary: '#2563eb' }), scope)
+    const reading = await read({ container: scope })
+    const expected = resolvedOnPage('color-mix(in oklab, hsl(221 83% 61%) 88%, white)')
+    expect(reading.hover).toBe(expected)
+    expect(reading.deep).toBe(expected)
+    expect(
+      contrast(reading.foreground, resolveColor(expected).rgb),
+      'primary-foreground on hover'
+    ).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each([
+    {
+      what: 'with a subtree brand',
+      css: '--color-primary: #10b981;',
+      expected: 'color-mix(in oklab, #10b981 88%, black)',
+    },
+    { what: 'alone', css: '', expected: DARKEN },
+  ])('AC-37: --primary-hover-mix on a subtree has no effect ($what)', async ({ css, expected }) => {
+    applyTheme(themePresets.violet)
+    const scope = subtree(`.scope { ${css} --primary-hover-mix: 0 0% 100%; }`)
+    const reading = await read({ container: scope })
+    const onPage = resolvedOnPage(expected)
+    expect(reading.hover).toBe(onPage)
+    expect(reading.deep).toBe(onPage)
   })
 })
 

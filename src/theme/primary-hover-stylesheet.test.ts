@@ -4,12 +4,14 @@ import { cssVars, readStylesheet } from './__fixtures__/css-vars'
 
 /**
  * The primary hover (interaction signals D8, hover signals #17 / #20): the
- * `@theme` declaration darkens toward `--primary-hover-mix` (black when
- * unset), and two container style queries re-declare it on every element
- * inside `<body>` from that element's own `--color-primary` — darkening, or
- * lightening where the parent paints the default light ink — as long as the
- * parent's hover is still the library's own. This pins the source text of
- * that arrangement; the browser behaviour is in primary-hover.style.test.tsx.
+ * `@theme` declaration darkens toward `--color-primary-hover-mix` — the
+ * theme's `--primary-hover-mix`, black when unset, resolved once on `:root`
+ * and inherited like `--color-primary` — and two container style queries
+ * re-declare it on every element inside `<body>` from that element's own
+ * `--color-primary` — darkening, or lightening where the parent paints the
+ * default light ink — as long as the parent's hover is still the library's
+ * own. This pins the source text of that arrangement; the browser behaviour
+ * is in primary-hover.style.test.tsx.
  */
 
 const source = readStylesheet()
@@ -23,9 +25,13 @@ const theme = Object.fromEntries(
   Object.entries(cssVars(source, '@theme')).map(([key, value]) => [key, oneLine(value)])
 )
 
-// #17: the primary hover mixes toward the theme's --primary-hover-mix.
+// #17: the primary hover mixes toward the theme's --primary-hover-mix, read
+// through --color-primary-hover-mix so the direction resolves on :root, where
+// the fill does (verify round-01 FIX-1: read on each element, a nested .dark
+// picked up the dark mode's direction for the light fill).
 const DARKEN_PRIMARY =
-  'color-mix(in oklab, var(--color-primary) 88%, hsl(var(--primary-hover-mix, 0 0% 0%)))'
+  'color-mix(in oklab, var(--color-primary) 88%, var(--color-primary-hover-mix))'
+const HOVER_MIX = 'hsl(var(--primary-hover-mix, 0 0% 0%))'
 const DARKEN_DESTRUCTIVE = 'color-mix(in oklab, var(--color-destructive) 88%, black)'
 const LIGHTEN_PRIMARY = 'color-mix(in oklab, var(--color-primary) 88%, white)'
 /** The parent's hover is still the library's own (either direction). */
@@ -62,7 +68,7 @@ function ruleOf(body: string) {
 }
 
 describe('primary hover in styles/index.css', () => {
-  it('@theme: the primary darkens toward --primary-hover-mix, the destructive toward black', () => {
+  it('@theme: the primary darkens toward --color-primary-hover-mix, the destructive toward black', () => {
     expect(theme['color-primary-hover']).toBe(DARKEN_PRIMARY)
     expect(theme['color-destructive-hover']).toBe(DARKEN_DESTRUCTIVE)
   })
@@ -94,11 +100,7 @@ describe('primary hover in styles/index.css', () => {
 
   it('compares no literal colors: Tailwind and lightningcss would rewrite them', () => {
     for (const { prelude } of containers) {
-      const literals = prelude
-        .split('hsl(var(--arkite-ink))')
-        .join('')
-        .split('hsl(var(--primary-hover-mix, 0 0% 0%))')
-        .join('')
+      const literals = prelude.split('hsl(var(--arkite-ink))').join('')
       expect(literals).not.toMatch(/#[0-9a-f]{3,8}\b|hsla?\(|oklab\(|oklch\(|rgba?\(/i)
     }
   })
@@ -171,7 +173,25 @@ describe('primary hover in styles/index.css', () => {
   })
 
   it('never sets --primary-hover-mix itself: unset means darken (#17)', () => {
-    expect(css).not.toMatch(/--primary-hover-mix\s*:/)
+    // The name exactly — --color-primary-hover-mix is declared, below.
+    expect(css).not.toMatch(/(?<![\w-])--primary-hover-mix\s*:/)
+  })
+
+  it('resolves the hover direction once, on :root, as --color-primary-hover-mix (FIX-1)', () => {
+    const declarations = [...css.matchAll(/--color-primary-hover-mix\s*:\s*([^;]+);/g)]
+    expect(declarations).toHaveLength(1)
+    const [{ index, 1: value }] = declarations
+    expect(oneLine(value)).toBe(HOVER_MIX)
+    // In a top-level block whose selector is exactly :root — not in @theme,
+    // which would turn it into utilities (bg-primary-hover-mix …).
+    const open = css.lastIndexOf('{', index)
+    const selectorStart = css.lastIndexOf('}', open) + 1
+    expect(css.slice(selectorStart, open).trim()).toBe(':root')
+    expect(blockAt(css, selectorStart)).toContain(value)
+    expect(theme).not.toHaveProperty('color-primary-hover-mix')
+    // Nothing else reads the raw token: everything goes through the resolved one.
+    const reads = [...css.matchAll(/var\(--primary-hover-mix\b/g)].map((m) => m.index)
+    expect(reads).toEqual([index + css.slice(index).indexOf('var(--primary-hover-mix')])
   })
 
   it('uses no relative color syntax and no if()', () => {

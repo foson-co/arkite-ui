@@ -38,16 +38,17 @@
      5.11 -> 4.31:1). Mixing 12% black in oklab only raises text contrast, and follows
      any brand override of --primary / --destructive automatically. Override these two
      tokens (on :root) to tune the hover shade; keep HOVER_MIX in theme/contrast.ts in
-     sync. The primary hover mixes toward hsl(var(--primary-hover-mix)) instead of
-     plain black: unset (every preset, hand-written theme and older theme file) it is
-     black; createTheme() sets it to white for a mode whose foreground would drop
-     below 4.5:1 on the darkened shade (#17). This stylesheet never sets it. The
-     default light theme's primary hover lightens too, see the @container block
-     after the .dark tokens. */
+     sync. The primary hover mixes toward --color-primary-hover-mix instead of plain
+     black: the theme's --primary-hover-mix, resolved on :root (see the :root block
+     after the .dark tokens). Unset (every preset, hand-written theme and older
+     theme file) it is black; createTheme() sets it to white for a mode whose
+     foreground would drop below 4.5:1 on the darkened shade (#17). This stylesheet
+     never sets --primary-hover-mix. The default light theme's primary hover
+     lightens too, see the @container block after the .dark tokens. */
   --color-primary-hover: color-mix(
     in oklab,
     var(--color-primary) 88%,
-    hsl(var(--primary-hover-mix, 0 0% 0%))
+    var(--color-primary-hover-mix)
   );
   --color-destructive-hover: color-mix(in oklab, var(--color-destructive) 88%, black);
 
@@ -324,7 +325,7 @@
    own --color-primary, choosing the direction from what its PARENT shows (an
    unnamed container style query looks at the nearest ancestor):
    1. If the parent's hover is still the library's own — the darkening (toward
-      --primary-hover-mix) or the lightening of the parent's primary — X
+      --color-primary-hover-mix) or the lightening of the parent's primary — X
       re-declares the darkening for its own primary. A consumer override of
       --color-primary-hover anywhere (:root, <body>, #root …) fails this test,
       so the override is inherited untouched by the whole subtree.
@@ -333,6 +334,14 @@
       luminance). The ink is compared as a painted color, not as the --primary
       token, so a nested .dark (which changes --primary but still paints the
       ink, because --color-primary resolves on :root) keeps lightening.
+   The darkening mixes toward --color-primary-hover-mix, which — like the fill
+   and the foreground — resolves once on :root from the theme's
+   --primary-hover-mix and is inherited. Read raw on each element, a theme
+   file's `.dark { --primary-hover-mix }` would also hit a nested .dark and mix
+   the page's light fill toward the dark mode's direction (white text 6.84 ->
+   4.08:1 for createTheme('#2563eb')), and a theme applied to a sub-container
+   would do the same. So --primary-hover-mix only counts on :root; a subtree
+   that needs another direction for its brand sets --color-primary-hover-mix.
    Consequences: <body> itself is never re-declared (its container would be
    <html>, which Safari cannot query); and the direction for an element that
    carries a brand color itself comes from its parent — set brand colors on a
@@ -348,6 +357,10 @@
    theme/contrast.ts (test-enforced). */
 :root {
   --arkite-ink: 24 10% 13%;
+  /* Public: the color the primary hover mixes toward. Not in @theme (no
+     bg-primary-hover-mix utilities); not a theme token — themes set the raw
+     --primary-hover-mix. */
+  --color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%));
 }
 
 @property --arkite-primary-probe {
@@ -369,17 +382,17 @@
     --arkite-primary-hover-probe: var(--color-primary-hover);
   }
 
-  @container style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, hsl(var(--primary-hover-mix, 0 0% 0%)))) or style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, white)) {
+  @container style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, var(--color-primary-hover-mix))) or style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, white)) {
     body * {
       --color-primary-hover: color-mix(
         in oklab,
         var(--color-primary) 88%,
-        hsl(var(--primary-hover-mix, 0 0% 0%))
+        var(--color-primary-hover-mix)
       );
     }
   }
 
-  @container style(--arkite-primary-probe: hsl(var(--arkite-ink))) and (style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, hsl(var(--primary-hover-mix, 0 0% 0%)))) or style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, white))) {
+  @container style(--arkite-primary-probe: hsl(var(--arkite-ink))) and (style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, var(--color-primary-hover-mix))) or style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, white))) {
     body * {
       --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, white);
     }

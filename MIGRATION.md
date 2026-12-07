@@ -95,14 +95,14 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 沒有移除或改名任何 export、prop、型別，程式碼不需要修改就能編譯與執行；改變的是 hover 的顏色、`createTheme()` 的輸出，以及 `variant="gradient"` 的外觀。
 
-| #   | 改變                                                                                                                                                                                                                                                                       | 影響範圍                                                                                                       |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 1   | **子樹品牌色有自己的 hover**（#20）：把 `--color-primary` 設在 `<body>` 裡的元素上（`#root`、租戶區塊、巢狀區塊），該元素之內的主要按鈕 hover 是這個品牌色的加深（`#2563eb`：白字由 3.83:1 變 6.44:1）；元素之外（例如掛在 `<body>` 下的 portal）維持頁面的 hover          | 支援自訂屬性 style query 的瀏覽器（已在 Chromium 與 WebKit 實測）；不支援時與 0.24.0 相同，用 `:root` 的 hover |
-| 2   | **寫在 `<body>` 上的 `--color-primary-hover` 覆寫改為勝出**；0.24.0 在預設主題 light 下會被元件庫的提亮蓋掉。寫在子樹（例如 `#root`）上的覆寫只影響該子樹                                                                                                                  | 在 `<body>` 上覆寫 hover 的專案                                                                                |
-| 3   | **`createTheme()` 主題的 hover 文字對比**（#17）：某個模式的前景對加深後的 hover 不到 4.5:1 時（多半是亮色品牌、dark 模式的黑字），該模式改為提亮；`#2563eb` dark 由 4.04 變 6.62、`#4263EB` dark 由 4.41 變 7.17。4096 個三位色碼裡 1095 個受影響，其餘輸出與之前逐字相同 | `createTheme()`、`arkite.theme.json`、`arkite-ui theme apply`                                                  |
-| 4   | **`ThemeTokens` 新增選用 key `primary-hover-mix`**（`--primary-hover-mix`，HSL 三個值，未設定等於黑＝加深）。只有 `createTheme()` 會在需要時輸出（兩個模式都帶）；五個 preset 不帶                                                                                         | 型別；`api-report.txt` 多一個選用 key                                                                          |
-| 5   | **`secondary`、`outline`、`ghost` 按鈕的 hover 看得出來**（#13）：hover 底色改為新 token `--color-secondary-hover`（`secondary` 往前景色混 10%：light 變深、dark 變亮），取代幾乎看不出的 `bg-secondary/80`；`outline`／`ghost` 的 hover 也由 `bg-secondary` 改為它        | `Button`、`CopyButton`                                                                                         |
-| 6   | **`variant="gradient"` 棄用**（#9）：外觀與行為等同 `primary`（主題的主色、hover、對比保證），不再是寫死的紫色漸層；開發模式在主控台警告一次；1.0 移除                                                                                                                     | `Button`、`CopyButton` 的 `variant="gradient"`                                                                 |
+| #   | 改變                                                                                                                                                                                                                                                                           | 影響範圍                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| 1   | **子樹品牌色有自己的 hover**（#20）：把 `--color-primary` 設在 `<body>` 裡的元素上（`#root`、租戶區塊、巢狀區塊），該元素之內的主要按鈕 hover 是這個品牌色的加深（`#2563eb`：白字由 3.83:1 變 6.44:1）；元素之外（例如掛在 `<body>` 下的 portal）維持頁面的 hover              | 支援自訂屬性 style query 的瀏覽器（已在 Chromium 與 WebKit 實測）；不支援時與 0.24.0 相同，用 `:root` 的 hover |
+| 2   | **寫在 `<body>` 上的 `--color-primary-hover` 覆寫改為勝出**；0.24.0 在預設主題 light 下會被元件庫的提亮蓋掉。寫在子樹（例如 `#root`）上的覆寫只影響該子樹                                                                                                                      | 在 `<body>` 上覆寫 hover 的專案                                                                                |
+| 3   | **`createTheme()` 主題的 hover 文字對比**（#17）：某個模式的前景對加深後的 hover 不到 4.5:1 時（多半是亮色品牌、dark 模式的黑字），該模式改為提亮；`#2563eb` dark 由 4.04 變 6.62、`#4263EB` dark 由 4.41 變 7.17。4096 個三位色碼裡 1095 個受影響，其餘輸出與之前逐字相同     | `createTheme()`、`arkite.theme.json`、`arkite-ui theme apply`                                                  |
+| 4   | **`ThemeTokens` 新增選用 key `primary-hover-mix`**（`--primary-hover-mix`，HSL 三個值，未設定等於黑＝加深）。只有 `createTheme()` 會在需要時輸出（兩個模式都帶）；五個 preset 不帶。樣式表在 `:root` 把它解析成新的公開 CSS 變數 `--color-primary-hover-mix`（不是主題 token） | 型別；`api-report.txt` 多一個選用 key                                                                          |
+| 5   | **`secondary`、`outline`、`ghost` 按鈕的 hover 看得出來**（#13）：hover 底色改為新 token `--color-secondary-hover`（`secondary` 往前景色混 10%：light 變深、dark 變亮），取代幾乎看不出的 `bg-secondary/80`；`outline`／`ghost` 的 hover 也由 `bg-secondary` 改為它            | `Button`、`CopyButton`                                                                                         |
+| 6   | **`variant="gradient"` 棄用**（#9）：外觀與行為等同 `primary`（主題的主色、hover、對比保證），不再是寫死的紫色漸層；開發模式在主控台警告一次；1.0 移除                                                                                                                         | `Button`、`CopyButton` 的 `variant="gradient"`                                                                 |
 
 沒有改的：`gradient-primary`、`gradient-accent`、`gradient-mesh` 三個 utility（不跟主題、不保證文字對比的品牌裝飾，未標棄用）；`destructive` 與 `link` variant；選單、清單、`Combobox` 選項等其他元件的 `hover:bg-secondary` 高亮；五個 preset 與 `:root`／`html` 層級品牌色的主要按鈕 hover。
 
@@ -111,7 +111,25 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 - **已提交的 `arkite-theme.css` 要重跑 `npx arkite-ui theme apply`** 才拿得到第 3 項的修正。不重跑時維持舊行為（往黑加深），不會更糟。用 `applyTheme(createTheme(…))` 在執行期套用的專案不需要做任何事。
 - **自建 preset 不需要改**：`primary-hover-mix` 是選用的，沒有這個 key 的主題照舊加深。`applyTheme()`／`applyDarkTheme()` 遇到沒有這個 key 的主題時會移除前一個主題留下的 `--primary-hover-mix`。
 - **子樹品牌色要設在外層元素，不要設在按鈕本身**（第 1 項的限制）：hover 的方向取自父元素，`<Button style={{ '--color-primary': '#2563eb' }}>` 這種寫法在預設主題 light 下 hover 會是品牌色提亮。把品牌色設在包住按鈕的元素上。只在子樹設 `--primary` 不會換色（`--color-primary` 在 `:root` 解析）；要用 HSL 三個值時寫 `--primary: …; --color-primary: hsl(var(--primary));`。
-- **子樹品牌色配 `createTheme()` 主題**：若頁面主題的某個模式是提亮（`primary-hover-mix: 0 0% 100%`），子樹會沿用；子樹品牌色用白字時，在子樹上一併設 `--primary-hover-mix: 0 0% 0%`（或對應的 `--primary-foreground`）。
+- **子樹品牌色要不同的 hover 方向時設 `--color-primary-hover-mix`（不是 `--primary-hover-mix`）**：hover 的方向和填色、前景一樣在 `:root` 解析成 `--color-primary-hover-mix`（`hsl(var(--primary-hover-mix, 0 0% 0%))`）再繼承，所以 `--primary-hover-mix` 設在子樹上沒有作用，巢狀 `.dark`（例如 light 頁面裡的深色側欄）與 `applyTheme(theme, 子容器)` 也不會改變 hover 方向。若頁面主題的某個模式是提亮（`primary-hover-mix: 0 0% 100%`），子樹會沿用；子樹品牌色用白字時，在子樹上一併設 `--color-primary-hover-mix: black`（任一 CSS 顏色）：
+
+  ```css
+  .tenant {
+    --color-primary: #7c3aed;
+    --color-primary-hover-mix: black;
+  }
+  ```
+
+  在子樹上整套重新解析主題（`applyTheme(theme, el)` 或 `applyDarkTheme(theme, el)`，再讓 `el` 的 `--color-*` 讀它自己的 token）時，三個值一起寫：
+
+  ```css
+  .tenant {
+    --color-primary: hsl(var(--primary));
+    --color-primary-foreground: hsl(var(--primary-foreground));
+    --color-primary-hover-mix: hsl(var(--primary-hover-mix));
+  }
+  ```
+
 - **在 `<body>` 上覆寫 hover 的專案**（第 2 項）：覆寫現在會生效；若你原本依賴它「在預設主題 light 下不生效」，請改寫在需要的範圍。
 - **次要按鈕外觀改變**（第 5 項）：想還原舊的 hover，用 `className` 覆寫，例如 `secondary` 傳 `className="hover:bg-secondary/80"`，`outline`／`ghost` 傳 `className="hover:bg-secondary"`。要整站調整則在 `:root` 覆寫 `--color-secondary-hover`。
 - **`variant="gradient"`**（第 6 項）：1.0 之前改成省略 `variant` 或 `variant="primary"`，行為與現在相同、不會再警告。需要舊的紫色漸層外觀時改寫 `className="gradient-primary text-white"`，並自行確認文字對比（較亮的一端白字只有 3.66:1）。

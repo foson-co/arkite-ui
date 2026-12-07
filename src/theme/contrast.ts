@@ -84,8 +84,10 @@ export const HOVER_MIX_WHITE = '0 0% 100%'
 /**
  * Luminance of the hover shade of an `"H S% L%"` color, computed exactly like the
  * browser resolves the hover tokens: `color-mix(in oklab, color 88%,
- * hsl(var(--primary-hover-mix, 0 0% 0%)))` (#27: hover must not fade), except
- * that the default light primary mixes with white (`primaryHoverLightens()`).
+ * var(--color-primary-hover-mix))`, where `--color-primary-hover-mix` is
+ * `hsl(var(--primary-hover-mix, 0 0% 0%))` resolved on `:root` (#27: hover must
+ * not fade), except that the default light primary mixes with white
+ * (`primaryHoverLightens()`).
  *
  * `mix` is the theme mode's `primary-hover-mix` (#17); leave it out for a theme
  * without the key, which darkens. Only the two values the library generates

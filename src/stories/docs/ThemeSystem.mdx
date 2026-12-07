@@ -177,7 +177,8 @@ const css = themeToCSS(themePresets.ocean)
 | `--foreground` | `24 10% 12%` | Main text color |
 | `--border` | `35 10% 87%` | Border color |
 | `--ring` | `30 70% 40%` | Focus outline only (ochre; not the same color as `--primary`) |
-| `--primary-hover-mix` | unset (black) | Optional: what the primary hover mixes 12% of; `createTheme()` sets `0 0% 100%` where the hover has to lighten |
+| `--primary-hover-mix` | unset (black) | Optional: what the primary hover mixes 12% of; `createTheme()` sets `0 0% 100%` where the hover has to lighten. Only counts on `:root` |
+| `--color-primary-hover-mix` | `hsl(var(--primary-hover-mix, 0 0% 0%))` | Not a theme token: the direction resolved on `:root` and inherited. Set it on a subtree to change that subtree's direction |
 | `--radius` | `0.125rem` | Border radius base |
 
 `rounded-lg` is `--radius`; `rounded-md` and `rounded-sm` step down by 2px and 4px but never below
@@ -237,7 +238,12 @@ other theme. For a brand on part of the page (a tenant section, an embedded widg
 `--color-primary` on an element inside `<body>`: everything inside it gets that brand's own hover.
 Put it on a wrapper around the buttons, not on a button itself — the hover direction is taken from
 the parent element. `--primary` alone on a subtree does not change the fill (`--color-primary`
-resolves on `:root`); write `--primary: …; --color-primary: hsl(var(--primary));` together.
+resolves on `:root`); write `--primary: …; --color-primary: hsl(var(--primary));` together. The
+hover direction works the same way: `--primary-hover-mix` on a subtree has no effect, and a nested
+`.dark` keeps the page's direction. To give a subtree another direction, set
+`--color-primary-hover-mix` on it (for example `black` for a white-text brand under a `createTheme()`
+dark mode that lightens); a subtree that re-resolves a whole theme writes
+`--color-primary-hover-mix: hsl(var(--primary-hover-mix))` next to its other `--color-*`.
 
 ## Interaction Signals
 
@@ -251,7 +257,8 @@ follow the tokens.
 - **Primary hover** is the fill 12% darker (`--color-primary-hover`). The default theme in light mode
   is the one exception: its ink primary would barely change, so it lightens instead, wherever the
   primary actually painted is that ink. A `createTheme()` theme lightens in a mode where its text
-  would drop below 4.5:1 on the darker shade (`primary-hover-mix`). A brand color set on
+  would drop below 4.5:1 on the darker shade (`primary-hover-mix`); that direction resolves on
+  `:root` as `--color-primary-hover-mix`, so a nested `.dark` keeps the page's hover. A brand color set on
   `--color-primary` of an element inside `<body>` gets its own hover for everything inside it. The
   ink exception and the subtree hover need a browser with style queries on custom properties
   (verified in Chromium and WebKit); browsers without them use the hover computed on `:root`. Override `--color-primary-hover` on `:root`
