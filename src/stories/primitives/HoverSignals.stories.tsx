@@ -4,6 +4,7 @@ import {
   applyDarkTheme,
   applyTheme,
   createTheme,
+  defaultTheme,
   themePresets,
   type ThemePreset,
 } from '../../theme'
@@ -21,15 +22,21 @@ const meta: Meta = {
 
 export default meta
 
-/** Put a theme and mode on <html> for the story, and undo it afterwards. */
+/**
+ * Put a theme and mode on <html> for the story, and undo it afterwards.
+ * `null` is the default theme. It is applied like any other: the global
+ * decorator (.storybook/preview.ts) has already written the toolbar's theme
+ * inline on <html> — the default light tokens in Storybook's default state —
+ * and inline tokens beat the `.dark` rule, so toggling the class alone would
+ * leave a "dark" story painting light.
+ */
 function useThemeOnPage(theme: ThemePreset | null, mode: 'light' | 'dark') {
   useLayoutEffect(() => {
     const root = document.documentElement
+    const tokens = theme ?? defaultTheme
     root.classList.toggle('dark', mode === 'dark')
-    if (theme) {
-      if (mode === 'dark') applyDarkTheme(theme)
-      else applyTheme(theme)
-    }
+    if (mode === 'dark') applyDarkTheme(tokens)
+    else applyTheme(tokens)
     return () => {
       root.classList.remove('dark')
       for (const name of Array.from(root.style)) {
