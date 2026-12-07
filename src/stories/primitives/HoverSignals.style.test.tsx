@@ -2,6 +2,7 @@ import { cleanup, render } from '@testing-library/react'
 import type { StoryFn } from '@storybook/react-vite'
 import { afterEach, describe, expect, it } from 'vitest'
 import { applyTheme, createTheme, defaultTheme, themePresets, type ThemeTokens } from '../../theme'
+import { contrast, resolveColor } from '../../theme/__fixtures__/browser-color'
 import { resetTheme } from '../../theme/__fixtures__/theme-matrix'
 import { BrandDark, DefaultDark, DefaultLight, Violet } from './HoverSignals.stories'
 
@@ -64,6 +65,23 @@ describe('Foundation/Hover Signals stories show their own theme under the defaul
     expect(getComputedStyle(frame).backgroundColor, 'story frame').toBe(
       resolvedOnPage(tokens.background)
     )
+  })
+
+  // Verify observation O-3: the #20 row's wrapper set only --color-primary,
+  // so dark modes put the page's dark foreground on the blue.
+  it.each(stories)('$name: the #20 brand row is readable at rest and in hover', ({ story }) => {
+    decoratorDefaults()
+    const { container } = render(<>{story({}, {} as never)}</>)
+    const row = container.querySelector('.border-b') as HTMLElement
+    const buttons = Array.from(row.querySelectorAll('button'))
+    expect(buttons.map((button) => button.textContent)).toEqual(['Save', 'Save (hover)'])
+    for (const button of buttons) {
+      const style = getComputedStyle(button)
+      expect(
+        contrast(resolveColor(style.color).rgb, resolveColor(style.backgroundColor).rgb),
+        `${button.textContent}: text on fill`
+      ).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   it('DefaultDark paints the default dark page color', () => {

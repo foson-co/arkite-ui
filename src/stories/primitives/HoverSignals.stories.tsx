@@ -77,12 +77,28 @@ function Row({ issue, title, children }: { issue: string; title: string; childre
   )
 }
 
+/**
+ * A brand on a wrapper, written the way DESIGN.md recommends: the fill, its
+ * text color, and the hover direction together. Without the foreground the
+ * page's (dark text in dark mode) would sit on the blue; without the
+ * direction a createTheme() dark mode that lightens would lighten the blue
+ * under white text.
+ */
+const brandWrapper = {
+  '--color-primary': '#2563eb',
+  '--color-primary-foreground': 'white',
+  '--color-primary-hover-mix': 'black',
+} as CSSProperties
+
 function Comparison({ theme, mode }: { theme: ThemePreset | null; mode: 'light' | 'dark' }) {
   useThemeOnPage(theme, mode)
   return (
     <div className="bg-background text-foreground p-4">
-      <Row issue="#20" title="Brand color on a wrapper (--color-primary: #2563eb)">
-        <div style={{ '--color-primary': '#2563eb' } as CSSProperties}>
+      <Row
+        issue="#20"
+        title="Brand color on a wrapper (--color-primary: #2563eb, white text, darkening hover)"
+      >
+        <div style={brandWrapper}>
           <Pair variant="primary" label="Save" />
         </div>
       </Row>
