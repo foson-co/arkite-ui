@@ -1,191 +1,196 @@
 {
-  "verified_commit": "2a75735",
-  "round": "round-02-fix.md",
+  "verified_commit": "16559cd",
+  "round": "round-03-fix.md",
   "criteria": [
     {
       "id": "AC-01",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs Chromium＋WebKit 33／33（4 具名色＋12 固定種子隨機色 × #root／.section，加 .scope 寫法；新增的 .dark 子樹位置 dk0–dk3、btnDk2 也逐字等於同頁 加深(C,黑)）；results/r02-hover20-cand-*.txt；突變 R3、R7 全紅"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-01 33/33 兩引擎。"
     },
     {
       "id": "AC-02",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs 44／44 兩引擎：rev 3 的 m＝<html> 的 --primary-hover-mix；12 主題模式 × #10b981＋2 隨機色，applyDarkTheme(createTheme #2563eb) 改列正式情境（m＝白，三色），另加 themeToCSS(#2563eb) light/dark、themeFileToCSS(#4263EB) light 與 I-13「品牌色設在巢狀 .dark 內」兩例；突變 R1／R5／R6 各 2 紅、R2 由 I-13 例抓到"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-02 44/44 兩引擎。"
     },
     {
       "id": "AC-03",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs「AC-03」兩引擎通過（.section 紅、#root 綠、portal 藍，各自加深）"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-03 1/1 兩引擎。"
     },
     {
       "id": "AC-04",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs #root／.section 設 hsl(24 10% 13%)：後代逐字提亮、8-bit [59,55,52]，兩引擎；Vite esbuild／lightningcss 與 Next 路徑亦過"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-04 2/2 兩引擎（8-bit [59,55,52]）。"
     },
     {
       "id": "AC-05",
       "passes": true,
-      "evidence": "round-02（2a75735） compare.mjs 對 round-01 凍結基準 fixtures/v024-{chromium,webkit}.json：50／50（41 個 AC-05＋3 個 AC-06＋6 個 AC-15 light）逐字相同，exit 0（round-01 的 4 筆 DIFF 消失）；results/r02-compare-*.txt"
+      "evidence": "round-03（16559cd）compare.mjs 對 v0.24.0 凍結基準：Chromium、WebKit 都 50/50、exit 0，AC-15/AC-35 light 的每個 .dark 位置 12 例相同；results/r03-compare-*.txt"
     },
     {
       "id": "AC-06",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs 3／3 兩引擎（含新增 .dark 子樹與 .dark>.dark 位置）全位置逐字提亮 [59,55,52]、白字 11.10、亮度比 ≥ 1.3；亦在 compare.mjs 50／50 內"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-06 3/3；compare.mjs 50/50 含 AC-06。"
     },
     {
       "id": "AC-07",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs 5／5 兩引擎（:root、:root＋#root 品牌、<body>、#root、violet.css）；Vite 壓縮兩路徑與 Next 亦過"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-07 5/5 兩引擎。"
     },
     {
       "id": "AC-08",
       "passes": true,
-      "evidence": "round-02（2a75735） r02-stylesheet.test.ts（6 項，依 rev 3 AC-08 文字獨立撰寫）＋ r01-theme.test.ts AC-08／I-5（I-5 名稱比對改排除 --color-primary-hover-mix）：--color-primary-hover-mix 恰一次、祖先鏈恰為 [\":root\"]、值逐字；var(--primary-hover-mix 全檔恰一次；@theme 與兩條 @container 的查詢及重新宣告都讀 var(--color-primary-hover-mix)；無 from／if(；突變 R1–R8 全被抓到"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） r02-stylesheet.test.ts（6 項，依 rev 3 AC-08 文字獨立撰寫）＋ r01-theme.test.ts AC-08／I-5（I-5 名稱比對改排除 --color-primary-hover-mix）：--color-primary-hover-mix 恰一次、祖先鏈恰為 [\":root\"]、值逐字；var(--primary-hover-mix 全檔恰一次；@theme 與兩條 @container 的查詢及重新宣告都讀 var(--color-primary-hover-mix)；無 from／if(；突變 R1–R8 全被抓到"
     },
     {
       "id": "AC-09",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs「AC-09」兩引擎：Button 自帶 --color-primary:#2563eb，hover 逐字等於提亮(#2563eb)；DESIGN.md「Set the brand on a wrapper」仍在"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-09 1/1 兩引擎。"
     },
     {
       "id": "AC-10",
       "passes": true,
-      "evidence": "round-02（2a75735） perf.mjs（2a75735 tarball）：未壓縮 2.05（2.05／2.02／2.05）、lightningcss 2.029（2.03／2.029／2.02），預算 6；results/r02-ac10-*.txt"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） perf.mjs（2a75735 tarball）：未壓縮 2.05（2.05／2.02／2.05）、lightningcss 2.029（2.03／2.029／2.02），預算 6；results/r02-ac10-*.txt"
     },
     {
       "id": "AC-11",
       "passes": true,
-      "evidence": "round-02（2a75735） 五條路徑：Vite 不壓縮（全部情境）、esbuild、lightningcss（AC-01／04／06／07／35 共 49 情境，兩引擎）；Next 15.5.23＋@tailwindcss/postcss 4.3.3（8 情境含 AC-35 #2563eb .dark>.dark，兩引擎）；產物皆含 2 條 @container style(、2 個 @property、--arkite-ink 24 10% 13%、:root 的 --color-primary-hover-mix:hsl(var(--primary-hover-mix,0 0% 0%))（results/r02-ac11-*.txt）"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） 五條路徑：Vite 不壓縮（全部情境）、esbuild、lightningcss（AC-01／04／06／07／35 共 49 情境，兩引擎）；Next 15.5.23＋@tailwindcss/postcss 4.3.3（8 情境含 AC-35 #2563eb .dark>.dark，兩引擎）；產物皆含 2 條 @container style(、2 個 @property、--arkite-ink 24 10% 13%、:root 的 --color-primary-hover-mix:hsl(var(--primary-hover-mix,0 0% 0%))（results/r02-ac11-*.txt）"
     },
     {
       "id": "AC-12",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs 的 AC-01–09（47）與 AC-35–37（36）情境在 Chromium 與 WebKit（webkit-2359）皆過；AC-35 4096 窮舉跑 Chromium"
+      "evidence": "round-03（16559cd）AC-01–09、AC-35–38 的瀏覽器情境 Chromium 與 WebKit 皆過（hover20 兩引擎 AC-38 27/27、AC-35 8/8、AC-36 4/4、AC-37 24/24）；4096 窮舉沿用 round-02（index.css 未動）"
     },
     {
       "id": "AC-13",
       "passes": true,
-      "evidence": "round-02（2a75735） r01-theme.test.ts「AC-13」重跑通過（4096＋5 輸入、8202 模式 ≥ 4.5，最低 4.501；0.23.1 對照 1187 失敗）；S6／S7 未改 create-theme.ts"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） r01-theme.test.ts「AC-13」重跑通過（4096＋5 輸入、8202 模式 ≥ 4.5，最低 4.501；0.23.1 對照 1187 失敗）；S6／S7 未改 create-theme.ts"
     },
     {
       "id": "AC-14",
       "passes": true,
-      "evidence": "round-02（2a75735） r01-theme.test.ts「AC-14」重跑通過（窮舉＋fast-check 3000 組）"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） r01-theme.test.ts「AC-14」重跑通過（窮舉＋fast-check 3000 組）"
     },
     {
       "id": "AC-15",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs：dark 六情境（applyDarkTheme／themeToCSS／themeFileToCSS × 兩色）全位置逐字提亮、黑字 ≥ 4.5；light 六情境與凍結基準逐字相同，含巢狀 .dark、新增的 .dark 子樹與 .dark>.dark（compare.mjs 50／50，12 個 AC-15／AC-35 情境的所有 .dark 位置＝v0.24.0 nestedDark，exit 0，兩引擎）"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-15 6/6 兩引擎；light 與凍結基準逐字相同（compare.mjs exit 0）。"
     },
     {
       "id": "AC-16",
       "passes": true,
-      "evidence": "round-02（2a75735） r01-ac16.test.ts 以 round-02 量測（results/ac16-*.json，數值與 round-01 相同）重跑：20 主題模式 × 兩引擎差 ≤ 0.005"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） r01-ac16.test.ts 以 round-02 量測（results/ac16-*.json，數值與 round-01 相同）重跑：20 主題模式 × 兩引擎差 ≤ 0.005"
     },
     {
       "id": "AC-17",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs「AC-17」3／3 兩引擎：<html>、元素、元素 dark 三路徑 inline 無 --primary-hover-mix、hover 與直接套 violet 逐字相同"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-17 3/3 兩引擎。"
     },
     {
       "id": "AC-18",
       "passes": true,
-      "evidence": "round-02（2a75735） r01-theme.test.ts「AC-18」通過（fixture 逐位元組相同、preset 無 key）；style-browser interaction-baseline 全綠（AC-33）"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） r01-theme.test.ts「AC-18」通過（fixture 逐位元組相同、preset 無 key）；style-browser interaction-baseline 全綠（AC-33）"
     },
     {
       "id": "AC-19",
       "passes": true,
-      "evidence": "round-02（2a75735） ac19-cli.sh（2a75735 dist vs c77bf1b dist）：#2563eb 只多 :root 0 0% 0%、.dark 0 0% 100% 兩行；#10b981 逐字相同（results/r02-ac19.txt）"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） ac19-cli.sh（2a75735 dist vs c77bf1b dist）：#2563eb 只多 :root 0 0% 0%、.dark 0 0% 100% 兩行；#10b981 逐字相同（results/r02-ac19.txt）"
     },
     {
       "id": "AC-20",
       "passes": true,
-      "evidence": "round-02（2a75735） buttons.mjs＋buttons-check.mjs（2a75735 vs c77bf1b）：亮度比最低 1.213、secondary-foreground 最低 4.776，PASS"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） buttons.mjs＋buttons-check.mjs（2a75735 vs c77bf1b）：亮度比最低 1.213、secondary-foreground 最低 4.776，PASS"
     },
     {
       "id": "AC-21",
       "passes": true,
-      "evidence": "round-02（2a75735） buttons-check.mjs：outline/ghost 對 background 最低 1.307、對 card 1.332、文字 4.776，PASS"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） buttons-check.mjs：outline/ghost 對 background 最低 1.307、對 card 1.332、文字 4.776，PASS"
     },
     {
       "id": "AC-22",
       "passes": true,
-      "evidence": "round-02（2a75735） buttons-check.mjs：opacity 1、底色 alpha 1，PASS"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） buttons-check.mjs：opacity 1、底色 alpha 1，PASS"
     },
     {
       "id": "AC-23",
       "passes": true,
-      "evidence": "round-02（2a75735） buttons-check.mjs：var(--color-secondary-hover) 等於同頁運算式、:root 覆寫兩種皆跟著變，PASS；r01-theme 宣告逐字"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） buttons-check.mjs：var(--color-secondary-hover) 等於同頁運算式、:root 覆寫兩種皆跟著變，PASS；r01-theme 宣告逐字"
     },
     {
       "id": "AC-24",
       "passes": true,
-      "evidence": "round-02（2a75735） buttons-check.mjs 對 v0.24.0：五 preset 兩模式，常態與其他元件 hover:bg-secondary 逐字相同，PASS"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） buttons-check.mjs 對 v0.24.0：五 preset 兩模式，常態與其他元件 hover:bg-secondary 逐字相同，PASS"
     },
     {
       "id": "AC-25",
       "passes": true,
-      "evidence": "round-02（2a75735） buttons-check.mjs：16,800 項屬性 gradient 與 primary 逐字相同，PASS"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） buttons-check.mjs：16,800 項屬性 gradient 與 primary 逐字相同，PASS"
     },
     {
       "id": "AC-26",
       "passes": true,
-      "evidence": "round-02（2a75735） r01-deprecate.test.tsx 重跑通過（Button、CopyButton 各恰一次、production 不印、其他 variant 不印）"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） r01-deprecate.test.tsx 重跑通過（Button、CopyButton 各恰一次、production 不印、其他 variant 不印）"
     },
     {
       "id": "AC-27",
       "passes": true,
-      "evidence": "round-02（2a75735） r01-theme.test.ts「AC-27」通過（三個 @utility 與 c77bf1b 逐字相同、無棄用字樣）"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） r01-theme.test.ts「AC-27」通過（三個 @utility 與 c77bf1b 逐字相同、無棄用字樣）"
     },
     {
       "id": "AC-28",
       "passes": true,
-      "evidence": "round-02（2a75735） r01-theme.test.ts「AC-28」通過（pnpm build 後 dist/index.d.ts JSDoc 緊接 'gradient'、api-report 只多一行、README）"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） r01-theme.test.ts「AC-28」通過（pnpm build 後 dist/index.d.ts JSDoc 緊接 'gradient'、api-report 只多一行、README）"
     },
     {
       "id": "AC-29",
       "passes": true,
-      "evidence": "round-02（2a75735） buttons-check.mjs 對 v0.24.0：destructive、link 逐字相同，PASS"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） buttons-check.mjs 對 v0.24.0：destructive、link 逐字相同，PASS"
     },
     {
       "id": "AC-30",
       "passes": true,
-      "evidence": "round-02（2a75735） 人工審閱：DESIGN.md token 表有 --color-primary-hover-mix；Contrast／Hover／Theming 寫明 :root 解析、巢狀 .dark 與 applyTheme(theme, el) 不改方向、子樹上的 --primary-hover-mix 無作用、子樹改方向設 --color-primary-hover-mix、整套重新解析寫 hsl(var(--primary-hover-mix))；不再推薦子樹設 --primary-hover-mix；ThemeSystem.mdx 一致；pnpm build 後 llms-full.txt 無差異。文字符合 AC；但 AC-30 (g) 規定的整套重新解析寫法本身對沒有 primary-hover-mix 的主題無效（FIX-3），FIX-3 修正後需重驗"
+      "evidence": "round-03（16559cd）r03-docs.test.ts（驗證者，unit）：DESIGN.md、llms-full.txt、ThemeSystem.mdx 的寫法逐字等於 AC-38 四行、說明 initial 擋繼承、不再有 rev 3 無 fallback 寫法、子樹 --primary-hover-mix 沒有作用；突變 D1/D3/D4 被抓；llms-full.txt 重產無差異。另見 FIX-4（文件未寫明須為樣式表規則且排在主題 CSS 之後；AC 字面 PASS）"
     },
     {
       "id": "AC-31",
       "passes": true,
-      "evidence": "round-02（2a75735） primary-hover.style.test.tsx 仍無 F-4 提亮斷言（S6 只新增 describe），style-browser 全綠"
+      "evidence": "round-03（16559cd）：git diff 2a75735 16559cd -- src 只動 presets.ts（JSDoc 註解）、兩個 style 測試檔、HoverSignals story 與 ThemeSystem.mdx；index.css／createTheme／applyTheme 未動，round-02 結論沿用；另 pnpm test 105 檔 1592、style-browser 17 檔 596 全綠。沿用：round-02（2a75735） primary-hover.style.test.tsx 仍無 F-4 提亮斷言（S6 只新增 describe），style-browser 全綠"
     },
     {
       "id": "AC-32",
       "passes": true,
-      "evidence": "round-02（2a75735） 人工審閱 MIGRATION.md v0.24.x → v0.25.0：(a)–(g) 俱在，(g) 改為設 --color-primary-hover-mix 並附兩段 CSS。文字符合 AC；第二段 CSS 即 FIX-3 的寫法，FIX-3 修正後需重驗"
+      "evidence": "round-03（16559cd）r03-docs.test.ts：MIGRATION.md v0.24.x→v0.25.0 有 .tenant CSS 區塊逐字等於 AC-38 四行、說明 initial 用途；突變 D2 被抓。墨色另寫法說明以 r03-ink.mjs 瀏覽器確認（0.24.0 加深 16.32、0.25.0 提亮 11.10，兩引擎）。另見 FIX-4"
     },
     {
       "id": "AC-33",
       "passes": true,
-      "evidence": "round-02（2a75735） acceptance/ac33.sh：lint、typecheck、test（105 檔 1592）、style-browser（17 檔 560）、keyboard-browser（7 檔 74）、build、verify-changesets（Passed 6）exit 0；format:check 只因驗證者自己的 results/ac16-*.json 未格式化而失敗，格式化後重跑通過；build 後 src 與產物無差異；api-report 與 54d8cca 相同"
+      "evidence": "round-03（16559cd）lint、typecheck、pnpm test（105 檔 1592）、style-browser（17 檔 596）、keyboard-browser（7 檔 74）、build、verify-changesets（Passed 6、Warned 3、Failed 0）、format:check 全部 exit 0；重 build 後 dist 113 檔 sha256 相同、追蹤檔無變動"
     },
     {
       "id": "AC-34",
       "passes": true,
-      "evidence": "round-02（2a75735） r02-shots.mjs 以預設 globals 重截四個 story（evidence/r02-hover-signals-*.png，results/r02-shots.txt：DefaultDark <html class=dark>、--primary 40 15% 94%、外框 rgb(22,20,19)）；evidence/index.html 已更新；交付物齊備，待 Wilson 目視"
+      "evidence": "round-03（16559cd）預設 globals 重截四個 story（evidence/r03-hover-signals-*.png），#20 列四個 story 常態 5.17、hover 6.83、真指標 hover 等於靜態 hover 欄；對照頁 evidence/index.html Round-03 節。觀感待 Wilson 目視"
     },
     {
       "id": "AC-35",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs 具名 6 例＋<body class=dark> 2 例，兩引擎：.dark 本身、深層後代、.dark 內再巢狀 .dark（dk0–dk3、nestedDark）與兩顆真指標 Button 全部與 <body> 直接子元素逐字相同，Chromium 字串等於 AC 值，兩引擎與各自凍結基準逐字相同（compare.mjs）；r02-ac35-sweep.mjs 4096 窮舉 0 差異，前景對巢狀 hover 量化前最低 4.5014（#e57）；突變 R1／R5／R6 窮舉 1003 差異、854 低於 4.5"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-35 具名 8/8 兩引擎、compare.mjs .dark 位置 12 例與凍結基準相同；4096 窮舉沿用 round-02（index.css 未動）。"
     },
     {
       "id": "AC-36",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs 4／4 兩引擎：預設主題與 applyTheme(violet) 頁面 × applyDarkTheme(createTheme #2563eb, el)／applyTheme(createTheme #4263EB, el)：el 每個後代（含 .dark 位置）＝<body> 子元素；預設為提亮、violet 為加深(violet,黑)，白字 6.76"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-36 4/4 兩引擎。"
     },
     {
       "id": "AC-37",
       "passes": true,
-      "evidence": "round-02（2a75735） hover20.mjs 24／24 兩引擎：(a) 白字 7.42（對照組不設時 4.41）；(b) 等於 color-mix(hsl(221 83% 61%) 88%, white)，黑字 6.63；性質 16 例（4 種頁面 × hex／rgb／hsl／white 的 M，隨機 C）；IF 句 6 例（含品牌色、無品牌色、dark、themeFileToCSS）所有位置與不設時逐字相同"
+      "evidence": "round-03（16559cd）重跑 hover20.mjs（Vite 不壓縮產物，Chromium＋WebKit 各 185/189，失敗 4 例皆為驗證者自設 ADV38 對抗情境，非本 AC）；results/r03-hover20-cand-*.txt。 AC-37 24/24 兩引擎（(b) 改用 rev 4 四行寫法：等於 color-mix(hsl(221 83% 61%) 88%, white)、黑字 6.63；IF 句 6 例逐字不變）；r03-docs.test.ts 文件寫法逐字。"
+    },
+    {
+      "id": "AC-38",
+      "passes": true,
+      "evidence": "round-03（16559cd）hover20.mjs AC-38 27/27，Chromium＋WebKit（Tailwind 建置的拋棄式 consumer app）：(a) 10 例、(b) 5 例（violet 白字 6.17）、(c) 12 例（dark 時 E 帶 .dark）；E 內 11 個位置（含 E 內巢狀 .dark 與 .dark>.dark、3 顆真指標按鈕）逐字等於由 dist 主題物件算出的 color-mix(hsl(P) 88%, m)、alpha 1、按鈕前景等於 T 的 primary-foreground 且 ≥ 4.5；反例：rev 3 寫法 DOC 0/3（透明、3.73）、只加 fallback 2/3（(b) 仍提亮），兩引擎；results/r03-doc-recipes.txt。實作者 style 測試的寫法去 initial／去 fallback 突變 T1/T2 被抓。對抗情境另見 FIX-4（inline 寫法、主題檔規則在寫法之後且 E.dark 時提亮 3.73；不在 AC 字面情境內）"
     }
   ]
 }

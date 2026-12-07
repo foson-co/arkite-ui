@@ -1,0 +1,2 @@
+chromium: AC-15/AC-35 light scenarios with every .dark position = v0.24.0 nested .dark: 12 checked
+chromium: 50/50 v0.24.0-identical scenarios match the frozen fixture; #20 scenarios differing from v0.24.0: 70/70

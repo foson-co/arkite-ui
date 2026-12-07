@@ -14,7 +14,16 @@
 // fixture recorded from the c77bf1b (= v0.24.0 src) build (compare.mjs).
 import fs from 'node:fs'
 import path from 'node:path'
-import { NO_TRANSITIONS, PAGE_HELPERS, close, contrast, launch, luminance, serve } from './lib.mjs'
+import {
+  NO_TRANSITIONS,
+  PAGE_HELPERS,
+  REPO,
+  close,
+  contrast,
+  launch,
+  luminance,
+  serve,
+} from './lib.mjs'
 
 const args = process.argv.slice(2)
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d)
@@ -435,8 +444,16 @@ for (const [page, pre, ref] of [
     })
 
 // ---- AC-37 (rev 3): a subtree sets --color-primary-hover-mix -----------------
-const RESOLVE =
+// rev 3 recipe (round-02 FIX-3) and the rev 4 recipe (AC-38). --recipe picks
+// the one the DOC scenarios use (default rev4); 'fbonly' = fallback, no initial.
+const RESOLVE_REV3 =
   '--color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground)); --color-primary-hover-mix: hsl(var(--primary-hover-mix));'
+const RESOLVE_REV4 =
+  '--primary-hover-mix: initial; --color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground)); --color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%));'
+const RESOLVE_FBONLY =
+  '--color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground)); --color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%));'
+const RECIPE = opt('--recipe', 'rev4')
+const RESOLVE = { rev3: RESOLVE_REV3, rev4: RESOLVE_REV4, fbonly: RESOLVE_FBONLY }[RECIPE]
 add({
   id: 'AC-37 (a) dark createTheme #2563eb, E #7c3aed + mix black',
   ac: 'AC-37',
@@ -519,6 +536,191 @@ for (const [n, mode, setup] of [
     expect: exp(DOC_POS, 'color-mix(in oklab, hsl(var(--primary)) 88%, black)'),
     contrastOn: 'btn',
     minContrast: 4.5,
+  })
+
+// ---- AC-38 (rev 4): the four-line re-resolve recipe on E + applyTheme(T, E) --
+// round-03. Expectation from the AC text, computed here from the built theme
+// objects (dist/theme.js of the verified commit), not from the page's own
+// variables: color-mix(in oklab, hsl(P) 88%, m), m = hsl(key) | black | white
+// when P is the ink.
+const TH = await import(path.join(REPO, 'dist/theme.js'))
+const themeOf = (n) =>
+  n.startsWith('b-') ? TH.createTheme({ name: 'b', primary: '#' + n.slice(2) }) : TH.themePresets[n]
+const want38 = (n, mode) => {
+  const t = themeOf(n)[mode]
+  const key = t['primary-hover-mix']
+  const m = key ? `hsl(${key})` : t.primary === '24 10% 13%' ? 'white' : 'black'
+  return {
+    hover: `color-mix(in oklab, hsl(${t.primary}) 88%, ${m})`,
+    fg: `hsl(${t['primary-foreground']})`,
+    m,
+  }
+}
+const E38 = `document.querySelector('.section')`
+const apply38 = (n, mode, el = E38, darkClass = false) =>
+  mode === 'dark'
+    ? `A.applyDarkTheme(T('${n}'), ${el});` + (darkClass ? ` ${el}.classList.add('dark');` : '')
+    : `A.applyTheme(T('${n}'), ${el});`
+const add38 = ({ id, ac = 'AC-38', mode, page, n, tmode, darkClass = false, style }) => {
+  const w = want38(n, tmode)
+  add({
+    id,
+    ac,
+    mode,
+    setup: page + ' ' + apply38(n, tmode, E38, darkClass),
+    style: style ?? `.section { ${RESOLVE_REV4} }`,
+    expect: exp(INSIDE_SECTION, w.hover),
+    contrastOn: 'btn',
+    minContrast: 4.5,
+    fgWant: { btn: w.fg, btnDark: w.fg, btnDk2: w.fg },
+    alpha1: INSIDE_SECTION,
+  })
+}
+const PRESETS = ['default', 'violet', 'neutral', 'ocean', 'forest']
+// (a) default page (no dark on <html>), 5 presets x light/dark = 10
+for (const n of PRESETS)
+  for (const tmode of ['light', 'dark'])
+    add38({ id: `AC-38 (a) default page / ${n} ${tmode}`, mode: 'light', page: '', n, tmode })
+// (b) <html class="dark"> + applyDarkTheme(createTheme #2563eb) (lightening page)
+const PAGE_B = `A.applyDarkTheme(T('b-2563eb'));`
+for (const n of PRESETS)
+  add38({
+    id: `AC-38 (b) lightening dark page / ${n} dark`,
+    mode: 'dark',
+    page: PAGE_B,
+    n,
+    tmode: 'dark',
+  })
+// (c) T has the key: three pages x two createTheme x light/dark (dark: E gets .dark)
+const PAGES_C = [
+  ['default page', 'light', ''],
+  ['applyTheme(violet) page', 'light', `A.applyTheme(T('violet'));`],
+  ['lightening dark page', 'dark', PAGE_B],
+]
+for (const [pn, mode, page] of PAGES_C)
+  for (const n of ['b-2563eb', 'b-4263EB'])
+    for (const tmode of ['light', 'dark'])
+      add38({
+        id: `AC-38 (c) ${pn} / ${n} ${tmode}`,
+        mode,
+        page,
+        n,
+        tmode,
+        darkClass: tmode === 'dark',
+      })
+// ---- round-03 verifier's adversarial cases (ADV38), outside the named scenarios
+// (1) preset darks with E also carrying .dark (as (c) does) on the (a)/(b) pages
+for (const [pn, mode, page] of [
+  ['default page', 'light', ''],
+  ['lightening dark page', 'dark', PAGE_B],
+])
+  for (const n of PRESETS)
+    add38({
+      id: `ADV38 E.dark ${pn} / ${n} dark`,
+      ac: 'ADV38',
+      mode,
+      page,
+      n,
+      tmode: 'dark',
+      darkClass: true,
+    })
+// (2) a re-resolved subtree inside a re-resolved subtree: E = .section, E2 = .nest
+for (const [n1, m1, n2, m2, pg, mode, page] of [
+  ['b-2563eb', 'dark', 'violet', 'light', 'default page', 'light', ''],
+  ['violet', 'light', 'b-2563eb', 'dark', 'default page', 'light', ''],
+  ['b-2563eb', 'dark', 'ocean', 'dark', 'lightening dark page', 'dark', PAGE_B],
+  ['default', 'light', 'forest', 'light', 'lightening dark page', 'dark', PAGE_B],
+]) {
+  const w1 = want38(n1, m1)
+  const w2 = want38(n2, m2)
+  const outer = INSIDE_SECTION.filter((p) => p !== 'nested')
+  add({
+    id: `ADV38 nested subtree ${pg}: E ${n1} ${m1} / E2(.nest) ${n2} ${m2}`,
+    ac: 'ADV38',
+    mode,
+    setup: `${page} ${apply38(n1, m1)} ${apply38(n2, m2, `document.querySelector('.nest')`)}`,
+    style: `.section, .nest { ${RESOLVE_REV4} }`,
+    expect: { ...exp(outer, w1.hover), nested: w2.hover },
+    alpha1: INSIDE_SECTION,
+  })
+}
+// (3) page theme as CSS rules (themeToCSS / a `theme apply` file, whose
+// `.dark { --primary-hover-mix }` also matches a .dark E) and a dark tenant E
+// (.dark + applyDarkTheme(preset, E)); the page theme's <style> before / after
+// the recipe rule.
+for (const order of ['theme-before-recipe', 'theme-after-recipe'])
+  for (const n of ['violet', 'ocean']) {
+    const w = want38(n, 'dark')
+    add({
+      id: `ADV38 themeToCSS(createTheme #2563eb) dark page, ${order} / E.dark ${n} dark`,
+      ac: 'ADV38',
+      mode: 'dark',
+      style: order === 'theme-after-recipe' ? `.section { ${RESOLVE_REV4} }` : '',
+      setup:
+        `acc.addStyle(A.themeToCSS(T('b-2563eb')));` +
+        (order === 'theme-before-recipe' ? ` acc.addStyle('.section { ${RESOLVE_REV4} }');` : '') +
+        ' ' +
+        apply38(n, 'dark', E38, true),
+      expect: exp(INSIDE_SECTION, w.hover),
+      contrastOn: 'btn',
+      minContrast: 4.5,
+      alpha1: INSIDE_SECTION,
+    })
+  }
+// (4) the subtree theme as CSS rules instead of applyTheme: themeToCSS(T, '.section'),
+// T = createTheme #07e (light key = white), before / after the recipe rule
+for (const order of ['theme-before-recipe', 'theme-after-recipe']) {
+  const w = want38('b-07e', 'light')
+  add({
+    id: `ADV38 themeToCSS(createTheme #07e, '.section') ${order} (light key white)`,
+    ac: 'ADV38',
+    mode: 'light',
+    style: order === 'theme-after-recipe' ? `.section { ${RESOLVE_REV4} }` : '',
+    setup:
+      `acc.addStyle(A.themeToCSS(T('b-07e'), '.section'));` +
+      (order === 'theme-before-recipe' ? ` acc.addStyle('.section { ${RESOLVE_REV4} }');` : ''),
+    expect: exp(INSIDE_SECTION, w.hover),
+    contrastOn: 'btn',
+    minContrast: 4.5,
+    alpha1: INSIDE_SECTION,
+  })
+}
+// (5) a light theme whose key is white (#07e), applied inline on E
+add38({
+  id: 'ADV38 default page / b-07e light (light key white)',
+  ac: 'ADV38',
+  mode: 'light',
+  page: '',
+  n: 'b-07e',
+  tmode: 'light',
+})
+add38({
+  id: 'ADV38 lightening dark page / b-07e light',
+  ac: 'ADV38',
+  mode: 'dark',
+  page: PAGE_B,
+  n: 'b-07e',
+  tmode: 'light',
+})
+// (6) E switched from a keyed theme to a preset (applyTheme removes the inline key)
+add38({
+  id: 'ADV38 E switched b-2563eb dark -> violet dark on lightening page',
+  ac: 'ADV38',
+  mode: 'dark',
+  page: PAGE_B + ` A.applyDarkTheme(T('b-2563eb'), ${E38});`,
+  n: 'violet',
+  tmode: 'dark',
+})
+// (7) the recipe as inline style on E (a React style prop) instead of a rule
+for (const n of ['violet', 'b-2563eb'])
+  add38({
+    id: `ADV38 recipe inline on E, lightening page / ${n} dark`,
+    ac: 'ADV38',
+    mode: 'dark',
+    page: PAGE_B + ` ${E38}.style.cssText += '${RESOLVE_REV4}';`,
+    n,
+    tmode: 'dark',
+    style: '',
   })
 
 // IF clause: --primary-hover-mix alone on a subtree has no effect
@@ -657,6 +859,23 @@ for (const s of selected) {
       if (s.rgb) c.rgbOk = close(g8, s.rgb)
       c.pass = c.exact && (s.rgb ? c.rgbOk : true)
       r.checks.push(c)
+    }
+    if (s.fgWant) {
+      for (const [pos, e] of Object.entries(s.fgWant)) {
+        const w = await page.evaluate(
+          ({ e, pos }) => window.__v.ref(e, window.__v.q(pos).parentElement),
+          { e, pos }
+        )
+        const gw = await rgbOf(w)
+        const gg = await rgbOf(raw[pos + ':fg'])
+        r.checks.push({ pos: pos + ':fg', want: w, got: raw[pos + ':fg'], pass: close(gw, gg) })
+      }
+    }
+    if (s.alpha1) {
+      for (const pos of s.alpha1) {
+        const g = await rgbOf(raw[pos])
+        r.checks.push({ pos: pos + ':alpha', got: g[3], pass: g[3] === 1 })
+      }
     }
     if (s.contrastOn) {
       const bg = await rgbOf(raw[s.contrastOn])
