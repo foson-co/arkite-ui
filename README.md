@@ -146,11 +146,13 @@ With Tailwind CSS v4, import the preset in your CSS:
 @source '../node_modules/@arkite-ui/core/dist';
 ```
 
-Or use the JS preset for Tailwind v4 config:
+The JS preset is **deprecated** — use `styles.css` as above. It is kept only for configs that still go through `@config`:
 
-```ts
-import arkitePreset from '@arkite-ui/core/tailwind'
+```css
+@config '@arkite-ui/core/tailwind';
 ```
+
+The preset maps utilities to theme values — most of them CSS variables (`rounded-lg` → `var(--radius)`, `bg-primary` → `hsl(var(--primary))`, …), a few fixed values such as shadows and durations. It does not define the variables: without `styles.css` you have to declare `--radius`, the colors and every other token yourself. It also does not generate every utility the components use — for example `hover:bg-primary-hover` (`Button`) and `shadow-sticky-right` (`Table`) exist only with `styles.css`, so on the preset alone primary buttons do not change color on hover. And on the preset alone, overriding `--radius` on a nested element changes `rounded-lg` / `md` / `sm` inside it, while with `styles.css` it does not (see Radius in [DESIGN.md](./DESIGN.md#spacing-radius-elevation)).
 
 ### 3. Use Components
 
@@ -162,20 +164,20 @@ import { AdminLayout, DataTable, Button, Badge } from '@arkite-ui/core'
 
 ### UI Primitives
 
-| Component                                  | Description                                                                            |
-| ------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `Button`                                   | 7 variants (primary, secondary, outline, ghost, destructive, gradient, link), sm/md/lg |
-| `Input`                                    | Text input with addons, error state, sm/md/lg                                          |
-| `Textarea`                                 | Multi-line input with autoResize, sm/md/lg                                             |
-| `Badge`                                    | Status badges with sm/md sizes (default, success, warning, destructive, info)          |
-| `Select`                                   | Native select dropdown with icon and error state                                       |
-| `Checkbox` / `Radio` / `Toggle` / `Switch` | Selection controls                                                                     |
-| `Label`                                    | Form labels with required/optional indicators                                          |
-| `Avatar`                                   | Profile images with StatusDot integration and AvatarGroup                              |
-| `StatusDot`                                | Presence indicator (online/offline/busy/away) with pulse animation                     |
-| `Spinner`                                  | Loading indicator (sm/md/lg)                                                           |
-| `Kbd`                                      | Keyboard shortcut display (sm/md)                                                      |
-| `ViewToggle`                               | Table/card view mode switcher (sm/md)                                                  |
+| Component                                  | Description                                                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`                                   | 6 variants (primary, secondary, outline, ghost, destructive, link) plus deprecated `gradient` (= primary, removed in v1.0), sm/md/lg |
+| `Input`                                    | Text input with addons, error state, sm/md/lg                                                                                        |
+| `Textarea`                                 | Multi-line input with autoResize, sm/md/lg                                                                                           |
+| `Badge`                                    | Status badges with sm/md sizes (default, success, warning, destructive, info)                                                        |
+| `Select`                                   | Native select dropdown with icon and error state                                                                                     |
+| `Checkbox` / `Radio` / `Toggle` / `Switch` | Selection controls                                                                                                                   |
+| `Label`                                    | Form labels with required/optional indicators                                                                                        |
+| `Avatar`                                   | Profile images with StatusDot integration and AvatarGroup                                                                            |
+| `StatusDot`                                | Presence indicator (online/offline/busy/away) with pulse animation                                                                   |
+| `Spinner`                                  | Loading indicator (sm/md/lg)                                                                                                         |
+| `Kbd`                                      | Keyboard shortcut display (sm/md)                                                                                                    |
+| `ViewToggle`                               | Table/card view mode switcher (sm/md)                                                                                                |
 
 ### Layout
 
@@ -423,7 +425,7 @@ applyTheme(myTheme)
 
 Foregrounds are picked by actual WCAG contrast (black or white, whichever contrasts more), so every generated pair meets AA (4.5:1) for any brand color — in light and dark mode alike.
 
-`createTheme()` takes its neutrals (borders, muted surfaces, text) from the **Violet** preset, defaults `radius` to `0.5rem`, and sets the focus ring to `primary`. For the same input it returns what it returned in v0.23.x, so an existing brand theme — including a committed `arkite-theme.css` — is not affected by the new default.
+`createTheme()` takes its neutrals (borders, muted surfaces, text) from the **Violet** preset, defaults `radius` to `0.5rem`, and sets the focus ring to `primary` — deepened where the brand color is under 3:1, with a `link` text color where it is under 4.5:1 as text (written in both modes, the other one equal to its primary). The same input always gives the same output, so a brand theme — including a committed `arkite-theme.css` — is not affected by changes to the default theme. v0.25.0 changed the output once on purpose; re-run `theme apply` (see [MIGRATION.md](./MIGRATION.md)).
 
 ## API Stability
 

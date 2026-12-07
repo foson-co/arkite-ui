@@ -1,0 +1,209 @@
+[
+  {
+    "mutation": "M1 preset lg -> var(--radius-lg)",
+    "impl-lock": {
+      "red": true,
+      "fails": [
+        "× with the deprecated preset alone, read --radius directly in each utility 165ms",
+        "× borderRadius.lg matches its --radius-* token 17ms",
+        "FAIL  |unit| src/tailwind-preset.compile.test.ts > rounded-lg/md/sm as Tailwind compiles them > with the deprecated preset alone, read --radius directly in each utility",
+        "FAIL  |unit| src/tailwind-preset.test.ts > tailwind preset radius scale > borderRadius.lg matches its --radius-* token"
+      ]
+    },
+    "v-compile": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-07 [A] .rounded-lg { border-radius: var(--radius) }",
+        "FAIL  AC-07 [A] preset output unchanged vs base (rules)",
+        "FAIL  AC-07 [A] whole compiled output byte-identical to base"
+      ]
+    },
+    "v-preset": {
+      "red": true,
+      "fails": [
+        "FAIL  (plan B) borderRadius unchanged",
+        "FAIL  (plan B) whole preset object deep-equal to base"
+      ]
+    },
+    "v-browser": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-05(b) [A] nested --radius n gives nested rounded-* = formula(n), outside = formula(r) (200 runs)",
+        "FAIL  AC-05(c) :root --radius r (0..32px) gives identical corners in A, B, C",
+        "FAIL  AC-06 ThemeSystem: on preset alone, nested .dark moves rounded-lg to 8px"
+      ]
+    }
+  },
+  {
+    "mutation": "M2 preset md -> calc(var(--radius) - 2px) (floor dropped)",
+    "impl-lock": {
+      "red": true,
+      "fails": [
+        "× with the deprecated preset alone, read --radius directly in each utility 35ms",
+        "× the preset alone uses the very expressions @theme declares for md and sm 27ms",
+        "× borderRadius.md matches its --radius-* token 3ms",
+        "× floors md and sm instead of letting a small --radius go to zero or below 0ms",
+        "FAIL  |unit| src/tailwind-preset.compile.test.ts > rounded-lg/md/sm as Tailwind compiles them > with the deprecated preset alone, read --radius directly in each utility",
+        "FAIL  |unit| src/tailwind-preset.compile.test.ts > rounded-lg/md/sm as Tailwind compiles them > the preset alone uses the very expressions @theme declares for md and sm"
+      ]
+    },
+    "v-compile": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-07 [A] .rounded-md value literally equals styles.css --radius-md",
+        "FAIL  AC-07 [A] the md/sm expressions are the documented floor formulas",
+        "FAIL  AC-07 [A] preset output unchanged vs base (rules)",
+        "FAIL  AC-07 [A] whole compiled output byte-identical to base"
+      ]
+    },
+    "v-preset": {
+      "red": true,
+      "fails": [
+        "FAIL  (plan B) borderRadius unchanged",
+        "FAIL  (plan B) whole preset object deep-equal to base"
+      ]
+    },
+    "v-browser": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-05(b) [A] nested --radius n gives nested rounded-* = formula(n), outside = formula(r) (200 runs)",
+        "FAIL  AC-05(c) :root --radius r (0..32px) gives identical corners in A, B, C"
+      ]
+    }
+  },
+  {
+    "mutation": "M3 preset sm -> max(calc(var(--radius) - 4px), 0px)",
+    "impl-lock": {
+      "red": true,
+      "fails": [
+        "× with the deprecated preset alone, read --radius directly in each utility 28ms",
+        "× the preset alone uses the very expressions @theme declares for md and sm 18ms",
+        "× borderRadius.sm matches its --radius-* token 4ms",
+        "× floors md and sm instead of letting a small --radius go to zero or below 0ms",
+        "FAIL  |unit| src/tailwind-preset.compile.test.ts > rounded-lg/md/sm as Tailwind compiles them > with the deprecated preset alone, read --radius directly in each utility",
+        "FAIL  |unit| src/tailwind-preset.compile.test.ts > rounded-lg/md/sm as Tailwind compiles them > the preset alone uses the very expressions @theme declares for md and sm"
+      ]
+    },
+    "v-compile": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-07 [A] .rounded-sm value literally equals styles.css --radius-sm",
+        "FAIL  AC-07 [A] the md/sm expressions are the documented floor formulas",
+        "FAIL  AC-07 [A] preset output unchanged vs base (rules)",
+        "FAIL  AC-07 [A] whole compiled output byte-identical to base"
+      ]
+    },
+    "v-preset": {
+      "red": true,
+      "fails": [
+        "FAIL  (plan B) borderRadius unchanged",
+        "FAIL  (plan B) whole preset object deep-equal to base"
+      ]
+    },
+    "v-browser": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-05(b) [A] nested --radius n gives nested rounded-* = formula(n), outside = formula(r) (200 runs)",
+        "FAIL  AC-05(c) :root --radius r (0..32px) gives identical corners in A, B, C"
+      ]
+    }
+  },
+  {
+    "mutation": "M4 preset md -> var(--radius-md)",
+    "impl-lock": {
+      "red": true,
+      "fails": [
+        "× with the deprecated preset alone, read --radius directly in each utility 48ms",
+        "× the preset alone uses the very expressions @theme declares for md and sm 27ms",
+        "× borderRadius.md matches its --radius-* token 3ms",
+        "× floors md and sm instead of letting a small --radius go to zero or below 0ms",
+        "FAIL  |unit| src/tailwind-preset.compile.test.ts > rounded-lg/md/sm as Tailwind compiles them > with the deprecated preset alone, read --radius directly in each utility",
+        "FAIL  |unit| src/tailwind-preset.compile.test.ts > rounded-lg/md/sm as Tailwind compiles them > the preset alone uses the very expressions @theme declares for md and sm"
+      ]
+    },
+    "v-compile": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-07 [A] .rounded-md value literally equals styles.css --radius-md",
+        "FAIL  AC-07 [A] the md/sm expressions are the documented floor formulas",
+        "FAIL  AC-07 [A] preset output unchanged vs base (rules)",
+        "FAIL  AC-07 [A] whole compiled output byte-identical to base"
+      ]
+    },
+    "v-preset": {
+      "red": true,
+      "fails": [
+        "FAIL  (plan B) borderRadius unchanged",
+        "FAIL  (plan B) whole preset object deep-equal to base"
+      ]
+    },
+    "v-browser": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-05(b) [A] nested --radius n gives nested rounded-* = formula(n), outside = formula(r) (200 runs)",
+        "FAIL  AC-05(c) :root --radius r (0..32px) gives identical corners in A, B, C"
+      ]
+    }
+  },
+  {
+    "mutation": "M5 preset colors.primary changed (AC-03)",
+    "impl-lock": {
+      "red": true,
+      "fails": [
+        "× keeps every other setting as shipped 4ms",
+        "FAIL  |unit| src/tailwind-preset.test.ts > tailwind preset outside the radius scale > keeps every other setting as shipped"
+      ]
+    },
+    "v-compile": {
+      "red": true,
+      "fails": ["FAIL  AC-07 [A] whole compiled output byte-identical to base"]
+    },
+    "v-preset": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-03 theme.extend.colors deep-equal to 1b6b106",
+        "FAIL  (plan B) whole preset object deep-equal to base"
+      ]
+    },
+    "v-browser": {
+      "red": false,
+      "fails": []
+    }
+  },
+  {
+    "mutation": "M6 styles @theme --radius-md floor changed (AC-01)",
+    "impl-lock": {
+      "red": true,
+      "fails": [
+        "× the preset alone uses the very expressions @theme declares for md and sm 23ms",
+        "× with styles.css only, read the --radius-* resolved on :root 8ms",
+        "× with styles.css plus @config the preset, read the --radius-* resolved on :root 16ms",
+        "× borderRadius.md matches its --radius-* token 3ms",
+        "FAIL  |unit| src/tailwind-preset.compile.test.ts > rounded-lg/md/sm as Tailwind compiles them > the preset alone uses the very expressions @theme declares for md and sm",
+        "FAIL  |unit| src/tailwind-preset.compile.test.ts > rounded-lg/md/sm as Tailwind compiles them > with styles.css only, read the --radius-* resolved on :root"
+      ]
+    },
+    "v-compile": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-01 [B] --radius* declarations identical to 1b6b106",
+        "FAIL  AC-01 [B] whole compiled output (15 candidates) byte-identical to 1b6b106",
+        "FAIL  AC-01 [C] --radius* declarations identical to 1b6b106",
+        "FAIL  AC-01 [C] whole compiled output (15 candidates) byte-identical to 1b6b106",
+        "FAIL  AC-07 [A] .rounded-md value literally equals styles.css --radius-md"
+      ]
+    },
+    "v-preset": {
+      "red": false,
+      "fails": []
+    },
+    "v-browser": {
+      "red": true,
+      "fails": [
+        "FAIL  AC-02/AC-05(a) [C] nested --radius never moves rounded-lg/md/sm; formula holds (200 runs)",
+        "FAIL  AC-02/AC-05(a) [B] nested --radius never moves rounded-lg/md/sm; formula holds (200 runs)",
+        "FAIL  AC-05(c) :root --radius r (0..32px) gives identical corners in A, B, C"
+      ]
+    }
+  }
+]

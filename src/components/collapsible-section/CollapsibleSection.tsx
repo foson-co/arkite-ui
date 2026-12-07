@@ -1,6 +1,7 @@
 import { forwardRef, useCallback, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import { focusRingInset } from '../../utils/focus'
 
 export interface CollapsibleSectionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Section title displayed in the header */
@@ -80,6 +81,7 @@ export const CollapsibleSection = forwardRef<HTMLDivElement, CollapsibleSectionP
             onClick={handleToggle}
             className={cn(
               'flex min-w-0 flex-1 items-center gap-2 text-left select-none',
+              focusRingInset,
               rightSlot ? 'py-4 pr-2 pl-4' : 'p-4',
               !disabled && 'cursor-pointer'
             )}

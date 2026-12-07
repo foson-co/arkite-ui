@@ -1,0 +1,24 @@
+CAUGHT  R1 createTheme back to rev 1-3: link only in the mode that needs it
+    style:r02-ac45.style.test.tsx -t 'AC-45|D16' → FAILED (caught) Tests  3 failed | 1 passed | 1 skipped (5)
+    unit:r01-fix1-link-leak.test.ts -t 'FIX-1' → FAILED (caught) Tests  2 failed | 2 passed (4)
+    unit:r01-theme.test.ts -t 'AC-32|AC-33' → FAILED (caught) Tests  2 failed | 6 passed | 59 skipped (67)
+CAUGHT  R2 ocean dark loses its paired link
+    style:r02-ac45.style.test.tsx -t 'AC-45|D16' → FAILED (caught) Tests  2 failed | 2 passed | 1 skipped (5)
+    unit:r01-fix1-link-leak.test.ts -t 'FIX-1' → FAILED (caught) Tests  1 failed | 3 passed (4)
+    unit:r01-theme.test.ts -t 'AC-29|AC-33' → FAILED (caught) Tests  3 failed | 2 passed | 62 skipped (67)
+CAUGHT  R2b violet light loses its paired link
+    style:r02-ac45.style.test.tsx -t 'AC-45|D16' → FAILED (caught) Tests  1 failed | 3 passed | 1 skipped (5)
+    unit:r01-theme.test.ts -t 'AC-29|AC-26' → FAILED (caught) Tests  2 failed | 65 skipped (67)
+CAUGHT  R3 violet.css :root loses --link
+    unit:r01-theme.test.ts -t 'AC-26|AC-36' → FAILED (caught) Tests  1 failed | 13 passed | 53 skipped (67)
+CAUGHT  R4 linkFor direction reversed (light lighter, dark darker)
+    style:r02-ac45.style.test.tsx -t 'AC-45|D16' → FAILED (caught) Tests  2 failed | 2 passed | 1 skipped (5)
+    unit:r01-theme.test.ts -t 'AC-32' → FAILED (caught) Tests  3 failed | 1 passed | 63 skipped (67)
+CAUGHT  R5 the passing mode writes the other mode's link instead of its primary
+    style:r02-ac45.style.test.tsx -t 'AC-45|D16' → FAILED (caught) Tests  3 failed | 1 passed | 1 skipped (5)
+    unit:r01-fix1-link-leak.test.ts -t 'FIX-1' → FAILED (caught) Tests  2 failed | 2 passed (4)
+    unit:r01-theme.test.ts -t 'AC-32' → FAILED (caught) Tests  3 failed | 1 passed | 63 skipped (67)
+CAUGHT  R6 themeToCSS drops --link from the .dark block
+    style:r02-ac45.style.test.tsx -t 'AC-45|D16' → FAILED (caught) Tests  4 failed | 1 skipped (5)
+    unit:r01-fix1-link-leak.test.ts -t 'FIX-1' → FAILED (caught) Tests  4 failed (4)
+git diff -- src after restore: (empty)

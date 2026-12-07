@@ -9,7 +9,8 @@ import {
   type HTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
-import { focusRingTight } from '../../utils/focus'
+import { focusRing, focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
@@ -194,6 +195,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
   ) => {
     const locale = useLocale()
     const fieldId = useId()
+    const errorId = `${fieldId}-error`
+    const ariaInvalid = invalidAttr(error)
+    const ariaDescribedBy = mergeDescribedBy(errorMessage && errorId)
     // Composition guard: a stacked label makes this control two lines tall, so
     // in a toolbar its inputs sit below the single-line controls beside them.
     const inToolbar = useContext(FilterToolbarContext)
@@ -410,7 +414,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               type="button"
               onClick={handlePrevMonth}
               aria-label={locale.calendar.previousMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -424,7 +428,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               type="button"
               onClick={handleNextMonth}
               aria-label={locale.calendar.nextMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -475,7 +479,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                     focusRingTight,
                     isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                     isInRange && 'bg-primary/10',
-                    isToday && !isSelected && 'border-primary text-primary border font-medium',
+                    isToday && !isSelected && 'border-primary text-link border font-medium',
                     isDisabledDay && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                   )}
                 >
@@ -496,7 +500,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                   setViewDate(today)
                 }
               }}
-              className={cn(linkText, 'w-full text-sm')}
+              className={cn(linkText, 'w-full text-sm', focusRing)}
             >
               {locale.datePicker.today}
             </button>
@@ -675,7 +679,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                       focusRingTight,
                       isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                       isInRange && 'bg-primary/10',
-                      isToday && !isSelected && 'border-primary text-primary border font-medium',
+                      isToday && !isSelected && 'border-primary text-link border font-medium',
                       isDisabledDay && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                     )}
                   >
@@ -698,7 +702,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             <button
               type="button"
               onClick={handleCalendarPrevMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
               aria-label={locale.calendar.previousMonth}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -711,7 +715,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             <button
               type="button"
               onClick={handleCalendarNextMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
               aria-label={locale.calendar.nextMonth}
             >
               <ChevronRight className="h-4 w-4" />
@@ -727,13 +731,17 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
 
           {/* Footer */}
           <div className="mx-3 flex items-center justify-between border-t px-3 pt-1 pb-3">
-            <button type="button" onClick={handleCalendarToday} className={cn(linkText, 'text-sm')}>
+            <button
+              type="button"
+              onClick={handleCalendarToday}
+              className={cn(linkText, 'text-sm', focusRing)}
+            >
               {locale.datePicker.today}
             </button>
             <button
               type="button"
               onClick={handleCalendarClear}
-              className="text-muted-foreground hover:text-foreground text-sm"
+              className={cn('text-muted-foreground hover:text-foreground text-sm', focusRing)}
               aria-label={locale.dateRangePicker.clearDates}
             >
               {locale.dateRangePicker.clear}
@@ -766,11 +774,17 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           className={cn('relative inline-block', className)}
           {...props}
         >
+          {/* The trigger is the control the user focuses, so it carries aria-invalid. ARIA 1.2
+              makes it global; aria-query follows the 1.3 draft that limits it by role.
+              Storybook axe is the arbiter here (a11y-semantics D8). */}
+          {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
           <button
             type="button"
             onClick={handleCalendarToggle}
             disabled={disabled}
             data-testid="calendar-trigger"
+            aria-invalid={ariaInvalid}
+            aria-describedby={ariaDescribedBy}
             className={cn(
               'border-input bg-background inline-flex items-center gap-2 rounded-md border',
               triggerSizeStyles[size],
@@ -789,7 +803,11 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
 
           {calendarOpen && renderDualMonthCalendar()}
 
-          {errorMessage && <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>}
+          {errorMessage && (
+            <p id={errorId} className="text-destructive mt-1.5 text-xs">
+              {errorMessage}
+            </p>
+          )}
         </div>
       )
     }
@@ -838,6 +856,8 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               // The visible label only names the input in 'top' mode; the other
               // placements must carry the name themselves.
               aria-label={labelPlacement === 'top' ? undefined : resolvedStartLabel}
+              aria-invalid={ariaInvalid}
+              aria-describedby={ariaDescribedBy}
               disabled={disabled}
               className={cn(
                 'border-input bg-background flex w-full rounded-md border',
@@ -858,6 +878,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               }
               className={cn(
                 'text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2',
+                focusRingTight,
                 disabled && 'cursor-not-allowed'
               )}
             >
@@ -898,6 +919,8 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               placeholder={labelPlacement === 'inside' ? resolvedEndLabel : format.toLowerCase()}
               title={labelPlacement === 'inside' ? format.toLowerCase() : undefined}
               aria-label={labelPlacement === 'top' ? undefined : resolvedEndLabel}
+              aria-invalid={ariaInvalid}
+              aria-describedby={ariaDescribedBy}
               disabled={disabled}
               className={cn(
                 'border-input bg-background flex w-full rounded-md border',
@@ -918,6 +941,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               }
               className={cn(
                 'text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2',
+                focusRingTight,
                 disabled && 'cursor-not-allowed'
               )}
             >
@@ -933,6 +957,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             onClick={handleClear}
             className={cn(
               'text-muted-foreground hover:text-foreground hover:bg-muted flex shrink-0 items-center justify-center rounded-md transition-colors',
+              focusRingTight,
               size === 'sm' && 'h-8 w-8',
               size === 'md' && 'h-10 w-10',
               size === 'lg' && 'h-12 w-12'
@@ -959,7 +984,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     return (
       <div className="inline-block">
         {inputVariant}
-        <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>
+        <p id={errorId} className="text-destructive mt-1.5 text-xs">
+          {errorMessage}
+        </p>
       </div>
     )
   }

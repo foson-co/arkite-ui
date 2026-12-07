@@ -10,7 +10,8 @@ import {
 } from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { cn } from '../../utils/cn'
-import { focusRingTight } from '../../utils/focus'
+import { activeItemRing, focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { useLocale } from '../../locale'
 
 export interface ComboboxOption {
@@ -116,6 +117,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
     const baseId = useId()
     const listboxId = `${baseId}-listbox`
     const valueId = `${baseId}-value`
+    const errorId = `${baseId}-error`
     const isValueControlled = value !== undefined
     const [internalValue, setInternalValue] = useState<string | string[] | undefined>(defaultValue)
     const currentValue = isValueControlled ? value : internalValue
@@ -231,6 +233,8 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
             aria-expanded={open}
             aria-controls={open && showOptions ? listboxId : undefined}
             aria-labelledby={valueId}
+            aria-invalid={invalidAttr(error)}
+            aria-describedby={mergeDescribedBy(errorMessage && errorId)}
             onKeyDown={(event) => {
               if (event.key === 'ArrowDown' && !open) {
                 event.preventDefault()
@@ -370,11 +374,13 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
                         if (!option.disabled) setHighlightedIndex(index)
                       }}
                       className={cn(
-                        'relative flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-sm outline-none select-none',
+                        'relative flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-sm select-none',
                         'hover:bg-secondary hover:text-secondary-foreground',
                         'disabled:pointer-events-none disabled:opacity-50',
                         isSelected && 'bg-primary/5',
-                        isHighlighted && 'bg-secondary text-secondary-foreground'
+                        isHighlighted && 'bg-secondary text-secondary-foreground',
+                        // The option Enter runs, whether the keys or the pointer put it there.
+                        isHighlighted && activeItemRing
                       )}
                     >
                       {renderOption ? (
@@ -429,7 +435,9 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
     return (
       <div className={fullWidth ? 'w-full' : 'w-fit'}>
         {combobox}
-        <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>
+        <p id={errorId} className="text-destructive mt-1.5 text-xs">
+          {errorMessage}
+        </p>
       </div>
     )
   }

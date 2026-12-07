@@ -216,3 +216,26 @@ describe('SheetSelect controlled open', () => {
     })
   })
 })
+
+describe('SheetSelect error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(
+      <SheetSelect
+        aria-label="Plan"
+        options={[{ value: 'a', label: 'A' }]}
+        error
+        errorMessage="Required"
+      />
+    )
+    const control = screen.getByRole('button', { name: 'Plan' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<SheetSelect aria-label="Plan" options={[{ value: 'a', label: 'A' }]} />)
+    const control = screen.getByRole('button', { name: 'Plan' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})

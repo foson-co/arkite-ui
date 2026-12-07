@@ -1,6 +1,7 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingWithin } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 
 export type ToggleSize = 'sm' | 'md' | 'lg'
 
@@ -47,6 +48,8 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
       errorMessage,
       disabled,
       id,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref
@@ -54,6 +57,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
     const styles = sizeStyles[size]
     const stableId = useId()
     const toggleId = id || stableId
+    const errorId = `${stableId}-error`
 
     const toggle = (
       <div className="group relative flex items-center">
@@ -76,6 +80,8 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
             disabled={disabled}
             className="sr-only"
             {...props}
+            aria-invalid={invalidAttr(error, ariaInvalid)}
+            aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
           />
           <div
             className={cn(
@@ -110,7 +116,11 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
             </label>
           )}
           {description && <p className="text-muted-foreground text-xs">{description}</p>}
-          {errorMessage && <p className="text-destructive text-xs">{errorMessage}</p>}
+          {errorMessage && (
+            <p id={errorId} className="text-destructive text-xs">
+              {errorMessage}
+            </p>
+          )}
         </div>
       </div>
     )

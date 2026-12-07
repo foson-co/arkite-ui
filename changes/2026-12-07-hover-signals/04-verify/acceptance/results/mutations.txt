@@ -1,0 +1,55 @@
+M1 CAUGHT — queries back to body > * (both rules)
+    style: RED (Tests  4 failed | 126 passed (130) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯)
+    verifier-browser: RED (mut chromium none: 5/39 checked scenarios pass {"AC-01":{"pass":0,"fail":33},"AC-03":{"pass":0,"fail":1},"AC-07":{"pass":5,"fail":0}})
+M2 CAUGHT — remove guard G (rule 1 unconditional, rule 2 only ink)
+    style: RED (Tests  9 failed | 121 passed (130) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯)
+    verifier-browser: RED (mut chromium none: 0/5 checked scenarios pass {"AC-07":{"pass":0,"fail":5}})
+M2b CAUGHT — remove guard G from the lighten rule
+    style: RED (Tests  5 failed | 125 passed (130) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯)
+    verifier-browser: RED (mut chromium none: 1/5 checked scenarios pass {"AC-07":{"pass":1,"fail":4}})
+M3 CAUGHT — D6 threshold 4.5 -> 4.4 in primaryHoverMix
+    unit: RED (Tests  2 failed | 201 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  8 failed | 63 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯)
+M4 CAUGHT — applyTokens no longer removes primary-hover-mix
+    unit: RED (Tests  1 failed | 202 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: green (Test Files  3 passed (3) / Tests  71 passed (71))
+    verifier-browser: RED (mut chromium none: 0/3 checked scenarios pass {"AC-17":{"pass":0,"fail":3}})
+M5 CAUGHT — secondary-hover 90% -> 97%
+    unit: RED (Tests  1 failed | 202 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  1 failed | 70 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯)
+    verifier-browser: RED (mut chromium none: 1/1 checked scenarios pass {"AC-09":{"pass":1,"fail":0}} | mut chromium default light: 140 buttons | mut chromium default dark: 140 buttons | mut chromium violet light: 140 buttons | mut chromium violet dark: 140 buttons | mut chromium neutral light: 140 buttons | mut chromium neutral dark: 140 buttons | AC-25 property comparisons: 16800 | AC-20: FAIL 160)
+M6 CAUGHT — gradient loses a hover: class (Button)
+    unit: RED (Tests  2 failed | 201 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  2 failed | 69 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯)
+M6b CAUGHT — gradient loses a hover: class (CopyButton)
+    unit: RED (Tests  1 failed | 202 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  2 failed | 69 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯)
+M7 CAUGHT — drop warnDeprecated call (Button)
+    unit: RED (Tests  1 failed | 202 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  2 failed | 69 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯)
+M7b CAUGHT — drop warnDeprecated call (CopyButton)
+    unit: RED (Tests  1 failed | 202 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  1 failed | 70 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯)
+M7c CAUGHT — warn on every render (no dedupe) in Button
+    unit: RED (Tests  2 failed | 201 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  2 failed | 69 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯)
+M8 CAUGHT — ink compared through --primary (0.24.0 style) instead of --arkite-ink
+    style: RED (Tests  60 failed | 70 passed (130) / ⎯⎯⎯⎯⎯⎯ Failed Tests 60 ⎯⎯⎯⎯⎯⎯⎯)
+    verifier-browser: RED (mut chromium none: 32/36 checked scenarios pass {"AC-01":{"pass":32,"fail":1},"AC-06":{"pass":0,"fail":3}})
+M9 CAUGHT — createTheme writes the key only in the mode that needs it
+    unit: RED (Tests  5 failed | 198 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  8 failed | 63 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯)
+M10 CAUGHT — --arkite-ink drifts to 24 10% 14%
+    unit: RED (Tests  1 failed | 202 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯)
+    style: RED (Tests  10 failed | 120 passed (130) / ⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯)
+    verifier-browser: RED (mut chromium none: 0/5 checked scenarios pass {"AC-04":{"pass":0,"fail":2},"AC-06":{"pass":0,"fail":3}})
+M11 CAUGHT — re-declared darkening ignores primary-hover-mix (plain black)
+    style: RED (Tests  10 failed | 120 passed (130) / ⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯)
+    verifier-browser: RED (mut chromium none: 36/43 checked scenarios pass {"AC-02":{"pass":36,"fail":1},"AC-15":{"pass":0,"fail":6}})
+M12 CAUGHT — hoverLuminance ignores the mix
+    unit: RED (Tests  2 failed | 201 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  7 failed | 64 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯)
+M13 CAUGHT — CopyButton secondary keeps hover:bg-secondary/80
+    unit: RED (Tests  1 failed | 202 passed (203) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯)
+    mine: RED (Tests  2 failed | 69 passed (71) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯)
+git diff -- src after mutations: ''

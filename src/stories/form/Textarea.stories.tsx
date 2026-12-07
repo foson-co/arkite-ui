@@ -37,6 +37,7 @@ export const WithError: Story = {
     errorMessage: 'This field is required.',
     placeholder: 'Enter description...',
     defaultValue: '',
+    'aria-label': 'Description',
   },
 }
 

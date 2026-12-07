@@ -1,0 +1,7 @@
+PROBE-NAMES
+Checkbox label only => name="I agree" labelledby=-
+Checkbox label inside FormField+FormLabel => name="Terms I agree" labelledby=-
+Checkbox label + external <label for> => name="Newsletter Weekly" labelledby=-
+Toggle label inside FormField+FormLabel => name="Notifications Email" labelledby=-
+Radio label inside FormField+FormLabel => name="Billing Monthly" labelledby=-
+Checkbox label + description => name="I agree" labelledby=-

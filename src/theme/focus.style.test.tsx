@@ -553,8 +553,9 @@ describe('ColorPicker: selected is not focused', () => {
 
 describe('focus frame: createTheme() themes', () => {
   // The structure holds for any brand color and the frame is that theme's own
-  // `ring` — the library neither swaps nor darkens it. Contrast is whatever
-  // the brand color gives; it is not asserted here.
+  // `ring`. Since 0.25.0 createTheme() derives that ring from the primary,
+  // deepened where the primary is under 3:1 (contrast-focus D1); the
+  // derivation is covered by create-theme.test.ts, the painting here.
   it('Button and Input take the theme ring as it is', async () => {
     await fc.assert(
       fc.asyncProperty(
@@ -570,7 +571,6 @@ describe('focus frame: createTheme() themes', () => {
               <Input aria-label="Name" />
             </SurfaceBlock>
           )
-          expect(themed.tokens.ring).toBe(themed.tokens.primary)
           const ring = tokenColor(themed.tokens.ring)
           for (const target of [screen.getByRole('button'), screen.getByRole('textbox')]) {
             await tabTo(target)

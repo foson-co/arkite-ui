@@ -128,6 +128,116 @@ export function scanFocusSource(text: string, file = '<inline>'): FocusFinding[]
   return findings
 }
 
+// --- focusable-without-recipe (contrast-focus AC-10) ---
+//
+// A natively focusable JSX element — `<button>`, `<a href>`, an `<input>` that
+// is neither `type="hidden"` nor `sr-only`, `<select>`, `<textarea>`, or any
+// element with `tabIndex={0}` — must name a recipe from `utils/focus.ts` or
+// carry an `outline-*` class under a focus or highlight variant somewhere in
+// its own opening tag. Otherwise it is left on the browser's default outline.
+// `tabIndex={-1}` takes an element out of the tab order and out of the rule.
+// A component element (`<TableRow tabIndex={0}>`) counts through its tabIndex.
+//
+// Like the class scan above this reads source text: an element whose class
+// comes from a variable defined elsewhere (`className={itemClassName}`) cannot
+// be followed, and is listed by the test with its reason.
+
+/** Constant names exported by `src/utils/focus.ts` that draw a frame. */
+const FOCUS_RECIPES = [
+  'focusRing',
+  'focusRingTight',
+  'focusRingPeer',
+  'focusRingWithin',
+  'focusRingWithinTight',
+  'focusRingInGroupTight',
+  'focusRingInset',
+  'focusRingOnImage',
+  'focusRingOnAccent',
+  'activeItemRing',
+  'menuItemRing',
+  'selectedItemRing',
+]
+
+/** Variants under which an outline class marks an active item, not DOM focus. */
+const HIGHLIGHT_VARIANTS = new Set(['data-[highlighted]', 'data-[selected=true]'])
+
+export interface FocusableElement {
+  /** Path relative to `src/components`, forward slashes. */
+  file: string
+  /** 1-based line of the opening `<`. */
+  line: number
+  tag: string
+  /** The opening tag as written, `<` to `>`. */
+  source: string
+}
+
+/** The opening tag starting at `start` (a `<`), braces and quotes respected. */
+function openingTag(text: string, start: number): string {
+  let depth = 0
+  let quote: string | null = null
+  for (let i = start + 1; i < text.length; i++) {
+    const char = text[i]
+    if (quote) {
+      if (char === '\\') i++
+      else if (char === quote) quote = null
+      continue
+    }
+    if (char === '"' || char === "'" || char === '`') quote = char
+    else if (char === '{') depth++
+    else if (char === '}') depth--
+    else if (char === '>' && depth === 0) return text.slice(start, i + 1)
+  }
+  return text.slice(start)
+}
+
+/** Whether an opening tag would put the element in the tab order. */
+function isFocusable(tag: string, source: string): boolean {
+  if (/tabIndex=\{-1\}/.test(source)) return false
+  // `tabIndex={0}`, or a condition that can yield 0 (`onRowClick ? 0 : undefined`).
+  if (/tabIndex=\{[^}]*\b0\b[^}]*\}/.test(source)) return true
+  switch (tag) {
+    case 'button':
+    case 'select':
+    case 'textarea':
+      return true
+    case 'a':
+      return /\shref=/.test(source)
+    case 'input':
+      return !/type="hidden"/.test(source) && !/(^|[\s'"`])sr-only([\s'"`]|$)/.test(source)
+    default:
+      return false
+  }
+}
+
+/** Whether an opening tag draws a frame of its own. */
+function hasFocusRecipe(source: string): boolean {
+  if (FOCUS_RECIPES.some((name) => new RegExp(`\\b${name}\\b`).test(source))) return true
+  return stringLiterals(source).some(({ value }) =>
+    value
+      .split(/\s+/)
+      .filter(Boolean)
+      .some((token) => {
+        const { variants, utility } = splitClass(token)
+        return (
+          (variants.some(isFocusVariant) || variants.some((v) => HIGHLIGHT_VARIANTS.has(v))) &&
+          /^-?outline-(\d|\[|offset)/.test(utility)
+        )
+      })
+  )
+}
+
+/** Focusable elements in one source text that draw no frame of their own. */
+export function scanFocusableElements(text: string, file = '<inline>'): FocusableElement[] {
+  const found: FocusableElement[] = []
+  for (const match of text.matchAll(/<([A-Za-z][\w.]*)(?=[\s>/])/g)) {
+    const tag = match[1]
+    const source = openingTag(text, match.index)
+    if (!isFocusable(tag, source) || hasFocusRecipe(source)) continue
+    found.push({ file, line: text.slice(0, match.index).split('\n').length, tag, source })
+  }
+  return found
+}
+
 /** Findings for every component source file, keyed by file. Files with none are absent. */
 export function scanComponents(sources = componentSources()): Map<string, FocusFinding[]> {
   const byFile = new Map<string, FocusFinding[]>()

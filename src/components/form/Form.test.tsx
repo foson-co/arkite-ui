@@ -246,3 +246,68 @@ describe('FormField label prop (ark-finance round-2 A1)', () => {
     expect(screen.getByLabelText('Outside')).toBeInTheDocument()
   })
 })
+
+describe('FormField error semantics', () => {
+  it('marks the control invalid and describes it by FormMessage', () => {
+    render(
+      <FormField errorMessage="Required">
+        <FormLabel>Email</FormLabel>
+        <FormControl>
+          <input />
+        </FormControl>
+        <FormMessage />
+      </FormField>
+    )
+    const input = screen.getByRole('textbox', { name: 'Email' })
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveAccessibleDescription('Required')
+  })
+
+  it('adds nothing without an error message', () => {
+    render(
+      <FormField>
+        <FormLabel>Email</FormLabel>
+        <FormControl>
+          <input />
+        </FormControl>
+        <FormMessage />
+      </FormField>
+    )
+    const input = screen.getByRole('textbox', { name: 'Email' })
+    expect(input).not.toHaveAttribute('aria-invalid')
+    expect(input).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('merges with the control’s own message and keeps a child aria-invalid', () => {
+    render(
+      <FormField errorMessage="Required">
+        <FormLabel>Email</FormLabel>
+        <FormControl>
+          <Input error errorMessage="Not an email" aria-describedby="hint" />
+        </FormControl>
+        <p id="hint">Work address</p>
+        <FormMessage />
+      </FormField>
+    )
+    const input = screen.getByRole('textbox', { name: 'Email' })
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveAccessibleDescription('Work address Required Not an email')
+  })
+
+  it('gives each FormMessage its own id', () => {
+    render(
+      <>
+        <FormField errorMessage="A">
+          <FormMessage data-testid="a" />
+        </FormField>
+        <FormField errorMessage="B">
+          <FormMessage data-testid="b" />
+        </FormField>
+      </>
+    )
+    const a = screen.getByTestId('a').id
+    const b = screen.getByTestId('b').id
+    expect(a).not.toBe('')
+    expect(a).not.toBe(b)
+  })
+})

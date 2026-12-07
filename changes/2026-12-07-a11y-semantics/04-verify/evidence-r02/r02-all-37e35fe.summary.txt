@@ -1,0 +1,83 @@
+AssertionError: expected '<div class="flex items-start gap-3"><…' to be '<div class="flex items-start gap-3"><…' // Object.is equality
+AssertionError: expected '<div class="space-y-2"><div class="sp…' to be '<div class="space-y-2"><div class="sp…' // Object.is equality
+AssertionError: expected '<label>Wrap <div class="flex items-st…' to be '<label>Wrap <div class="flex items-st…' // Object.is equality
+AssertionError: expected '<span>Ext</span><div class="flex item…' to be '<span>Ext</span><div class="flex item…' // Object.is equality
+AssertionError: expected 'solid' to be 'none' // Object.is equality
+AssertionError: expected '<span>Ext2</span><div class="flex ite…' to be '<span>Ext2</span><div class="flex ite…' // Object.is equality
+AssertionError: expected '<div><div class="group relative flex …' to be '<div><div class="group relative flex …' // Object.is equality
++   "focusVisible": true,
+-   "focusVisible": false,
+AssertionError: expected '<span>Ext2</span><div><div class="gro…' to be '<span>Ext2</span><div><div class="gro…' // Object.is equality
+AssertionError: expected '<label>Wrap <div><div class="group re…' to be '<label>Wrap <div><div class="group re…' // Object.is equality
+AssertionError: expected '<label for="Toggle-cid2">Outside</lab…' to be '<label for="Toggle-cid2">Outside</lab…' // Object.is equality
+AssertionError: expected '<label for="Toggle-cid">Outside</labe…' to be '<label for="Toggle-cid">Outside</labe…' // Object.is equality
+AssertionError: expected '<label for="Radio-cid2">Outside</labe…' to be '<label for="Radio-cid2">Outside</labe…' // Object.is equality
+AssertionError: expected '<label for="Radio-cid">Outside</label…' to be '<label for="Radio-cid">Outside</label…' // Object.is equality
+AssertionError: expected '<label for="Checkbox-cid2">Outside</l…' to be '<label for="Checkbox-cid2">Outside</l…' // Object.is equality
+AssertionError: expected '<label for="Checkbox-cid">Outside</la…' to be '<label for="Checkbox-cid">Outside</la…' // Object.is equality
+AssertionError: expected '<div role="radiogroup" class="flex fl…' to be '<div role="radiogroup" class="flex fl…' // Object.is equality
+AssertionError: :focus-visible on the input: expected true to be false // Object.is equality
+ Test Files  2 failed (2)
+ Test Files  1 failed (1)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Tests 50 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | wrapping label no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | wrapping label + label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | no label + consumer aria-lab…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | no label + aria-label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | label + error + errorMessage…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | label + disabled'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | label + consumer aria-labell…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | label + aria-label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | FormLabel no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | FormLabel + label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | FormLabel + label + errorMes…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | FormLabel + label + aria-lab…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | consumer htmlFor no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Toggle | consumer htmlFor + label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'RadioGroup | label + options'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'RadioGroup | FormLabel + error'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | wrapping label no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | wrapping label + label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | no label + consumer aria-labe…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | no label + aria-label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | label + error + errorMessage …'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | label + disabled'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | label + consumer aria-labelle…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | label + aria-label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | FormLabel no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | FormLabel + label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | FormLabel + label + errorMess…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | FormLabel + label + aria-label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | consumer htmlFor no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Radio | consumer htmlFor + label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | wrapping label no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | wrapping label + label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | no label + consumer aria-l…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | no label + aria-label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | label + error + errorMessa…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | label + disabled'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | label + consumer aria-labe…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | label + aria-label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | FormLabel no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | FormLabel + label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | FormLabel + label + errorM…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | FormLabel + label + aria-l…'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | consumer htmlFor no label'
+ FAIL  |unit| src/__verify_r02__/r02-names.test.tsx > AC-35: SSR markup equals 0.24.0 apart from added aria-* / id > 'Checkbox | consumer htmlFor + label'
+ FAIL  |style-browser (chromium)| src/__verify_r02__/r02-pointer-frame.style.test.tsx > r02: pointer click on the drawn control draws no frame > Radio with label, first interaction
+ FAIL  |style-browser (chromium)| src/__verify_r02__/r02-pointer-frame.style.test.tsx > r02: pointer click on the drawn control draws no frame > keyboard user Tabs to a button, then clicks the radio with the mouse
+ FAIL  |style-browser (chromium)| src/__verify_r02__/r02-pointer-frame.style.test.tsx > r02: pointer click on the drawn control draws no frame > keyboard user Tabs to a button, then clicks the checkbox with the mouse
+ FAIL  |style-browser (chromium)| src/__verify_r02__/r02-pointer-frame.style.test.tsx > r02: pointer click on the drawn control draws no frame > Checkbox without label (aria-label), as in focus.style.test.tsx
+ FAIL  |style-browser (chromium)| src/__verify_r02__/r02-pointer-frame.style.test.tsx > r02: pointer click on the drawn control draws no frame > Checkbox with label, first interaction
+ FAIL  |style-browser (chromium)| src/__verify_r02__/r02-click.style.test.tsx > Radio: plain click on the decorative target
+ FAIL  |style-browser (chromium)| src/__verify_r02__/r02-click.style.test.tsx > Checkbox: plain click on the decorative target
+  Snapshots  2 failed
+      Tests  7 failed | 33 passed (40)
+      Tests  50 failed | 51 passed (101)

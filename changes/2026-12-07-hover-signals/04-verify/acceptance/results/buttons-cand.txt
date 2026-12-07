@@ -1,0 +1,9 @@
+{"AC-20 min ratio":1.213,"AC-20 min fg":4.776,"AC-21 min vs bg":1.307,"AC-21 min vs card":1.332,"AC-21 min fg":4.776}
+AC-25 property comparisons: 16800
+AC-20: PASS
+AC-21: PASS
+AC-22: PASS
+AC-23: PASS
+AC-24: PASS
+AC-25: PASS
+AC-29: PASS

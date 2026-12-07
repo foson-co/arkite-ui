@@ -1,6 +1,7 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 
 export type InputSize = 'sm' | 'md' | 'lg'
 
@@ -38,10 +39,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       rightAddon,
       fullWidth = false,
       disabled,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref
   ) => {
+    const errorId = useId()
     const inputElement = (
       <input
         type={type}
@@ -64,6 +68,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           className
         )}
         {...props}
+        aria-invalid={invalidAttr(error, ariaInvalid)}
+        aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
       />
     )
 
@@ -86,7 +92,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             </div>
           )}
         </div>
-        {errorMessage && <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>}
+        {errorMessage && (
+          <p id={errorId} className="text-destructive mt-1.5 text-xs">
+            {errorMessage}
+          </p>
+        )}
       </div>
     )
   }

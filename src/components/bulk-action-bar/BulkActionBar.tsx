@@ -1,5 +1,6 @@
 import { forwardRef, type ReactNode, type HTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 export interface BulkActionBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -68,7 +69,10 @@ export const BulkActionBar = forwardRef<HTMLDivElement, BulkActionBarProps>(
               <button
                 type="button"
                 onClick={onClose}
-                className="text-muted-foreground hover:text-foreground inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors"
+                className={cn(
+                  'text-muted-foreground hover:text-foreground inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors',
+                  focusRing
+                )}
                 aria-label={locale.bulkActionBar.deselectAll}
               >
                 <svg

@@ -9,10 +9,10 @@ import {
   type Ref,
 } from 'react'
 import { cn } from '../../utils/cn'
-import { currentMarkerStart } from '../../utils/current-marker'
 import { focusRingTight } from '../../utils/focus'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLocale } from '../../locale'
+import { SidebarItemContent, sidebarItemClassName } from './sidebar-item-parts'
 
 // Sidebar Context
 interface SidebarContextValue {
@@ -189,22 +189,12 @@ export const SidebarItem = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sid
     const { collapsed } = useSidebar()
 
     const content = (
-      <>
-        {icon && <span className={cn('shrink-0', collapsed ? '' : 'mr-3')}>{icon}</span>}
-        {!collapsed && <span className="truncate">{children}</span>}
-      </>
+      <SidebarItemContent icon={icon} collapsed={collapsed}>
+        {children}
+      </SidebarItemContent>
     )
 
-    const itemClassName = cn(
-      'flex w-full items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
-      'hover:bg-muted hover:text-foreground',
-      focusRingTight,
-      active && 'bg-primary/5 text-primary',
-      active && currentMarkerStart,
-      disabled && 'pointer-events-none opacity-50',
-      collapsed && 'justify-center px-2',
-      className
-    )
+    const itemClassName = sidebarItemClassName({ active, disabled, collapsed, className })
 
     // Set before `{...props}` below, so a consumer's own `aria-current` wins.
     const ariaCurrent = active ? 'page' : undefined

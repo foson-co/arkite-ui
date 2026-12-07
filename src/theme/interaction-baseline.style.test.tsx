@@ -7,6 +7,7 @@ import {
   paintedBackground,
   resolveColor,
   rgbString,
+  tokenColor,
 } from './__fixtures__/browser-color'
 import baseline from './__fixtures__/interaction-baseline.json'
 import { whileHovered } from './__fixtures__/interaction'
@@ -62,6 +63,40 @@ const HOVER_CASES = [...PRESET_CASES, ...brandCases('#2563eb'), ...brandCases('#
  */
 const HOVER_REDEFINED_BY_D8 = ['default light']
 
+/**
+ * Hover signals (#17): createTheme() gives these two dark modes
+ * primary-hover-mix: 0 0% 100%, so their hover lightens on purpose. Their rest
+ * fill is still compared; the hover is covered by primary-hover.style.test.tsx.
+ * Listed row by row — the fixture itself is never regenerated on a change branch.
+ */
+const HOVER_REDEFINED_BY_17 = ['#2563eb dark', '#4263EB dark']
+
+/**
+ * contrast-focus #11 (0.25.0) darkens the control border token `input` in
+ * every theme. In these scenes a value painted in the 0.24 `input` color is
+ * expected in the new one instead; every other value of every row must still
+ * equal the fixture. Listed scene by scene — the fixture is never regenerated
+ * on a change branch.
+ */
+const INPUT_REDEFINED_BY_11 = [
+  'segmented-control',
+  'view-toggle',
+  'checkbox',
+  'radio',
+  'switch',
+  'checkbox-card',
+  'pagination',
+  'data-table',
+]
+const INPUT_024 = { light: '35 10% 80%', dark: '24 7% 25%' }
+
+/** A fixture row with the 0.24 `input` color swapped for the current one. */
+function withCurrentInput(row: string, mode: 'light' | 'dark'): string {
+  const before = rgbString(tokenColor(INPUT_024[mode]))
+  const after = rgbString(tokenColor(themePresets.default[mode].input))
+  return row.split(before).join(after)
+}
+
 afterEach(() => {
   resetTheme()
 })
@@ -101,6 +136,10 @@ describe('primary button hover fill', () => {
     const expected = frozen.hover[themed.id]
     expect(expected, `no baseline for "${themed.id}"`).toBeDefined()
     expect(rgbString(rest)).toBe(expected.rest)
+    if (HOVER_REDEFINED_BY_17.includes(themed.id)) {
+      expect(rgbString(hover), 'deliberately different (#17)').not.toBe(expected.hover)
+      return
+    }
     // AC-34 (revision 2): identical, not within one step. The fixture holds the
     // painted 8-bit color; the computed string is compared against the @theme
     // expression in primary-hover.style.test.tsx.
@@ -120,6 +159,16 @@ describe('selected states that must not change', () => {
     captured.selected[id] = { ...captured.selected[id], [mode]: record }
 
     if (updating) return
-    expect(record).toEqual(frozen.selected[id]?.[mode])
+    const expected = frozen.selected[id]?.[mode]
+    expect(expected, `no baseline for ${id} (${mode})`).toBeDefined()
+    if (!INPUT_REDEFINED_BY_11.includes(id)) {
+      expect(record).toEqual(expected)
+      return
+    }
+    const swapped = Object.fromEntries(
+      Object.entries(expected!).map(([key, row]) => [key, withCurrentInput(row, mode)])
+    )
+    expect(record).toEqual(swapped)
+    expect(swapped, 'the scene paints the 0.24 input color somewhere').not.toEqual(expected)
   })
 })

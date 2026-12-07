@@ -1,0 +1,49 @@
+{"AC-20 min ratio":1,"AC-20 min fg":5.853,"AC-21 min vs bg":1.066,"AC-21 min vs card":1.087,"AC-21 min fg":5.853}
+AC-25 property comparisons: 16800
+AC-20: FAIL 160
+    default light Button sm: ratio 1.000 fg 10.07
+    default light Button md: ratio 1.000 fg 10.07
+    default light Button lg: ratio 1.000 fg 10.07
+    default light Button icon: ratio 1.000 fg 10.07
+    default light CopyButton sm: ratio 1.000 fg 10.07
+    default light CopyButton md: ratio 1.000 fg 10.07
+    default light CopyButton lg: ratio 1.000 fg 10.07
+    default light CopyButton icon: ratio 1.000 fg 10.07
+AC-21: FAIL 320
+    default light Button outline sm: bg 1.160 card 1.160 fg 10.07
+    default light Button ghost sm: bg 1.160 card 1.160 fg 10.07
+    default light Button outline md: bg 1.160 card 1.160 fg 10.07
+    default light Button ghost md: bg 1.160 card 1.160 fg 10.07
+    default light Button outline lg: bg 1.160 card 1.160 fg 10.07
+    default light Button ghost lg: bg 1.160 card 1.160 fg 10.07
+    default light Button outline icon: bg 1.160 card 1.160 fg 10.07
+    default light Button ghost icon: bg 1.160 card 1.160 fg 10.07
+AC-22: FAIL 160
+    default light Button secondary sm: opacity 1 bg oklab(0.949005 0.000432998 0.00411475 / 0.8)
+    default light Button secondary md: opacity 1 bg oklab(0.949005 0.000432998 0.00411475 / 0.8)
+    default light Button secondary lg: opacity 1 bg oklab(0.949005 0.000432998 0.00411475 / 0.8)
+    default light Button secondary icon: opacity 1 bg oklab(0.949005 0.000432998 0.00411475 / 0.8)
+    default light CopyButton secondary sm: opacity 1 bg oklab(0.949005 0.000432998 0.00411475 / 0.8)
+    default light CopyButton secondary md: opacity 1 bg oklab(0.949005 0.000432998 0.00411475 / 0.8)
+    default light CopyButton secondary lg: opacity 1 bg oklab(0.949005 0.000432998 0.00411475 / 0.8)
+    default light CopyButton secondary icon: opacity 1 bg oklab(0.949005 0.000432998 0.00411475 / 0.8)
+AC-23: FAIL 32
+    default light: token rgba(0, 0, 0, 0) != ref oklab(0.877926 0.000800006 0.00431068)
+    default dark: token rgba(0, 0, 0, 0) != ref oklab(0.358124 0.00347754 0.00515936)
+    violet light: token rgba(0, 0, 0, 0) != ref oklab(0.90217 -0.000391272 -0.00439294)
+    violet dark: token rgba(0, 0, 0, 0) != ref oklab(0.358014 -0.00161089 -0.0161285)
+    neutral light: token rgba(0, 0, 0, 0) != ref oklab(0.897255 -0.000347646 -0.00396695)
+    neutral dark: token rgba(0, 0, 0, 0) != ref oklab(0.358014 -0.00161089 -0.0161285)
+    ocean light: token rgba(0, 0, 0, 0) != ref oklab(0.898272 -0.00180537 -0.0045734)
+    ocean dark: token rgba(0, 0, 0, 0) != ref oklab(0.362674 -0.00691456 -0.017624)
+AC-24: PASS
+AC-25: FAIL 2200
+    default light Button sm rest rest background-color: primary rgb(36, 32, 30) gradient rgba(0, 0, 0, 0)
+    default light Button sm rest rest background-image: primary none gradient linear-gradient(135deg, rgb(99, 91, 255) 0%, rgb(123, 115, 255) 100%)
+    default light Button sm rest rest color: primary rgb(249, 248, 246) gradient rgb(255, 255, 255)
+    default light Button sm rest hover background-color: primary oklab(0.339176 0.00387501 0.00572875) gradient rgba(0, 0, 0, 0)
+    default light Button sm rest hover background-image: primary none gradient linear-gradient(135deg, rgb(99, 91, 255) 0%, rgb(123, 115, 255) 100%)
+    default light Button sm rest hover color: primary rgb(249, 248, 246) gradient rgb(255, 255, 255)
+    default light Button sm rest hover opacity: primary 1 gradient 0.9
+    default light Button sm disabled rest background-color: primary rgb(36, 32, 30) gradient rgba(0, 0, 0, 0)
+AC-29: PASS

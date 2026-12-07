@@ -1,0 +1,7 @@
+story default-light {"htmlClass":"","inlinePrimary":"24 10% 13%","computedPrimary":"24 10% 13%","frameBg":"rgb(255, 255, 255)","frameColor":"rgb(34, 30, 28)"}
+story default-dark {"htmlClass":"dark","inlinePrimary":"40 15% 94%","computedPrimary":"40 15% 94%","frameBg":"rgb(22, 20, 19)","frameColor":"rgb(242, 242, 242)"}
+story violet {"htmlClass":"","inlinePrimary":"250 100% 65%","computedPrimary":"250 100% 65%","frameBg":"rgb(255, 255, 255)","frameColor":"rgb(43, 48, 59)"}
+story brand-dark {"htmlClass":"dark","inlinePrimary":"221 83% 61%","computedPrimary":"221 83% 61%","frameBg":"rgb(20, 24, 31)","frameColor":"rgb(242, 242, 242)"}
+ac35 before-v0.24.0 oklab(0.479475 -0.0239316 -0.188001)
+ac35 after-2a75735 oklab(0.479475 -0.0239316 -0.188001)
+fix3 hover background-color rgba(0, 0, 0, 0)

@@ -1,0 +1,22 @@
+     × Checkbox label inside FormField + FormLabel 55ms
+     × Checkbox label + consumer <label htmlFor> 30ms
+     × Toggle label inside FormField + FormLabel 40ms
+     × Radio label inside FormField + FormLabel 25ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+Expected element to have accessible name:
+  Terms I agree
+Received:
+  I agree
+Expected element to have accessible name:
+  Newsletter Weekly
+Received:
+  Weekly
+Expected element to have accessible name:
+  Notifications Email
+Received:
+  Email
+Expected element to have accessible name:
+  Billing Monthly
+Received:
+  Monthly
+      Tests  4 failed | 1 passed (5)

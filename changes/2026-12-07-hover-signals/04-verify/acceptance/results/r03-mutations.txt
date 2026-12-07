@@ -1,0 +1,16 @@
+T1 impl-style: rc=1 Test Files  1 failed (1) | Tests  5 failed | 129 passed (134)
+T1 style test recipe without `initial` (fallback only): CAUGHT
+T2 impl-style: rc=1 Test Files  1 failed (1) | Tests  14 failed | 120 passed (134)
+T2 style test recipe without the fallback (initial kept): CAUGHT
+R2 impl-unit: rc=1 Test Files  1 failed (1) | Tests  4 failed | 10 passed (14)
+R2 impl-style: rc=1 Test Files  1 failed (1) | Tests  2 failed | 132 passed (134)
+R2 [O-7] both @container queries read the raw token (round-02 R2): CAUGHT
+D1 mine: rc=1 Test Files  1 failed | 4 passed (5) | Tests  1 failed | 92 passed (93)
+D1 DESIGN.md recipe without `initial`: CAUGHT
+D2 mine: rc=1 Test Files  1 failed | 4 passed (5) | Tests  3 failed | 90 passed (93)
+D2 MIGRATION.md CSS block without the fallback: CAUGHT
+D3 mine: rc=1 Test Files  1 failed | 4 passed (5) | Tests  2 failed | 91 passed (93)
+D3 ThemeSystem.mdx CSS block without the `initial` line: CAUGHT
+D4 mine: rc=1 Test Files  1 failed | 4 passed (5) | Tests  2 failed | 91 passed (93)
+D4 llms-full.txt recipe back to rev 3: CAUGHT
+git diff (src, docs): (empty)

@@ -3,22 +3,40 @@ import { defaultTheme } from './presets'
 import { cssVars, readStylesheet } from './__fixtures__/css-vars'
 
 /**
- * The primary hover of the default light theme (interaction signals, D8):
- * the `@theme` declarations keep darkening every theme, and a container style
- * query on `<body>` turns the primary hover into a lighter shade only while
- * the primary is exactly the default light one and the hover is still the
- * library's own. This pins the source text of that arrangement; the browser
- * behaviour is in primary-hover.style.test.tsx.
+ * The primary hover (interaction signals D8, hover signals #17 / #20): the
+ * `@theme` declaration darkens toward `--color-primary-hover-mix` — the
+ * theme's `--primary-hover-mix`, black when unset, resolved once on `:root`
+ * and inherited like `--color-primary` — and two container style queries
+ * re-declare it on every element inside `<body>` from that element's own
+ * `--color-primary` — darkening, or lightening where the parent paints the
+ * default light ink — as long as the parent's hover is still the library's
+ * own. This pins the source text of that arrangement; the browser behaviour
+ * is in primary-hover.style.test.tsx.
  */
 
 const source = readStylesheet()
-const theme = cssVars(source, '@theme')
-// Comments mention `@container` and the probe by name; parse the rules only.
+// Comments mention `@container` and the probes by name; parse the rules only.
 const css = source.replace(/\/\*[\s\S]*?\*\//g, '')
 
-const DARKEN_PRIMARY = 'color-mix(in oklab, var(--color-primary) 88%, black)'
+/** Prettier wraps long values; compare them on one line. */
+const oneLine = (value: string) =>
+  value.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').trim()
+const theme = Object.fromEntries(
+  Object.entries(cssVars(source, '@theme')).map(([key, value]) => [key, oneLine(value)])
+)
+
+// #17: the primary hover mixes toward the theme's --primary-hover-mix, read
+// through --color-primary-hover-mix so the direction resolves on :root, where
+// the fill does (verify round-01 FIX-1: read on each element, a nested .dark
+// picked up the dark mode's direction for the light fill).
+const DARKEN_PRIMARY =
+  'color-mix(in oklab, var(--color-primary) 88%, var(--color-primary-hover-mix))'
+const HOVER_MIX = 'hsl(var(--primary-hover-mix, 0 0% 0%))'
 const DARKEN_DESTRUCTIVE = 'color-mix(in oklab, var(--color-destructive) 88%, black)'
 const LIGHTEN_PRIMARY = 'color-mix(in oklab, var(--color-primary) 88%, white)'
+/** The parent's hover is still the library's own (either direction). */
+const GUARD = `style(--arkite-primary-hover-probe: ${DARKEN_PRIMARY}) or style(--arkite-primary-hover-probe: ${LIGHTEN_PRIMARY})`
+const INK = 'style(--arkite-primary-probe: hsl(var(--arkite-ink)))'
 
 /** The body of the first `{ … }` block that starts at `from`, braces balanced. */
 function blockAt(source: string, from: number): string {
@@ -31,83 +49,153 @@ function blockAt(source: string, from: number): string {
   throw new Error('unbalanced braces')
 }
 
-const containerAt = css.indexOf('@container')
-const containerPrelude = css.slice(containerAt, css.indexOf('{', containerAt))
-const containerBody = containerAt < 0 ? '' : blockAt(css, containerAt)
+const containers = [...css.matchAll(/@container\b/g)].map(({ index }) => ({
+  at: index,
+  prelude: oneLine(css.slice(index, css.indexOf('{', index))),
+  body: blockAt(css, index),
+}))
+
+/** The selector and the declarations of the single rule inside a container. */
+function ruleOf(body: string) {
+  const selector = body.slice(0, body.indexOf('{')).trim()
+  const declarations = cssVars(`\n@theme {${blockAt(body, 0)}\n}`, '@theme')
+  return {
+    selector,
+    declarations: Object.fromEntries(
+      Object.entries(declarations).map(([key, value]) => [key, oneLine(value)])
+    ),
+  }
+}
 
 describe('primary hover in styles/index.css', () => {
-  it('@theme keeps both hover declarations exactly as in the soot baseline', () => {
+  it('@theme: the primary darkens toward --color-primary-hover-mix, the destructive toward black', () => {
     expect(theme['color-primary-hover']).toBe(DARKEN_PRIMARY)
     expect(theme['color-destructive-hover']).toBe(DARKEN_DESTRUCTIVE)
   })
 
-  it('has exactly one @container rule, inside @layer base, after the .dark tokens', () => {
-    expect(css.match(/@container\b/g)).toHaveLength(1)
-    const layerAt = css.lastIndexOf('@layer base', containerAt)
+  it('has exactly two @container rules, in one @layer base, after the .dark tokens', () => {
+    expect(containers).toHaveLength(2)
+    const layerAt = css.lastIndexOf('@layer base', containers[0].at)
     expect(layerAt).toBeGreaterThan(css.indexOf('\n.dark {'))
-    expect(blockAt(css, layerAt)).toContain(containerPrelude)
+    expect(css.lastIndexOf('@layer base', containers[1].at)).toBe(layerAt)
+    const layer = oneLine(blockAt(css, layerAt))
+    for (const { prelude } of containers) expect(layer).toContain(prelude)
   })
 
-  it('the @container condition is the default light primary and the library hover', () => {
-    const primary = containerPrelude.match(/style\(--primary:\s*([^)]+)\)/)?.[1]
-    // Three places hold this value: :root, defaultTheme and the condition.
-    expect(primary).toBe(defaultTheme.light.primary)
-    expect(primary).toBe(cssVars(css, ':root').primary)
-    // The second condition compares the painted primary (the registered
-    // probe) with the default ink, the third the hover probe with the @theme
-    // declaration, both computed on <body>. A hard-coded color here would be
-    // pre-computed by Tailwind 4.2 into a value that never matches (a literal
-    // hsl(24 10% 13%) becomes the hex #24201e), so both go through var().
-    expect(containerPrelude).toContain('style(--arkite-primary-probe: hsl(var(--primary)))')
-    expect(containerPrelude).toContain(`style(--arkite-primary-hover-probe: ${DARKEN_PRIMARY})`)
-    const literals = containerPrelude.replace('hsl(var(--primary))', '')
-    expect(literals).not.toMatch(/#[0-9a-f]{3,8}\b|hsla?\(|oklab\(|oklch\(|rgba?\(/i)
+  it('first rule: while the parent shows the library hover, every element darkens its own primary', () => {
+    expect(containers[0].prelude).toBe(`@container ${GUARD}`)
+    expect(ruleOf(containers[0].body)).toEqual({
+      selector: 'body *',
+      declarations: { 'color-primary-hover': DARKEN_PRIMARY },
+    })
   })
 
-  it('lightens only inside the @container rule, on body > *', () => {
-    expect(css.split(LIGHTEN_PRIMARY)).toHaveLength(2)
-    expect(containerBody).toContain(LIGHTEN_PRIMARY)
-    const selector = containerBody.slice(0, containerBody.indexOf('{')).trim()
-    expect(selector).toBe('body > *')
-    expect(cssVars(`\n@theme {${blockAt(containerBody, 0)}\n}`, '@theme')).toEqual({
-      'color-primary-hover': LIGHTEN_PRIMARY,
+  it('second rule: where the parent also paints the default ink, every element lightens', () => {
+    expect(containers[1].prelude).toBe(`@container ${INK} and (${GUARD})`)
+    expect(ruleOf(containers[1].body)).toEqual({
+      selector: 'body *',
+      declarations: { 'color-primary-hover': LIGHTEN_PRIMARY },
+    })
+  })
+
+  it('compares no literal colors: Tailwind and lightningcss would rewrite them', () => {
+    for (const { prelude } of containers) {
+      const literals = prelude.split('hsl(var(--arkite-ink))').join('')
+      expect(literals).not.toMatch(/#[0-9a-f]{3,8}\b|hsla?\(|oklab\(|oklch\(|rgba?\(/i)
+    }
+  })
+
+  it('--arkite-ink is the default light primary (:root and defaultTheme)', () => {
+    const declarations = [...css.matchAll(/--arkite-ink:\s*([^;]+);/g)].map((m) => m[1].trim())
+    expect(declarations).toEqual([defaultTheme.light.primary])
+    expect(cssVars(css, ':root').primary).toBe(defaultTheme.light.primary)
+  })
+
+  it('declares --color-primary-hover only in @theme and inside the @container rules', () => {
+    const declarations = [...css.matchAll(/--color-primary-hover\s*:/g)].map(({ index }) => index)
+    expect(declarations).toHaveLength(3)
+    const themeAt = css.indexOf('\n@theme {')
+    const themeEnd = css.indexOf('\n}', themeAt)
+    const [inTheme, ...rest] = declarations
+    expect(inTheme).toBeGreaterThan(themeAt)
+    expect(inTheme).toBeLessThan(themeEnd)
+    rest.forEach((index, i) => {
+      expect(index).toBeGreaterThan(containers[i].at)
+      expect(index).toBeLessThan(
+        containers[i].at + containers[i].prelude.length + containers[i].body.length + 2
+      )
     })
     // Nothing touches the destructive hover outside @theme.
     expect(css.match(/--color-destructive-hover\s*:/g)).toHaveLength(1)
   })
 
-  it('registers the probe as an inheriting <color>, set from the hover on :root', () => {
-    const at = css.indexOf('@property --arkite-primary-hover-probe')
-    expect(at).toBeGreaterThan(-1)
-    const body = blockAt(css, at)
-    expect(body).toMatch(/syntax:\s*'<color>';/)
-    expect(body).toMatch(/inherits:\s*true;/)
-    expect(body).toMatch(/initial-value:\s*transparent;/)
-    // Declarations only (one per line); the @container condition also names it.
-    const assignments = [...css.matchAll(/^\s*--arkite-primary-hover-probe:\s*([^;]+);/gm)]
-    expect(assignments.map((m) => m[1])).toEqual(['var(--color-primary-hover)'])
-    const rule = css.slice(css.lastIndexOf('}', assignments[0].index) + 1, assignments[0].index)
-    expect(rule.replace(/\s+/g, ' ').trim()).toBe('@layer base { :root, :host {')
+  it.each(['--arkite-primary-probe', '--arkite-primary-hover-probe'])(
+    'registers %s as an inheriting <color>, set on body and every element in it',
+    (probe) => {
+      const at = css.indexOf(`@property ${probe}`)
+      expect(at).toBeGreaterThan(-1)
+      const body = blockAt(css, at)
+      expect(body).toMatch(/syntax:\s*'<color>';/)
+      expect(body).toMatch(/inherits:\s*true;/)
+      expect(body).toMatch(/initial-value:\s*transparent;/)
+      // Declarations only (one per line); the @container conditions also name it.
+      const assignments = [...css.matchAll(new RegExp(`^\\s*${probe}:\\s*([^;]+);`, 'gm'))]
+      expect(assignments.map((m) => m[1])).toEqual([
+        probe === '--arkite-primary-probe' ? 'var(--color-primary)' : 'var(--color-primary-hover)',
+      ])
+      const open = css.lastIndexOf('{', assignments[0].index)
+      const selectorStart = css.lastIndexOf('{', open - 1) + 1
+      expect(oneLine(css.slice(selectorStart, open))).toBe('body, body *')
+      expect(oneLine(css.slice(css.lastIndexOf('@layer', open), selectorStart))).toBe(
+        '@layer base {'
+      )
+    }
+  )
+
+  it('@theme: the secondary hover is 10% toward the text color, declared once (#13)', () => {
+    expect(theme['color-secondary-hover']).toBe(
+      'color-mix(in oklab, var(--color-secondary) 90%, var(--color-foreground))'
+    )
+    expect(css.match(/--color-secondary-hover\s*:/g)).toHaveLength(1)
   })
 
-  it('registers the primary probe as an inheriting <color>, set from the primary on <body>', () => {
-    const at = css.indexOf('@property --arkite-primary-probe')
-    expect(at).toBeGreaterThan(-1)
-    const body = blockAt(css, at)
-    expect(body).toMatch(/syntax:\s*'<color>';/)
-    expect(body).toMatch(/inherits:\s*true;/)
-    expect(body).toMatch(/initial-value:\s*transparent;/)
-    const assignments = [...css.matchAll(/^\s*--arkite-primary-probe:\s*([^;]+);/gm)]
-    expect(assignments.map((m) => m[1])).toEqual(['var(--color-primary)'])
-    // On the container itself, so it reads the --color-primary <body> inherits.
-    const rule = css.slice(css.lastIndexOf('}', assignments[0].index) + 1, assignments[0].index)
-    expect(rule.replace(/\s+/g, ' ').trim()).toBe('body {')
-    expect(css.lastIndexOf('@layer base', assignments[0].index)).toBe(
-      css.lastIndexOf('@layer base', containerAt)
+  it('keeps the three brand-fixed gradient utilities as they were (#9 deprecates the variant only)', () => {
+    const utility = (name: string) => oneLine(blockAt(css, css.indexOf(`@utility ${name} {`)))
+    expect(utility('gradient-primary')).toBe(
+      'background: linear-gradient(135deg, #635bff 0%, #7b73ff 100%);'
+    )
+    expect(utility('gradient-accent')).toBe(
+      'background: linear-gradient(135deg, #00d4aa 0%, #00bfff 100%);'
+    )
+    expect(utility('gradient-mesh')).toBe(
+      'background: radial-gradient(at 40% 20%, rgba(99, 91, 255, 0.2) 0px, transparent 50%), radial-gradient(at 80% 0%, rgba(0, 212, 170, 0.13) 0px, transparent 50%), radial-gradient(at 0% 50%, rgba(245, 166, 35, 0.13) 0px, transparent 50%);'
     )
   })
 
-  it('uses no relative color syntax', () => {
+  it('never sets --primary-hover-mix itself: unset means darken (#17)', () => {
+    // The name exactly — --color-primary-hover-mix is declared, below.
+    expect(css).not.toMatch(/(?<![\w-])--primary-hover-mix\s*:/)
+  })
+
+  it('resolves the hover direction once, on :root, as --color-primary-hover-mix (FIX-1)', () => {
+    const declarations = [...css.matchAll(/--color-primary-hover-mix\s*:\s*([^;]+);/g)]
+    expect(declarations).toHaveLength(1)
+    const [{ index, 1: value }] = declarations
+    expect(oneLine(value)).toBe(HOVER_MIX)
+    // In a top-level block whose selector is exactly :root — not in @theme,
+    // which would turn it into utilities (bg-primary-hover-mix …).
+    const open = css.lastIndexOf('{', index)
+    const selectorStart = css.lastIndexOf('}', open) + 1
+    expect(css.slice(selectorStart, open).trim()).toBe(':root')
+    expect(blockAt(css, selectorStart)).toContain(value)
+    expect(theme).not.toHaveProperty('color-primary-hover-mix')
+    // Nothing else reads the raw token: everything goes through the resolved one.
+    const reads = [...css.matchAll(/var\(--primary-hover-mix\b/g)].map((m) => m.index)
+    expect(reads).toEqual([index + css.slice(index).indexOf('var(--primary-hover-mix')])
+  })
+
+  it('uses no relative color syntax and no if()', () => {
     expect(css).not.toMatch(/\(\s*from\s/)
+    expect(css).not.toMatch(/\bif\(/)
   })
 })

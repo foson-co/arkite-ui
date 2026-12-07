@@ -1,0 +1,7 @@
+FAIL  |storybook (chromium)| src/stories/data-display/DataTable.stories.tsx > cellStyle heatmap (continuous alpha)
+FAIL  |storybook (chromium)| src/stories/data-display/DataTable.stories.tsx > Compact + rowClassName
+FAIL  |storybook (chromium)| src/stories/data-display/Table.stories.tsx > Frozen Columns
+FAIL  |storybook (chromium)| src/stories/data-display/WideTable.stories.tsx > Anti-pattern: no minWidth
+FAIL  |storybook (chromium)| src/stories/data-display/WideTable.stories.tsx > Wide table (minWidth + pinned)
+FAIL  |storybook (chromium)| src/stories/data-display/WideTable.stories.tsx > With a card header
+FAIL  |storybook (chromium)| src/stories/layout/ScrollFade.stories.tsx > Full Bleed

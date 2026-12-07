@@ -18,7 +18,7 @@ import { SegmentedControl } from '../components/segmented-control/SegmentedContr
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/tabs/Tabs'
 import { TenantSwitcher } from '../components/tenant-switcher/TenantSwitcher'
 import { Tree } from '../components/tree/Tree'
-import { resolveColor, tokenColor, type Rgb } from './__fixtures__/browser-color'
+import { channelDistance, resolveColor, tokenColor, type Rgb } from './__fixtures__/browser-color'
 import {
   clickAndPark,
   parkPointer,
@@ -696,9 +696,9 @@ describe('focus frame: forced colors', () => {
   })
 })
 
-describe('elements left on the browser default outline', () => {
-  // These draw no frame of their own and must keep the one the browser gives
-  // them — nothing in this change removes it.
+describe('elements once left on the browser default outline', () => {
+  // 0.24.0 left these on the browser outline (interaction-signals D7); since
+  // 0.25.0 they draw the library frame (contrast-focus #15).
   it('Tree row and DataTable sort button', async () => {
     render(
       <SurfaceBlock surface="background">
@@ -710,7 +710,9 @@ describe('elements left on the browser default outline', () => {
     const sort = screen.getByRole('button', { name: /name/i })
     for (const target of [row, sort]) {
       await tabTo(target)
-      expect(readOutline(target).style).not.toBe('none')
+      const outline = readOutline(target)
+      expect(outline).toMatchObject({ style: 'solid', width: 2, alpha: 1 })
+      expect(channelDistance(outline.color, RING)).toBeLessThanOrEqual(1)
     }
   })
 })

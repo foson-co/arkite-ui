@@ -28,7 +28,10 @@ export function hexLuminance(hex: string): number {
 
 /** sRGB (0..1) of an `"H S% L%"` HSL triplet. */
 function hslToRgb(hsl: string): [number, number, number] {
-  const [h, s, l] = hsl.split(' ').map((v, i) => parseFloat(v) / (i ? 100 : 1))
+  const [h, s, l] = hsl
+    .trim()
+    .split(/\s+/)
+    .map((v, i) => parseFloat(v) / (i ? 100 : 1))
   const c = (1 - Math.abs(2 * l - 1)) * s
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
   const m = l - c / 2
@@ -53,30 +56,67 @@ export function hslLuminance(hsl: string): number {
  * `color-mix(in oklab, <color> 88%, black)`. Black is the oklab origin, so the
  * mix simply scales L, a and b by this factor.
  *
- * The default light primary is the one exception: its hover mixes the same
- * share with white instead (the `@container` block in styles/index.css).
+ * The primary hover mixes the same share with white instead where the theme
+ * says so (`primary-hover-mix: 0 0% 100%`, see `primaryHoverMix()`) and for
+ * the default light primary (the `@container` block in styles/index.css).
  */
 export const HOVER_MIX = 0.88
 
 /**
  * Whether the primary hover of an `"H S% L%"` primary lightens rather than
- * darkens. True only for the default light primary written exactly as the
- * stylesheet writes it — the CSS condition compares the value token by token,
- * so `24deg 10% 13%` or extra spaces keep the darkening there too.
+ * darkens on its own (whatever the theme's `primary-hover-mix`): true for the
+ * default light ink. The stylesheet's queries compare the *painted* color with
+ * `hsl(var(--arkite-ink))`, so any spelling of the same color counts —
+ * `24deg 10% 13%`, `24 10% 13.0%` — and nothing else does (in the browser the
+ * direction comes from the parent's painted primary; for a theme applied to
+ * the page, parent and element paint the same one).
  */
 export function primaryHoverLightens(primary: string): boolean {
-  return primary === defaultTheme.light.primary
+  const painted = hslToRgb(primary)
+  const ink = hslToRgb(defaultTheme.light.primary)
+  return painted.every((channel, i) => Math.abs(channel - ink[i]) < 1e-9)
 }
+
+/** `--primary-hover-mix` values `createTheme()` writes: darken (black) or lighten (white). */
+export const HOVER_MIX_BLACK = '0 0% 0%'
+export const HOVER_MIX_WHITE = '0 0% 100%'
 
 /**
  * Luminance of the hover shade of an `"H S% L%"` color, computed exactly like the
- * browser resolves the hover tokens: `color-mix(in oklab, color 88%, black)`
- * (#27: hover must not fade), except that the default light primary mixes with
- * white (`primaryHoverLightens()`). No preset's destructive equals that value,
- * so the same function serves `--color-destructive-hover`, which never lightens.
+ * browser resolves the hover tokens: `color-mix(in oklab, color 88%,
+ * var(--color-primary-hover-mix))`, where `--color-primary-hover-mix` is
+ * `hsl(var(--primary-hover-mix, 0 0% 0%))` resolved on `:root` (#27: hover must
+ * not fade), except that the default light primary mixes with white
+ * (`primaryHoverLightens()`).
+ *
+ * `mix` is the theme mode's `primary-hover-mix` (#17); leave it out for a theme
+ * without the key, which darkens. Only the two values the library generates
+ * are supported. No preset's destructive equals the ink primary and
+ * `--color-destructive-hover` ignores the mix, so `hoverLuminance(destructive)`
+ * serves that token too.
  */
-export function hoverLuminance(hsl: string, keep: number = HOVER_MIX): number {
-  return mixLuminance(hsl, keep, primaryHoverLightens(hsl) ? 'white' : 'black')
+export function hoverLuminance(hsl: string, mix?: string, keep: number = HOVER_MIX): number {
+  if (mix !== undefined && mix !== HOVER_MIX_BLACK && mix !== HOVER_MIX_WHITE) {
+    throw new Error(`hoverLuminance: unsupported primary-hover-mix ${JSON.stringify(mix)}`)
+  }
+  const lightens = primaryHoverLightens(hsl) || mix === HOVER_MIX_WHITE
+  return mixLuminance(hsl, keep, lightens ? 'white' : 'black')
+}
+
+/**
+ * The `primary-hover-mix` a generated theme mode needs (#17): darken unless
+ * `foreground` (an `"H S% L%"` triplet) would drop below WCAG AA on the
+ * darkened hover — then lighten. Darkening first keeps the hover visible for
+ * light brand colors whose black text already clears AA on the darker shade.
+ */
+export function primaryHoverMix(
+  primary: string,
+  foreground: string
+): typeof HOVER_MIX_BLACK | typeof HOVER_MIX_WHITE {
+  const darkened = mixLuminance(primary, HOVER_MIX, 'black')
+  return contrastRatio(hslLuminance(foreground), darkened) < WCAG_AA
+    ? HOVER_MIX_WHITE
+    : HOVER_MIX_BLACK
 }
 
 /**
@@ -115,6 +155,46 @@ export function contrastRatio(lum1: number, lum2: number): number {
 
 /** WCAG AA threshold for normal-size text. */
 export const WCAG_AA = 4.5
+
+/** WCAG 2.x SC 1.4.11 threshold for non-text contrast (focus frames, control borders). */
+export const WCAG_NON_TEXT = 3
+
+/**
+ * `hsl` itself when it contrasts at least `min` with every one of `surfaces`
+ * (all `"H S% L%"` triplets); otherwise the first color, keeping hue and
+ * saturation, whose lightness — moved one whole percent at a time in
+ * `direction` — does. Used by createTheme() to derive `ring` and `link` from
+ * the brand color (contrast-focus Design 3.2).
+ *
+ * The input comes back untouched (not re-formatted) when it already passes,
+ * so a theme that needs no adjustment keeps `ring` identical to `primary`.
+ * The loop ends: at 0% (or 100%) lightness the color is black (or white),
+ * which clears 3:1 and 4.5:1 against the light (or dark) surfaces of every
+ * theme this is used with; past that it returns the end of the range.
+ */
+export function ensureContrast(
+  hsl: string,
+  surfaces: readonly string[],
+  min: number,
+  direction: 'darker' | 'lighter'
+): string {
+  const surfaceLums = surfaces.map(hslLuminance)
+  const passes = (candidate: string) => {
+    const lum = hslLuminance(candidate)
+    return surfaceLums.every((surface) => contrastRatio(lum, surface) >= min)
+  }
+  if (passes(hsl)) return hsl
+  const [h, s, l] = hsl.trim().split(/\s+/)
+  const step = direction === 'darker' ? -1 : 1
+  let lightness = Math.round(parseFloat(l))
+  let candidate = hsl
+  while (lightness + step >= 0 && lightness + step <= 100) {
+    lightness += step
+    candidate = `${parseFloat(h)} ${parseFloat(s)}% ${lightness}%`
+    if (passes(candidate)) return candidate
+  }
+  return candidate
+}
 
 /**
  * Pick black or white foreground for an `"H S% L%"` background, whichever

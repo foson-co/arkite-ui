@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import { Fragment, cloneElement, isValidElement, type ReactNode } from 'react'
 import {
   Sidebar,
   SidebarHeader,
@@ -9,13 +9,14 @@ import {
   SidebarToggle,
   useSidebar,
 } from '../sidebar/Sidebar'
+import { SidebarItemContent, sidebarItemClassName } from '../sidebar/sidebar-item-parts'
 import { Navbar, NavbarContent, NavbarSpacer } from '../navbar/Navbar'
 import { Avatar } from '../avatar/Avatar'
 import { Badge, type BadgeVariant } from '../badge/Badge'
 import { ToastContainer } from '../toast/Toast'
 import { cn } from '../../utils/cn'
 import { currentMarkerStart } from '../../utils/current-marker'
-import { focusRingTight } from '../../utils/focus'
+import { focusRing, focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 // --- Types ---
@@ -173,7 +174,10 @@ function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          className="bg-primary text-primary-foreground hover:bg-primary-hover flex h-8 w-8 items-center justify-center rounded-md text-sm font-bold transition-colors"
+          className={cn(
+            'bg-primary text-primary-foreground hover:bg-primary-hover flex h-8 w-8 items-center justify-center rounded-md text-sm font-bold transition-colors',
+            focusRing
+          )}
           title={locale.adminLayout.expandMenu}
         >
           {brand.collapsedLogo || brand.shortName || brand.name.charAt(0)}
@@ -203,6 +207,58 @@ function NavItemContent({ item }: { item: AdminNavItem }) {
       {item.label}
       {item.badge && <span className="ml-auto">{item.badge}</span>}
     </>
+  )
+}
+
+type RenderLink = NonNullable<AdminLayoutProps['renderLink']>
+
+/**
+ * Marks the element `renderLink` returned as the current page. Only a single
+ * element is touched, and only when the consumer has not set `aria-current`
+ * on it themselves; a Fragment, string, array or null renders as returned.
+ * The element must pass the prop on to its `<a>` — React Router's and
+ * Next.js's `Link` do.
+ */
+function withAriaCurrent(element: ReactNode, active: boolean): ReactNode {
+  if (!active) return element
+  if (!isValidElement<{ 'aria-current'?: unknown }>(element) || element.type === Fragment) {
+    return element
+  }
+  if (element.props['aria-current'] !== undefined) return element
+  return cloneElement(element, { 'aria-current': 'page' })
+}
+
+/**
+ * A classic sidebar item drawn by the consumer's `renderLink`: the link gets
+ * the item's full classes and content, so it is the item's only interactive
+ * element. Rendered inside `Sidebar`, where the collapsed state is known.
+ */
+function SidebarRenderedLink({
+  item,
+  href,
+  active,
+  renderLink,
+}: {
+  item: AdminNavItem
+  href: string
+  active: boolean
+  renderLink: RenderLink
+}) {
+  const { collapsed } = useSidebar()
+
+  return withAriaCurrent(
+    renderLink({
+      href,
+      active,
+      className: sidebarItemClassName({ active, collapsed }),
+      children: (
+        <SidebarItemContent icon={item.icon} collapsed={collapsed}>
+          {/* Collapsed, only the label is kept (sr-only), so it is the link's name. */}
+          {collapsed ? item.label : <NavItemContent item={item} />}
+        </SidebarItemContent>
+      ),
+    }),
+    active
   )
 }
 
@@ -352,12 +408,15 @@ export function AdminLayout({
                 if (renderLink && group.path) {
                   return (
                     <div key={group.label}>
-                      {renderLink({
-                        href: resolvePath(group.path),
-                        active,
-                        className: itemClassName,
-                        children: itemContent,
-                      })}
+                      {withAriaCurrent(
+                        renderLink({
+                          href: resolvePath(group.path),
+                          active,
+                          className: itemClassName,
+                          children: itemContent,
+                        }),
+                        active
+                      )}
                     </div>
                   )
                 }
@@ -411,18 +470,22 @@ export function AdminLayout({
                   const active = isActive(item)
 
                   if (renderLink && !item.external) {
+                    // A disabled item gets no link: a link would still navigate.
+                    if (item.disabled) {
+                      return (
+                        <SidebarItem key={item.path} icon={item.icon} active={active} disabled>
+                          <NavItemContent item={item} />
+                        </SidebarItem>
+                      )
+                    }
                     return (
                       <div key={item.path}>
-                        {renderLink({
-                          href: resolvePath(item.path),
-                          active,
-                          className: 'block',
-                          children: (
-                            <SidebarItem icon={item.icon} active={active} disabled={item.disabled}>
-                              <NavItemContent item={item} />
-                            </SidebarItem>
-                          ),
-                        })}
+                        <SidebarRenderedLink
+                          item={item}
+                          href={resolvePath(item.path)}
+                          active={active}
+                          renderLink={renderLink}
+                        />
                       </div>
                     )
                   }

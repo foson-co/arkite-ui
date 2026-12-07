@@ -1,0 +1,202 @@
+{
+  "Checkbox | label": {
+    "ctrls": ["checkbox: name=\"Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | no label": {
+    "ctrls": ["checkbox: name=\"\" desc=\"\""],
+    "axe": ["label", "page-has-heading-one"]
+  },
+  "Checkbox | no label + aria-label": {
+    "ctrls": ["checkbox: name=\"AL\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | label + aria-label": {
+    "ctrls": ["checkbox: name=\"AL\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | label + consumer aria-labelledby": {
+    "ctrls": ["checkbox: name=\"Ext\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | no label + consumer aria-labelledby": {
+    "ctrls": ["checkbox: name=\"Ext2\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | FormLabel + label": {
+    "ctrls": ["checkbox: name=\"Group Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | FormLabel no label": {
+    "ctrls": ["checkbox: name=\"Group\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | FormLabel + label + errorMessage(FormField)": {
+    "ctrls": ["checkbox: name=\"Group Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | FormLabel + label + aria-label": {
+    "ctrls": ["checkbox: name=\"AL\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | consumer htmlFor + label": {
+    "ctrls": ["checkbox: name=\"Outside Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | consumer htmlFor no label": {
+    "ctrls": ["checkbox: name=\"Outside\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | wrapping label + label": {
+    "ctrls": ["checkbox: name=\"Wrap Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | wrapping label no label": {
+    "ctrls": ["checkbox: name=\"Wrap\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | label + error + errorMessage + description": {
+    "ctrls": ["checkbox: name=\"Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Checkbox | label + disabled": {
+    "ctrls": ["checkbox: name=\"Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | label": {
+    "ctrls": ["radio: name=\"Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | no label": {
+    "ctrls": ["radio: name=\"\" desc=\"\""],
+    "axe": ["label", "page-has-heading-one"]
+  },
+  "Radio | no label + aria-label": {
+    "ctrls": ["radio: name=\"AL\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | label + aria-label": {
+    "ctrls": ["radio: name=\"AL\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | label + consumer aria-labelledby": {
+    "ctrls": ["radio: name=\"Ext\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | no label + consumer aria-labelledby": {
+    "ctrls": ["radio: name=\"Ext2\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | FormLabel + label": {
+    "ctrls": ["radio: name=\"Group Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | FormLabel no label": {
+    "ctrls": ["radio: name=\"Group\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | FormLabel + label + errorMessage(FormField)": {
+    "ctrls": ["radio: name=\"Group Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | FormLabel + label + aria-label": {
+    "ctrls": ["radio: name=\"AL\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | consumer htmlFor + label": {
+    "ctrls": ["radio: name=\"Outside Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | consumer htmlFor no label": {
+    "ctrls": ["radio: name=\"Outside\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | wrapping label + label": {
+    "ctrls": ["radio: name=\"Wrap Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | wrapping label no label": {
+    "ctrls": ["radio: name=\"Wrap\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | label + error + errorMessage + description": {
+    "ctrls": ["radio: name=\"Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Radio | label + disabled": {
+    "ctrls": ["radio: name=\"Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | label": {
+    "ctrls": ["switch: name=\"Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | no label": {
+    "ctrls": ["switch: name=\"\" desc=\"\""],
+    "axe": ["label", "page-has-heading-one"]
+  },
+  "Toggle | no label + aria-label": {
+    "ctrls": ["switch: name=\"AL\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | label + aria-label": {
+    "ctrls": ["switch: name=\"AL\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | label + consumer aria-labelledby": {
+    "ctrls": ["switch: name=\"Ext\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | no label + consumer aria-labelledby": {
+    "ctrls": ["switch: name=\"Ext2\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | FormLabel + label": {
+    "ctrls": ["switch: name=\"Group Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | FormLabel no label": {
+    "ctrls": ["switch: name=\"Group\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | FormLabel + label + errorMessage(FormField)": {
+    "ctrls": ["switch: name=\"Group Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | FormLabel + label + aria-label": {
+    "ctrls": ["switch: name=\"AL\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | consumer htmlFor + label": {
+    "ctrls": ["switch: name=\"Outside Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | consumer htmlFor no label": {
+    "ctrls": ["switch: name=\"Outside\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | wrapping label + label": {
+    "ctrls": ["switch: name=\"Wrap Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | wrapping label no label": {
+    "ctrls": ["switch: name=\"Wrap\" desc=\"\""],
+    "axe": ["label", "page-has-heading-one"]
+  },
+  "Toggle | label + error + errorMessage + description": {
+    "ctrls": ["switch: name=\"Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "Toggle | label + disabled": {
+    "ctrls": ["switch: name=\"Inner\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "RadioGroup | label + options": {
+    "ctrls": ["radio: name=\"A\" desc=\"\"", "radio: name=\"B\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  },
+  "RadioGroup | FormLabel + error": {
+    "ctrls": ["radio: name=\"A\" desc=\"\"", "radio: name=\"B\" desc=\"\""],
+    "axe": ["page-has-heading-one"]
+  }
+}

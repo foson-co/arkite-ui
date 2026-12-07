@@ -1,0 +1,262 @@
+{
+  "BASE": {
+    "desc": "unmutated 032b917",
+    "checks": {
+      "component-unit": "Tests  111 passed (111)",
+      "r01-unit+fix1": "Tests  320 passed (320)",
+      "r02-unit": "Tests  2 failed | 99 passed (101)",
+      "r03-unit+static": "Tests  304 passed | 1 skipped (305)",
+      "storybook(3 files)": "Tests  18 passed (18)"
+    }
+  },
+  "M1": {
+    "desc": "Checkbox: drawn box <label> loses htmlFor",
+    "caught_by": ["component-unit", "r02-unit", "r03-unit+static"],
+    "checks": {
+      "component-unit": {
+        "summary": "Tests  3 failed | 108 passed (111)",
+        "changed": true
+      },
+      "r01-unit+fix1": {
+        "summary": "Tests  320 passed (320)",
+        "changed": false
+      },
+      "r02-unit": {
+        "summary": "Tests  18 failed | 83 passed (101)",
+        "changed": true
+      },
+      "r03-unit+static": {
+        "summary": "Tests  28 failed | 276 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  },
+  "M2": {
+    "desc": "Radio: drawn circle <label> loses htmlFor",
+    "caught_by": ["component-unit", "r02-unit", "r03-unit+static"],
+    "checks": {
+      "component-unit": {
+        "summary": "Tests  3 failed | 108 passed (111)",
+        "changed": true
+      },
+      "r01-unit+fix1": {
+        "summary": "Tests  320 passed (320)",
+        "changed": false
+      },
+      "r02-unit": {
+        "summary": "Tests  18 failed | 83 passed (101)",
+        "changed": true
+      },
+      "r03-unit+static": {
+        "summary": "Tests  33 failed | 271 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  },
+  "M3": {
+    "desc": "Toggle: track <label> loses htmlFor",
+    "caught_by": ["component-unit", "r02-unit", "r03-unit+static"],
+    "checks": {
+      "component-unit": {
+        "summary": "Tests  1 failed | 110 passed (111)",
+        "changed": true
+      },
+      "r01-unit+fix1": {
+        "summary": "Tests  320 passed (320)",
+        "changed": false
+      },
+      "r02-unit": {
+        "summary": "Tests  18 failed | 83 passed (101)",
+        "changed": true
+      },
+      "r03-unit+static": {
+        "summary": "Tests  28 failed | 276 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  },
+  "M4": {
+    "desc": "Checkbox: aria-describedby keeps only the consumer tokens (error id dropped)",
+    "caught_by": ["component-unit", "r01-unit+fix1", "r02-unit", "r03-unit+static"],
+    "checks": {
+      "component-unit": {
+        "summary": "Tests  1 failed | 110 passed (111)",
+        "changed": true
+      },
+      "r01-unit+fix1": {
+        "summary": "Tests  4 failed | 316 passed (320)",
+        "changed": true
+      },
+      "r02-unit": {
+        "summary": "Tests  3 failed | 98 passed (101)",
+        "changed": true
+      },
+      "r03-unit+static": {
+        "summary": "Tests  7 failed | 297 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  },
+  "M5": {
+    "desc": "Toggle: aria-describedby removed",
+    "caught_by": ["component-unit", "r01-unit+fix1", "r02-unit", "r03-unit+static"],
+    "checks": {
+      "component-unit": {
+        "summary": "Tests  1 failed | 110 passed (111)",
+        "changed": true
+      },
+      "r01-unit+fix1": {
+        "summary": "Tests  9 failed | 311 passed (320)",
+        "changed": true
+      },
+      "r02-unit": {
+        "summary": "Tests  3 failed | 98 passed (101)",
+        "changed": true
+      },
+      "r03-unit+static": {
+        "summary": "Tests  9 failed | 295 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  },
+  "M6": {
+    "desc": "RadioGroup: aria-describedby removed from role=radiogroup",
+    "caught_by": ["component-unit", "r01-unit+fix1", "r03-unit+static"],
+    "checks": {
+      "component-unit": {
+        "summary": "Tests  1 failed | 110 passed (111)",
+        "changed": true
+      },
+      "r01-unit+fix1": {
+        "summary": "Tests  4 failed | 316 passed (320)",
+        "changed": true
+      },
+      "r02-unit": {
+        "summary": "Tests  2 failed | 99 passed (101)",
+        "changed": false
+      },
+      "r03-unit+static": {
+        "summary": "Tests  3 failed | 301 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  },
+  "M7": {
+    "desc": "axe label-title-only disabled globally in .storybook/preview.ts",
+    "caught_by": ["r03-unit+static"],
+    "checks": {
+      "r03-unit+static": {
+        "summary": "Tests  1 failed | 303 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  },
+  "M8": {
+    "desc": "Checkbox Error story: disable widened to the label rule too",
+    "caught_by": ["r03-unit+static"],
+    "checks": {
+      "r03-unit+static": {
+        "summary": "Tests  1 failed | 303 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  },
+  "M9": {
+    "desc": "Toggle WithError story: the label-title-only disable removed",
+    "caught_by": ["r03-unit+static", "storybook(3 files)"],
+    "checks": {
+      "r03-unit+static": {
+        "summary": "Tests  1 failed | 303 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  1 failed | 17 passed (18)",
+        "changed": true
+      }
+    }
+  },
+  "M10": {
+    "desc": "Checkbox: input gets aria-labelledby -> text label (round-01 FIX-1 regression)",
+    "caught_by": ["component-unit", "r01-unit+fix1", "r02-unit", "r03-unit+static"],
+    "checks": {
+      "component-unit": {
+        "summary": "Tests  4 failed | 107 passed (111)",
+        "changed": true
+      },
+      "r01-unit+fix1": {
+        "summary": "Tests  2 failed | 318 passed (320)",
+        "changed": true
+      },
+      "r02-unit": {
+        "summary": "Tests  18 failed | 83 passed (101)",
+        "changed": true
+      },
+      "r03-unit+static": {
+        "summary": "Tests  20 failed | 284 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  },
+  "M11": {
+    "desc": "RadioGroup: error id differs between server and client render (hydration mismatch)",
+    "caught_by": ["r02-unit", "r03-unit+static"],
+    "checks": {
+      "component-unit": {
+        "summary": "Tests  111 passed (111)",
+        "changed": false
+      },
+      "r01-unit+fix1": {
+        "summary": "Tests  320 passed (320)",
+        "changed": false
+      },
+      "r02-unit": {
+        "summary": "Tests  101 passed (101)",
+        "changed": true
+      },
+      "r03-unit+static": {
+        "summary": "Tests  1 failed | 303 passed | 1 skipped (305)",
+        "changed": true
+      },
+      "storybook(3 files)": {
+        "summary": "Tests  18 passed (18)",
+        "changed": false
+      }
+    }
+  }
+}

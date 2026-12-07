@@ -7,7 +7,7 @@ import {
   type InputHTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
-import { focusRing } from '../../utils/focus'
+import { focusRing, focusRingPeerFocus } from '../../utils/focus'
 import { Upload, X, File, Image, FileText, FileArchive } from 'lucide-react'
 import { useLocale } from '../../locale'
 
@@ -168,7 +168,9 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
 
     return (
       <div className={cn('space-y-4', className)}>
-        {/* Hidden input */}
+        {/* Hidden input — out of the tab order: the dropzone is the one control. Script can
+            still focus it (ref.focus() from a form library, native required); the dropzone then
+            draws the frame (focusRingPeerFocus). */}
         <input
           ref={(node) => {
             ;(inputRef as React.MutableRefObject<HTMLInputElement | null>).current = node
@@ -179,7 +181,9 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
           accept={accept}
           multiple={multiple}
           disabled={disabled}
-          className="sr-only"
+          className="peer sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
           aria-label={locale.fileUpload.uploadFile}
           onChange={(e) => handleFiles(e.target.files)}
           {...props}
@@ -189,7 +193,8 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
         <div
           role="button"
           aria-label={locale.fileUpload.uploadFiles}
-          tabIndex={0}
+          tabIndex={disabled ? -1 : 0}
+          aria-disabled={disabled || undefined}
           onClick={handleClick}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -202,6 +207,8 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
           onDrop={handleDrop}
           className={cn(
             'relative flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 transition-colors',
+            focusRing,
+            focusRingPeerFocus,
             isDragging
               ? 'border-primary bg-primary/5'
               : 'border-muted-foreground/25 hover:border-muted-foreground/50',
@@ -242,7 +249,10 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
                       e.stopPropagation()
                       handleRemove(index)
                     }}
-                    className="text-muted-foreground hover:text-foreground shrink-0 rounded-md p-1"
+                    className={cn(
+                      'text-muted-foreground hover:text-foreground shrink-0 rounded-md p-1',
+                      focusRing
+                    )}
                   >
                     <X className="h-4 w-4" />
                     <span className="sr-only">{locale.fileUpload.remove}</span>
@@ -300,6 +310,8 @@ export const FileUploadButton = forwardRef<HTMLButtonElement, FileUploadButtonPr
           multiple={multiple}
           disabled={disabled}
           className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
           aria-label={locale.fileUpload.uploadFile}
           onChange={handleChange}
         />

@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useCallback,
+  useId,
   useRef,
   useState,
   type KeyboardEvent,
@@ -9,6 +10,7 @@ import {
 import { X } from 'lucide-react'
 import { cn } from '../../utils/cn'
 import { focusRingTight, focusRingWithinTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { useLocale } from '../../locale'
 
 export type TagInputSize = 'sm' | 'md' | 'lg'
@@ -74,10 +76,13 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       size = 'md',
       className,
       allowDuplicates = false,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref
   ) => {
+    const errorId = useId()
     const locale = useLocale()
     const [inputValue, setInputValue] = useState('')
     const internalRef = useRef<HTMLInputElement | null>(null)
@@ -196,6 +201,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             'disabled:cursor-not-allowed disabled:opacity-60'
           )}
           {...props}
+          aria-invalid={invalidAttr(error, ariaInvalid)}
+          aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
         />
       </div>
     )
@@ -207,7 +214,9 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
     return (
       <div>
         {container}
-        <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>
+        <p id={errorId} className="text-destructive mt-1.5 text-xs">
+          {errorMessage}
+        </p>
       </div>
     )
   }

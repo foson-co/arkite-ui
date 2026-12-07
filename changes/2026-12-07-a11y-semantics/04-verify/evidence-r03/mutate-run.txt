@@ -1,0 +1,62 @@
+BASE {'component-unit': 'Tests  111 passed (111)', 'r01-unit+fix1': 'Tests  320 passed (320)', 'r02-unit': 'Tests  2 failed | 99 passed (101)', 'r03-unit+static': 'Tests  304 passed | 1 skipped (305)', 'storybook(3 files)': 'Tests  18 passed (18)'}
+M1 Checkbox: drawn box <label> loses htmlFor -> CAUGHT by component-unit, r02-unit, r03-unit+static
+    component-unit Tests  3 failed | 108 passed (111)
+    r01-unit+fix1 Tests  320 passed (320)
+    r02-unit Tests  18 failed | 83 passed (101)
+    r03-unit+static Tests  28 failed | 276 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+M2 Radio: drawn circle <label> loses htmlFor -> CAUGHT by component-unit, r02-unit, r03-unit+static
+    component-unit Tests  3 failed | 108 passed (111)
+    r01-unit+fix1 Tests  320 passed (320)
+    r02-unit Tests  18 failed | 83 passed (101)
+    r03-unit+static Tests  33 failed | 271 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+M3 Toggle: track <label> loses htmlFor -> CAUGHT by component-unit, r02-unit, r03-unit+static
+    component-unit Tests  1 failed | 110 passed (111)
+    r01-unit+fix1 Tests  320 passed (320)
+    r02-unit Tests  18 failed | 83 passed (101)
+    r03-unit+static Tests  28 failed | 276 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+M4 Checkbox: aria-describedby keeps only the consumer tokens (error id dropped) -> CAUGHT by component-unit, r01-unit+fix1, r02-unit, r03-unit+static
+    component-unit Tests  1 failed | 110 passed (111)
+    r01-unit+fix1 Tests  4 failed | 316 passed (320)
+    r02-unit Tests  3 failed | 98 passed (101)
+    r03-unit+static Tests  7 failed | 297 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+M5 Toggle: aria-describedby removed -> CAUGHT by component-unit, r01-unit+fix1, r02-unit, r03-unit+static
+    component-unit Tests  1 failed | 110 passed (111)
+    r01-unit+fix1 Tests  9 failed | 311 passed (320)
+    r02-unit Tests  3 failed | 98 passed (101)
+    r03-unit+static Tests  9 failed | 295 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+M6 RadioGroup: aria-describedby removed from role=radiogroup -> CAUGHT by component-unit, r01-unit+fix1, r03-unit+static
+    component-unit Tests  1 failed | 110 passed (111)
+    r01-unit+fix1 Tests  4 failed | 316 passed (320)
+    r02-unit Tests  2 failed | 99 passed (101)
+    r03-unit+static Tests  3 failed | 301 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+M7 axe label-title-only disabled globally in .storybook/preview.ts -> CAUGHT by r03-unit+static
+    r03-unit+static Tests  1 failed | 303 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+M8 Checkbox Error story: disable widened to the label rule too -> CAUGHT by r03-unit+static
+    r03-unit+static Tests  1 failed | 303 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+M9 Toggle WithError story: the label-title-only disable removed -> CAUGHT by r03-unit+static, storybook(3 files)
+    r03-unit+static Tests  1 failed | 303 passed | 1 skipped (305)
+    storybook(3 files) Tests  1 failed | 17 passed (18)
+M10 Checkbox: input gets aria-labelledby -> text label (round-01 FIX-1 regression) -> CAUGHT by component-unit, r01-unit+fix1, r02-unit, r03-unit+static
+    component-unit Tests  4 failed | 107 passed (111)
+    r01-unit+fix1 Tests  2 failed | 318 passed (320)
+    r02-unit Tests  18 failed | 83 passed (101)
+    r03-unit+static Tests  20 failed | 284 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+M11 RadioGroup: error id differs between server and client render (hydration mismatch) -> CAUGHT by r02-unit, r03-unit+static
+    component-unit Tests  111 passed (111)
+    r01-unit+fix1 Tests  320 passed (320)
+    r02-unit Tests  101 passed (101)
+    r03-unit+static Tests  51 failed | 253 passed | 1 skipped (305)
+    storybook(3 files) Tests  18 passed (18)
+
+# M11 rerun after making the hydration test restore its console spies in afterEach (the first run cascaded into 51 failures):
+M11 -> CAUGHT by r03-unit+static: Tests  1 failed | 303 passed | 1 skipped (305)  (hydration: r02 RadioGroup | FormLabel + error; React warns once per process: "Prop `aria-describedby` did not match")
+    r02-unit 101 passed: the 2 known id-shift failures disappear because useState replaced useId; not a real catch

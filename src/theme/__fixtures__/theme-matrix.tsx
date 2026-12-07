@@ -43,8 +43,10 @@ const root = () => document.documentElement
  *
  * It has to be `<html>`: `--color-*` and `--radius-*` are declared on `:root`
  * and resolve their `var()` there, so a theme applied to a wrapper `<div>`
- * changes `--primary` for that subtree and leaves `bg-primary` and
- * `--color-primary-hover` painting the root's colors.
+ * changes the raw tokens for that subtree and leaves every `--color-*` but
+ * the three `applyTheme()` writes there (`--color-primary`,
+ * `--color-primary-foreground`, `--color-primary-hover-mix`) painting the
+ * root's colors.
  *
  * Always pair with `resetTheme()` in `afterEach`.
  */

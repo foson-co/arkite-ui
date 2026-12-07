@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
-import { focusRingTight } from '../../utils/focus'
+import { focusRing, focusRingInset, focusRingTight } from '../../utils/focus'
 import { Badge, type BadgeVariant } from '../badge/Badge'
 import { Spinner } from '../spinner/Spinner'
 import { useLocale } from '../../locale'
@@ -263,6 +263,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
             'flex items-center gap-2 rounded-md px-3 py-2',
+            focusRing,
             'bg-card hover:bg-secondary',
             'border-border border shadow-sm',
             'text-sm font-medium',
@@ -336,6 +337,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                         onClick={() => handleSelect(null)}
                         className={cn(
                           'flex w-full items-center gap-3 px-3 py-2.5',
+                          focusRingInset,
                           'hover:bg-muted transition-colors',
                           'text-left',
                           !selectedTenant && 'bg-secondary'
@@ -370,7 +372,10 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                             key={tenant.id}
                             type="button"
                             onClick={() => handleSelect(tenant)}
-                            className="hover:bg-muted w-full text-left transition-colors"
+                            className={cn(
+                              'hover:bg-muted w-full text-left transition-colors',
+                              focusRingInset
+                            )}
                           >
                             {renderTenant(tenant, selected)}
                           </button>
@@ -383,6 +388,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                           onClick={() => handleSelect(tenant)}
                           className={cn(
                             'flex w-full items-center gap-3 px-3 py-2.5',
+                            focusRingInset,
                             'hover:bg-muted transition-colors',
                             'text-left',
                             selected && 'bg-secondary'

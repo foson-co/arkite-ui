@@ -69,7 +69,7 @@ export const Steps = forwardRef<HTMLDivElement, StepsProps>(
                     'flex shrink-0 items-center justify-center rounded-full font-medium transition-colors',
                     dotSize,
                     status === 'complete' && 'bg-primary text-primary-foreground',
-                    status === 'current' && 'border-primary text-primary bg-background border-2',
+                    status === 'current' && 'border-primary text-link bg-background border-2',
                     status === 'upcoming' &&
                       'border-muted-foreground/30 text-muted-foreground bg-background border-2'
                   )}

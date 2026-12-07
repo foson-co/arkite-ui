@@ -1,0 +1,39 @@
+CAUGHT  M1 ensureContrast() returns its input
+    unit:r01-theme.test.ts -t 'AC-11|AC-12|AC-32|ensureContrast' → FAILED (caught) Tests  6 failed | 61 skipped (67)
+CAUGHT  M2 Breadcrumb item link loses focusRing
+    style:r01-appendix-a.style.test.tsx -t 'row 1 ' → FAILED (caught) Tests  2 failed | 1 passed | 122 skipped (125)
+    unit:r01-theme.test.ts -t 'AC-10' → FAILED (caught) Tests  1 failed | 66 skipped (67)
+CAUGHT  M3 DropdownMenu frame keyed to focus-visible instead of data-[highlighted]
+    style:r01-menus.style.test.tsx -t 'AC-18' → FAILED (caught) Tests  1 failed | 2 passed | 6 skipped (9)
+CAUGHT  M4 default light input back to 0.24 (presets + index.css)
+    unit:r01-theme.test.ts -t 'AC-23|AC-26' → FAILED (caught) Tests  1 failed | 10 passed | 56 skipped (67)
+    style:r01-components.style.test.tsx -t 'AC-25' → FAILED (caught) Tests  2 failed | 39 skipped (41)
+CAUGHT  M5 ocean light link removed
+    unit:r01-theme.test.ts -t 'AC-27|AC-29' → FAILED (caught) Tests  2 failed | 9 passed | 56 skipped (67)
+    style:r01-components.style.test.tsx -t 'AC-28' → FAILED (caught) Tests  2 failed | 1 passed | 38 skipped (41)
+CAUGHT  M5b --color-link removed from @theme
+    style:r01-components.style.test.tsx -t 'AC-28|AC-34' → FAILED (caught) Tests  5 failed | 36 skipped (41)
+    unit:r01-theme.test.ts -t 'AC-34' → FAILED (caught) Tests  1 failed | 66 skipped (67)
+CAUGHT  M6 createTheme ring = primary (light)
+    unit:r01-theme.test.ts -t 'AC-11|AC-13' → FAILED (caught) Tests  4 failed | 3 passed | 60 skipped (67)
+    style:r01-components.style.test.tsx -t 'AC-14' → FAILED (caught) Tests  12 failed | 12 passed | 17 skipped (41)
+CAUGHT  M7 applyTheme no longer removes a stale --link
+    unit:r01-theme.test.ts -t 'AC-33' → FAILED (caught) Tests  2 failed | 2 passed | 63 skipped (67)
+CAUGHT  M8 Toast close stays 70% on keyboard focus
+    style:r01-components.style.test.tsx -t 'AC-09' → FAILED (caught) Tests  1 failed | 1 passed | 39 skipped (41)
+CAUGHT  M9 ImageUpload scrim ignores keyboard focus
+    style:r01-components.style.test.tsx -t 'AC-08|AC-07' → FAILED (caught) Tests  2 failed | 2 passed | 37 skipped (41)
+CAUGHT  M10 inset geometry offset -2 → 0
+    style:r01-appendix-a.style.test.tsx -t 'row (6|12|41|43) ' → FAILED (caught) Tests  4 failed | 3 passed | 118 skipped (125)
+CAUGHT  M11 Tree selected-row expand button uses ring
+    style:r01-components.style.test.tsx -t 'Tree expand' → FAILED (caught) Tests  1 failed | 2 passed | 38 skipped (41)
+CAUGHT  M12 Combobox active option frame removed
+    style:r01-menus.style.test.tsx -t 'AC-19' → FAILED (caught) Tests  1 failed | 1 passed | 7 skipped (9)
+CAUGHT  M13 createTheme never emits link
+    unit:r01-theme.test.ts -t 'AC-32' → FAILED (caught) Tests  3 failed | 1 passed | 63 skipped (67)
+CAUGHT  M14 ImageUpload multi-remove halo removed
+    style:r01-components.style.test.tsx -t 'multi-image' → FAILED (caught) Tests  1 failed | 40 skipped (41)
+CAUGHT  M15 Toast action loses focusRing
+    style:r01-walk.style.test.tsx -t 'AC-04' → FAILED (caught) Tests  1 failed | 22 passed (23)
+    unit:r01-theme.test.ts -t 'AC-10' → FAILED (caught) Tests  1 failed | 66 skipped (67)
+git diff -- src after restore: (empty)

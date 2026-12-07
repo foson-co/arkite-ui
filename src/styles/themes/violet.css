@@ -84,8 +84,9 @@
 
   /* Border & Input */
   --border: 220 13% 91%;
-  --input: 220 13% 91%;
+  --input: 220 13% 57%;
   --ring: 250 100% 65%;
+  --link: 250 100% 65%;
 
   /* Radius */
   --radius: 0.5rem;
@@ -150,8 +151,9 @@
 
   /* Border & Input */
   --border: 220 15% 22%;
-  --input: 220 15% 22%;
+  --input: 220 15% 48%;
   --ring: 250 100% 67%;
+  --link: 250 100% 76%;
 
   /* Radius */
   --radius: 0.5rem;

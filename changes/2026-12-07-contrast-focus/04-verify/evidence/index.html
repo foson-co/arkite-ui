@@ -1,0 +1,2313 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>contrast-focus Gate B evidence (round-02)</title>
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        color: #222;
+      }
+      h2 {
+        margin-top: 40px;
+        border-bottom: 1px solid #ccc;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 16px 0 28px;
+      }
+      .pair figure {
+        margin: 0;
+      }
+      .pair img {
+        max-width: 100%;
+        border: 1px solid #ddd;
+        image-rendering: pixelated;
+      }
+      figcaption {
+        font-size: 12px;
+        color: #555;
+        margin-bottom: 4px;
+      }
+      h3 {
+        font-size: 14px;
+        margin: 18px 0 4px;
+      }
+      nav a {
+        margin-right: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>contrast-focus — Gate B 視覺證據（round-02，獨立驗證者）</h1>
+    <p>
+      左：<b>基準</b> 2a75735（hover-signals HEAD，0.24.x 外觀 + #13/#17/#20/#9）。右：<b>候選</b>
+      0508007（contrast-focus rev 4，疊在 hover-signals rev 5 f48db27 上；基準與 f48db27
+      的產品碼只差 <code>applyTheme(theme, el)</code> 子樹與 JSDoc，以 &lt;html&gt;
+      套主題的畫面相同）。Chromium（vitest
+      browser、Playwright）。重拍：<code>04-verify/acceptance/r01-evidence.style.test.tsx</code>（見
+      round-02 檔的指令）。
+    </p>
+    <nav>
+      <a href="#overview">overview</a><a href="#focus">focus</a><a href="#menus">menus</a
+      ><a href="#image">image</a><a href="#fix1">fix1</a><a href="#tree">tree</a>
+    </nav>
+    <h2 id="overview">
+      Overview 1440×900 — form controls (#11 input border), link text & Sidebar active (#16),
+      DropdownMenu with the 2nd (destructive) item keyboard-active (#10)
+    </h2>
+    <h3>default-light</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-default-light.png"
+          ><img
+            loading="lazy"
+            src="overview-base-default-light.png"
+            alt="overview-base-default-light.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-default-light.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-default-light.png"
+            alt="overview-cand-default-light.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-default-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-base-default-dark.png"
+            alt="overview-base-default-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-default-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-default-dark.png"
+            alt="overview-cand-default-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-light</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-violet-light.png"
+          ><img
+            loading="lazy"
+            src="overview-base-violet-light.png"
+            alt="overview-base-violet-light.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-violet-light.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-violet-light.png"
+            alt="overview-cand-violet-light.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-violet-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-base-violet-dark.png"
+            alt="overview-base-violet-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-violet-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-violet-dark.png"
+            alt="overview-cand-violet-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>neutral-light</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-neutral-light.png"
+          ><img
+            loading="lazy"
+            src="overview-base-neutral-light.png"
+            alt="overview-base-neutral-light.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-neutral-light.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-neutral-light.png"
+            alt="overview-cand-neutral-light.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>neutral-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-neutral-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-base-neutral-dark.png"
+            alt="overview-base-neutral-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-neutral-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-neutral-dark.png"
+            alt="overview-cand-neutral-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>ocean-light</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-ocean-light.png"
+          ><img
+            loading="lazy"
+            src="overview-base-ocean-light.png"
+            alt="overview-base-ocean-light.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-ocean-light.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-ocean-light.png"
+            alt="overview-cand-ocean-light.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>ocean-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-ocean-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-base-ocean-dark.png"
+            alt="overview-base-ocean-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-ocean-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-ocean-dark.png"
+            alt="overview-cand-ocean-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>forest-light</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-forest-light.png"
+          ><img
+            loading="lazy"
+            src="overview-base-forest-light.png"
+            alt="overview-base-forest-light.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-forest-light.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-forest-light.png"
+            alt="overview-cand-forest-light.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>forest-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-forest-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-base-forest-dark.png"
+            alt="overview-base-forest-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-forest-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-forest-dark.png"
+            alt="overview-cand-forest-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>2563eb-light</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-2563eb-light.png"
+          ><img
+            loading="lazy"
+            src="overview-base-2563eb-light.png"
+            alt="overview-base-2563eb-light.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-2563eb-light.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-2563eb-light.png"
+            alt="overview-cand-2563eb-light.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>2563eb-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-2563eb-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-base-2563eb-dark.png"
+            alt="overview-base-2563eb-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-2563eb-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-2563eb-dark.png"
+            alt="overview-cand-2563eb-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-10b981-light.png"
+          ><img
+            loading="lazy"
+            src="overview-base-10b981-light.png"
+            alt="overview-base-10b981-light.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-10b981-light.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-10b981-light.png"
+            alt="overview-cand-10b981-light.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="overview-base-10b981-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-base-10b981-dark.png"
+            alt="overview-base-10b981-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="overview-cand-10b981-dark.png"
+          ><img
+            loading="lazy"
+            src="overview-cand-10b981-dark.png"
+            alt="overview-cand-10b981-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="focus">Appendix A — one keyboard-focused element per file (#15)</h2>
+    <h3>default-light-row1</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row1.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row1.png"
+            alt="focus-base-default-light-row1.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row1.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row1.png"
+            alt="focus-cand-default-light-row1.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row3</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row3.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row3.png"
+            alt="focus-base-default-light-row3.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row3.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row3.png"
+            alt="focus-cand-default-light-row3.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row4</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row4.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row4.png"
+            alt="focus-base-default-light-row4.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row4.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row4.png"
+            alt="focus-cand-default-light-row4.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row6</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row6.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row6.png"
+            alt="focus-base-default-light-row6.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row6.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row6.png"
+            alt="focus-cand-default-light-row6.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row7</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row7.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row7.png"
+            alt="focus-base-default-light-row7.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row7.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row7.png"
+            alt="focus-cand-default-light-row7.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row14</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row14.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row14.png"
+            alt="focus-base-default-light-row14.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row14.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row14.png"
+            alt="focus-cand-default-light-row14.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row18</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row18.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row18.png"
+            alt="focus-base-default-light-row18.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row18.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row18.png"
+            alt="focus-cand-default-light-row18.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row28</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row28.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row28.png"
+            alt="focus-base-default-light-row28.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row28.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row28.png"
+            alt="focus-cand-default-light-row28.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row31</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row31.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row31.png"
+            alt="focus-base-default-light-row31.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row31.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row31.png"
+            alt="focus-cand-default-light-row31.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row34</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row34.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row34.png"
+            alt="focus-base-default-light-row34.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row34.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row34.png"
+            alt="focus-cand-default-light-row34.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row36</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row36.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row36.png"
+            alt="focus-base-default-light-row36.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row36.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row36.png"
+            alt="focus-cand-default-light-row36.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row38</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row38.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row38.png"
+            alt="focus-base-default-light-row38.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row38.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row38.png"
+            alt="focus-cand-default-light-row38.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row39</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row39.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row39.png"
+            alt="focus-base-default-light-row39.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row39.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row39.png"
+            alt="focus-cand-default-light-row39.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row40</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row40.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row40.png"
+            alt="focus-base-default-light-row40.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row40.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row40.png"
+            alt="focus-cand-default-light-row40.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row44</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row44.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row44.png"
+            alt="focus-base-default-light-row44.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row44.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row44.png"
+            alt="focus-cand-default-light-row44.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row46</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row46.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row46.png"
+            alt="focus-base-default-light-row46.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row46.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row46.png"
+            alt="focus-cand-default-light-row46.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row47</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row47.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row47.png"
+            alt="focus-base-default-light-row47.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row47.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row47.png"
+            alt="focus-cand-default-light-row47.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row48</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row48.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row48.png"
+            alt="focus-base-default-light-row48.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row48.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row48.png"
+            alt="focus-cand-default-light-row48.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-row50</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-light-row50.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-light-row50.png"
+            alt="focus-base-default-light-row50.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-light-row50.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-light-row50.png"
+            alt="focus-cand-default-light-row50.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row1</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row1.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row1.png"
+            alt="focus-base-default-dark-row1.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row1.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row1.png"
+            alt="focus-cand-default-dark-row1.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row3</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row3.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row3.png"
+            alt="focus-base-default-dark-row3.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row3.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row3.png"
+            alt="focus-cand-default-dark-row3.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row4</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row4.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row4.png"
+            alt="focus-base-default-dark-row4.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row4.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row4.png"
+            alt="focus-cand-default-dark-row4.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row6</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row6.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row6.png"
+            alt="focus-base-default-dark-row6.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row6.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row6.png"
+            alt="focus-cand-default-dark-row6.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row7</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row7.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row7.png"
+            alt="focus-base-default-dark-row7.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row7.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row7.png"
+            alt="focus-cand-default-dark-row7.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row14</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row14.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row14.png"
+            alt="focus-base-default-dark-row14.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row14.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row14.png"
+            alt="focus-cand-default-dark-row14.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row18</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row18.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row18.png"
+            alt="focus-base-default-dark-row18.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row18.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row18.png"
+            alt="focus-cand-default-dark-row18.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row28</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row28.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row28.png"
+            alt="focus-base-default-dark-row28.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row28.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row28.png"
+            alt="focus-cand-default-dark-row28.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row31</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row31.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row31.png"
+            alt="focus-base-default-dark-row31.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row31.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row31.png"
+            alt="focus-cand-default-dark-row31.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row34</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row34.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row34.png"
+            alt="focus-base-default-dark-row34.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row34.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row34.png"
+            alt="focus-cand-default-dark-row34.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row36</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row36.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row36.png"
+            alt="focus-base-default-dark-row36.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row36.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row36.png"
+            alt="focus-cand-default-dark-row36.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row38</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row38.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row38.png"
+            alt="focus-base-default-dark-row38.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row38.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row38.png"
+            alt="focus-cand-default-dark-row38.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row39</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row39.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row39.png"
+            alt="focus-base-default-dark-row39.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row39.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row39.png"
+            alt="focus-cand-default-dark-row39.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row40</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row40.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row40.png"
+            alt="focus-base-default-dark-row40.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row40.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row40.png"
+            alt="focus-cand-default-dark-row40.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row44</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row44.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row44.png"
+            alt="focus-base-default-dark-row44.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row44.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row44.png"
+            alt="focus-cand-default-dark-row44.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row46</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row46.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row46.png"
+            alt="focus-base-default-dark-row46.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row46.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row46.png"
+            alt="focus-cand-default-dark-row46.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row47</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row47.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row47.png"
+            alt="focus-base-default-dark-row47.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row47.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row47.png"
+            alt="focus-cand-default-dark-row47.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row48</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row48.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row48.png"
+            alt="focus-base-default-dark-row48.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row48.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row48.png"
+            alt="focus-cand-default-dark-row48.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-row50</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-default-dark-row50.png"
+          ><img
+            loading="lazy"
+            src="focus-base-default-dark-row50.png"
+            alt="focus-base-default-dark-row50.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-default-dark-row50.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-default-dark-row50.png"
+            alt="focus-cand-default-dark-row50.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row1</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row1.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row1.png"
+            alt="focus-base-violet-dark-row1.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row1.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row1.png"
+            alt="focus-cand-violet-dark-row1.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row3</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row3.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row3.png"
+            alt="focus-base-violet-dark-row3.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row3.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row3.png"
+            alt="focus-cand-violet-dark-row3.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row4</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row4.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row4.png"
+            alt="focus-base-violet-dark-row4.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row4.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row4.png"
+            alt="focus-cand-violet-dark-row4.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row6</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row6.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row6.png"
+            alt="focus-base-violet-dark-row6.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row6.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row6.png"
+            alt="focus-cand-violet-dark-row6.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row7</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row7.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row7.png"
+            alt="focus-base-violet-dark-row7.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row7.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row7.png"
+            alt="focus-cand-violet-dark-row7.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row14</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row14.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row14.png"
+            alt="focus-base-violet-dark-row14.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row14.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row14.png"
+            alt="focus-cand-violet-dark-row14.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row18</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row18.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row18.png"
+            alt="focus-base-violet-dark-row18.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row18.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row18.png"
+            alt="focus-cand-violet-dark-row18.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row28</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row28.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row28.png"
+            alt="focus-base-violet-dark-row28.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row28.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row28.png"
+            alt="focus-cand-violet-dark-row28.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row31</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row31.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row31.png"
+            alt="focus-base-violet-dark-row31.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row31.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row31.png"
+            alt="focus-cand-violet-dark-row31.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row34</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row34.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row34.png"
+            alt="focus-base-violet-dark-row34.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row34.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row34.png"
+            alt="focus-cand-violet-dark-row34.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row36</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row36.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row36.png"
+            alt="focus-base-violet-dark-row36.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row36.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row36.png"
+            alt="focus-cand-violet-dark-row36.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row38</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row38.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row38.png"
+            alt="focus-base-violet-dark-row38.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row38.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row38.png"
+            alt="focus-cand-violet-dark-row38.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row39</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row39.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row39.png"
+            alt="focus-base-violet-dark-row39.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row39.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row39.png"
+            alt="focus-cand-violet-dark-row39.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row40</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row40.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row40.png"
+            alt="focus-base-violet-dark-row40.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row40.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row40.png"
+            alt="focus-cand-violet-dark-row40.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row44</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row44.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row44.png"
+            alt="focus-base-violet-dark-row44.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row44.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row44.png"
+            alt="focus-cand-violet-dark-row44.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row46</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row46.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row46.png"
+            alt="focus-base-violet-dark-row46.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row46.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row46.png"
+            alt="focus-cand-violet-dark-row46.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row47</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row47.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row47.png"
+            alt="focus-base-violet-dark-row47.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row47.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row47.png"
+            alt="focus-cand-violet-dark-row47.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row48</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row48.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row48.png"
+            alt="focus-base-violet-dark-row48.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row48.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row48.png"
+            alt="focus-cand-violet-dark-row48.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-row50</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-violet-dark-row50.png"
+          ><img
+            loading="lazy"
+            src="focus-base-violet-dark-row50.png"
+            alt="focus-base-violet-dark-row50.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-violet-dark-row50.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-violet-dark-row50.png"
+            alt="focus-cand-violet-dark-row50.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row1</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row1.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row1.png"
+            alt="focus-base-10b981-light-row1.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row1.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row1.png"
+            alt="focus-cand-10b981-light-row1.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row3</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row3.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row3.png"
+            alt="focus-base-10b981-light-row3.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row3.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row3.png"
+            alt="focus-cand-10b981-light-row3.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row4</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row4.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row4.png"
+            alt="focus-base-10b981-light-row4.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row4.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row4.png"
+            alt="focus-cand-10b981-light-row4.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row6</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row6.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row6.png"
+            alt="focus-base-10b981-light-row6.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row6.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row6.png"
+            alt="focus-cand-10b981-light-row6.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row7</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row7.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row7.png"
+            alt="focus-base-10b981-light-row7.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row7.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row7.png"
+            alt="focus-cand-10b981-light-row7.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row14</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row14.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row14.png"
+            alt="focus-base-10b981-light-row14.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row14.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row14.png"
+            alt="focus-cand-10b981-light-row14.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row18</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row18.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row18.png"
+            alt="focus-base-10b981-light-row18.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row18.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row18.png"
+            alt="focus-cand-10b981-light-row18.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row28</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row28.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row28.png"
+            alt="focus-base-10b981-light-row28.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row28.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row28.png"
+            alt="focus-cand-10b981-light-row28.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row31</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row31.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row31.png"
+            alt="focus-base-10b981-light-row31.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row31.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row31.png"
+            alt="focus-cand-10b981-light-row31.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row34</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row34.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row34.png"
+            alt="focus-base-10b981-light-row34.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row34.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row34.png"
+            alt="focus-cand-10b981-light-row34.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row36</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row36.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row36.png"
+            alt="focus-base-10b981-light-row36.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row36.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row36.png"
+            alt="focus-cand-10b981-light-row36.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row38</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row38.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row38.png"
+            alt="focus-base-10b981-light-row38.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row38.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row38.png"
+            alt="focus-cand-10b981-light-row38.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row39</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row39.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row39.png"
+            alt="focus-base-10b981-light-row39.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row39.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row39.png"
+            alt="focus-cand-10b981-light-row39.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row40</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row40.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row40.png"
+            alt="focus-base-10b981-light-row40.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row40.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row40.png"
+            alt="focus-cand-10b981-light-row40.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row44</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row44.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row44.png"
+            alt="focus-base-10b981-light-row44.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row44.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row44.png"
+            alt="focus-cand-10b981-light-row44.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row46</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row46.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row46.png"
+            alt="focus-base-10b981-light-row46.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row46.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row46.png"
+            alt="focus-cand-10b981-light-row46.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row47</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row47.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row47.png"
+            alt="focus-base-10b981-light-row47.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row47.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row47.png"
+            alt="focus-cand-10b981-light-row47.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row48</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row48.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row48.png"
+            alt="focus-base-10b981-light-row48.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row48.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row48.png"
+            alt="focus-cand-10b981-light-row48.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-row50</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="focus-base-10b981-light-row50.png"
+          ><img
+            loading="lazy"
+            src="focus-base-10b981-light-row50.png"
+            alt="focus-base-10b981-light-row50.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="focus-cand-10b981-light-row50.png"
+          ><img
+            loading="lazy"
+            src="focus-cand-10b981-light-row50.png"
+            alt="focus-cand-10b981-light-row50.png"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="menus">Combobox active option & CommandPalette selected item (#10)</h2>
+    <h3>default-light</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="menus-base-default-light.png"
+          ><img
+            loading="lazy"
+            src="menus-base-default-light.png"
+            alt="menus-base-default-light.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="menus-cand-default-light.png"
+          ><img
+            loading="lazy"
+            src="menus-cand-default-light.png"
+            alt="menus-cand-default-light.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="menus-base-default-dark.png"
+          ><img loading="lazy" src="menus-base-default-dark.png" alt="menus-base-default-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="menus-cand-default-dark.png"
+          ><img loading="lazy" src="menus-cand-default-dark.png" alt="menus-cand-default-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="menus-base-violet-dark.png"
+          ><img loading="lazy" src="menus-base-violet-dark.png" alt="menus-base-violet-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="menus-cand-violet-dark.png"
+          ><img loading="lazy" src="menus-cand-violet-dark.png" alt="menus-cand-violet-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="menus-base-10b981-light.png"
+          ><img loading="lazy" src="menus-base-10b981-light.png" alt="menus-base-10b981-light.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="menus-cand-10b981-light.png"
+          ><img loading="lazy" src="menus-cand-10b981-light.png" alt="menus-cand-10b981-light.png"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="image">ImageUpload scrim buttons focused (AC-07/AC-08)</h2>
+    <h3>default-light-multi-remove</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="image-base-default-light-multi-remove.png"
+          ><img
+            loading="lazy"
+            src="image-base-default-light-multi-remove.png"
+            alt="image-base-default-light-multi-remove.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="image-cand-default-light-multi-remove.png"
+          ><img
+            loading="lazy"
+            src="image-cand-default-light-multi-remove.png"
+            alt="image-cand-default-light-multi-remove.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-light-replace</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="image-base-default-light-replace.png"
+          ><img
+            loading="lazy"
+            src="image-base-default-light-replace.png"
+            alt="image-base-default-light-replace.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="image-cand-default-light-replace.png"
+          ><img
+            loading="lazy"
+            src="image-cand-default-light-replace.png"
+            alt="image-cand-default-light-replace.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-multi-remove</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="image-base-default-dark-multi-remove.png"
+          ><img
+            loading="lazy"
+            src="image-base-default-dark-multi-remove.png"
+            alt="image-base-default-dark-multi-remove.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="image-cand-default-dark-multi-remove.png"
+          ><img
+            loading="lazy"
+            src="image-cand-default-dark-multi-remove.png"
+            alt="image-cand-default-dark-multi-remove.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-replace</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="image-base-default-dark-replace.png"
+          ><img
+            loading="lazy"
+            src="image-base-default-dark-replace.png"
+            alt="image-base-default-dark-replace.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="image-cand-default-dark-replace.png"
+          ><img
+            loading="lazy"
+            src="image-cand-default-dark-replace.png"
+            alt="image-cand-default-dark-replace.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-multi-remove</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="image-base-violet-dark-multi-remove.png"
+          ><img
+            loading="lazy"
+            src="image-base-violet-dark-multi-remove.png"
+            alt="image-base-violet-dark-multi-remove.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="image-cand-violet-dark-multi-remove.png"
+          ><img
+            loading="lazy"
+            src="image-cand-violet-dark-multi-remove.png"
+            alt="image-cand-violet-dark-multi-remove.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-replace</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="image-base-violet-dark-replace.png"
+          ><img
+            loading="lazy"
+            src="image-base-violet-dark-replace.png"
+            alt="image-base-violet-dark-replace.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="image-cand-violet-dark-replace.png"
+          ><img
+            loading="lazy"
+            src="image-cand-violet-dark-replace.png"
+            alt="image-cand-violet-dark-replace.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-multi-remove</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="image-base-10b981-light-multi-remove.png"
+          ><img
+            loading="lazy"
+            src="image-base-10b981-light-multi-remove.png"
+            alt="image-base-10b981-light-multi-remove.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="image-cand-10b981-light-multi-remove.png"
+          ><img
+            loading="lazy"
+            src="image-cand-10b981-light-multi-remove.png"
+            alt="image-cand-10b981-light-multi-remove.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-replace</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="image-base-10b981-light-replace.png"
+          ><img
+            loading="lazy"
+            src="image-base-10b981-light-replace.png"
+            alt="image-base-10b981-light-replace.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="image-cand-10b981-light-replace.png"
+          ><img
+            loading="lazy"
+            src="image-cand-10b981-light-replace.png"
+            alt="image-cand-10b981-light-replace.png"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="fix1">
+      FIX-1 (round-01) re-shot on round-02 — themeFileToCSS() output (committed `arkite-theme.css`)
+      in dark mode: candidate link text must equal the dark primary again (rev 4: link written in
+      both modes)
+    </h2>
+    <h3>10b981-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="fix1-base-10b981-dark.png"
+          ><img loading="lazy" src="fix1-base-10b981-dark.png" alt="fix1-base-10b981-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="fix1-cand-10b981-dark.png"
+          ><img loading="lazy" src="fix1-cand-10b981-dark.png" alt="fix1-cand-10b981-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>f59e0b-dark</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="fix1-base-f59e0b-dark.png"
+          ><img loading="lazy" src="fix1-base-f59e0b-dark.png" alt="fix1-base-f59e0b-dark.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="fix1-cand-f59e0b-dark.png"
+          ><img loading="lazy" src="fix1-cand-f59e0b-dark.png" alt="fix1-cand-f59e0b-dark.png"
+        /></a>
+      </figure>
+    </div>
+    <h2 id="tree">
+      Tree selected-row expand button focused (AC-07 rev 3: tabIndex -1, focused programmatically
+      after a key press)
+    </h2>
+    <h3>default-light-expand</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="tree-base-default-light-expand.png"
+          ><img
+            loading="lazy"
+            src="tree-base-default-light-expand.png"
+            alt="tree-base-default-light-expand.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="tree-cand-default-light-expand.png"
+          ><img
+            loading="lazy"
+            src="tree-cand-default-light-expand.png"
+            alt="tree-cand-default-light-expand.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>default-dark-expand</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="tree-base-default-dark-expand.png"
+          ><img
+            loading="lazy"
+            src="tree-base-default-dark-expand.png"
+            alt="tree-base-default-dark-expand.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="tree-cand-default-dark-expand.png"
+          ><img
+            loading="lazy"
+            src="tree-cand-default-dark-expand.png"
+            alt="tree-cand-default-dark-expand.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>violet-dark-expand</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="tree-base-violet-dark-expand.png"
+          ><img
+            loading="lazy"
+            src="tree-base-violet-dark-expand.png"
+            alt="tree-base-violet-dark-expand.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="tree-cand-violet-dark-expand.png"
+          ><img
+            loading="lazy"
+            src="tree-cand-violet-dark-expand.png"
+            alt="tree-cand-violet-dark-expand.png"
+        /></a>
+      </figure>
+    </div>
+    <h3>10b981-light-expand</h3>
+    <div class="pair">
+      <figure>
+        <figcaption>基準 2a75735</figcaption>
+        <a href="tree-base-10b981-light-expand.png"
+          ><img
+            loading="lazy"
+            src="tree-base-10b981-light-expand.png"
+            alt="tree-base-10b981-light-expand.png"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>候選 0508007</figcaption>
+        <a href="tree-cand-10b981-light-expand.png"
+          ><img
+            loading="lazy"
+            src="tree-cand-10b981-light-expand.png"
+            alt="tree-cand-10b981-light-expand.png"
+        /></a>
+      </figure>
+    </div>
+  </body>
+</html>

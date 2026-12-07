@@ -1,5 +1,6 @@
 import { forwardRef, isValidElement, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
 import { X, CheckCircle2, AlertCircle, AlertTriangle, Info, Loader2 } from 'lucide-react'
 import { useToastStore } from './toast-store'
@@ -138,7 +139,7 @@ export function Toast({
         {action && (
           <button
             onClick={action.onClick}
-            className="mt-2 text-sm font-medium underline hover:no-underline"
+            className={cn('mt-2 text-sm font-medium underline hover:no-underline', focusRing)}
           >
             {action.label}
           </button>
@@ -146,7 +147,10 @@ export function Toast({
       </div>
       <button
         onClick={handleClose}
-        className="shrink-0 rounded-md p-1 opacity-70 hover:opacity-100"
+        className={cn(
+          'shrink-0 rounded-md p-1 opacity-70 hover:opacity-100 focus-visible:opacity-100',
+          focusRing
+        )}
       >
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>

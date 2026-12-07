@@ -76,8 +76,28 @@ export const Disabled: StoryFn = () => {
 // ── With Error ──
 
 export const WithError: StoryFn = () => {
-  return <DateRangePicker startDate={null} endDate={null} error aria-label="Select date range" />
+  return (
+    <DateRangePicker
+      startDate={null}
+      endDate={null}
+      error
+      errorMessage="Pick a start and an end date"
+      aria-label="Select date range"
+    />
+  )
 }
+
+// ── With Error (calendar variant) ──
+
+export const CalendarRangeWithError: StoryFn = () => (
+  <DateRangePicker
+    variant="calendar"
+    startDate={null}
+    endDate={null}
+    error
+    errorMessage="Pick a start and an end date"
+  />
+)
 
 // ── Small Size ──
 

@@ -1,0 +1,20 @@
+chromium | default light page | applyDarkTheme(createTheme #2563eb, body) | rest [73,125,238] hover [29,26,23] fg [0,0,0] | fg/rest 5.45 fg/hover 1.21
+chromium | default light page | applyDarkTheme(violet, body) | rest [115,87,255] hover [29,26,23] fg [255,255,255] | fg/rest 4.63 fg/hover 17.32
+chromium | default light page | applyTheme(defaultTheme, body) | rest [36,32,30] hover [59,55,52] fg [249,248,246] | fg/rest 15.22 fg/hover 11.10
+chromium | default light page | control: applyDarkTheme(violet, #root) | rest [115,87,255] hover [96,72,215] fg [255,255,255] | fg/rest 4.63 fg/hover 6.17
+chromium | default light page | control: applyDarkTheme(violet, body) minus the three literals (= rev 4) | rest [36,32,30] hover [59,55,52] fg [249,248,246] | fg/rest 15.22 fg/hover 11.10
+chromium | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | applyDarkTheme(createTheme #2563eb, body) | rest [73,125,238] hover [94,142,242] fg [0,0,0] | fg/rest 5.45 fg/hover 6.63
+chromium | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | applyDarkTheme(violet, body) | rest [115,87,255] hover [94,142,242] fg [255,255,255] | fg/rest 4.63 fg/hover 3.17
+chromium | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | applyTheme(defaultTheme, body) | rest [36,32,30] hover [94,142,242] fg [249,248,246] | fg/rest 15.22 fg/hover 2.99
+chromium | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | control: applyDarkTheme(violet, #root) | rest [115,87,255] hover [96,72,215] fg [255,255,255] | fg/rest 4.63 fg/hover 6.17
+chromium | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | control: applyDarkTheme(violet, body) minus the three literals (= rev 4) | rest [73,125,238] hover [94,142,242] fg [0,0,0] | fg/rest 5.45 fg/hover 6.63
+webkit | default light page | applyDarkTheme(createTheme #2563eb, body) | rest [73,125,238] hover [29,26,23] fg [0,0,0] | fg/rest 5.45 fg/hover 1.21
+webkit | default light page | applyDarkTheme(violet, body) | rest [115,87,255] hover [29,26,23] fg [255,255,255] | fg/rest 4.63 fg/hover 17.32
+webkit | default light page | applyTheme(defaultTheme, body) | rest [36,32,30] hover [59,55,52] fg [249,248,246] | fg/rest 15.22 fg/hover 11.10
+webkit | default light page | control: applyDarkTheme(violet, #root) | rest [115,87,255] hover [96,72,215] fg [255,255,255] | fg/rest 4.63 fg/hover 6.17
+webkit | default light page | control: applyDarkTheme(violet, body) minus the three literals (= rev 4) | rest [36,32,30] hover [59,55,52] fg [249,248,246] | fg/rest 15.22 fg/hover 11.10
+webkit | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | applyDarkTheme(createTheme #2563eb, body) | rest [73,125,238] hover [94,142,242] fg [0,0,0] | fg/rest 5.45 fg/hover 6.63
+webkit | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | applyDarkTheme(violet, body) | rest [115,87,255] hover [94,142,242] fg [255,255,255] | fg/rest 4.63 fg/hover 3.17
+webkit | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | applyTheme(defaultTheme, body) | rest [36,32,30] hover [94,142,242] fg [249,248,246] | fg/rest 15.22 fg/hover 2.99
+webkit | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | control: applyDarkTheme(violet, #root) | rest [115,87,255] hover [96,72,215] fg [255,255,255] | fg/rest 4.63 fg/hover 6.17
+webkit | lightening dark page (applyDarkTheme(createTheme #2563eb) on <html>) | control: applyDarkTheme(violet, body) minus the three literals (= rev 4) | rest [73,125,238] hover [94,142,242] fg [0,0,0] | fg/rest 5.45 fg/hover 6.63

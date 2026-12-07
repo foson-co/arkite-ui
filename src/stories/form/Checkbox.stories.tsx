@@ -29,6 +29,16 @@ export const Error: StoryFn = () => (
     <Checkbox label="Checked with error" error defaultChecked />
   </div>
 )
+Error.parameters = {
+  a11y: {
+    config: {
+      // False positive: axe's label-title-only reads only the first <label for> of the input,
+      // which is the empty drawn box. The accessible name joins both labels and is "Accept
+      // terms". Evidence: changes/2026-12-07-a11y-semantics/04-verify/round-02-fix.md
+      rules: [{ id: 'label-title-only', enabled: false }],
+    },
+  },
+}
 
 export const Disabled: StoryFn = () => (
   <div className="flex flex-col gap-3">

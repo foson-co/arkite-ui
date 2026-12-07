@@ -1,0 +1,7 @@
+@import '@arkite-ui/core/styles.css';
+@theme {
+  --color-primary: #2563eb;
+}
+:root {
+  --primary: 221 83% 53%;
+}

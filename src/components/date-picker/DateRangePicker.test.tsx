@@ -524,3 +524,29 @@ describe('DateRangePicker today', () => {
     }
   )
 })
+
+describe('DateRangePicker error semantics', () => {
+  it('input variant: both inputs are invalid and described by the message', () => {
+    render(<DateRangePicker error errorMessage="Required" />)
+    for (const name of ['Start', 'End']) {
+      const input = screen.getByRole('textbox', { name })
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+      expect(input).toHaveAccessibleDescription('Required')
+    }
+  })
+
+  it('calendar variant: the trigger is invalid and described by the message', () => {
+    render(<DateRangePicker variant="calendar" error errorMessage="Required" />)
+    const trigger = screen.getByTestId('calendar-trigger')
+    expect(trigger).toHaveAttribute('aria-invalid', 'true')
+    expect(trigger).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<DateRangePicker />)
+    for (const input of screen.getAllByRole('textbox')) {
+      expect(input).not.toHaveAttribute('aria-invalid')
+      expect(input).not.toHaveAttribute('aria-describedby')
+    }
+  })
+})

@@ -166,7 +166,7 @@ describe('SidebarItem', () => {
     )
     const item = screen.getByRole('button', { name: 'Active Item' })
     expect(item.className).toContain('bg-primary/5')
-    expect(item.className).toContain('text-primary')
+    expect(item.className).toContain('text-link')
   })
 
   it('fires onClick callback', async () => {
@@ -214,7 +214,8 @@ describe('SidebarItem', () => {
         </SidebarContent>
       </Sidebar>
     )
-    expect(screen.queryByText('Hidden Text')).not.toBeInTheDocument()
+    // Visually hidden, still the button's name (a11y-semantics AC-06).
+    expect(screen.getByText('Hidden Text')).toHaveClass('sr-only')
     expect(screen.getByTestId('icon')).toBeInTheDocument()
   })
 })

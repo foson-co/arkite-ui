@@ -8,6 +8,21 @@
 export interface ThemeTokens {
   primary: string
   'primary-foreground': string
+  /**
+   * Optional: the color the primary hover mixes 12% of into the primary, as an
+   * `"H S% L%"` triplet (`--primary-hover-mix`). Unset means black — the hover
+   * darkens. `createTheme()` sets `0 0% 100%` (lighten) for a mode where
+   * `primary-foreground` would drop below 4.5:1 on the darkened hover, and then
+   * writes the key in both modes. Presets leave it out.
+   *
+   * As a raw token it only takes effect on `:root` / `html`: the stylesheet
+   * resolves it there as `--color-primary-hover-mix`, which every element
+   * inherits. `applyTheme(theme, el)` on an element inside `<body>` writes
+   * that element's `--color-primary-hover-mix` (with `--color-primary` and
+   * `--color-primary-foreground`) from it — black when unset — so a whole
+   * theme on a subtree needs no CSS of its own (see DESIGN.md, Hover).
+   */
+  'primary-hover-mix'?: string
   secondary: string
   'secondary-foreground': string
   accent: string
@@ -41,6 +56,18 @@ export interface ThemeTokens {
   border: string
   input: string
   ring: string
+  /**
+   * Optional: the primary as a text color (`--link`; `text-link`) — links,
+   * today's date, the current Sidebar / Navbar item. Unset means `primary`.
+   * Differs from `primary` only where `primary` is under 4.5:1 as text on
+   * `background`, `card` or `muted`: violet dark, ocean light, forest light,
+   * and `createTheme()` modes that need it. Set in both modes or in neither —
+   * the mode that does not need it repeats its `primary`: `themeToCSS()`
+   * writes `:root` and `.dark` onto the same element, so a `--link` only
+   * `:root` declares would also paint dark mode. `applyTheme()` removes a
+   * previous theme's `--link` when the new one has none.
+   */
+  link?: string
   radius: string
 }
 
@@ -91,7 +118,7 @@ export const defaultTheme: ThemePreset = {
     card: '0 0% 100%',
     'card-foreground': '24 10% 12%',
     border: '35 10% 87%',
-    input: '35 10% 80%',
+    input: '35 10% 53%',
     ring: '30 70% 40%',
     radius: '0.125rem',
   },
@@ -129,7 +156,7 @@ export const defaultTheme: ThemePreset = {
     card: '24 7% 11%',
     'card-foreground': '0 0% 95%',
     border: '24 7% 20%',
-    input: '24 7% 25%',
+    input: '24 7% 44%',
     ring: '32 75% 55%',
     radius: '0.125rem',
   },
@@ -176,8 +203,9 @@ export const violetTheme: ThemePreset = {
     card: '0 0% 100%',
     'card-foreground': '220 15% 20%',
     border: '220 13% 91%',
-    input: '220 13% 91%',
+    input: '220 13% 57%',
     ring: '250 100% 65%',
+    link: '250 100% 65%',
     radius: '0.5rem',
   },
   dark: {
@@ -214,8 +242,9 @@ export const violetTheme: ThemePreset = {
     card: '220 18% 13%',
     'card-foreground': '0 0% 95%',
     border: '220 15% 22%',
-    input: '220 15% 22%',
+    input: '220 15% 48%',
     ring: '250 100% 67%',
+    link: '250 100% 76%',
     radius: '0.5rem',
   },
 }
@@ -257,7 +286,7 @@ export const neutralTheme: ThemePreset = {
     card: '0 0% 100%',
     'card-foreground': '220 15% 15%',
     border: '220 13% 91%',
-    input: '220 13% 91%',
+    input: '220 13% 57%',
     ring: '220 9% 20%',
     radius: '0.375rem',
   },
@@ -295,7 +324,7 @@ export const neutralTheme: ThemePreset = {
     card: '220 15% 11%',
     'card-foreground': '0 0% 95%',
     border: '220 15% 20%',
-    input: '220 15% 20%',
+    input: '220 15% 45%',
     ring: '0 0% 98%',
     radius: '0.375rem',
   },
@@ -338,8 +367,9 @@ export const oceanTheme: ThemePreset = {
     card: '0 0% 100%',
     'card-foreground': '210 20% 15%',
     border: '210 18% 90%',
-    input: '210 18% 90%',
+    input: '210 18% 56%',
     ring: '210 100% 45%',
+    link: '210 100% 43%',
     radius: '0.5rem',
   },
   dark: {
@@ -376,8 +406,9 @@ export const oceanTheme: ThemePreset = {
     card: '210 22% 11%',
     'card-foreground': '0 0% 95%',
     border: '210 18% 20%',
-    input: '210 18% 20%',
+    input: '210 18% 44%',
     ring: '210 100% 60%',
+    link: '210 100% 60%',
     radius: '0.5rem',
   },
 }
@@ -419,8 +450,9 @@ export const forestTheme: ThemePreset = {
     card: '0 0% 100%',
     'card-foreground': '150 15% 15%',
     border: '150 12% 90%',
-    input: '150 12% 90%',
+    input: '150 12% 52%',
     ring: '152 60% 33%',
+    link: '152 60% 31%',
     radius: '0.5rem',
   },
   dark: {
@@ -457,8 +489,9 @@ export const forestTheme: ThemePreset = {
     card: '150 18% 11%',
     'card-foreground': '0 0% 95%',
     border: '150 15% 20%',
-    input: '150 15% 20%',
+    input: '150 15% 42%',
     ring: '152 60% 48%',
+    link: '152 60% 48%',
     radius: '0.5rem',
   },
 }

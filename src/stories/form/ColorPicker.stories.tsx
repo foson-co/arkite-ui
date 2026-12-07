@@ -72,3 +72,9 @@ function SmallSizeDemo() {
 }
 
 export const SmallSize: StoryFn = () => <SmallSizeDemo />
+
+// ── With Error ──
+
+export const WithError: StoryFn = () => (
+  <ColorPicker defaultValue="#ff0000" error errorMessage="Pick a color with more contrast" />
+)

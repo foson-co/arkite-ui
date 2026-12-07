@@ -117,3 +117,13 @@ describe('PinInput', () => {
     expect(first).toHaveAttribute('autocomplete', 'one-time-code')
   })
 })
+
+describe('PinInput error semantics', () => {
+  it('marks every cell invalid while error is set, and none otherwise', () => {
+    const { rerender } = render(<PinInput length={4} error />)
+    const cells = screen.getAllByRole('textbox')
+    for (const cell of cells) expect(cell).toHaveAttribute('aria-invalid', 'true')
+    rerender(<PinInput length={4} />)
+    for (const cell of cells) expect(cell).not.toHaveAttribute('aria-invalid')
+  })
+})

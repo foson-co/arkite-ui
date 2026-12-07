@@ -1,6 +1,7 @@
-import { forwardRef, type TextareaHTMLAttributes } from 'react'
+import { forwardRef, useId, type TextareaHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 
 export type TextareaSize = 'sm' | 'md' | 'lg'
 
@@ -24,9 +25,20 @@ const sizeStyles: Record<TextareaSize, string> = {
 /** Multi-line text input with optional auto-resize and error state. */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   (
-    { className, size = 'md', error = false, errorMessage, autoResize = false, disabled, ...props },
+    {
+      className,
+      size = 'md',
+      error = false,
+      errorMessage,
+      autoResize = false,
+      disabled,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
+      ...props
+    },
     ref
   ) => {
+    const errorId = useId()
     const handleInput = autoResize
       ? (e: React.FormEvent<HTMLTextAreaElement>) => {
           const target = e.currentTarget
@@ -54,8 +66,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             className
           )}
           {...props}
+          aria-invalid={invalidAttr(error, ariaInvalid)}
+          aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
         />
-        {errorMessage && <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>}
+        {errorMessage && (
+          <p id={errorId} className="text-destructive mt-1.5 text-xs">
+            {errorMessage}
+          </p>
+        )}
       </div>
     )
   }

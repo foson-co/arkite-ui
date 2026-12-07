@@ -2,8 +2,10 @@ import { describe, it, expect } from 'vitest'
 import {
   componentSources,
   scanComponents,
+  scanFocusableElements,
   scanFocusSource,
   splitClass,
+  type FocusableElement,
   type FocusFinding,
 } from './__fixtures__/focus-source-scan'
 
@@ -18,22 +20,19 @@ import {
 // if an entry is left behind — and the change is done when the list is empty.
 
 /**
- * Places that remove the outline on purpose (Proposal, appendix C). The count
- * is per file and fixed: a tenth menu-style exception is a design decision,
- * not something to add here quietly.
+ * Places that remove the outline on purpose. The count is per file and fixed:
+ * a fourth exception is a design decision, not something to add here quietly.
+ * contrast-focus (AC-21) cut appendix C's nine to these three — the menu items
+ * and options now draw a frame on the highlighted item.
  */
 const NO_OUTLINE_BY_DESIGN: Record<string, { count: number; why: string }> = {
-  'dropdown-menu/DropdownMenu.tsx': {
-    count: 4,
-    why: 'Item, CheckboxItem, RadioItem, SubTrigger — keyboard position is the bg-secondary highlight',
-  },
   'combobox/Combobox.tsx': {
-    count: 2,
-    why: 'the option (highlight) and the search input inside the popup (caret)',
+    count: 1,
+    why: 'the search input inside the popup (caret)',
   },
   'command-palette/CommandPalette.tsx': {
-    count: 2,
-    why: 'the item (highlight) and the input (caret)',
+    count: 1,
+    why: 'the input (caret)',
   },
   'popover/Popover.tsx': {
     count: 1,
@@ -61,6 +60,53 @@ const OUTLINE_ON_CONTENT: Record<string, { count: number; why: string }> = {
 
 /** Files not yet moved to the outline recipe, by the Plan slice that owns them. */
 const PENDING: Record<string, string[]> = {}
+
+/**
+ * Focusable elements the source scan cannot see a frame on, and why it is
+ * there anyway (contrast-focus AC-10). The count is per file and fixed: a new
+ * entry is a decision, not something to add here quietly.
+ */
+const FOCUSABLE_WITHOUT_RECIPE: Record<string, { count: number; why: string }> = {
+  'admin-layout/AdminLayout.tsx': {
+    count: 1,
+    why: 'collapsed nav group button: className={itemClassName}, built with focusRingTight above',
+  },
+  'sidebar/Sidebar.tsx': {
+    count: 2,
+    why: 'SidebarItem <a> and <button>: className={itemClassName}, built with focusRingTight',
+  },
+  'navbar/Navbar.tsx': {
+    count: 1,
+    why: 'NavbarLink <a>: className={linkClassName} with focusGroup; the content span draws the frame',
+  },
+  'tag-input/TagInput.tsx': {
+    count: 1,
+    why: 'the text input inside the tag box; the box draws the frame (focusRingWithinTight)',
+  },
+  'color-picker/ColorPicker.tsx': {
+    count: 1,
+    why: 'the hex field inside its bordered row; the row draws the frame (focusRingWithinTight)',
+  },
+  'combobox/Combobox.tsx': {
+    count: 1,
+    why: 'the search input inside the popup shows a caret, no frame (one of the three AC-21 exceptions)',
+  },
+}
+
+/** Files whose focusable elements are still on the browser default outline, by Plan slice. */
+const PENDING_FOCUSABLE: Record<string, string[]> = {}
+
+const pendingFocusable = new Set(Object.values(PENDING_FOCUSABLE).flat())
+
+function focusableProblems(file: string, found: FocusableElement[]): string[] {
+  const allowed = FOCUSABLE_WITHOUT_RECIPE[file]?.count ?? 0
+  return found.length === allowed
+    ? []
+    : [
+        `${file}: ${found.length} focusable element(s) without a frame, ${allowed} allowed — ` +
+          found.map(({ line, tag }) => `${line} <${tag}>`).join(', '),
+      ]
+}
 
 const pendingFiles = new Set(Object.values(PENDING).flat())
 
@@ -178,10 +224,10 @@ describe('focus indicators in component source', () => {
     expect(stale).toEqual([])
   })
 
-  it('the exception tables are exactly appendix C: 9 without an outline, 2 drawn by a wrapper, 1 drawn inside', () => {
+  it('the exception tables are fixed: 3 without an outline (AC-21), 2 drawn by a wrapper, 1 drawn inside', () => {
     const total = (table: Record<string, { count: number }>) =>
       Object.values(table).reduce((sum, { count }) => sum + count, 0)
-    expect(total(NO_OUTLINE_BY_DESIGN)).toBe(9)
+    expect(total(NO_OUTLINE_BY_DESIGN)).toBe(3)
     expect(total(OUTLINE_ON_WRAPPER)).toBe(2)
     expect(total(OUTLINE_ON_CONTENT)).toBe(1)
     const files = new Set(sources.map((source) => source.file))
@@ -192,5 +238,54 @@ describe('focus indicators in component source', () => {
         ...Object.keys(OUTLINE_ON_CONTENT),
       ].filter((file) => !files.has(file))
     ).toEqual([])
+  })
+})
+
+describe('focusable elements without a frame (contrast-focus AC-10)', () => {
+  const sources = componentSources()
+  const found = new Map(
+    sources.map(({ file, text }) => [file, scanFocusableElements(text, file)] as const)
+  )
+
+  it('finds the elements that can take keyboard focus', () => {
+    const tags = (source: string) => scanFocusableElements(source).map((element) => element.tag)
+    expect(tags(`<button onClick={go}>Go</button>`)).toEqual(['button'])
+    expect(tags(`<a href="/x">x</a><a>not a link</a>`)).toEqual(['a'])
+    expect(
+      tags(`<input type="text" /><input type="hidden" /><input className="sr-only" />`)
+    ).toEqual(['input'])
+    expect(tags(`<div tabIndex={0} /><Row tabIndex={onClick ? 0 : undefined} />`)).toEqual([
+      'div',
+      'Row',
+    ])
+    expect(tags(`<button tabIndex={-1} /><div tabIndex={-1} /><span />`)).toEqual([])
+  })
+
+  it('accepts a focus.ts recipe or an outline class under a focus or highlight variant', () => {
+    const tags = (source: string) => scanFocusableElements(source).map((element) => element.tag)
+    expect(tags(`<button className={cn('px-2', focusRing)} />`)).toEqual([])
+    expect(tags(`<button className="focus-visible:outline-2" />`)).toEqual([])
+    expect(tags(`<div tabIndex={0} className="data-[highlighted]:outline-2" />`)).toEqual([])
+    expect(tags(`<button className="focus-visible:ring-2 hover:outline-2" />`)).toEqual(['button'])
+    // A recipe whose name merely starts the same way does not count.
+    expect(tags(`<button className={focusRingSomething} />`)).toEqual(['button'])
+  })
+
+  it('files that are not pending draw a frame on every focusable element', () => {
+    const problems = sources
+      .filter(({ file }) => !pendingFocusable.has(file))
+      .flatMap(({ file }) => focusableProblems(file, found.get(file) ?? []))
+    expect(problems).toEqual([])
+  })
+
+  it('every pending file still needs the work — remove it once fixed', () => {
+    const stale = [...pendingFocusable].filter(
+      (file) => !found.has(file) || focusableProblems(file, found.get(file) ?? []).length === 0
+    )
+    expect(stale).toEqual([])
+  })
+
+  it('every allowed entry names a component file', () => {
+    expect(Object.keys(FOCUSABLE_WITHOUT_RECIPE).filter((file) => !found.has(file))).toEqual([])
   })
 })

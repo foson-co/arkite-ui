@@ -8,7 +8,8 @@ import {
   type InputHTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
-import { focusRingTight } from '../../utils/focus'
+import { focusRing, focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { useGridKeyboard, toDayKey } from '../calendar/use-grid-keyboard'
@@ -127,11 +128,14 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       disabled,
       size = 'md',
       placeholder,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref
   ) => {
     const locale = useLocale()
+    const errorId = useId()
     const isValueControlled = value !== undefined
     const [internalValue, setInternalValue] = useState<Date | null>(defaultValue ?? null)
     const currentValue = isValueControlled ? (value ?? null) : internalValue
@@ -280,7 +284,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
               type="button"
               onClick={handlePrevMonth}
               aria-label={locale.calendar.previousMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -294,7 +298,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
               type="button"
               onClick={handleNextMonth}
               aria-label={locale.calendar.nextMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -338,7 +342,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                     'hover:bg-muted',
                     focusRingTight,
                     isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
-                    isToday && !isSelected && 'border-primary text-primary border font-medium',
+                    isToday && !isSelected && 'border-primary text-link border font-medium',
                     isDisabled && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                   )}
                 >
@@ -359,7 +363,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                   closeAndFocusInput()
                 }
               }}
-              className={cn(linkText, 'w-full text-sm')}
+              className={cn(linkText, 'w-full text-sm', focusRing)}
             >
               {locale.datePicker.today}
             </button>
@@ -400,6 +404,8 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
               error && 'border-destructive focus-visible:border-destructive'
             )}
             {...props}
+            aria-invalid={invalidAttr(error, ariaInvalid)}
+            aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
           />
           <button
             type="button"
@@ -417,6 +423,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
             }}
             className={cn(
               'text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2',
+              focusRingTight,
               disabled && 'cursor-not-allowed'
             )}
           >
@@ -452,7 +459,11 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
           </button>
         )}
 
-        {errorMessage && <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>}
+        {errorMessage && (
+          <p id={errorId} className="text-destructive mt-1.5 text-xs">
+            {errorMessage}
+          </p>
+        )}
       </div>
     )
   }
