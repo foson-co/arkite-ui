@@ -2,7 +2,7 @@
 
 ```yaml
 title: 對比與 focus 收尾（選單鍵盤高亮 #10、表單控制項邊界 3:1 #11、其餘可聚焦元素改用元件庫 focus 外框 #15、連結文字 4.5:1 #16）
-status: approved
+status: implementing
 revision: 1
 lifecycle: full
 owner: arkite-ui
@@ -26,8 +26,9 @@ implementation_commits: []
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態                 | 備註                                                                                |
-| -------- | ---------------- | -------------------- | ----------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 1，待閘門 A | 現況量測、#15 完整清單（附錄 A）、19 個決策點、AC-01 到 AC-44、待問 Q1 到 Q7        |
-| Design   | `01-design.md`   | revision 1           | 依 Proposal revision 1；契約、不變量、會改的檔案與 token、與 hover-signals 的衝突點 |
-| Plan     | `02-plan.md`     | revision 1           | 依 Design revision 1；S0 到 S7 垂直切片、readiness check                            |
+| 階段     | 文件             | 狀態                 | 備註                                                                                            |
+| -------- | ---------------- | -------------------- | ----------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 1，待閘門 A | 現況量測、#15 完整清單（附錄 A）、19 個決策點、AC-01 到 AC-44、待問 Q1 到 Q7                    |
+| Design   | `01-design.md`   | revision 1           | 依 Proposal revision 1；契約、不變量、會改的檔案與 token、與 hover-signals 的衝突點             |
+| Plan     | `02-plan.md`     | revision 1           | 依 Design revision 1；S0 到 S7 垂直切片、readiness check                                        |
+| Build    | `03-build.md`    | S0 完成，S1 起暫停   | S0 spike (1) 推翻 D7（Radix 指標移入在 Chromium／WebKit 多數情境符合 `:focus-visible`），待裁決 |
