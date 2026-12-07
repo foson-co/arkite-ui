@@ -158,3 +158,13 @@ describe('Checkbox error semantics', () => {
     expect(control).not.toHaveAttribute('aria-describedby')
   })
 })
+
+describe('Checkbox name', () => {
+  it('is named by its text label, and a consumer aria-label still wins', () => {
+    const { unmount } = render(<Checkbox label="Agree" error errorMessage="Required" />)
+    expect(screen.getByRole('checkbox')).toHaveAccessibleName('Agree')
+    unmount()
+    render(<Checkbox label="Agree" aria-label="Accept terms" />)
+    expect(screen.getByRole('checkbox')).toHaveAccessibleName('Accept terms')
+  })
+})

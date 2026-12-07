@@ -58,6 +58,14 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
     const stableId = useId()
     const toggleId = id || stableId
     const errorId = `${stableId}-error`
+    const labelId = `${stableId}-label`
+    // The box drawn next to the input is the first <label for> in the DOM and has no text, so
+    // tools that read only that label (axe's label-title-only) see an input named by nothing
+    // but its error description. Point at the text label by id; the computed name is the same.
+    const labelledBy =
+      label && props['aria-label'] === undefined && props['aria-labelledby'] === undefined
+        ? labelId
+        : undefined
 
     const toggle = (
       <div className="group relative flex items-center">
@@ -79,6 +87,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
             id={toggleId}
             disabled={disabled}
             className="sr-only"
+            aria-labelledby={labelledBy}
             {...props}
             aria-invalid={invalidAttr(error, ariaInvalid)}
             aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
@@ -106,6 +115,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
         <div className="space-y-1">
           {label && (
             <label
+              id={labelId}
               htmlFor={toggleId}
               className={cn(
                 'cursor-pointer text-sm leading-none font-medium',
