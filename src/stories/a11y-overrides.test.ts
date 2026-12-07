@@ -29,9 +29,14 @@ const storyFiles = readdirSync(STORIES_DIR, { recursive: true, encoding: 'utf8' 
   .sort()
 
 const modules: Record<string, StoryModule> = {}
+// Importing every story module takes a few seconds locally and far longer on a
+// loaded CI runner, past the default 10s hook timeout.
 beforeAll(async () => {
-  for (const f of storyFiles) modules[f] = (await import(`./${f}`)) as StoryModule
-})
+  const loaded = await Promise.all(storyFiles.map((f) => import(`./${f}`)))
+  storyFiles.forEach((f, i) => {
+    modules[f] = loaded[i] as StoryModule
+  })
+}, 120_000)
 
 const labelTitleOnlyOff = { config: { rules: [{ id: 'label-title-only', enabled: false }] } }
 
