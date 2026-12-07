@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import type { CSSProperties } from 'react'
 import { afterAll, afterEach, beforeAll, describe, it, expect } from 'vitest'
 import { Button } from '../components/button'
 import { applyDarkTheme, applyTheme, themeToCSS } from './apply-theme'
@@ -27,6 +28,8 @@ import {
 // The primary hover (interaction signals, D8): every theme darkens by mixing
 // 12% black — exactly as the soot baseline did — except the default light
 // theme, whose ink primary barely darkens and so mixes 12% white instead.
+// Hover signals: createTheme() modes that need it mix white (#17), and the
+// hover is recalculated for a brand color set inside <body> (#20).
 //
 // "Exactly" is checked against the baseline declaration itself, resolved in
 // the same page: a reference element painted with the @theme expression. If
@@ -247,12 +250,13 @@ describe('every other theme: the primary hover is the baseline, verbatim', () =>
     useStylesheetTheme(themeToCSS(themePresets.violet), 'light')
     expectBaseline(await read({ nestedDark: true }))
   })
+})
 
-  it('a primary that is the same color written differently keeps the darkening', async () => {
-    // The condition compares tokens; the safe direction is the baseline.
-    addStyle(':root { --primary: 24deg 10% 13%; }')
-    expectBaseline(await read())
-  })
+it('the default ink written differently (24deg 10% 13%) still lightens: the painted color is compared', async () => {
+  // Hover signals (#20): the queries compare the painted primary with the ink,
+  // no longer the --primary token (0.24.0 darkened here).
+  addStyle(':root { --primary: 24deg 10% 13%; }')
+  expectLightened(await read())
 })
 
 // #17: in dark mode createTheme('#2563eb') and createTheme('#4263EB') get a
@@ -420,37 +424,133 @@ describe('a brand color set on --color-primary keeps the darkening', () => {
   })
 })
 
-// Known limitation (F-4, round-04): the condition can only look at <body>,
-// and the lighter hover is computed on each child of <body> from that
-// element's own --color-primary. A brand color set on --color-primary of a
-// child of <body> (an app's #root, a wrapper) is therefore not seen by the
-// condition, and in the default light theme its hover is the brand
-// *lightened* (white text 3.83:1); the soot baseline showed the darkened ink
-// there. Brand colors are supported at :root / html / body only, and the
-// docs say so. This asserts today's behaviour so that a future fix flips it
-// on purpose.
-describe('known limitation (F-4): a brand color on a child of <body> is not recalculated', () => {
-  it('#root { --color-primary: #2563eb } in the default light theme: the hover is the brand lightened', async () => {
-    const root = document.createElement('div')
-    root.id = 'root'
-    document.body.appendChild(root)
-    addStyle('#root { --color-primary: #2563eb; }')
-    const reading = await read({ container: root })
+// Hover signals (#20; F-4 of 0.24.0 fixed): a brand color set on
+// --color-primary of an element inside <body> gets a hover computed from that
+// brand on every descendant. 0.24.0 showed the brand *lightened* (white text
+// 3.83:1) under an app's #root.
+describe('a brand color on an element inside <body> (#20)', () => {
+  /** A child of <body>, like an app's #root, carrying `css` from a <style>. */
+  function scope(id: string, css: string): HTMLElement {
+    const element = document.createElement('div')
+    element.id = id
+    document.body.appendChild(element)
+    portals.push(element)
+    addStyle(css)
+    return element
+  }
+  const darkenedInk = () => resolvedOnPage('color-mix(in oklab, hsl(24 10% 13%) 88%, black)')
 
+  it('#root { --color-primary: #2563eb }: descendants darken the brand, white text at AA', async () => {
+    const root = scope('root', '#root { --color-primary: #2563eb; }')
+    const reading = await read({ container: root })
     expect(reading.rest).toEqual([37, 99, 235])
-    // The lightening applies to #root and is computed from #root's brand.
-    expect(reading.hover, 'button under the pointer').toBe(reading.lighten)
-    expect(reading.deep, 'bg-primary-hover, deep').toBe(reading.lighten)
+    expect(reading.hover, 'button under the pointer').toBe(reading.darken)
+    expect(reading.deep, 'bg-primary-hover, deep').toBe(reading.darken)
     const hover = resolveColor(reading.hover).rgb
-    expect(channelDistance(hover, [64, 120, 240]), `hover ${hover}`).toBeLessThanOrEqual(1)
-    expect(contrast(reading.foreground, hover), 'primary-foreground on hover').toBeLessThan(4.5)
-    // Not the soot baseline's darkened ink.
-    const darkenedInk = resolvedOnPage('color-mix(in oklab, hsl(24 10% 13%) 88%, black)')
-    expect(reading.hover).not.toBe(darkenedInk)
+    expect(
+      contrast(reading.foreground, hover),
+      'primary-foreground on hover'
+    ).toBeGreaterThanOrEqual(4.5)
+    expect(reading.hover).not.toBe(darkenedInk())
     // Outside #root the page is still the default ink, lightened.
     expect(reading.portal, 'bg-primary-hover, another child of <body>').toBe(
       resolvedOnPage(LIGHTEN)
     )
+  })
+
+  it('also with --primary and --color-primary: hsl(var(--primary)) on the scope', async () => {
+    const root = scope(
+      'root',
+      '#root { --primary: 221 83% 53%; --color-primary: hsl(var(--primary)); }'
+    )
+    const reading = await read({ container: root })
+    expect(reading.hover).toBe(reading.darken)
+    expect(reading.deep).toBe(reading.darken)
+  })
+
+  it('nested scopes each get their own brand; the portal keeps the :root brand', async () => {
+    const root = scope(
+      'root',
+      ':root { --color-primary: #2563eb; } #root { --color-primary: #10b981; } .section { --color-primary: #dc2626; }'
+    )
+    const section = document.createElement('div')
+    section.className = 'section'
+    root.appendChild(section)
+    const reading = await read({ container: section })
+    expect(reading.hover).toBe(resolvedOnPage('color-mix(in oklab, #dc2626 88%, black)'))
+    expect(reading.portal).toBe(resolvedOnPage('color-mix(in oklab, #2563eb 88%, black)'))
+    const inRoot = document.createElement('div')
+    inRoot.className = 'bg-primary-hover'
+    root.appendChild(inRoot)
+    expect(getComputedStyle(inRoot).backgroundColor).toBe(
+      resolvedOnPage('color-mix(in oklab, #10b981 88%, black)')
+    )
+  })
+
+  it('a scope painting the default ink lightens, like the page', async () => {
+    const root = scope('root', '#root { --color-primary: hsl(24 10% 13%); }')
+    expectLightened(await read({ container: root }))
+  })
+
+  it('a subtree brand under a theme that sets primary-hover-mix mixes toward it', async () => {
+    setTheme({ theme: createTheme({ primary: '#2563eb' }), mode: 'dark' })
+    const root = scope('root', '#root { --color-primary: #10b981; }')
+    const reading = await read({ container: root })
+    expect(reading.hover).toBe(resolvedOnPage('color-mix(in oklab, #10b981 88%, white)'))
+  })
+})
+
+describe('where the consumer overrides --color-primary-hover (#20)', () => {
+  const override = 'rgb(200, 30, 30)'
+
+  it('on <body>: wins for everything inside, the default light theme included', async () => {
+    addStyle(`body { --color-primary-hover: ${override}; }`)
+    const reading = await read()
+    expect(reading.hover).toBe(override)
+    expect(reading.deep).toBe(override)
+    expect(reading.portal).toBe(override)
+  })
+
+  it('on #root: wins inside #root only', async () => {
+    const root = document.createElement('div')
+    root.id = 'root'
+    document.body.appendChild(root)
+    portals.push(root)
+    addStyle(`#root { --color-primary-hover: ${override}; }`)
+    const reading = await read({ container: root })
+    expect(reading.hover).toBe(override)
+    expect(reading.deep).toBe(override)
+    expect(reading.portal).toBe(resolvedOnPage(LIGHTEN))
+  })
+
+  it('on :root: wins under a subtree brand too', async () => {
+    const root = document.createElement('div')
+    root.id = 'root'
+    document.body.appendChild(root)
+    portals.push(root)
+    addStyle(`:root { --color-primary-hover: ${override}; } #root { --color-primary: #2563eb; }`)
+    const reading = await read({ container: root })
+    expect(reading.hover).toBe(override)
+    expect(reading.deep).toBe(override)
+  })
+})
+
+// Known limitation (hover signals, AC-09): the direction comes from the
+// parent. A brand color set on the element that paints the hover — here the
+// Button itself — is seen by its children, not by it, so in the default light
+// theme that Button's hover is the brand *lightened*. The docs say to set the
+// brand on a wrapper. This asserts today's behaviour so that a future fix
+// flips it on purpose.
+describe('known limitation: a brand color on the hovered element itself', () => {
+  it('<Button style={{ --color-primary: #2563eb }}> in the default light theme lightens the brand', async () => {
+    render(
+      <div>
+        <Button style={{ '--color-primary': '#2563eb' } as CSSProperties}>Brand</Button>
+      </div>
+    )
+    const button = screen.getByRole('button', { name: 'Brand' })
+    const hover = await whileHovered(button, () => getComputedStyle(button).backgroundColor)
+    expect(channelDistance(resolveColor(hover).rgb, [64, 120, 240]), hover).toBeLessThanOrEqual(1)
   })
 })
 

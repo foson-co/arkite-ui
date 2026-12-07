@@ -128,12 +128,15 @@ describe('theme presets contrast (WCAG AA regression guard)', () => {
     }
   }
 
-  it('only the default light primary, written exactly, lightens on hover', () => {
+  it('only the default light ink, however it is spelled, lightens on hover', () => {
     const soot = defaultTheme.light.primary
-    // The stylesheet's @container condition compares tokens, so other spellings
-    // of the same color keep the darkening in the browser — and here.
+    // Hover signals (#20): the stylesheet's queries compare the painted color
+    // with the ink, so other spellings of the same color lighten too — and here.
     for (const spelling of ['24deg 10% 13%', '24  10% 13%', ' 24 10% 13%', '24 10% 13.0%']) {
-      expect(primaryHoverLightens(spelling), JSON.stringify(spelling)).toBe(false)
+      expect(primaryHoverLightens(spelling), JSON.stringify(spelling)).toBe(true)
+    }
+    for (const near of ['24 10% 14%', '25 10% 13%', '24 11% 13%']) {
+      expect(primaryHoverLightens(near), near).toBe(false)
     }
     const hsl = fc
       .tuple(

@@ -28,7 +28,10 @@ export function hexLuminance(hex: string): number {
 
 /** sRGB (0..1) of an `"H S% L%"` HSL triplet. */
 function hslToRgb(hsl: string): [number, number, number] {
-  const [h, s, l] = hsl.split(' ').map((v, i) => parseFloat(v) / (i ? 100 : 1))
+  const [h, s, l] = hsl
+    .trim()
+    .split(/\s+/)
+    .map((v, i) => parseFloat(v) / (i ? 100 : 1))
   const c = (1 - Math.abs(2 * l - 1)) * s
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
   const m = l - c / 2
@@ -61,12 +64,17 @@ export const HOVER_MIX = 0.88
 
 /**
  * Whether the primary hover of an `"H S% L%"` primary lightens rather than
- * darkens. True only for the default light primary written exactly as the
- * stylesheet writes it — the CSS condition compares the value token by token,
- * so `24deg 10% 13%` or extra spaces keep the darkening there too.
+ * darkens on its own (whatever the theme's `primary-hover-mix`): true for the
+ * default light ink. The stylesheet's queries compare the *painted* color with
+ * `hsl(var(--arkite-ink))`, so any spelling of the same color counts —
+ * `24deg 10% 13%`, `24 10% 13.0%` — and nothing else does (in the browser the
+ * direction comes from the parent's painted primary; for a theme applied to
+ * the page, parent and element paint the same one).
  */
 export function primaryHoverLightens(primary: string): boolean {
-  return primary === defaultTheme.light.primary
+  const painted = hslToRgb(primary)
+  const ink = hslToRgb(defaultTheme.light.primary)
+  return painted.every((channel, i) => Math.abs(channel - ink[i]) < 1e-9)
 }
 
 /** `--primary-hover-mix` values `createTheme()` writes: darken (black) or lighten (white). */

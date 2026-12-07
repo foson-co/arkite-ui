@@ -307,29 +307,43 @@
   --status-away: 38 92% 55%;
 }
 
-/* Default light theme only: its ink primary barely darkens (hover 1.07x the
-   resting luminance), so there the primary hover lightens instead. The
-   override applies only while <body> sees all three:
-   1. --primary is the default light value, and
-   2. the primary actually painted (--color-primary) is that same color — so a
-      brand set on --color-primary directly (:root, @theme, @layer base, or a
-      file imported before this one) is not mistaken for the default, and
-   3. --color-primary-hover is still the library's own value.
-   Any other primary (dark mode, presets, applyTheme(), themeToCSS(),
-   violet.css, a --color-primary brand) and any consumer override on :root keep
-   the darkening in @theme above. Browsers without container style queries
-   also keep it.
-   Internal: the --arkite-*-probe properties are not tokens — do not set them.
-   They are registered as <color> so conditions 2 and 3 compare colors, not
-   text (minifiers rewrite whitespace and number forms). Condition 2 compares
-   with hsl(var(--primary)), not a literal color: Tailwind and lightningcss
-   round a literal hsl() to a hex that is not the painted color. The primary
-   probe is set on <body>, the container, so it reads the --color-primary that
-   <body> inherits. The container is <body>, not <html> (Safari cannot query
-   the document element); body > * inherits.
-   Keep the condition's primary in sync with :root above and defaultTheme in
-   theme/presets.ts, and the lighten rule with hoverLuminance() in
+/* The primary hover, recalculated on every element inside <body> (#20), so a
+   brand color set on --color-primary of a subtree (an app's #root, a tenant
+   section) gets a hover computed from that brand, and the default light theme
+   gets its lighter hover.
+
+   A custom property declared on :root resolves its var() there and is
+   inherited as a finished value, so --color-primary-hover alone would always
+   be the :root primary's hover. Here each element X re-declares it from its
+   own --color-primary, choosing the direction from what its PARENT shows (an
+   unnamed container style query looks at the nearest ancestor):
+   1. If the parent's hover is still the library's own — the darkening (toward
+      --primary-hover-mix) or the lightening of the parent's primary — X
+      re-declares the darkening for its own primary. A consumer override of
+      --color-primary-hover anywhere (:root, <body>, #root …) fails this test,
+      so the override is inherited untouched by the whole subtree.
+   2. If, on top of that, the primary the parent paints is the default light
+      ink, X lightens instead: that ink barely darkens (hover 1.07x the resting
+      luminance). The ink is compared as a painted color, not as the --primary
+      token, so a nested .dark (which changes --primary but still paints the
+      ink, because --color-primary resolves on :root) keeps lightening.
+   Consequences: <body> itself is never re-declared (its container would be
+   <html>, which Safari cannot query); and the direction for an element that
+   carries a brand color itself comes from its parent — set brand colors on a
+   wrapper, not on the button. Browsers without container style queries keep
+   the :root hover from @theme everywhere.
+   Internal: the --arkite-* properties are not tokens — do not set them. The
+   probes are registered as <color> so the queries compare colors, not text
+   (minifiers rewrite whitespace and number forms). The ink is compared through
+   hsl(var(--arkite-ink)), not a literal: Tailwind and lightningcss round a
+   literal hsl() to a hex that is not the painted color.
+   Keep --arkite-ink in sync with :root --primary above and defaultTheme in
+   theme/presets.ts, and the two directions with hoverLuminance() in
    theme/contrast.ts (test-enforced). */
+:root {
+  --arkite-ink: 24 10% 13%;
+}
+
 @property --arkite-primary-probe {
   syntax: '<color>';
   inherits: true;
@@ -343,17 +357,24 @@
 }
 
 @layer base {
-  :root,
-  :host {
+  body,
+  body * {
+    --arkite-primary-probe: var(--color-primary);
     --arkite-primary-hover-probe: var(--color-primary-hover);
   }
 
-  body {
-    --arkite-primary-probe: var(--color-primary);
+  @container style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, hsl(var(--primary-hover-mix, 0 0% 0%)))) or style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, white)) {
+    body * {
+      --color-primary-hover: color-mix(
+        in oklab,
+        var(--color-primary) 88%,
+        hsl(var(--primary-hover-mix, 0 0% 0%))
+      );
+    }
   }
 
-  @container style(--primary: 24 10% 13%) and style(--arkite-primary-probe: hsl(var(--primary))) and style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, hsl(var(--primary-hover-mix, 0 0% 0%)))) {
-    body > * {
+  @container style(--arkite-primary-probe: hsl(var(--arkite-ink))) and (style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, hsl(var(--primary-hover-mix, 0 0% 0%)))) or style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, white))) {
+    body * {
       --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, white);
     }
   }
