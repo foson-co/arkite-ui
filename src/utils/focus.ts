@@ -73,3 +73,57 @@ export const focusGroup = 'group/focus'
  */
 export const focusRingInGroupTight =
   'outline-ring group-focus-visible/focus:outline-ring group-focus-visible/focus:outline-2 group-focus-visible/focus:outline-offset-0'
+
+// --- contrast-focus (0.25.0): a third geometry, two named exception colors,
+// and frames driven by a highlight state rather than by DOM focus. ---
+//
+//   inset   `outline-offset: -2px`  the frame sits inside the element's edge —
+//                                   full-width rows in a container that clips
+//                                   (a table's scroll wrapper, a popup with no
+//                                   padding), where an outset or tight frame
+//                                   would lose its left and right sides. The
+//                                   frame lies on the element's own fill, so
+//                                   that fill is what its contrast is held to.
+
+/** The element draws its own frame inside its edge. DataTable rows, TenantSwitcher options, CollapsibleSection. */
+export const focusRingInset =
+  'outline-ring focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2'
+
+/**
+ * As `focusRingTight`, in white: a button on the dark scrim over an arbitrary
+ * image (ImageUpload), where no theme color can promise 3:1. The scrim is at
+ * least 50% black, so white clears 3:1 even over a white image. One of the
+ * two places a focus frame is not `ring`.
+ */
+export const focusRingOnImage =
+  'outline-white focus-visible:outline-white focus-visible:outline-2 focus-visible:outline-offset-0'
+
+/**
+ * As `focusRing`, in `accent-foreground`: a button inside a selected row
+ * filled with `accent` (Tree), where `ring` falls under 3:1 on every preset.
+ * Applied instead of `focusRing` while the row is selected. The other place a
+ * focus frame is not `ring`.
+ */
+export const focusRingOnAccent =
+  'outline-accent-foreground focus-visible:outline-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2'
+
+/**
+ * The tight frame, always on: the active option of a list whose DOM focus
+ * stays in an input (`aria-activedescendant`). Apply it while the option is
+ * active — keyboard or pointer, it is the item Enter runs. Combobox.
+ */
+export const activeItemRing = 'outline-ring outline-2 outline-offset-0'
+
+/**
+ * The tight frame on the item Radix highlights (`data-highlighted`), whether
+ * the arrow keys or the pointer put it there: Radix moves DOM focus on pointer
+ * move as well, and browsers disagree on whether that focus is
+ * `:focus-visible`, so focus cannot tell the two apart (contrast-focus S0
+ * spike). DropdownMenu items.
+ */
+export const menuItemRing =
+  'outline-ring data-[highlighted]:outline-ring data-[highlighted]:outline-2 data-[highlighted]:outline-offset-0'
+
+/** As `menuItemRing`, on the item cmdk marks selected (`data-selected="true"`). CommandPalette. */
+export const selectedItemRing =
+  'outline-ring data-[selected=true]:outline-ring data-[selected=true]:outline-2 data-[selected=true]:outline-offset-0'

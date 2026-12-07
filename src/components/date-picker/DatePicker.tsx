@@ -8,7 +8,7 @@ import {
   type InputHTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
-import { focusRingTight } from '../../utils/focus'
+import { focusRing, focusRingTight } from '../../utils/focus'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { useGridKeyboard, toDayKey } from '../calendar/use-grid-keyboard'
@@ -280,7 +280,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
               type="button"
               onClick={handlePrevMonth}
               aria-label={locale.calendar.previousMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -294,7 +294,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
               type="button"
               onClick={handleNextMonth}
               aria-label={locale.calendar.nextMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -359,7 +359,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                   closeAndFocusInput()
                 }
               }}
-              className={cn(linkText, 'w-full text-sm')}
+              className={cn(linkText, 'w-full text-sm', focusRing)}
             >
               {locale.datePicker.today}
             </button>
@@ -417,6 +417,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
             }}
             className={cn(
               'text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2',
+              focusRingTight,
               disabled && 'cursor-not-allowed'
             )}
           >

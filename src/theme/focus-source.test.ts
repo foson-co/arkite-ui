@@ -2,8 +2,10 @@ import { describe, it, expect } from 'vitest'
 import {
   componentSources,
   scanComponents,
+  scanFocusableElements,
   scanFocusSource,
   splitClass,
+  type FocusableElement,
   type FocusFinding,
 } from './__fixtures__/focus-source-scan'
 
@@ -61,6 +63,65 @@ const OUTLINE_ON_CONTENT: Record<string, { count: number; why: string }> = {
 
 /** Files not yet moved to the outline recipe, by the Plan slice that owns them. */
 const PENDING: Record<string, string[]> = {}
+
+/**
+ * Focusable elements the source scan cannot see a frame on, and why it is
+ * there anyway (contrast-focus AC-10). The count is per file and fixed: a new
+ * entry is a decision, not something to add here quietly.
+ */
+const FOCUSABLE_WITHOUT_RECIPE: Record<string, { count: number; why: string }> = {
+  'admin-layout/AdminLayout.tsx': {
+    count: 1,
+    why: 'collapsed nav group button: className={itemClassName}, built with focusRingTight above',
+  },
+  'sidebar/Sidebar.tsx': {
+    count: 2,
+    why: 'SidebarItem <a> and <button>: className={itemClassName}, built with focusRingTight',
+  },
+  'navbar/Navbar.tsx': {
+    count: 1,
+    why: 'NavbarLink <a>: className={linkClassName} with focusGroup; the content span draws the frame',
+  },
+  'tag-input/TagInput.tsx': {
+    count: 1,
+    why: 'the text input inside the tag box; the box draws the frame (focusRingWithinTight)',
+  },
+  'color-picker/ColorPicker.tsx': {
+    count: 1,
+    why: 'the hex field inside its bordered row; the row draws the frame (focusRingWithinTight)',
+  },
+  'combobox/Combobox.tsx': {
+    count: 1,
+    why: 'the search input inside the popup shows a caret, no frame (one of the three AC-21 exceptions)',
+  },
+  'file-upload/FileUpload.tsx': {
+    count: 1,
+    why: 'the drop zone (role="button") belongs to 2026-12-07-a11y-semantics (#19, its D12)',
+  },
+}
+
+/** Files whose focusable elements are still on the browser default outline, by Plan slice. */
+const PENDING_FOCUSABLE: Record<string, string[]> = {
+  S3: [
+    'data-table/DataTable.tsx',
+    'file-upload/FileUpload.tsx',
+    'file-upload/ImageUpload.tsx',
+    'tree/Tree.tsx',
+    'virtual-list/VirtualList.tsx',
+  ],
+}
+
+const pendingFocusable = new Set(Object.values(PENDING_FOCUSABLE).flat())
+
+function focusableProblems(file: string, found: FocusableElement[]): string[] {
+  const allowed = FOCUSABLE_WITHOUT_RECIPE[file]?.count ?? 0
+  return found.length === allowed
+    ? []
+    : [
+        `${file}: ${found.length} focusable element(s) without a frame, ${allowed} allowed — ` +
+          found.map(({ line, tag }) => `${line} <${tag}>`).join(', '),
+      ]
+}
 
 const pendingFiles = new Set(Object.values(PENDING).flat())
 
@@ -192,5 +253,54 @@ describe('focus indicators in component source', () => {
         ...Object.keys(OUTLINE_ON_CONTENT),
       ].filter((file) => !files.has(file))
     ).toEqual([])
+  })
+})
+
+describe('focusable elements without a frame (contrast-focus AC-10)', () => {
+  const sources = componentSources()
+  const found = new Map(
+    sources.map(({ file, text }) => [file, scanFocusableElements(text, file)] as const)
+  )
+
+  it('finds the elements that can take keyboard focus', () => {
+    const tags = (source: string) => scanFocusableElements(source).map((element) => element.tag)
+    expect(tags(`<button onClick={go}>Go</button>`)).toEqual(['button'])
+    expect(tags(`<a href="/x">x</a><a>not a link</a>`)).toEqual(['a'])
+    expect(
+      tags(`<input type="text" /><input type="hidden" /><input className="sr-only" />`)
+    ).toEqual(['input'])
+    expect(tags(`<div tabIndex={0} /><Row tabIndex={onClick ? 0 : undefined} />`)).toEqual([
+      'div',
+      'Row',
+    ])
+    expect(tags(`<button tabIndex={-1} /><div tabIndex={-1} /><span />`)).toEqual([])
+  })
+
+  it('accepts a focus.ts recipe or an outline class under a focus or highlight variant', () => {
+    const tags = (source: string) => scanFocusableElements(source).map((element) => element.tag)
+    expect(tags(`<button className={cn('px-2', focusRing)} />`)).toEqual([])
+    expect(tags(`<button className="focus-visible:outline-2" />`)).toEqual([])
+    expect(tags(`<div tabIndex={0} className="data-[highlighted]:outline-2" />`)).toEqual([])
+    expect(tags(`<button className="focus-visible:ring-2 hover:outline-2" />`)).toEqual(['button'])
+    // A recipe whose name merely starts the same way does not count.
+    expect(tags(`<button className={focusRingSomething} />`)).toEqual(['button'])
+  })
+
+  it('files that are not pending draw a frame on every focusable element', () => {
+    const problems = sources
+      .filter(({ file }) => !pendingFocusable.has(file))
+      .flatMap(({ file }) => focusableProblems(file, found.get(file) ?? []))
+    expect(problems).toEqual([])
+  })
+
+  it('every pending file still needs the work — remove it once fixed', () => {
+    const stale = [...pendingFocusable].filter(
+      (file) => !found.has(file) || focusableProblems(file, found.get(file) ?? []).length === 0
+    )
+    expect(stale).toEqual([])
+  })
+
+  it('every allowed entry names a component file', () => {
+    expect(Object.keys(FOCUSABLE_WITHOUT_RECIPE).filter((file) => !found.has(file))).toEqual([])
   })
 })

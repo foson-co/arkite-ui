@@ -180,6 +180,7 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
                   onClick={() => handleSelect(option)}
                   className={cn(
                     'flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 py-3 text-left text-sm',
+                    focusRingTight,
                     isSelected ? 'bg-muted text-foreground font-medium' : 'hover:bg-muted/50',
                     option.disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                   )}

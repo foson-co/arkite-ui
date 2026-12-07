@@ -1,6 +1,6 @@
 import { useState, useRef, useId, forwardRef, type HTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
-import { focusRingTight } from '../../utils/focus'
+import { focusRing, focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { useGridKeyboard, toDayKey } from './use-grid-keyboard'
 
@@ -177,7 +177,10 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
           <button
             type="button"
             onClick={goToPreviousMonth}
-            className="hover:bg-muted text-muted-foreground hover:text-foreground flex h-7 w-7 items-center justify-center rounded-md transition-colors"
+            className={cn(
+              'hover:bg-muted text-muted-foreground hover:text-foreground flex h-7 w-7 items-center justify-center rounded-md transition-colors',
+              focusRing
+            )}
             aria-label={locale.calendar.previousMonth}
           >
             <ChevronLeftIcon />
@@ -188,7 +191,10 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
           <button
             type="button"
             onClick={goToNextMonth}
-            className="hover:bg-muted text-muted-foreground hover:text-foreground flex h-7 w-7 items-center justify-center rounded-md transition-colors"
+            className={cn(
+              'hover:bg-muted text-muted-foreground hover:text-foreground flex h-7 w-7 items-center justify-center rounded-md transition-colors',
+              focusRing
+            )}
             aria-label={locale.calendar.nextMonth}
           >
             <ChevronRightIcon />
