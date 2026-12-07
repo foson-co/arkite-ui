@@ -146,11 +146,13 @@ With Tailwind CSS v4, import the preset in your CSS:
 @source '../node_modules/@arkite-ui/core/dist';
 ```
 
-Or use the JS preset for Tailwind v4 config:
+The JS preset is **deprecated** — use `styles.css` as above. It is kept only for configs that still go through `@config`:
 
-```ts
-import arkitePreset from '@arkite-ui/core/tailwind'
+```css
+@config '@arkite-ui/core/tailwind';
 ```
+
+The preset only maps utilities to CSS variables (`rounded-lg` → `var(--radius)`, `bg-primary` → `hsl(var(--primary))`, …). It does not define any of them: without `styles.css` you have to declare `--radius`, the colors and every other token yourself. It also differs in one behaviour: on the preset alone, overriding `--radius` on a nested element changes `rounded-lg` / `md` / `sm` inside it, while with `styles.css` it does not (see Radius in [DESIGN.md](./DESIGN.md#spacing-radius-elevation)).
 
 ### 3. Use Components
 
