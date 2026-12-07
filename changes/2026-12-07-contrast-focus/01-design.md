@@ -1,14 +1,15 @@
 # 01 Design：對比與 focus 收尾
 
-revision: 2
-based_on_proposal_revision: 2
+revision: 3
+based_on_proposal_revision: 3
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                               | 受影響下游       |
-| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| 1        | 2026-12-07 | 初版，依 Proposal revision 1 的建議（閘門 A 前的假設）                                                                             | —                |
-| 2        | 2026-12-07 | 依 Proposal rev 2：S0 spike 結論寫入第 6 節；`DropdownMenu` 改依 Radix 高亮（`data-highlighted`）出框（2.1、3.1、3.5）；固定欄限制 | Plan rev 2（S4） |
+| revision | 日期       | 內容                                                                                                                                           | 受影響下游            |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 1        | 2026-12-07 | 初版，依 Proposal revision 1 的建議（閘門 A 前的假設）                                                                                         | —                     |
+| 2        | 2026-12-07 | 依 Proposal rev 2：S0 spike 結論寫入第 6 節；`DropdownMenu` 改依 Radix 高亮（`data-highlighted`）出框（2.1、3.1、3.5）；固定欄限制             | Plan rev 2（S4）      |
+| 3        | 2026-12-07 | 依 Proposal rev 3：3.1 `focusRingOnAccent` 註明 Tree 展開鈕現況不可聚焦（`tabIndex={-1}`），常數為「若可聚焦」備妥；契約、不變量、檔案清單不變 | Plan rev 3（S3 註記） |
 
 ## 1. 現行架構
 
@@ -49,13 +50,13 @@ based_on_proposal_revision: 2
 
 新增常數（命名為建議，Build 可調整但須維持語意）：
 
-| 常數                | 內容                                                                                                                                                | 用途                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `focusRingInset`    | `outline-ring focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2`                                                   | 附錄 A 標「內縮」的列                                           |
-| `focusRingOnImage`  | 同 `focusRingTight` 但顏色為 `outline-white`                                                                                                        | `ImageUpload` 遮罩上的三個按鈕（例外色 a）                      |
-| `focusRingOnAccent` | 同 `focusRing`，但在選取列內（由 Tree 以條件 class 套用）顏色為 `outline-accent-foreground`                                                         | Tree 選取列的展開鈕（例外色 b）                                 |
-| `activeItemRing`    | `outline-ring outline-2 outline-offset-0`（不帶 focus variant，由狀態控制何時套用）                                                                 | `Combobox` 作用中選項、`CommandPalette` `data-[selected=true]:` |
-| `menuItemRing`      | `outline-ring data-[highlighted]:outline-ring data-[highlighted]:outline-2 data-[highlighted]:outline-offset-0`（rev 2；rev 1 為 `focusRingTight`） | `DropdownMenu` 四種項目                                         |
+| 常數                | 內容                                                                                                                                                | 用途                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `focusRingInset`    | `outline-ring focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2`                                                   | 附錄 A 標「內縮」的列                                                                  |
+| `focusRingOnImage`  | 同 `focusRingTight` 但顏色為 `outline-white`                                                                                                        | `ImageUpload` 遮罩上的三個按鈕（例外色 a）                                             |
+| `focusRingOnAccent` | 同 `focusRing`，但在選取列內（由 Tree 以條件 class 套用）顏色為 `outline-accent-foreground`                                                         | Tree 選取列的展開鈕（例外色 b；rev 3：展開鈕現況 `tabIndex={-1}`，為「若可聚焦」備妥） |
+| `activeItemRing`    | `outline-ring outline-2 outline-offset-0`（不帶 focus variant，由狀態控制何時套用）                                                                 | `Combobox` 作用中選項、`CommandPalette` `data-[selected=true]:`                        |
+| `menuItemRing`      | `outline-ring data-[highlighted]:outline-ring data-[highlighted]:outline-2 data-[highlighted]:outline-offset-0`（rev 2；rev 1 為 `focusRingTight`） | `DropdownMenu` 四種項目                                                                |
 
 規則：
 

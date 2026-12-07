@@ -3,7 +3,7 @@
 ```yaml
 title: 對比與 focus 收尾（選單鍵盤高亮 #10、表單控制項邊界 3:1 #11、其餘可聚焦元素改用元件庫 focus 外框 #15、連結文字 4.5:1 #16）
 status: built
-revision: 2
+revision: 3
 lifecycle: full
 owner: arkite-ui
 depends_on:
@@ -22,15 +22,17 @@ implementation_commits: ['03453be', 'b20aa0a', '2cf16de', 'bf3611d', 'a20384e', 
 
 rev 2：S0 spike 推翻 D7，閘門 A 回補裁決採退路；固定欄列為已知限制（Wilson，2026-12-07）。
 
+rev 3：Tree 展開鈕一直是 `tabIndex={-1}`，AC-07 後半不可達；裁決規格加註、不改程式（坑 4、AC-07 後半、附錄 A 第 45 列改為「若可聚焦則需符合」，已套 `focusRingOnAccent` 備妥）。Q2 定案：採用 S5 的 `input` 值（Wilson，2026-12-07）。
+
 本 change 在同一分支上與另外三個 change 並行撰寫規格：`2026-12-07-hover-signals`（#20 #13 #9 #17，**先實作**）、`2026-12-07-a11y-semantics`（#12 #14 #19）、`2026-12-07-legacy-preset-radius`（#8）。本 change **在 hover-signals 合入後才開工**；兩者重疊的檔案與 token 見 Design 第 11 節。
 
 跨 change 影響（閘門 A 需一併確認）：本 change 取代松煙 AC-19（`createTheme()` 輸出與 0.23.1 逐字相同）與 AC-39 的一部分（`violet.css` 等於 0.23.1），以及互動訊號 D5／D6／D7、AC-06 後半、AC-08(d)、AC-09、AC-31 的一部分。逐條見 Proposal 第 3.3 節。
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態       | 備註                                                                                |
-| -------- | ---------------- | ---------- | ----------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 2 | 現況量測、#15 完整清單（附錄 A）、19 個決策點、AC-01 到 AC-44、待問 Q1 到 Q7        |
-| Design   | `01-design.md`   | revision 2 | 依 Proposal revision 2；契約、不變量、會改的檔案與 token、與 hover-signals 的衝突點 |
-| Plan     | `02-plan.md`     | revision 2 | 依 Design revision 2；S0 到 S7 垂直切片、readiness check                            |
-| Build    | `03-build.md`    | built      | S0–S7 完成；AC-43 屬閘門 B；AC-07 後半見偏離 #2；Q2 截圖在 `03-build-evidence/`     |
+| 階段     | 文件             | 狀態       | 備註                                                                                             |
+| -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| Proposal | `00-proposal.md` | revision 3 | 現況量測、#15 完整清單（附錄 A）、19 個決策點、AC-01 到 AC-44、待問 Q1 到 Q7                     |
+| Design   | `01-design.md`   | revision 3 | 依 Proposal revision 3；契約、不變量、會改的檔案與 token、與 hover-signals 的衝突點              |
+| Plan     | `02-plan.md`     | revision 3 | 依 Design revision 3；S0 到 S7 垂直切片、readiness check                                         |
+| Build    | `03-build.md`    | built      | S0–S7 完成；AC-43 屬閘門 B；AC-07 依 rev 3；已 rebase 到 hover-signals rev 3；Q2 已定案（S5 值） |

@@ -1,16 +1,17 @@
 # 02 Plan：對比與 focus 收尾
 
-revision: 2
-based_on_design_revision: 2
+revision: 3
+based_on_design_revision: 3
 
 全部切片在 repository `arkite-ui`，分支 `feat/a11y-0.25`。**開工條件**：閘門 A 通過，且 `2026-12-07-hover-signals` 已合入本分支（Design 11.2）。每個切片從 token 或元件一路做到可驗證的呈現（unit／`style-browser` 測試、Storybook 可見），不水平切。
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                                | 受影響 |
-| -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1        | 2026-12-07 | 初版                                                                                                                                | —      |
-| 2        | 2026-12-07 | 依 Design rev 2：S0 spike 已完成（結論見 `03-build.md`）；S4 的 `DropdownMenu` 改用 `data-[highlighted]:` 外框，AC-18 依 rev 2 條文 | S4     |
+| revision | 日期       | 內容                                                                                                                                               | 受影響 |
+| -------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1        | 2026-12-07 | 初版                                                                                                                                               | —      |
+| 2        | 2026-12-07 | 依 Design rev 2：S0 spike 已完成（結論見 `03-build.md`）；S4 的 `DropdownMenu` 改用 `data-[highlighted]:` 外框，AC-18 依 rev 2 條文                | S4     |
+| 3        | 2026-12-07 | 依 Design rev 3：S3 的 Tree 展開鈕註明現況不可聚焦，AC-07 後半依 rev 3 條文（「若可聚焦則需符合」，以 class 層級確認備妥）；切片與完成定義其餘不變 | S3     |
 
 ## 切片總覽
 
@@ -57,10 +58,10 @@ S1 → S5 → S6 必須序列（同改 `create-theme.ts`、`presets.ts`、`creat
 
 ## S3 #15 第二批與掃描收緊
 
-- 元件：`DataTable`（7 到 13；第 12 列依 S0 spike）、`Tree`（44、45；選取列展開鈕用 `focusRingOnAccent`）、`ImageUpload`（29 到 33；遮罩 `group-focus-within:opacity-100`，AC-08）、`FileUpload` 移除鈕（28）、`VirtualList`（48、49）、`Table` 捲動外層（50）。
+- 元件：`DataTable`（7 到 13；第 12 列依 S0 spike）、`Tree`（44、45；選取列展開鈕用 `focusRingOnAccent`；rev 3：展開鈕現況 `tabIndex={-1}`，為「若可聚焦」備妥）、`ImageUpload`（29 到 33；遮罩 `group-focus-within:opacity-100`，AC-08）、`FileUpload` 移除鈕（28）、`VirtualList`（48、49）、`Table` 捲動外層（50）。
 - `focus-source.test.ts`：PENDING 清空；`focusable-without-recipe` 的允許清單定案（AC-10）。
 - 測試：catalog 的 Tab 走訪（AC-04，十個主題與 forced-colors）；AC-07、AC-08。
-- 完成定義：AC-01 到 AC-08、AC-10 全部通過；移除任一附錄 A 元素的 focus class，AC-04 或 AC-10 失敗。
+- 完成定義：AC-01 到 AC-08、AC-10 全部通過（AC-07 後半依 rev 3）；移除任一附錄 A 元素的 focus class，AC-04 或 AC-10 失敗。
 - 合併註記：`FileUpload.tsx`（C 的 drop zone）、`ImageUpload.tsx`（C 的 `aria-*`）。
 
 ## S4 #10 選單的鍵盤外框
