@@ -32,7 +32,7 @@ describe('CopyButton', () => {
   it('variant="link" is underlined at rest, and thicker on hover', () => {
     render(<CopyButton value="hello" variant="link" />)
     const classes = screen.getByRole('button').className.split(' ')
-    expect(classes).toContain('text-primary')
+    expect(classes).toContain('text-link')
     expect(classes).toContain('underline')
     expect(classes).toContain('underline-offset-4')
     expect(classes).toContain('hover:decoration-2')

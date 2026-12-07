@@ -245,7 +245,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                         'hover:bg-muted',
                         focusRingTight,
                         isSelected && 'bg-primary text-primary-foreground hover:bg-primary-hover',
-                        !isSelected && isToday && 'border-primary text-primary border font-medium',
+                        !isSelected && isToday && 'border-primary text-link border font-medium',
                         !isSelected && highlighted && 'bg-primary/10 text-foreground font-medium',
                         disabled && 'pointer-events-none opacity-30'
                       )}

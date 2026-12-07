@@ -20,6 +20,12 @@
 
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
+  /* Primary as text (#16): links, today's date, the current Sidebar / Navbar
+     item, the current step. A theme whose primary is under 4.5:1 as text sets
+     --link; without it this is the primary. :root and .dark below never set
+     --link — a 0.24 brand stylesheet that only overrides --primary must keep
+     getting its own primary here. */
+  --color-link: hsl(var(--link, var(--primary)));
 
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));

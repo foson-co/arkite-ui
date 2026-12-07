@@ -199,7 +199,7 @@ export const SidebarItem = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sid
       'flex w-full items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
       'hover:bg-muted hover:text-foreground',
       focusRingTight,
-      active && 'bg-primary/5 text-primary',
+      active && 'bg-primary/5 text-link',
       active && currentMarkerStart,
       disabled && 'pointer-events-none opacity-50',
       collapsed && 'justify-center px-2',

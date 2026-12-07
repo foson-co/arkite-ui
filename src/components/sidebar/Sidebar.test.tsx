@@ -166,7 +166,7 @@ describe('SidebarItem', () => {
     )
     const item = screen.getByRole('button', { name: 'Active Item' })
     expect(item.className).toContain('bg-primary/5')
-    expect(item.className).toContain('text-primary')
+    expect(item.className).toContain('text-link')
   })
 
   it('fires onClick callback', async () => {

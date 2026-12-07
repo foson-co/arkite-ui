@@ -32,15 +32,19 @@ export function applyDarkTheme(theme: ThemePreset, element?: HTMLElement): void 
   applyTokens(target, theme.dark)
 }
 
+/** The `ThemeTokens` keys a theme may leave out. */
+const OPTIONAL_TOKENS = ['primary-hover-mix', 'link'] as const
+
 function applyTokens(element: HTMLElement, tokens: ThemeTokens): void {
   for (const [key, value] of Object.entries(tokens)) {
     element.style.setProperty(`--${key}`, value)
   }
-  // The one optional token: a theme without it must not inherit the previous
-  // theme's value — switching from a createTheme() theme that lightens its
-  // hover to a preset would otherwise keep lightening the preset's primary.
-  if (tokens['primary-hover-mix'] === undefined) {
-    element.style.removeProperty('--primary-hover-mix')
+  // Optional tokens: a theme without one must not inherit the previous theme's
+  // value — switching from a createTheme() theme that lightens its hover to a
+  // preset would otherwise keep lightening the preset's primary, and switching
+  // from violet dark to ocean dark would keep violet's link color.
+  for (const key of OPTIONAL_TOKENS) {
+    if (tokens[key] === undefined) element.style.removeProperty(`--${key}`)
   }
   if (element !== element.ownerDocument.documentElement) {
     applySubtreePrimary(element, tokens)

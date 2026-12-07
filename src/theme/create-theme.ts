@@ -5,6 +5,7 @@ import {
   HOVER_MIX_WHITE,
   pickForeground,
   primaryHoverMix,
+  WCAG_AA,
   WCAG_NON_TEXT,
 } from './contrast'
 
@@ -93,6 +94,30 @@ function ringFor(primary: string, tokens: ThemeTokens, direction: 'darker' | 'li
 }
 
 /**
+ * `tokens` with a `link` (the primary as text, #16) inserted right after
+ * `ring` when the primary is under 4.5:1 on `background`, `card` or `muted`:
+ * the primary darkened (light mode) or lightened (dark mode) by the fewest
+ * whole lightness points that clears all three. Otherwise `tokens` without a
+ * `link` key — text then uses the primary itself.
+ */
+function withLink(tokens: ThemeTokens, direction: 'darker' | 'lighter'): ThemeTokens {
+  const { link: _inherited, ...rest } = tokens
+  const link = ensureContrast(
+    rest.primary,
+    [rest.background, rest.card, rest.muted],
+    WCAG_AA,
+    direction
+  )
+  if (link === rest.primary) return rest as ThemeTokens
+  const entries: Array<[string, string]> = []
+  for (const [key, value] of Object.entries(rest)) {
+    entries.push([key, value])
+    if (key === 'ring') entries.push(['link', link])
+  }
+  return Object.fromEntries(entries) as unknown as ThemeTokens
+}
+
+/**
  * Adjust the lightness of an HSL string.
  */
 function adjustLightness(hsl: string, delta: number): string {
@@ -142,33 +167,40 @@ export function createTheme(options: CreateThemeOptions): ThemePreset {
   // or apply at startup. Its neutrals, borders and status colors must not move
   // when the library's default theme does. Same input, same output — pinned by
   // a snapshot in create-theme.test.ts. 0.25.0 changed the output on purpose
-  // (#17 hover mix; contrast-focus: `ring` kept at 3:1, see ringFor()).
-  const light: ThemeTokens = {
-    ...violetTheme.light,
-    primary: primaryHsl,
-    'primary-foreground': pickForeground(primaryHsl),
-    accent: accentHsl,
-    'accent-foreground': pickForeground(accentHsl),
-    ring: ringFor(primaryHsl, violetTheme.light, 'darker'),
-    radius,
-  }
+  // (#17 hover mix; contrast-focus: `ring` kept at 3:1, see ringFor(); `input`
+  // follows violet's; a `link` where the primary is too faint as text, see
+  // withLink() — violet's own dark `link` is never inherited).
+  const light: ThemeTokens = withLink(
+    {
+      ...violetTheme.light,
+      primary: primaryHsl,
+      'primary-foreground': pickForeground(primaryHsl),
+      accent: accentHsl,
+      'accent-foreground': pickForeground(accentHsl),
+      ring: ringFor(primaryHsl, violetTheme.light, 'darker'),
+      radius,
+    },
+    'darker'
+  )
 
-  const dark: ThemeTokens = {
-    ...violetTheme.dark,
-    primary: darkPrimaryHsl,
-    'primary-foreground': pickForeground(darkPrimaryHsl),
-    accent: darkAccentHsl,
-    'accent-foreground': pickForeground(darkAccentHsl),
-    ring: ringFor(darkPrimaryHsl, violetTheme.dark, 'lighter'),
-    radius,
-  }
+  const dark: ThemeTokens = withLink(
+    {
+      ...violetTheme.dark,
+      primary: darkPrimaryHsl,
+      'primary-foreground': pickForeground(darkPrimaryHsl),
+      accent: darkAccentHsl,
+      'accent-foreground': pickForeground(darkAccentHsl),
+      ring: ringFor(darkPrimaryHsl, violetTheme.dark, 'lighter'),
+      radius,
+    },
+    'lighter'
+  )
 
   // #17: the darkened primary hover can drop a black foreground below AA
   // (bright brand colors, mostly in dark mode). Such a mode lightens instead.
   // The key is written only when some mode needs it, and then in both modes:
   // the .dark block sits on the same <html> as :root, so a lighten left only
-  // in :root would leak into dark mode. Every other input stays exactly what
-  // v0.23.1 returned (create-theme.test.ts).
+  // in :root would leak into dark mode.
   const lightMix = primaryHoverMix(light.primary, light['primary-foreground'])
   const darkMix = primaryHoverMix(dark.primary, dark['primary-foreground'])
   if (lightMix === HOVER_MIX_WHITE || darkMix === HOVER_MIX_WHITE) {

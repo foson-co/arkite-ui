@@ -4,11 +4,8 @@ import { createTheme, type CreateThemeOptions } from './create-theme'
 import { contrastRatio, hoverLuminance, hslLuminance, WCAG_AA, WCAG_NON_TEXT } from './contrast'
 import { defaultTheme, violetTheme, type ThemePreset, type ThemeTokens } from './presets'
 import { themeFileToCSS } from './theme-file'
-import { createThemeBaseline, themeFileToCSSBaseline } from './__fixtures__/create-theme-0.23.1'
-import baseline023 from './__fixtures__/baseline-0.23.1.json'
-
-/** The v0.23.1 default (= violet) tokens createTheme() was built on then. */
-const violetTheme023 = baseline023.presets.default
+import { createThemeBaseline } from './__fixtures__/create-theme-0.23.1'
+import { createThemeSnapshot, themeFileToCSSSnapshot } from './__fixtures__/create-theme-0.25.0'
 
 describe('createTheme', () => {
   it('creates a theme from a primary color', () => {
@@ -151,7 +148,7 @@ describe('createTheme', () => {
   })
 })
 
-describe('createTheme is stable across the default-theme change (vs v0.23.1, narrowed in 0.25.0)', () => {
+describe('createTheme is stable (0.25.0 snapshot; vs v0.23.1 only the 0.25.0 keys differ)', () => {
   const hexDigit = fc.constantFrom(...'0123456789abcdefABCDEF')
   const hex = fc
     .oneof(
@@ -180,8 +177,8 @@ describe('createTheme is stable across the default-theme change (vs v0.23.1, nar
     { requiredKeys: ['primary'] }
   )
 
-  /** Keys 0.25.0 may change or add: #17's hover mix, contrast-focus's ring and input. */
-  const CHANGED_IN_0_25 = ['primary-hover-mix', 'ring', 'input'] as const
+  /** Keys 0.25.0 changes or adds: #17's hover mix, contrast-focus's ring, input and link. */
+  const CHANGED_IN_0_25 = ['primary-hover-mix', 'ring', 'input', 'link'] as const
   const withoutChanged = (theme: ThemePreset) => {
     const strip = (tokens: ThemeTokens) => {
       const rest: Partial<ThemeTokens> = { ...tokens }
@@ -190,33 +187,36 @@ describe('createTheme is stable across the default-theme change (vs v0.23.1, nar
     }
     return { ...theme, light: strip(theme.light), dark: strip(theme.dark) }
   }
-  /** Whether 0.25.0's output for this input differs from 0.23.1's at all. */
-  const changedIn025 = (theme: ThemePreset) =>
-    theme.light.input !== violetTheme023.light.input ||
-    'primary-hover-mix' in theme.light ||
-    theme.light.ring !== theme.light.primary ||
-    theme.dark.ring !== theme.dark.primary
 
-  // #17 and contrast-focus narrowed the v0.23.1 promise: an input whose hover
-  // has to lighten gains `primary-hover-mix`, an input whose primary is under
-  // 3:1 on a ring surface gets a deeper `ring`; every other key, and every
-  // other input as a whole, stays exactly what v0.23.1 returned.
-  it('returns what v0.23.1 returned for any valid options, apart from the 0.25.0 keys', () => {
+  // 0.25.0 is the new promise (it replaces "same as v0.23.1"): same input,
+  // same output as the frozen 0.25.0 reference, theme CSS included.
+  it('returns what 0.25.0 returns for any valid options, and renders the same CSS', () => {
     fc.assert(
       fc.property(options, (input) => {
-        const theme = createTheme(input)
-        expect(withoutChanged(theme)).toEqual(withoutChanged(createThemeBaseline(input)))
-        if (!changedIn025(theme)) expect(theme).toEqual(createThemeBaseline(input))
+        expect(createTheme(input)).toEqual(createThemeSnapshot(input))
+        expect(themeFileToCSS(input)).toBe(themeFileToCSSSnapshot(input))
       }),
       { numRuns: 500 }
     )
   })
 
-  it('renders the same theme CSS v0.23.1 rendered when nothing 0.25.0 adjusts applies', () => {
+  it('returns the same theme twice for the same options', () => {
     fc.assert(
       fc.property(options, (input) => {
-        if (changedIn025(createTheme(input))) return
-        expect(themeFileToCSS(input)).toBe(themeFileToCSSBaseline(input))
+        expect(createTheme(input)).toEqual(createTheme({ ...input }))
+      }),
+      { numRuns: 100 }
+    )
+  })
+
+  // Against 0.24 (= v0.23.1 output for every input #17 leaves alone): only the
+  // keys above may differ, every other key and value is what it was.
+  it('differs from v0.23.1 only in the 0.25.0 keys', () => {
+    fc.assert(
+      fc.property(options, (input) => {
+        expect(withoutChanged(createTheme(input))).toEqual(
+          withoutChanged(createThemeBaseline(input))
+        )
       }),
       { numRuns: 500 }
     )
@@ -228,6 +228,8 @@ describe('createTheme is stable across the default-theme change (vs v0.23.1, nar
       { name: 'mutantgo', primary: '#4263EB' },
       { primary: '#10b981' },
     ]) {
+      expect(createTheme(input)).toEqual(createThemeSnapshot(input))
+      expect(themeFileToCSS(input)).toBe(themeFileToCSSSnapshot(input))
       expect(withoutChanged(createTheme(input))).toEqual(withoutChanged(createThemeBaseline(input)))
     }
   })
@@ -316,5 +318,43 @@ describe('createTheme ring (contrast-focus #15)', () => {
     const [h, s] = theme.light.primary.split(' ')
     expect(theme.light.ring.startsWith(`${h} ${s} `)).toBe(true)
     expect(theme.light.ring).not.toBe(theme.light.primary)
+  })
+})
+
+describe('createTheme link (contrast-focus #16)', () => {
+  it('adds a link only where the primary is under 4.5:1 as text', () => {
+    const crm = createTheme({ primary: '#2563eb' })
+    expect('link' in crm.light).toBe(false)
+    expect(crm.dark.link).toBeDefined()
+    const stripe = createTheme({ primary: '#1a1a2e' })
+    expect('link' in stripe.light).toBe(false)
+  })
+
+  it('never inherits violet dark’s own link', () => {
+    for (const primary of ['#1a1a2e', '#ffffff', '#635bff']) {
+      const theme = createTheme({ primary })
+      if (theme.dark.link !== undefined) expect(theme.dark.link).not.toBe(violetTheme.dark.link)
+    }
+    expect(createTheme({ primary: '#635bff' }).dark.link).toBeUndefined()
+  })
+
+  it('puts link right after ring, keeps hue and saturation, clears 4.5:1 on background, card and muted (sampled)', () => {
+    for (const primary of ['#2563eb', '#4263EB', '#10b981', '#f59e0b', '#ffff00', '#123']) {
+      const theme = createTheme({ primary })
+      for (const mode of ['light', 'dark'] as const) {
+        const tokens = theme[mode]
+        const text = tokens.link ?? tokens.primary
+        for (const surface of ['background', 'card', 'muted'] as const) {
+          const ratio = contrastRatio(hslLuminance(text), hslLuminance(tokens[surface]))
+          expect(ratio, `${primary} ${mode} link on ${surface}`).toBeGreaterThanOrEqual(WCAG_AA)
+        }
+        if (tokens.link !== undefined) {
+          const keys = Object.keys(tokens)
+          expect(keys[keys.indexOf('ring') + 1]).toBe('link')
+          const [h, sat] = tokens.primary.split(' ')
+          expect(tokens.link.startsWith(`${h} ${sat} `)).toBe(true)
+        }
+      }
+    }
   })
 })

@@ -475,7 +475,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                     focusRingTight,
                     isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                     isInRange && 'bg-primary/10',
-                    isToday && !isSelected && 'border-primary text-primary border font-medium',
+                    isToday && !isSelected && 'border-primary text-link border font-medium',
                     isDisabledDay && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                   )}
                 >
@@ -675,7 +675,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                       focusRingTight,
                       isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                       isInRange && 'bg-primary/10',
-                      isToday && !isSelected && 'border-primary text-primary border font-medium',
+                      isToday && !isSelected && 'border-primary text-link border font-medium',
                       isDisabledDay && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                     )}
                   >

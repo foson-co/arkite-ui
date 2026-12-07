@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect } from 'vitest'
 import { applyDarkTheme, applyTheme, themeToCSS } from './apply-theme'
 import { createTheme } from './create-theme'
-import { violetTheme } from './presets'
+import { oceanTheme, violetTheme } from './presets'
 
 afterEach(() => {
   document.documentElement.removeAttribute('style')
@@ -119,7 +119,29 @@ describe('applyTheme / applyDarkTheme on an element other than <html>', () => {
   })
 })
 
+describe('applyTheme / applyDarkTheme and the optional link (contrast-focus #16)', () => {
+  it('writes link when the theme has it and removes it when the next has none', () => {
+    applyDarkTheme(violetTheme)
+    expect(document.documentElement.style.getPropertyValue('--link')).toBe('250 100% 76%')
+    applyDarkTheme(oceanTheme)
+    expect(document.documentElement.style.getPropertyValue('--link')).toBe('')
+
+    const el = document.createElement('div')
+    applyTheme(oceanTheme, el)
+    expect(el.style.getPropertyValue('--link')).toBe('210 100% 43%')
+    applyTheme(violetTheme, el)
+    expect(el.style.getPropertyValue('--link')).toBe('')
+  })
+})
+
 describe('themeToCSS', () => {
+  it('writes --link only for a mode that has it', () => {
+    const css = themeToCSS(violetTheme)
+    const [light, dark] = css.split('.dark {')
+    expect(light).not.toContain('--link')
+    expect(dark).toContain('  --link: 250 100% 76%;\n')
+  })
+
   it('writes the key in both blocks exactly as the theme has it', () => {
     const css = themeToCSS(createTheme({ primary: '#2563eb' }))
     expect(css.match(/--primary-hover-mix: [^;]+;/g)).toEqual([

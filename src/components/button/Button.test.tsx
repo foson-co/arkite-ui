@@ -82,7 +82,7 @@ describe('Button', () => {
   it('variant="link" is underlined at rest, and thicker on hover', () => {
     render(<Button variant="link">Details</Button>)
     const classes = screen.getByRole('button', { name: 'Details' }).className.split(' ')
-    expect(classes).toContain('text-primary')
+    expect(classes).toContain('text-link')
     expect(classes).toContain('underline')
     expect(classes).toContain('underline-offset-4')
     expect(classes).toContain('hover:decoration-2')

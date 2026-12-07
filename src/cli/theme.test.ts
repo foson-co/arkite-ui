@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { themeFileToCSSBaseline } from '../theme/__fixtures__/create-theme-0.23.1'
+import { themeFileToCSSSnapshot } from '../theme/__fixtures__/create-theme-0.25.0'
 
 /**
  * Smoke test for `arkite-ui theme apply`.
@@ -86,12 +86,11 @@ describe.skipIf(!built)('theme apply CLI (smoke)', () => {
     expect(out).toContain('[data-tenant="acme"] {')
   })
 
-  // A consumer's committed arkite-theme.css must not drift when the library's
-  // default theme changes: re-running the CLI on the same file gives the same
-  // bytes as 0.23.1. The expectation comes from the frozen reference, not from
-  // the code under test. Since 0.25.0 (#17) the one exception is a theme whose
-  // hover has to lighten in some mode: it gains `--primary-hover-mix` in both
-  // blocks, every other line unchanged.
+  // A consumer's committed arkite-theme.css must not drift between releases:
+  // re-running the CLI on the same file gives the same bytes. The expectation
+  // comes from the frozen 0.25.0 reference, not from the code under test.
+  // 0.25.0 itself changed the output on purpose (#17 primary-hover-mix;
+  // contrast-focus ring, input and link) — MIGRATION.md asks for a re-run.
   function printFor(file: Record<string, string>) {
     const project = mkdtempSync(join(tmpdir(), 'arkite-theme-stable-'))
     try {
@@ -105,39 +104,23 @@ describe.skipIf(!built)('theme apply CLI (smoke)', () => {
     }
   }
 
-  /** contrast-focus #11: every brand theme's control border moved with violet's. */
-  const withInput023 = (css: string) =>
-    css
-      .replace('  --input: 220 13% 57%;\n', '  --input: 220 13% 91%;\n')
-      .replace('  --input: 220 15% 48%;\n', '  --input: 220 15% 22%;\n')
-
-  it('prints the same CSS as 0.23.1, apart from --input, for a theme file 0.25.0 does not adjust', () => {
-    const file = { primary: '#635bff' }
-    expect(withInput023(printFor(file))).toBe(
-      themeFileToCSSBaseline(file, { source: 'arkite.theme.json' })
-    )
+  it.each<{ primary: string } & Record<string, string>>([
+    { primary: '#635bff' },
+    { primary: '#10b981' },
+    { name: 'Ark CRM', primary: '#2563eb', radius: '0.5rem' },
+    { name: 'mutantgo', primary: '#4263EB' },
+  ])('prints the 0.25.0 CSS for $primary', (file) => {
+    expect(printFor(file)).toBe(themeFileToCSSSnapshot(file, { source: 'arkite.theme.json' }))
   })
 
-  it('changes only the light --ring for a bright brand color (contrast-focus)', () => {
-    const file = { primary: '#10b981' }
-    const baseline = themeFileToCSSBaseline(file, { source: 'arkite.theme.json' })
-    expect(baseline).toContain('  --ring: 160 84% 39%;\n')
-    expect(withInput023(printFor(file))).toBe(
-      baseline.replace('  --ring: 160 84% 39%;\n', '  --ring: 160 84% 34%;\n')
-    )
-  })
-
-  it('adds only --primary-hover-mix, in both blocks, for a theme whose dark hover lightens', () => {
-    const file = { name: 'Ark CRM', primary: '#2563eb', radius: '0.5rem' }
-    const printed = printFor(file)
-    const [light, dark] = printed.split('.dark {')
-    expect(light).toContain('  --primary-hover-mix: 0 0% 0%;\n')
-    expect(dark).toContain('  --primary-hover-mix: 0 0% 100%;\n')
-    const withoutMix = withInput023(printed)
-      .split('\n')
-      .filter((line) => !line.includes('--primary-hover-mix'))
-      .join('\n')
-    expect(withoutMix).toBe(themeFileToCSSBaseline(file, { source: 'arkite.theme.json' }))
+  it('writes the 0.25.0 additions where a theme needs them', () => {
+    const [shieldLight] = printFor({ primary: '#10b981' }).split('.dark {')
+    expect(shieldLight).toContain('  --ring: 160 84% 34%;\n')
+    const [crmLight, crmDark] = printFor({ primary: '#2563eb' }).split('.dark {')
+    expect(crmLight).toContain('  --primary-hover-mix: 0 0% 0%;\n')
+    expect(crmDark).toContain('  --primary-hover-mix: 0 0% 100%;\n')
+    expect(crmLight).not.toContain('--link')
+    expect(crmDark).toMatch(/ {2}--ring: [^;]+;\n {2}--link: [^;]+;\n/)
   })
 
   it('exits 1 with an actionable message when the file is missing', () => {

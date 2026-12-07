@@ -16,6 +16,7 @@ import {
 import { Combobox } from '../components/combobox/Combobox'
 import { Command, CommandItem, CommandList } from '../components/command-palette/CommandPalette'
 import { userEvent } from 'vitest/browser'
+import { Button } from '../components/button'
 import { Input } from '../components/input/Input'
 import { Checkbox } from '../components/checkbox/Checkbox'
 import { Toggle } from '../components/toggle/Toggle'
@@ -217,6 +218,30 @@ describe('the highlighted menu item draws the tight frame (contrast-focus #10)',
     expect(first).toHaveAttribute('data-selected', 'true')
     frameOf(first)
     expect(readOutline(second).style).toBe('none')
+  })
+})
+
+describe('primary as text paints the link color (contrast-focus #16)', () => {
+  const textColor = () => resolveColor(getComputedStyle(screen.getByRole('button')).color).rgb
+
+  it('violet dark: a link button takes --link', () => {
+    setTheme({ theme: themePresets.violet, mode: 'dark' })
+    render(<Button variant="link">Details</Button>)
+    expect(channelDistance(textColor(), tokenColor('250 100% 76%'))).toBeLessThanOrEqual(1)
+  })
+
+  it('ocean dark (no link): a link button takes the primary', () => {
+    setTheme({ theme: themePresets.ocean, mode: 'dark' })
+    render(<Button variant="link">Details</Button>)
+    expect(
+      channelDistance(textColor(), tokenColor(themePresets.ocean.dark.primary))
+    ).toBeLessThanOrEqual(1)
+  })
+
+  it('a 0.24 brand stylesheet that only overrides --primary keeps its primary as the link color', () => {
+    document.documentElement.style.setProperty('--primary', '160 84% 39%')
+    render(<Button variant="link">Details</Button>)
+    expect(channelDistance(textColor(), tokenColor('160 84% 39%'))).toBeLessThanOrEqual(1)
   })
 })
 

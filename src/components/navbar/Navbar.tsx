@@ -152,7 +152,7 @@ export const NavbarItem = forwardRef<HTMLDivElement, NavbarItemProps>(
         ref={ref}
         className={cn(
           'flex items-center self-stretch',
-          active && 'text-primary',
+          active && 'text-link',
           active && currentMarker,
           className
         )}

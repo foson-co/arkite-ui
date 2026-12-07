@@ -68,6 +68,13 @@ describe('default theme: stylesheet ↔ defaultTheme', () => {
   it('light and dark define the same set of tokens', () => {
     expect(Object.keys(defaultTheme.dark)).toEqual(Object.keys(defaultTheme.light))
   })
+
+  // contrast-focus #16: --color-link falls back to the primary. A --link here
+  // would win over a 0.24 brand stylesheet that only overrides --primary.
+  it.each(modes)('%s: neither the stylesheet nor defaultTheme sets link', (mode) => {
+    expect(Object.keys(stylesheet[mode]).filter((key) => /^(--)?link$/.test(key))).toEqual([])
+    expect('link' in defaultTheme[mode]).toBe(false)
+  })
 })
 
 describe('default theme: values', () => {

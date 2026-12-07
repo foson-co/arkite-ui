@@ -45,6 +45,7 @@ afterEach(() => {
 })
 
 const primaryOf = (themed: ThemeCase) => tokenColor(themed.tokens.primary)
+const linkOf = (themed: ThemeCase) => tokenColor(themed.tokens.link ?? themed.tokens.primary)
 const accentInkOf = (themed: ThemeCase) => tokenColor(themed.tokens['accent-foreground'])
 const colorOf = (value: string): Rgb => resolveColor(value).rgb
 const box = (element: Element) => {
@@ -198,17 +199,10 @@ describe('text links', () => {
     expect(getComputedStyle(clear).textDecorationLine).toBe('none')
   })
 
-  // The link's color is `primary`, used as text. That is each preset's own
-  // token and nothing here changes it; what it gives as text contrast is
-  // measured below, as painted (8-bit). The presets listed do not reach 4.5:1
-  // on that surface — a property of their `primary`, older than the underline,
-  // and the reason the underline matters. The list is pinned both ways: a
-  // preset leaving it, or joining it, fails here.
-  const BELOW_AA: Record<'background' | 'card', string[]> = {
-    background: ['violet dark', 'ocean light', 'forest light'],
-    card: ['violet dark', 'forest light'],
-  }
-
+  // The link's color is `link` — the theme's `--link` where its primary is
+  // under 4.5:1 as text (violet dark, ocean light, forest light), else the
+  // primary (contrast-focus #16). Until 0.25.0 those three were pinned here as
+  // below AA; now every preset clears 4.5:1, as painted (8-bit).
   describe.each(['background', 'card'] as const)('link text contrast on %s', (surface) => {
     it.each(PRESET_CASES)('$id', (themed) => {
       setTheme(themed)
@@ -219,15 +213,8 @@ describe('text links', () => {
       )
       const link = screen.getByRole('button', { name: 'View details' })
       const text = colorOf(getComputedStyle(link).color)
-      expect(channelDistance(text, primaryOf(themed))).toBeLessThanOrEqual(1)
-      const ratio = contrast(text, paintedBackground(link))
-      if (BELOW_AA[surface].includes(themed.id)) {
-        expect(ratio).toBeLessThan(4.5)
-        // Still enough to tell a link from its surface as a shape.
-        expect(ratio).toBeGreaterThanOrEqual(3)
-      } else {
-        expect(ratio).toBeGreaterThanOrEqual(4.5)
-      }
+      expect(channelDistance(text, linkOf(themed))).toBeLessThanOrEqual(1)
+      expect(contrast(text, paintedBackground(link))).toBeGreaterThanOrEqual(4.5)
     })
   })
 })

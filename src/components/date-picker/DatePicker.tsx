@@ -338,7 +338,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                     'hover:bg-muted',
                     focusRingTight,
                     isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
-                    isToday && !isSelected && 'border-primary text-primary border font-medium',
+                    isToday && !isSelected && 'border-primary text-link border font-medium',
                     isDisabled && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                   )}
                 >

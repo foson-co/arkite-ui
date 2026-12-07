@@ -1450,6 +1450,7 @@ type ThemeTokens {
   info-soft: string
   info: string
   input: string
+  link?: string | undefined
   muted-foreground: string
   muted: string
   primary-foreground: string
