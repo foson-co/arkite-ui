@@ -68,7 +68,8 @@ check('AC-06 README §2 marks the JS preset deprecated', /JS preset is \*\*depre
 check('AC-06 README §2 recommends styles.css', /use `styles\.css`/.test(sec))
 check(
   'AC-06 README §2 says the preset defines no variable values (--radius, colors)',
-  /does not define any of them/.test(sec) && /declare `--radius`, the colors/.test(sec)
+  /does not define (any of them|the variables)/.test(sec) &&
+    /declare `--radius`, the colors/.test(sec)
 )
 check(
   'AC-06 README §2 states the nested difference and links DESIGN.md Radius',
