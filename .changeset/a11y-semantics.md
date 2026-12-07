@@ -15,6 +15,7 @@ Accessibility semantics: sidebar links are one control, error fields are announc
 Worth knowing:
 
 - Tests that find classic sidebar items with `getByRole('button')` under `renderLink` need `getByRole('link')`. Tests that count tab stops in `FileUpload`, `FileUploadButton` or `ImageUpload` see one fewer. Snapshots that record these attributes need updating; a test asserting that a collapsed item has no label text will find the `sr-only` label.
+- The automatic ids (`useId`) inside a `RadioGroup` take different values, so DOM and SSR snapshots containing them change; which element points at which is the same.
 - If you run axe on your own forms (jest-axe, the Storybook a11y addon), a `Checkbox`, `Radio` or `Toggle` with an `errorMessage` now reports `label-title-only`. It is an axe false positive: axe reads only the first `label[for]` (the drawn box, circle or track) and misses the text label. The accessible name is the same as in 0.24.0; you can turn that rule off in that test.
 - Workarounds for the nested link and button can go — for example a mobile menu that used `SidebarItem` buttons instead of `renderLink` to avoid it.
 - Render `FormMessage` in a `FormField` that can show an error, and leave its `id` alone: `FormControl` points the control at it.
