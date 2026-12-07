@@ -361,3 +361,11 @@ hover-signals 經 verify round-01 FIX 修正（規格 rev 3），HEAD 由 `2425b
 
 - 狀態 `built`，交 verify round-02。round-02 需依 rev 4 改寫 round-01 中以舊條文寫的 5 個斷言（見上），並重錄 AC-43 的 FIX-1 候選截圖。
 - hover-signals 若再變動，由 orchestrator rebase；衝突點在 `create-theme.ts`（`#17` 段落緊接本次的 `#16` 段落）、`create-theme-0.25.0.ts`、`cli/theme.test.ts`、`MIGRATION.md`；rebase 後依「重產項目」一節的方法重確認快照。
+
+## rebase 到 hover-signals rev 5（orchestrator，2026-12-07）
+
+`feat/contrast-focus` 由 orchestrator 再次 rebase 到 `feat/hover-signals` 的 `f48db27`（hover-signals rev 5：`applyTheme(theme, el)` 在非 `<html>` 元素寫入三個 `--color-primary*`）。
+
+- 衝突：只有 `src/theme/apply-theme.test.ts`，兩邊在同一位置各新增一個 `describe`（hover-signals 的「element other than `<html>`」與本 change 的「optional link」），兩段都保留。
+- 本文件與 README 中的舊 hash 對照（舊 → 新）：S1 `fd1e298` → `2dc2692`、S2 `7bf4a4e` → `ddde1ea`、S3 `fd7d6b6` → `8e761fa`、S4 `ef8630a` → `613265c`、S5 `5848c12` → `97e7e49`、S6 `7a1f9fd` → `2223530`、S8 `7189c65` → `e5519cc`。README `implementation_commits` 已換成新 hash；本文件前面各節保留當時的 hash。
+- rebase 後檢查（`0a2d119`）：lint、typecheck、build（產物無差異）、`pnpm test` 107 檔 1644、style-browser 18 檔 645、keyboard-browser 7 檔 74、format:check、verify-changesets（Failed 0、警告 3 與先前相同）、`verify:treeshake` PASS、`check-changes` 錯誤 0，全部通過。0.25.0 快照不受 hover-signals rev 5 影響（`createTheme()`／`themeFileToCSS()` 輸出未變，CLI 與快照測試全綠）。

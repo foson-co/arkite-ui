@@ -16,7 +16,7 @@ related_issues:
     'foson-co/arkite-ui#16',
   ]
 implementation_commits:
-  ['fd1e298', '7bf4a4e', 'fd7d6b6', 'ef8630a', '5848c12', '7a1f9fd', '7189c65']
+  ['2dc2692', 'ddde1ea', '8e761fa', '613265c', '97e7e49', '2223530', 'e5519cc']
 ```
 
 狀態（rev 4，2026-12-07）：**built — S8（`7189c65`）完成 verify round-01 FIX-1 修正，等待 verify round-02**。Verify round-01 判 FIX（`04-verify/round-01-fix.md`）：FIX-1 是契約錯誤（D16／AC-33 的「`link` 只在需要的模式輸出」讓 `themeToCSS()`／`themeFileToCSS()` 產物的 light `--link` 在 dark 模式生效，2449／4096 個品牌色、最低 2.66:1，ocean／forest preset 亦中）。依回退規則回到 Proposal／Gate A：使用者選「兩個模式都輸出 `link`」（rev 4），Design rev 4、Plan rev 4（S8）隨同確認，狀態 `built` → `implementing` → `built`。下一步：verify round-02。
