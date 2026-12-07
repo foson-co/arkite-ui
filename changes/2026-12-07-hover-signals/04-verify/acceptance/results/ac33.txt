@@ -1,0 +1,10 @@
+pnpm lint => exit 0 |
+pnpm typecheck => exit 0 |
+pnpm test => exit 0 |  Test Files  105 passed (105)       Tests  1591 passed (1591)
+pnpm vitest run --project style-browser => exit 0 |  Test Files  16 passed (16)       Tests  539 passed (539)
+pnpm vitest run --project keyboard-browser => exit 0 |  Test Files  7 passed (7)       Tests  74 passed (74)
+pnpm build => exit 0 |
+pnpm format:check => exit 0 | All matched files use Prettier code style!
+pnpm verify-changesets => exit 0 | Passed:  6
+git status after:
+?? changes/2026-12-07-hover-signals/04-verify/

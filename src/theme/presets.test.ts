@@ -73,6 +73,24 @@ describe('theme presets contrast (WCAG AA regression guard)', () => {
     }
   }
 
+  // #17: presets darken their hover (or, default light, lighten it through the
+  // stylesheet); none of them carries the createTheme()-only direction key.
+  it('no preset sets primary-hover-mix', () => {
+    for (const [name, preset] of Object.entries(themePresets)) {
+      for (const mode of ['light', 'dark'] as const) {
+        expect('primary-hover-mix' in preset[mode], `${name}.${mode}`).toBe(false)
+      }
+    }
+  })
+
+  it('hoverLuminance follows primary-hover-mix', () => {
+    const primary = '221 83% 61%'
+    expect(hoverLuminance(primary, '0 0% 100%')).toBe(mixLuminance(primary, HOVER_MIX, 'white'))
+    expect(hoverLuminance(primary, '0 0% 0%')).toBe(mixLuminance(primary, HOVER_MIX, 'black'))
+    expect(hoverLuminance(primary)).toBe(mixLuminance(primary, HOVER_MIX, 'black'))
+    expect(() => hoverLuminance(primary, '0 100% 50%')).toThrow(/unsupported/)
+  })
+
   it('hover math matches the issue #27 measurement and only raises white-text contrast', () => {
     // Default light primary: resting 5.11:1, old /90 on white 4.31:1 (below AA).
     const white = hslLuminance('0 0% 100%')
@@ -110,12 +128,15 @@ describe('theme presets contrast (WCAG AA regression guard)', () => {
     }
   }
 
-  it('only the default light primary, written exactly, lightens on hover', () => {
+  it('only the default light ink, however it is spelled, lightens on hover', () => {
     const soot = defaultTheme.light.primary
-    // The stylesheet's @container condition compares tokens, so other spellings
-    // of the same color keep the darkening in the browser — and here.
+    // Hover signals (#20): the stylesheet's queries compare the painted color
+    // with the ink, so other spellings of the same color lighten too — and here.
     for (const spelling of ['24deg 10% 13%', '24  10% 13%', ' 24 10% 13%', '24 10% 13.0%']) {
-      expect(primaryHoverLightens(spelling), JSON.stringify(spelling)).toBe(false)
+      expect(primaryHoverLightens(spelling), JSON.stringify(spelling)).toBe(true)
+    }
+    for (const near of ['24 10% 14%', '25 10% 13%', '24 11% 13%']) {
+      expect(primaryHoverLightens(near), near).toBe(false)
     }
     const hsl = fc
       .tuple(
@@ -203,15 +224,102 @@ describe('theme presets (public shape and frozen values)', () => {
   // `violet` is the look every consumer had through v0.23, kept so they can
   // stay on it. It is only worth keeping if it is exactly that look — and
   // createTheme() builds every brand theme on top of it.
-  it('violet is the v0.23.1 default theme, token for token', () => {
+  // contrast-focus (0.25.0) moves exactly these, for accessibility: the
+  // control border (#11, every theme) and the primary as text (#16, three
+  // modes). Everything else stays v0.23.1.
+  const CHANGED_IN_0_25 = ['input', 'link'] as const
+  const without = (tokens: object) => {
+    const rest: Record<string, string> = { ...(tokens as Record<string, string>) }
+    for (const key of CHANGED_IN_0_25) delete rest[key]
+    return rest
+  }
+
+  it('violet is the v0.23.1 default theme, token for token apart from input and link', () => {
     expect(themePresets.violet).toBe(violetTheme)
-    expect(violetTheme.light).toEqual(baseline.presets.default.light)
-    expect(violetTheme.dark).toEqual(baseline.presets.default.dark)
+    expect(without(violetTheme.light)).toEqual(without(baseline.presets.default.light))
+    expect(without(violetTheme.dark)).toEqual(without(baseline.presets.default.dark))
   })
 
-  it.each(['neutral', 'ocean', 'forest'] as const)('%s is unchanged since v0.23.1', (name) => {
-    expect(themePresets[name]).toEqual(baseline.presets[name])
+  it.each(['neutral', 'ocean', 'forest'] as const)(
+    '%s is unchanged since v0.23.1 apart from input and link',
+    (name) => {
+      const preset = themePresets[name]
+      const frozen = baseline.presets[name]
+      expect(preset.name).toBe(frozen.name)
+      expect(without(preset.light)).toEqual(without(frozen.light))
+      expect(without(preset.dark)).toEqual(without(frozen.dark))
+    }
+  )
+
+  it('link differs from primary exactly in violet dark, ocean light and forest light (#16)', () => {
+    const set = Object.entries(themePresets).flatMap(([name, preset]) =>
+      (['light', 'dark'] as const)
+        .filter((mode) => (preset[mode].link ?? preset[mode].primary) !== preset[mode].primary)
+        .map((mode) => `${name} ${mode} ${preset[mode].link}`)
+    )
+    expect(set).toEqual([
+      'violet dark 250 100% 76%',
+      'ocean light 210 100% 43%',
+      'forest light 152 60% 31%',
+    ])
   })
+
+  // contrast-focus rev 4 (verify round-01 FIX-1): `link` is set in both modes
+  // or neither. themeToCSS() writes :root and .dark onto the same <html>, so a
+  // --link only :root declared would paint dark mode too; the mode that needs
+  // none repeats its primary, which is what var(--link, var(--primary)) paints.
+  it('link is set in both modes or neither; the other mode repeats its primary', () => {
+    const paired = Object.entries(themePresets).map(([name, preset]) => [
+      name,
+      preset.light.link !== undefined,
+      preset.dark.link !== undefined,
+    ])
+    expect(paired).toEqual([
+      ['default', false, false],
+      ['violet', true, true],
+      ['neutral', false, false],
+      ['ocean', true, true],
+      ['forest', true, true],
+    ])
+    expect(violetTheme.light.link).toBe(violetTheme.light.primary)
+    expect(themePresets.ocean.dark.link).toBe(themePresets.ocean.dark.primary)
+    expect(themePresets.forest.dark.link).toBe(themePresets.forest.dark.primary)
+    for (const preset of Object.values(themePresets)) {
+      for (const mode of ['light', 'dark'] as const) {
+        const keys = Object.keys(preset[mode])
+        if (preset[mode].link !== undefined) {
+          expect(keys[keys.indexOf('ring') + 1], `${preset.name} ${mode}`).toBe('link')
+        }
+      }
+    }
+  })
+
+  it.each(Object.keys(themePresets) as Array<keyof typeof themePresets>)(
+    '%s: the link color (link, else primary) is 4.5:1 text on background, card and muted (#16)',
+    (name) => {
+      for (const mode of ['light', 'dark'] as const) {
+        const tokens = themePresets[name][mode]
+        const text = tokens.link ?? tokens.primary
+        for (const surface of ['background', 'card', 'muted'] as const) {
+          const ratio = contrastRatio(hslLuminance(text), hslLuminance(tokens[surface]))
+          expect(ratio, `${name} ${mode} link on ${surface}`).toBeGreaterThanOrEqual(WCAG_AA)
+        }
+      }
+    }
+  )
+
+  it.each(Object.keys(themePresets) as Array<keyof typeof themePresets>)(
+    '%s: input is a 3:1 control border on background and card (#11)',
+    (name) => {
+      for (const mode of ['light', 'dark'] as const) {
+        const tokens = themePresets[name][mode]
+        for (const surface of ['background', 'card'] as const) {
+          const ratio = contrastRatio(hslLuminance(tokens.input), hslLuminance(tokens[surface]))
+          expect(ratio, `${name} ${mode} input on ${surface}`).toBeGreaterThanOrEqual(WCAG_NON_TEXT)
+        }
+      }
+    }
+  )
 
   describe('switching presets at runtime', () => {
     afterEach(() => {

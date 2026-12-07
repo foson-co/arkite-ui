@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
-import { focusRing, focusRingTight } from '../../utils/focus'
+import { focusRing, focusRingInset, focusRingTight } from '../../utils/focus'
 import { warnDeprecated, warnUsage } from '../../utils/deprecate'
 import { useLocale } from '../../locale'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../table/Table'
@@ -726,7 +726,10 @@ export function DataTable<T>({
                       key={col.key}
                       type="button"
                       onClick={() => toggleColumnVisibility(col.key)}
-                      className="hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
+                      className={cn(
+                        'hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm',
+                        focusRingTight
+                      )}
                     >
                       <span
                         className={cn(
@@ -809,7 +812,10 @@ export function DataTable<T>({
                       {column.sortable ? (
                         <button
                           onClick={() => handleSort(column.key)}
-                          className="hover:text-foreground inline-flex items-center gap-1"
+                          className={cn(
+                            'hover:text-foreground inline-flex items-center gap-1',
+                            focusRing
+                          )}
                           aria-label={
                             typeof column.header === 'string'
                               ? locale.dataTable.sortBy(column.header)
@@ -849,7 +855,10 @@ export function DataTable<T>({
                             )}
                             className={cn(
                               'hover:bg-accent inline-flex h-5 w-5 items-center justify-center rounded-sm',
-                              isFilterActive ? 'text-primary' : 'opacity-50'
+                              isFilterActive
+                                ? 'text-primary'
+                                : 'opacity-50 focus-visible:opacity-100',
+                              focusRing
                             )}
                           >
                             <ListFilter className="h-3.5 w-3.5" />
@@ -869,7 +878,10 @@ export function DataTable<T>({
                                     aria-checked={filters[column.key]?.includes(option) ?? false}
                                     aria-label={option}
                                     onClick={() => toggleFilterValue(column.key, option)}
-                                    className="hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
+                                    className={cn(
+                                      'hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm',
+                                      focusRingTight
+                                    )}
                                   >
                                     <span
                                       className={cn(
@@ -889,7 +901,10 @@ export function DataTable<T>({
                                 <button
                                   type="button"
                                   onClick={() => clearColumnFilter(column.key)}
-                                  className="text-muted-foreground hover:bg-accent hover:text-accent-foreground mt-1 flex w-full items-center justify-center rounded-sm border-t px-2 py-1.5 text-sm"
+                                  className={cn(
+                                    'text-muted-foreground hover:bg-accent hover:text-accent-foreground mt-1 flex w-full items-center justify-center rounded-sm border-t px-2 py-1.5 text-sm',
+                                    focusRingTight
+                                  )}
                                 >
                                   {locale.dataTable.clearFilter}
                                 </button>
@@ -951,7 +966,7 @@ export function DataTable<T>({
                           : undefined
                       }
                       className={cn(
-                        onRowClick && 'cursor-pointer',
+                        onRowClick && cn('cursor-pointer', focusRingInset),
                         isSelected && 'bg-primary/5',
                         typeof rowClassName === 'function'
                           ? rowClassName(row, globalIndex)
@@ -967,7 +982,10 @@ export function DataTable<T>({
                               e.stopPropagation()
                               toggleExpand(rowKey)
                             }}
-                            className="hover:bg-accent inline-flex h-6 w-6 items-center justify-center rounded-sm"
+                            className={cn(
+                              'hover:bg-accent inline-flex h-6 w-6 items-center justify-center rounded-sm',
+                              focusRing
+                            )}
                             aria-label={
                               isExpanded ? locale.dataTable.collapseRow : locale.dataTable.expandRow
                             }

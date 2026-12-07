@@ -104,13 +104,23 @@ applyTheme(myTheme)
 Foregrounds are computed from the actual WCAG contrast ratio — black or white, whichever reads better on your brand color, in both light and dark mode. Every generated pair is guaranteed to meet AA (4.5:1), so any hex value is safe.
 
 `createTheme()` builds on the **violet** preset's neutrals, not on the default theme's: borders, muted
-surfaces and text come out cool grey, `radius` defaults to `0.5rem`, and the focus ring equals
-`primary`. For a given input it returns exactly what it returned in v0.23.x, so an existing brand theme
-does not shift when the library's default changes.
+surfaces and text come out cool grey, and `radius` defaults to `0.5rem`. The same input always gives
+the same output, and it does not shift when the library's default changes. v0.25.0 changed it once,
+on purpose:
 
-Because the focus ring equals `primary`, a brand theme's focus outline has the brand color's own
-contrast against the page. The built-in presets keep it at 3:1 or more on all four surfaces; a light
-brand color can fall short (`#10b981` is 2.59:1 on white). Set a darker `--ring` if yours does.
+- `input` follows violet's: control borders at 3:1 on `background` and `card`.
+- `ring` equals `primary` unless the brand color is under 3:1 against `background`, `card`, `muted`,
+  `secondary` or a soft status fill — then it is the brand color with its lightness moved the fewest
+  whole points that pass (`#10b981` light: `160 84% 34%`, 3.36:1 on white instead of 2.59:1).
+- `link` (the primary as text, `text-link`) is derived the same way where a mode's primary is under
+  4.5:1 as text on `background`, `card` or `muted` — and then written in both modes, the other one
+  equal to its primary, so the `:root` value never stays in effect under `.dark`.
+- `primary-hover-mix: 0 0% 100%` is added (in both modes) when the darkened primary hover would drop
+  a mode's foreground below 4.5:1 — bright brand colors with black text, mostly in dark mode — and
+  that mode's hover lightens instead.
+
+Every other key is as in v0.24. A committed `arkite-theme.css` from an older version keeps the old
+values (a missing `--link` falls back to the primary) — re-run `theme apply`.
 
 If you override CSS variables by hand instead, check the contrast ratios yourself. The
 **Foundation / Design Tokens → Contrast Audit** page audits the hex values exported by
@@ -173,6 +183,8 @@ const css = themeToCSS(themePresets.ocean)
 | `--foreground` | `24 10% 12%` | Main text color |
 | `--border` | `35 10% 87%` | Border color |
 | `--ring` | `30 70% 40%` | Focus outline only (ochre; not the same color as `--primary`) |
+| `--primary-hover-mix` | unset (black) | Optional: what the primary hover mixes 12% of; `createTheme()` sets `0 0% 100%` where the hover has to lighten. Only counts on `:root` |
+| `--color-primary-hover-mix` | `hsl(var(--primary-hover-mix, 0 0% 0%))` | Not a theme token: the direction resolved on `:root` and inherited. Set it on a subtree to change that subtree's direction (`applyTheme(theme, el)` sets it for you) |
 | `--radius` | `0.125rem` | Border radius base |
 
 `rounded-lg` is `--radius`; `rounded-md` and `rounded-sm` step down by 2px and 4px but never below
@@ -225,15 +237,41 @@ Override any token in your project's CSS:
 Set `--ring` together with `--primary` if the focus ring should follow your brand — in the default
 theme the two are different colors.
 
-Set the brand color at `:root` / `html` level, on `--primary` (HSL channels) or by generating it with
+Set the brand color on `--primary` (HSL channels) at `:root` / `html` level, or by generating it with
 `createTheme()` (recommended). Setting Tailwind's `--color-primary` directly also works when it is
 written in `@theme { --color-primary: #2563eb; }`, a `:root` (or `html`) rule, a `:root` rule in
 `@layer base`, or a stylesheet loaded before the library's; the primary hover darkens as in any
-other theme. Setting `--color-primary` on an element inside `<body>` (an app's `#root`, a section) is
-not supported: the fill changes, but the hover is not recalculated for it. In the default light theme
-the hover there is lightened — on a direct child of `<body>` such as `#root` it is the brand itself
-lightened (`#2563eb`: white text 3.83:1); earlier versions showed the default ink's darkened hover
-there.
+other theme. For a brand on part of the page (a tenant section, an embedded widget), set
+`--color-primary` on an element inside `<body>`: everything inside it gets that brand's own hover.
+Put it on a wrapper around the buttons, not on a button itself — the hover direction is taken from
+the parent element. `--primary` alone on a subtree does not change the fill (`--color-primary`
+resolves on `:root`); write `--primary: …; --color-primary: hsl(var(--primary));` together. The
+hover direction works the same way: `--primary-hover-mix` on a subtree has no effect, and a nested
+`.dark` keeps the page's direction. To give a subtree another direction, set
+`--color-primary-hover-mix` on it (for example `black` for a white-text brand under a `createTheme()`
+dark mode that lightens).
+
+For a whole theme on part of the page, call `applyTheme(theme, el)` (or `applyDarkTheme(theme, el)`)
+on that element. On an element other than `<html>` it writes the theme's tokens and also `el`'s
+`--color-primary`, `--color-primary-foreground` and `--color-primary-hover-mix` as literal colors in
+its inline style, so the primary buttons inside paint the theme's primary and hover in the theme's
+own direction (black unless the theme has `primary-hover-mix`; the default ink still lightens) —
+whatever the page's theme, a theme file's `.dark` rules or `el`'s own classes say. No CSS of your own
+is needed. Applying another theme to `el` replaces all three; remove those inline properties (or the
+`style` attribute) to take the theme off. The other `--color-*` keep the page's values. Without
+JavaScript, write the same three as literal colors in a rule on the subtree:
+
+```css
+/* the violet preset, light mode */
+.tenant {
+  --color-primary: hsl(250 100% 65%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-primary-hover-mix: hsl(0 0% 0%);
+}
+```
+
+Literals, not `hsl(var(--primary))`: then neither the order of the stylesheets nor a `.dark` rule
+matching the subtree can change them.
 
 ## Interaction Signals
 
@@ -245,11 +283,15 @@ follow the tokens.
   components write `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`,
   never `outline-none` or a translucent `ring-ring/40`.
 - **Primary hover** is the fill 12% darker (`--color-primary-hover`). The default theme in light mode
-  is the one exception: its ink primary would barely change, so it lightens instead — only while the
-  primary actually painted is exactly that ink. That needs a browser with style queries on custom
-  properties (verified in Chromium and WebKit); browsers without them darken. Override
-  `--color-primary-hover` on `:root` — an override on `<body>` is replaced in the default light theme.
-  On the default ink only, an override equal to the default darkening,
+  is the one exception: its ink primary would barely change, so it lightens instead, wherever the
+  primary actually painted is that ink. A `createTheme()` theme lightens in a mode where its text
+  would drop below 4.5:1 on the darker shade (`primary-hover-mix`); that direction resolves on
+  `:root` as `--color-primary-hover-mix`, so a nested `.dark` keeps the page's hover. A brand color set on
+  `--color-primary` of an element inside `<body>` gets its own hover for everything inside it. The
+  ink exception and the subtree hover need a browser with style queries on custom properties
+  (verified in Chromium and WebKit); browsers without them use the hover computed on `:root`. Override `--color-primary-hover` on `:root`
+  (everywhere), on `<body>` (everything inside it) or on a subtree (that subtree only). On the default
+  ink only, an override equal to the default darkening,
   `color-mix(in oklab, var(--color-primary) 88%, black)`, cannot be told apart from the default and
   stays lightened; use a different value (a concrete color or another percentage).
 - **The current page** in `Sidebar`, the `AdminLayout` rail and `Navbar` is marked by a 2px

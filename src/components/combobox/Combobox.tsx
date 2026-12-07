@@ -10,7 +10,7 @@ import {
 } from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { cn } from '../../utils/cn'
-import { focusRingTight } from '../../utils/focus'
+import { activeItemRing, focusRingTight } from '../../utils/focus'
 import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { useLocale } from '../../locale'
 
@@ -374,11 +374,13 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
                         if (!option.disabled) setHighlightedIndex(index)
                       }}
                       className={cn(
-                        'relative flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-sm outline-none select-none',
+                        'relative flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-sm select-none',
                         'hover:bg-secondary hover:text-secondary-foreground',
                         'disabled:pointer-events-none disabled:opacity-50',
                         isSelected && 'bg-primary/5',
-                        isHighlighted && 'bg-secondary text-secondary-foreground'
+                        isHighlighted && 'bg-secondary text-secondary-foreground',
+                        // The option Enter runs, whether the keys or the pointer put it there.
+                        isHighlighted && activeItemRing
                       )}
                     >
                       {renderOption ? (

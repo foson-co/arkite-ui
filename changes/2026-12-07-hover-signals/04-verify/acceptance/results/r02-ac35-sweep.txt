@@ -1,0 +1,2 @@
+cand AC-35 sweep: 4096/4096 inputs with every nested .dark position (5 spans + real-pointer Button in .dark>.dark) = <body> child; pre-rounding contrast < 4.5: 0 (min 4.5014 at #e57); 8-bit contrast < 4.5: 1 (#399 4.494)
+exit=0

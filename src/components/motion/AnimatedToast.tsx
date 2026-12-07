@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { cn } from '../../utils/cn'
+import { focusRing } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { X, CheckCircle2, AlertCircle, AlertTriangle, Info } from 'lucide-react'
 import { useReducedMotion } from './use-reduced-motion'
@@ -108,13 +109,19 @@ function AnimatedToastItem({
         {action && (
           <button
             onClick={action.onClick}
-            className="mt-2 text-sm font-medium underline hover:no-underline"
+            className={cn('mt-2 text-sm font-medium underline hover:no-underline', focusRing)}
           >
             {action.label}
           </button>
         )}
       </div>
-      <button onClick={onClose} className="shrink-0 rounded-md p-1 opacity-70 hover:opacity-100">
+      <button
+        onClick={onClose}
+        className={cn(
+          'shrink-0 rounded-md p-1 opacity-70 hover:opacity-100 focus-visible:opacity-100',
+          focusRing
+        )}
+      >
         <X className="h-4 w-4" />
         <span className="sr-only">{locale.toast.close}</span>
       </button>

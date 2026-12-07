@@ -1,7 +1,7 @@
 import { createContext, forwardRef, useContext, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { currentMarkerBottom, currentMarkerBottomOverBorder } from '../../utils/current-marker'
-import { focusGroup, focusRingInGroupTight } from '../../utils/focus'
+import { focusGroup, focusRing, focusRingInGroupTight } from '../../utils/focus'
 
 // True inside an active NavbarItem. An active NavbarLink in there leaves the
 // "you are here" bar to the item, so the pair shows one bar, not two.
@@ -85,10 +85,10 @@ export const NavbarBrand = forwardRef<HTMLDivElement, NavbarBrandProps>(
             renderLink({
               href,
               children: content,
-              className: 'flex items-center gap-2 hover:opacity-80',
+              className: cn('flex items-center gap-2 hover:opacity-80', focusRing),
             })
           ) : (
-            <a href={href} className="flex items-center gap-2 hover:opacity-80">
+            <a href={href} className={cn('flex items-center gap-2 hover:opacity-80', focusRing)}>
               {content}
             </a>
           )}
@@ -152,7 +152,7 @@ export const NavbarItem = forwardRef<HTMLDivElement, NavbarItemProps>(
         ref={ref}
         className={cn(
           'flex items-center self-stretch',
-          active && 'text-primary',
+          active && 'text-link',
           active && currentMarker,
           className
         )}

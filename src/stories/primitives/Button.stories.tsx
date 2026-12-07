@@ -7,7 +7,8 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'gradient'],
+      // 'gradient' is deprecated (renders as 'primary', removed in v1.0).
+      options: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'],
     },
     size: {
       control: 'select',
@@ -45,10 +46,6 @@ export const Destructive: Story = {
   args: { variant: 'destructive' },
 }
 
-export const Gradient: Story = {
-  args: { variant: 'gradient' },
-}
-
 export const Small: Story = {
   args: { size: 'sm', children: 'Small' },
 }
@@ -74,7 +71,6 @@ export const AllVariants: Story = {
       <Button variant="outline">Outline</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="destructive">Destructive</Button>
-      <Button variant="gradient">Gradient</Button>
       <Button variant="link">Link</Button>
     </div>
   ),

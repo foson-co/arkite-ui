@@ -34,6 +34,5 @@ export const Variants: StoryFn = () => (
     <CopyButton value="outline" variant="outline" />
     <CopyButton value="ghost" variant="ghost" />
     <CopyButton value="destructive" variant="destructive" />
-    <CopyButton value="gradient" variant="gradient" />
   </div>
 )

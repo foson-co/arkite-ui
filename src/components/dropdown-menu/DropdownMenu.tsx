@@ -1,6 +1,7 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu'
 import { cn } from '../../utils/cn'
+import { menuItemRing } from '../../utils/focus'
 
 /** Root component for a dropdown menu powered by Radix UI. */
 export const DropdownMenu = DropdownMenuPrimitive.Root
@@ -57,7 +58,8 @@ export const DropdownMenuItem = forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
+      'relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm select-none',
+      menuItemRing,
       'focus:bg-secondary focus:text-secondary-foreground transition-colors',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       destructive && 'text-destructive focus:bg-destructive/10 focus:text-destructive',
@@ -78,7 +80,8 @@ export const DropdownMenuCheckboxItem = forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer items-center rounded-md py-1.5 pr-2 pl-8 text-sm outline-none select-none',
+      'relative flex cursor-pointer items-center rounded-md py-1.5 pr-2 pl-8 text-sm select-none',
+      menuItemRing,
       'focus:bg-secondary focus:text-secondary-foreground transition-colors',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className
@@ -113,7 +116,8 @@ export const DropdownMenuRadioItem = forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer items-center rounded-md py-1.5 pr-2 pl-8 text-sm outline-none select-none',
+      'relative flex cursor-pointer items-center rounded-md py-1.5 pr-2 pl-8 text-sm select-none',
+      menuItemRing,
       'focus:bg-secondary focus:text-secondary-foreground transition-colors',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className
@@ -194,7 +198,8 @@ export const DropdownMenuSubTrigger = forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      'flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
+      'flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm select-none',
+      menuItemRing,
       'focus:bg-secondary data-[state=open]:bg-secondary',
       inset && 'pl-8',
       className

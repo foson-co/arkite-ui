@@ -1,0 +1,10 @@
+PASS chromium v0.24.0(c77bf1b) --primary: 24 10% 13% -> lighten (want lighten) hover=oklab(0.339176 0.00387501 0.00572875) fg=[249,248,246,1] contrast=11.1
+PASS chromium v0.24.0(c77bf1b) --primary: 24deg 10% 13% -> darken (want darken) hover=oklab(0.219177 0.00386954 0.00572634) fg=[249,248,246,1] contrast=16.32
+PASS chromium candidate --primary: 24 10% 13% -> lighten (want lighten) hover=oklab(0.339176 0.00387501 0.00572875) fg=[249,248,246,1] contrast=11.1
+PASS chromium candidate --primary: 24deg 10% 13% -> lighten (want lighten) hover=oklab(0.339176 0.00387501 0.00572875) fg=[249,248,246,1] contrast=11.1
+rc=0
+PASS webkit v0.24.0(c77bf1b) --primary: 24 10% 13% -> lighten (want lighten) hover=oklab(0.339178 0.00386 0.005722) fg=[249,248,246,1] contrast=11.1
+PASS webkit v0.24.0(c77bf1b) --primary: 24deg 10% 13% -> darken (want darken) hover=oklab(0.219178 0.00386 0.005722) fg=[249,248,246,1] contrast=16.32
+PASS webkit candidate --primary: 24 10% 13% -> lighten (want lighten) hover=oklab(0.339178 0.00386 0.005722) fg=[249,248,246,1] contrast=11.1
+PASS webkit candidate --primary: 24deg 10% 13% -> lighten (want lighten) hover=oklab(0.339178 0.00386 0.005722) fg=[249,248,246,1] contrast=11.1
+rc=0

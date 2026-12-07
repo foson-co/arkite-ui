@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { __resetWarnings } from '../../utils/deprecate'
 import { Button } from './Button'
 
 describe('Button', () => {
@@ -81,12 +82,66 @@ describe('Button', () => {
   it('variant="link" is underlined at rest, and thicker on hover', () => {
     render(<Button variant="link">Details</Button>)
     const classes = screen.getByRole('button', { name: 'Details' }).className.split(' ')
-    expect(classes).toContain('text-primary')
+    expect(classes).toContain('text-link')
     expect(classes).toContain('underline')
     expect(classes).toContain('underline-offset-4')
     expect(classes).toContain('hover:decoration-2')
     // The underline is not something hover adds any more.
     expect(classes).not.toContain('hover:underline')
+  })
+
+  it.each(['secondary', 'outline', 'ghost'] as const)(
+    'variant="%s" hovers to the opaque secondary-hover fill (#13)',
+    (variant) => {
+      render(<Button variant={variant}>Action</Button>)
+      const classes = screen.getByRole('button', { name: 'Action' }).className.split(' ')
+      expect(classes).toContain('hover:bg-secondary-hover')
+      expect(classes).not.toContain('hover:bg-secondary/80')
+      expect(classes).not.toContain('hover:bg-secondary')
+    }
+  )
+
+  describe('variant="gradient" (deprecated, #9)', () => {
+    beforeEach(() => __resetWarnings())
+    afterEach(() => {
+      vi.unstubAllEnvs()
+      vi.restoreAllMocks()
+    })
+
+    it('renders exactly the primary button', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      render(
+        <>
+          <Button>Primary</Button>
+          <Button variant="gradient">Gradient</Button>
+        </>
+      )
+      const primary = screen.getByRole('button', { name: 'Primary' }).className
+      const gradient = screen.getByRole('button', { name: 'Gradient' }).className
+      expect(gradient).toBe(primary)
+      expect(gradient).not.toMatch(/gradient-primary|text-white|opacity-90/)
+    })
+
+    it('warns once in development, naming the replacement', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const { rerender } = render(<Button variant="gradient">A</Button>)
+      rerender(<Button variant="gradient">B</Button>)
+      render(<Button variant="gradient">C</Button>)
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0][0]).toMatch(
+        /^\[arkite-ui\] Button: .*variant="gradient".*variant="primary"/
+      )
+      warn.mockRestore()
+    })
+
+    it('does not warn in production or for other variants', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      render(<Button variant="secondary">Other</Button>)
+      vi.stubEnv('NODE_ENV', 'production')
+      render(<Button variant="gradient">Prod</Button>)
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
   })
 
   it('only the link variant is underlined', () => {

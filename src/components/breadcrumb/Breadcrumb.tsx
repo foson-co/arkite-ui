@@ -2,6 +2,7 @@ import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { useLocale } from '../../locale'
 import { warnDeprecated } from '../../utils/deprecate'
+import { focusRing } from '../../utils/focus'
 import { ChevronRight, Home } from 'lucide-react'
 
 /**
@@ -101,7 +102,10 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
       return (
         <a
           href={item.href}
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
+          className={cn(
+            'text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors',
+            focusRing
+          )}
         >
           {content}
         </a>
@@ -199,7 +203,11 @@ export const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>
     <a
       ref={ref}
       href={href}
-      className={cn('text-muted-foreground hover:text-foreground transition-colors', className)}
+      className={cn(
+        'text-muted-foreground hover:text-foreground transition-colors',
+        focusRing,
+        className
+      )}
       {...props}
     >
       {children}

@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import fc from 'fast-check'
 import { createTheme, type CreateThemeOptions } from './create-theme'
-import { contrastRatio, hslLuminance, WCAG_AA } from './contrast'
-import { defaultTheme, violetTheme } from './presets'
+import { contrastRatio, hoverLuminance, hslLuminance, WCAG_AA, WCAG_NON_TEXT } from './contrast'
+import { defaultTheme, violetTheme, type ThemePreset, type ThemeTokens } from './presets'
 import { themeFileToCSS } from './theme-file'
-import { createThemeBaseline, themeFileToCSSBaseline } from './__fixtures__/create-theme-0.23.1'
+import { createThemeBaseline } from './__fixtures__/create-theme-0.23.1'
+import { createThemeSnapshot, themeFileToCSSSnapshot } from './__fixtures__/create-theme-0.25.0'
 
 describe('createTheme', () => {
   it('creates a theme from a primary color', () => {
@@ -147,7 +148,7 @@ describe('createTheme', () => {
   })
 })
 
-describe('createTheme is stable across the default-theme change (vs v0.23.1)', () => {
+describe('createTheme is stable (0.25.0 snapshot; vs v0.23.1 only the 0.25.0 keys differ)', () => {
   const hexDigit = fc.constantFrom(...'0123456789abcdefABCDEF')
   const hex = fc
     .oneof(
@@ -176,19 +177,46 @@ describe('createTheme is stable across the default-theme change (vs v0.23.1)', (
     { requiredKeys: ['primary'] }
   )
 
-  it('returns what v0.23.1 returned for any valid options', () => {
+  /** Keys 0.25.0 changes or adds: #17's hover mix, contrast-focus's ring, input and link. */
+  const CHANGED_IN_0_25 = ['primary-hover-mix', 'ring', 'input', 'link'] as const
+  const withoutChanged = (theme: ThemePreset) => {
+    const strip = (tokens: ThemeTokens) => {
+      const rest: Partial<ThemeTokens> = { ...tokens }
+      for (const key of CHANGED_IN_0_25) delete rest[key]
+      return rest
+    }
+    return { ...theme, light: strip(theme.light), dark: strip(theme.dark) }
+  }
+
+  // 0.25.0 is the new promise (it replaces "same as v0.23.1"): same input,
+  // same output as the frozen 0.25.0 reference, theme CSS included.
+  it('returns what 0.25.0 returns for any valid options, and renders the same CSS', () => {
     fc.assert(
       fc.property(options, (input) => {
-        expect(createTheme(input)).toEqual(createThemeBaseline(input))
+        expect(createTheme(input)).toEqual(createThemeSnapshot(input))
+        expect(themeFileToCSS(input)).toBe(themeFileToCSSSnapshot(input))
       }),
       { numRuns: 500 }
     )
   })
 
-  it('renders the same theme CSS v0.23.1 rendered for any valid theme file', () => {
+  it('returns the same theme twice for the same options', () => {
     fc.assert(
       fc.property(options, (input) => {
-        expect(themeFileToCSS(input)).toBe(themeFileToCSSBaseline(input))
+        expect(createTheme(input)).toEqual(createTheme({ ...input }))
+      }),
+      { numRuns: 100 }
+    )
+  })
+
+  // Against 0.24 (= v0.23.1 output for every input #17 leaves alone): only the
+  // keys above may differ, every other key and value is what it was.
+  it('differs from v0.23.1 only in the 0.25.0 keys', () => {
+    fc.assert(
+      fc.property(options, (input) => {
+        expect(withoutChanged(createTheme(input))).toEqual(
+          withoutChanged(createThemeBaseline(input))
+        )
       }),
       { numRuns: 500 }
     )
@@ -200,8 +228,161 @@ describe('createTheme is stable across the default-theme change (vs v0.23.1)', (
       { name: 'mutantgo', primary: '#4263EB' },
       { primary: '#10b981' },
     ]) {
-      expect(createTheme(input)).toEqual(createThemeBaseline(input))
-      expect(themeFileToCSS(input)).toBe(themeFileToCSSBaseline(input))
+      expect(createTheme(input)).toEqual(createThemeSnapshot(input))
+      expect(themeFileToCSS(input)).toBe(themeFileToCSSSnapshot(input))
+      expect(withoutChanged(createTheme(input))).toEqual(withoutChanged(createThemeBaseline(input)))
+    }
+  })
+})
+
+describe('createTheme primary-hover-mix (#17)', () => {
+  it('lightens the dark-mode hover of ark-crm and mutant-go and keeps light darkening', () => {
+    for (const primary of ['#2563eb', '#4263EB']) {
+      const theme = createTheme({ primary })
+      expect(theme.light['primary-hover-mix'], primary).toBe('0 0% 0%')
+      expect(theme.dark['primary-hover-mix'], primary).toBe('0 0% 100%')
+    }
+  })
+
+  it('writes no key when both modes can darken', () => {
+    for (const primary of ['#10b981', '#635bff', '#1a1a2e', '#FFFFFF']) {
+      const theme = createTheme({ primary })
+      expect('primary-hover-mix' in theme.light, primary).toBe(false)
+      expect('primary-hover-mix' in theme.dark, primary).toBe(false)
+    }
+  })
+
+  it('puts the key right after primary-foreground', () => {
+    const keys = Object.keys(createTheme({ primary: '#2563eb' }).dark)
+    expect(keys[keys.indexOf('primary-foreground') + 1]).toBe('primary-hover-mix')
+  })
+
+  it('keeps the foreground at AA on the hover shade it picked (sampled)', () => {
+    for (const primary of ['#2563eb', '#4263EB', '#10b981', '#635bff', '#885544', '#f16', '#854']) {
+      const theme = createTheme({ primary })
+      for (const mode of ['light', 'dark'] as const) {
+        const tokens = theme[mode]
+        const ratio = contrastRatio(
+          hslLuminance(tokens['primary-foreground']),
+          hoverLuminance(tokens.primary, tokens['primary-hover-mix'])
+        )
+        expect(ratio, `${primary} ${mode}`).toBeGreaterThanOrEqual(WCAG_AA)
+      }
+    }
+  })
+})
+
+describe('createTheme ring (contrast-focus #15)', () => {
+  const RING_SURFACES = [
+    'background',
+    'card',
+    'muted',
+    'secondary',
+    'success-soft',
+    'warning-soft',
+    'destructive-soft',
+    'info-soft',
+  ] as const
+
+  it('keeps ring equal to primary for brand colors that already clear 3:1', () => {
+    for (const primary of ['#2563eb', '#4263EB', '#635bff']) {
+      const theme = createTheme({ primary })
+      expect(theme.light.ring, primary).toBe(theme.light.primary)
+      expect(theme.dark.ring, primary).toBe(theme.dark.primary)
+    }
+  })
+
+  it('darkens the light ring of a bright brand color to the first passing lightness', () => {
+    const theme = createTheme({ primary: '#10b981' })
+    expect(theme.light.ring).toBe('160 84% 34%')
+    expect(theme.dark.ring).toBe(theme.dark.primary)
+  })
+
+  it('puts the ring at 3:1 or more on every ring surface (sampled)', () => {
+    for (const primary of ['#10b981', '#f59e0b', '#06b6d4', '#ffff00', '#fff', '#000', '#123']) {
+      const theme = createTheme({ primary })
+      for (const mode of ['light', 'dark'] as const) {
+        const tokens = theme[mode]
+        for (const surface of RING_SURFACES) {
+          const ratio = contrastRatio(hslLuminance(tokens.ring), hslLuminance(tokens[surface]))
+          expect(ratio, `${primary} ${mode} ring on ${surface}`).toBeGreaterThanOrEqual(
+            WCAG_NON_TEXT
+          )
+        }
+      }
+    }
+  })
+
+  it('moves only the lightness of the ring', () => {
+    const theme = createTheme({ primary: '#f59e0b' })
+    const [h, s] = theme.light.primary.split(' ')
+    expect(theme.light.ring.startsWith(`${h} ${s} `)).toBe(true)
+    expect(theme.light.ring).not.toBe(theme.light.primary)
+  })
+})
+
+describe('createTheme link (contrast-focus #16)', () => {
+  it('adds a link where a mode’s primary is under 4.5:1 as text, in both modes', () => {
+    // ark-crm: dark needs one; light repeats its primary so the generated
+    // :root --link cannot be missing from .dark (verify round-01 FIX-1).
+    const crm = createTheme({ primary: '#2563eb' })
+    expect(crm.light.link).toBe(crm.light.primary)
+    expect(crm.dark.link).not.toBe(crm.dark.primary)
+    // ark-shield: light needs one; dark keeps its own primary as the link.
+    const shield = createTheme({ primary: '#10b981' })
+    expect(shield.light.link).toBe('160 84% 27%')
+    expect(shield.dark.link).toBe(shield.dark.primary)
+  })
+
+  it('writes link in both modes or neither, for every three-digit hex (AC-32)', () => {
+    const digits = '0123456789abcdef'
+    const unpaired: string[] = []
+    let withLink = 0
+    for (const r of digits)
+      for (const g of digits)
+        for (const b of digits) {
+          const theme = createTheme({ primary: `#${r}${g}${b}` })
+          const [light, dark] = [theme.light.link !== undefined, theme.dark.link !== undefined]
+          if (light !== dark) unpaired.push(`#${r}${g}${b}`)
+          if (light) withLink++
+        }
+    expect(unpaired).toEqual([])
+    expect(withLink).toBe(4095)
+  })
+
+  it('never inherits violet’s own link', () => {
+    for (const primary of ['#1a1a2e', '#ffffff', '#635bff']) {
+      const theme = createTheme({ primary })
+      for (const mode of ['light', 'dark'] as const) {
+        if (theme[mode].link !== undefined && violetTheme[mode].link !== theme[mode].primary) {
+          expect(theme[mode].link).not.toBe(violetTheme[mode].link)
+        }
+      }
+    }
+    // #635bff: light needs a darker link; dark clears 4.5:1 and repeats its
+    // primary rather than violet dark's 250 100% 76%.
+    const brand = createTheme({ primary: '#635bff' })
+    expect(brand.light.link).toBe('243 100% 66%')
+    expect(brand.dark.link).toBe(brand.dark.primary)
+  })
+
+  it('puts link right after ring, keeps hue and saturation, clears 4.5:1 on background, card and muted (sampled)', () => {
+    for (const primary of ['#2563eb', '#4263EB', '#10b981', '#f59e0b', '#ffff00', '#123']) {
+      const theme = createTheme({ primary })
+      for (const mode of ['light', 'dark'] as const) {
+        const tokens = theme[mode]
+        const text = tokens.link ?? tokens.primary
+        for (const surface of ['background', 'card', 'muted'] as const) {
+          const ratio = contrastRatio(hslLuminance(text), hslLuminance(tokens[surface]))
+          expect(ratio, `${primary} ${mode} link on ${surface}`).toBeGreaterThanOrEqual(WCAG_AA)
+        }
+        if (tokens.link !== undefined) {
+          const keys = Object.keys(tokens)
+          expect(keys[keys.indexOf('ring') + 1]).toBe('link')
+          const [h, sat] = tokens.primary.split(' ')
+          expect(tokens.link.startsWith(`${h} ${sat} `)).toBe(true)
+        }
+      }
     }
   })
 })

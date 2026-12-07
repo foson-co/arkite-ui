@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
+import { warnDeprecated } from '../../utils/deprecate'
 import { focusRing } from '../../utils/focus'
 import { linkText } from '../../utils/link-text'
 import { Spinner } from '../spinner/Spinner'
@@ -10,6 +11,7 @@ export type ButtonVariant =
   | 'outline'
   | 'ghost'
   | 'destructive'
+  /** @deprecated use `'primary'` (or omit `variant`) instead — removed in v1.0. Looks and behaves exactly like `'primary'` since v0.25.0. */
   | 'gradient'
   | 'link'
 
@@ -30,13 +32,18 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean
 }
 
+const primaryStyles = 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm'
+
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm',
-  secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-  outline: 'border border-input bg-background hover:bg-secondary hover:text-secondary-foreground',
-  ghost: 'hover:bg-secondary hover:text-secondary-foreground',
+  primary: primaryStyles,
+  secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
+  outline:
+    'border border-input bg-background hover:bg-secondary-hover hover:text-secondary-foreground',
+  ghost: 'hover:bg-secondary-hover hover:text-secondary-foreground',
   destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover shadow-sm',
-  gradient: 'gradient-primary text-white hover:opacity-90 shadow-sm',
+  // Deprecated (#9): the hard-coded violet gradient ignored the theme and its
+  // faded hover dropped white text below AA. Now exactly the primary button.
+  gradient: primaryStyles,
   // Inline text link *appearance* with button semantics — for actions styled
   // as links (e.g. inside table cells). For real navigation use an <a>.
   link: linkText,
@@ -66,6 +73,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    if (variant === 'gradient') {
+      warnDeprecated('Button', 'variant="gradient"', 'variant="primary"')
+    }
     const isDisabled = disabled || loading
 
     return (

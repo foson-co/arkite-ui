@@ -249,7 +249,10 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
                       e.stopPropagation()
                       handleRemove(index)
                     }}
-                    className="text-muted-foreground hover:text-foreground shrink-0 rounded-md p-1"
+                    className={cn(
+                      'text-muted-foreground hover:text-foreground shrink-0 rounded-md p-1',
+                      focusRing
+                    )}
                   >
                     <X className="h-4 w-4" />
                     <span className="sr-only">{locale.fileUpload.remove}</span>

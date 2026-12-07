@@ -191,12 +191,12 @@ describe('NavbarItem', () => {
 
   it('applies active state class', () => {
     render(<NavbarItem active>Item</NavbarItem>)
-    expect(screen.getByText('Item').className).toContain('text-primary')
+    expect(screen.getByText('Item').className).toContain('text-link')
   })
 
   it('does not apply active class when not active', () => {
     render(<NavbarItem>Item</NavbarItem>)
-    expect(screen.getByText('Item').className).not.toContain('text-primary')
+    expect(screen.getByText('Item').className).not.toContain('text-link')
   })
 })
 

@@ -1,6 +1,7 @@
 import { forwardRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { LayoutGrid, LayoutList } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 export type ViewMode = 'table' | 'card'
@@ -79,6 +80,7 @@ export const ViewToggle = forwardRef<HTMLDivElement, ViewToggleProps>(
             }}
             className={cn(
               'inline-flex items-center justify-center rounded-sm transition-colors',
+              focusRingTight,
               styles.button,
               currentValue === mode
                 ? 'bg-secondary text-foreground shadow-sm'

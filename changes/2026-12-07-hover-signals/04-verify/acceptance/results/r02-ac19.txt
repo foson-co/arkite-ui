@@ -1,0 +1,11 @@
+== #2563eb: diff c77bf1b -> verified
+6a7
+>   --primary-hover-mix: 0 0% 0%;
+45a47
+>   --primary-hover-mix: 0 0% 100%;
+== #10b981: diff c77bf1b -> verified
+== #2563eb blocks
+4::root {
+7:  --primary-hover-mix: 0 0% 0%;
+44:.dark {
+47:  --primary-hover-mix: 0 0% 100%;

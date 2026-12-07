@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual'
 import { cn } from '../../utils/cn'
+import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { Spinner } from '../spinner/Spinner'
 
@@ -121,7 +122,7 @@ function VirtualListInner<T>(
   return (
     <div
       ref={setRefs}
-      className={cn('overflow-auto', className)}
+      className={cn('overflow-auto', focusRingTight, className)}
       style={{ height }}
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
@@ -272,7 +273,7 @@ function InfiniteScrollInner<T>(
   return (
     <div
       ref={setRefs}
-      className={cn('overflow-auto', className)}
+      className={cn('overflow-auto', focusRingTight, className)}
       style={{ height }}
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}

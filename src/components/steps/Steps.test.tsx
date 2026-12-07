@@ -24,7 +24,7 @@ describe('Steps', () => {
     // The second step dot (index 1) should have border-primary
     const dots = container.querySelectorAll('.rounded-full')
     expect(dots[1].className).toContain('border-primary')
-    expect(dots[1].className).toContain('text-primary')
+    expect(dots[1].className).toContain('text-link')
   })
 
   it('marks completed steps with bg-primary and check icon', () => {

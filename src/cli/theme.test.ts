@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { themeFileToCSSBaseline } from '../theme/__fixtures__/create-theme-0.23.1'
+import { themeFileToCSSSnapshot } from '../theme/__fixtures__/create-theme-0.25.0'
 
 /**
  * Smoke test for `arkite-ui theme apply`.
@@ -86,24 +86,53 @@ describe.skipIf(!built)('theme apply CLI (smoke)', () => {
     expect(out).toContain('[data-tenant="acme"] {')
   })
 
-  // A consumer's committed arkite-theme.css must not drift when the library's
-  // default theme changes: re-running the CLI on the same file gives the same
-  // bytes as 0.23.1. The expectation comes from the frozen reference, not from
-  // the code under test.
-  it('prints the same CSS as 0.23.1 for a committed theme file', () => {
-    const file = { name: 'Ark CRM', primary: '#2563eb', radius: '0.5rem' }
+  // A consumer's committed arkite-theme.css must not drift between releases:
+  // re-running the CLI on the same file gives the same bytes. The expectation
+  // comes from the frozen 0.25.0 reference, not from the code under test.
+  // 0.25.0 itself changed the output on purpose (#17 primary-hover-mix;
+  // contrast-focus ring, input and link) — MIGRATION.md asks for a re-run.
+  function printFor(file: Record<string, string>) {
     const project = mkdtempSync(join(tmpdir(), 'arkite-theme-stable-'))
     try {
       writeFileSync(join(project, 'arkite.theme.json'), JSON.stringify(file))
-
       const printed = run(project, ['theme', 'apply', '--print'])
-      expect(printed).toBe(themeFileToCSSBaseline(file, { source: 'arkite.theme.json' }))
-
       run(project, ['theme', 'apply'])
       expect(readFileSync(join(project, 'src/styles/arkite-theme.css'), 'utf-8')).toBe(printed)
+      return printed
     } finally {
       rmSync(project, { recursive: true, force: true })
     }
+  }
+
+  it.each<{ primary: string } & Record<string, string>>([
+    { primary: '#635bff' },
+    { primary: '#10b981' },
+    { name: 'Ark CRM', primary: '#2563eb', radius: '0.5rem' },
+    { name: 'mutantgo', primary: '#4263EB' },
+  ])('prints the 0.25.0 CSS for $primary', (file) => {
+    expect(printFor(file)).toBe(themeFileToCSSSnapshot(file, { source: 'arkite.theme.json' }))
+  })
+
+  it('writes the 0.25.0 additions where a theme needs them', () => {
+    const [shieldLight] = printFor({ primary: '#10b981' }).split('.dark {')
+    expect(shieldLight).toContain('  --ring: 160 84% 34%;\n')
+    const [crmLight, crmDark] = printFor({ primary: '#2563eb' }).split('.dark {')
+    expect(crmLight).toContain('  --primary-hover-mix: 0 0% 0%;\n')
+    expect(crmDark).toContain('  --primary-hover-mix: 0 0% 100%;\n')
+    // `link` in both blocks: crm's dark needs one, light repeats its primary.
+    const crmLightPrimary = crmLight.match(/ {2}--primary: ([^;]+);/)![1]
+    expect(crmLight).toMatch(new RegExp(` {2}--ring: [^;]+;\\n {2}--link: ${crmLightPrimary};\\n`))
+    expect(crmDark).toMatch(/ {2}--ring: [^;]+;\n {2}--link: [^;]+;\n/)
+  })
+
+  // verify round-01 FIX-1 (AC-45): .dark sits on the same <html> as :root, so
+  // a --link only :root declares would paint dark mode. ark-shield's light
+  // needs a darker link (160 84% 27%); dark must keep its own primary.
+  it('declares --link in .dark whenever :root does', () => {
+    const [shieldLight, shieldDark] = printFor({ primary: '#10b981' }).split('.dark {')
+    expect(shieldLight).toContain('  --link: 160 84% 27%;\n')
+    expect(shieldDark).toContain('  --primary: 160 84% 47%;\n')
+    expect(shieldDark).toContain('  --link: 160 84% 47%;\n')
   })
 
   it('exits 1 with an actionable message when the file is missing', () => {

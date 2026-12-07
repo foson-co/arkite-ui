@@ -90,6 +90,7 @@ describe('tailwind preset outside the radius scale', () => {
               "soft-foreground": "hsl(var(--info-soft-foreground))",
             },
             "input": "hsl(var(--input))",
+            "link": "hsl(var(--link, var(--primary)))",
             "muted": {
               "DEFAULT": "hsl(var(--muted))",
               "foreground": "hsl(var(--muted-foreground))",

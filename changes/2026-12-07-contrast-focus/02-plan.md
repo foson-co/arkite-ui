@@ -1,15 +1,18 @@
 # 02 Plan：對比與 focus 收尾
 
-revision: 1
-based_on_design_revision: 1
+revision: 4
+based_on_design_revision: 4
 
 全部切片在 repository `arkite-ui`，分支 `feat/a11y-0.25`。**開工條件**：閘門 A 通過，且 `2026-12-07-hover-signals` 已合入本分支（Design 11.2）。每個切片從 token 或元件一路做到可驗證的呈現（unit／`style-browser` 測試、Storybook 可見），不水平切。
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響 |
-| -------- | ---------- | ---- | ------ |
-| 1        | 2026-12-07 | 初版 | —      |
+| revision | 日期       | 內容                                                                                                                                                                                                         | 受影響 |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| 1        | 2026-12-07 | 初版                                                                                                                                                                                                         | —      |
+| 2        | 2026-12-07 | 依 Design rev 2：S0 spike 已完成（結論見 `03-build.md`）；S4 的 `DropdownMenu` 改用 `data-[highlighted]:` 外框，AC-18 依 rev 2 條文                                                                          | S4     |
+| 3        | 2026-12-07 | 依 Design rev 3：S3 的 Tree 展開鈕註明現況不可聚焦，AC-07 後半依 rev 3 條文（「若可聚焦則需符合」，以 class 層級確認備妥）；切片與完成定義其餘不變                                                           | S3     |
+| 4        | 2026-12-07 | 依 Design rev 4（verify round-01 FIX-1）：新增修正切片 S8——`createTheme()` 與 preset 的 `link` 兩模式成對、`violet.css` `:root` 的 `--link`、0.25.0 快照重產、AC-45 常駐測試；readiness check 加 AC-45、I-11 | S8     |
 
 ## 切片總覽
 
@@ -23,6 +26,7 @@ based_on_design_revision: 1
 | S5   | #11 `input` token                                                                   | S1               | 與 S2、S3、S4         |
 | S6   | #16 `link` token；`createTheme()` 的 `link`；新快照                                 | S5               | 與 S3、S4（不同檔）   |
 | S7   | 收斂：不變性、文件、遷移、changeset、生成檔、hover-signals 回歸、視覺證據           | S1 到 S6         | —                     |
+| S8   | verify round-01 FIX-1：`link` 兩模式成對輸出（rev 4）                               | S6、S7           | —                     |
 
 S1 → S5 → S6 必須序列（同改 `create-theme.ts`、`presets.ts`、`create-theme.test.ts`）。S2 → S3、S2 → S4 序列（`focus.ts`、`focus-source-scan.ts`）。
 
@@ -56,15 +60,15 @@ S1 → S5 → S6 必須序列（同改 `create-theme.ts`、`presets.ts`、`creat
 
 ## S3 #15 第二批與掃描收緊
 
-- 元件：`DataTable`（7 到 13；第 12 列依 S0 spike）、`Tree`（44、45；選取列展開鈕用 `focusRingOnAccent`）、`ImageUpload`（29 到 33；遮罩 `group-focus-within:opacity-100`，AC-08）、`FileUpload` 移除鈕（28）、`VirtualList`（48、49）、`Table` 捲動外層（50）。
+- 元件：`DataTable`（7 到 13；第 12 列依 S0 spike）、`Tree`（44、45；選取列展開鈕用 `focusRingOnAccent`；rev 3：展開鈕現況 `tabIndex={-1}`，為「若可聚焦」備妥）、`ImageUpload`（29 到 33；遮罩 `group-focus-within:opacity-100`，AC-08）、`FileUpload` 移除鈕（28）、`VirtualList`（48、49）、`Table` 捲動外層（50）。
 - `focus-source.test.ts`：PENDING 清空；`focusable-without-recipe` 的允許清單定案（AC-10）。
 - 測試：catalog 的 Tab 走訪（AC-04，十個主題與 forced-colors）；AC-07、AC-08。
-- 完成定義：AC-01 到 AC-08、AC-10 全部通過；移除任一附錄 A 元素的 focus class，AC-04 或 AC-10 失敗。
+- 完成定義：AC-01 到 AC-08、AC-10 全部通過（AC-07 後半依 rev 3）；移除任一附錄 A 元素的 focus class，AC-04 或 AC-10 失敗。
 - 合併註記：`FileUpload.tsx`（C 的 drop zone）、`ImageUpload.tsx`（C 的 `aria-*`）。
 
 ## S4 #10 選單的鍵盤外框
 
-- `DropdownMenu.tsx`：四種項目加 `focusRingTight`、移除 `outline-none`（D7 依 S0 spike 的結論）。
+- `DropdownMenu.tsx`：四種項目加 `menuItemRing`（`data-[highlighted]:` 外框；rev 2，D7 退路）、移除 `outline-none`。掃描器需辨識 `data-[highlighted]:outline-2` 為「有外框」。
 - `Combobox.tsx`：作用中選項加 `activeItemRing`、選項移除 `outline-none`。
 - `CommandPalette.tsx`：`CommandItem` 加 `data-[selected=true]:` 外框、移除 `outline-none`。
 - `focus-source.test.ts`：例外表改為 3（AC-21）。
@@ -102,6 +106,18 @@ S1 → S5 → S6 必須序列（同改 `create-theme.ts`、`presets.ts`、`creat
 - 收斂比對：逐條 AC 對照 diff，寫入 `03-build.md`。
 - Rollout：與 0.25.0 一起發（D19）；release 紀錄在 `05-release.md`。Rollback：發 patch 還原 token 與 class。
 
+## S8 verify round-01 FIX-1：`link` 兩模式成對（rev 4）
+
+- `src/theme/create-theme.ts`：`withLink()` 拆成「算出該模式的 link 色」與「插入 `link`」兩步；`createTheme()` 先算兩個模式，任一模式不等於 `primary` 時兩個模式都插入（達標的模式值為其 `primary`），否則都不插入（Design 3.2）。繼承自 `violetTheme` 的 `link` 一律移除。
+- `src/theme/presets.ts`：`violetTheme.light.link`、`oceanTheme.dark.link`、`forestTheme.dark.link`（各等於該模式 `primary`，放在 `ring` 之後）；`ThemeTokens.link` 的 JSDoc 改寫（成對、以 `themeToCSS()` 輸出時兩模式都要設）。
+- `src/styles/themes/violet.css`：`:root` 加 `--link: 250 100% 65%;`（`violet-sync.test.ts` 要求與 `violetTheme` 逐 key 一致）。
+- `src/theme/apply-theme.ts`、`src/theme/theme-file.ts`、`cli/`：不改（`themeToCSS()` 只寫有的 key；洩漏由 token 成對避免）。
+- 快照：`src/theme/__fixtures__/create-theme-0.25.0.ts` 依新的 `create-theme.ts` 與 `violetTheme` 重產（函式本體逐字、base tokens 字面量）；`cli/theme.test.ts` 以它為準，並改寫「`link` 只在 dark」的斷言。
+- 測試：`src/theme/link-css-delivery.test.ts`（新，AC-45 的 4096 窮舉與五個 preset）；`contrast-focus.style.test.tsx` 加 AC-45 的真實瀏覽器例；`create-theme.test.ts`（AC-32 成對）、`presets.test.ts`（AC-29）、`apply-theme.test.ts`（AC-33）依 rev 4 條文改寫。新測試先在修正前（`944cb07`）證明失敗。
+- 文件：`DESIGN.md`、`MIGRATION.md`、`docs`／指南、`.changeset/contrast-focus.md` 中「`link` 只在需要的模式」的描述改正；生成檔（`llms*.txt`、`api-report.txt`）只以 `pnpm build` 重產。
+- 完成定義：AC-29、AC-32、AC-33、AC-45 通過，AC-15、AC-16、AC-27、AC-28、AC-34、AC-36 不回歸；把 `createTheme()` 改回「只在需要的模式輸出」時 `link-css-delivery.test.ts` 失敗；移除 ocean 或 forest 的 dark `link` 時 AC-45 失敗。
+- Rollback：還原 S8 commit（回到 FIX-1 的洩漏狀態，不建議）。
+
 ## Readiness check
 
 ### 每條 AC 對應的切片
@@ -114,11 +130,11 @@ S1 → S5 → S6 必須序列（同改 `create-theme.ts`、`presets.ts`、`creat
 | AC-04 | S3     | AC-26 | S5     |
 | AC-05 | S2、S3 | AC-27 | S6     |
 | AC-06 | S2、S3 | AC-28 | S6     |
-| AC-07 | S3     | AC-29 | S6     |
+| AC-07 | S3     | AC-29 | S6、S8 |
 | AC-08 | S3     | AC-30 | S6     |
 | AC-09 | S2     | AC-31 | S6     |
-| AC-10 | S0、S3 | AC-32 | S6     |
-| AC-11 | S1     | AC-33 | S6     |
+| AC-10 | S0、S3 | AC-32 | S6、S8 |
+| AC-11 | S1     | AC-33 | S6、S8 |
 | AC-12 | S1     | AC-34 | S6     |
 | AC-13 | S1     | AC-35 | S2、S7 |
 | AC-14 | S1     | AC-36 | S7     |
@@ -130,23 +146,25 @@ S1 → S5 → S6 必須序列（同改 `create-theme.ts`、`presets.ts`、`creat
 | AC-20 | S4     | AC-42 | S7     |
 | AC-21 | S4     | AC-43 | S7     |
 | AC-22 | S4     | AC-44 | S7     |
+|       |        | AC-45 | S8     |
 
-44 條 AC 全部有切片；每個切片的完成定義都引用 AC ID。
+45 條 AC 全部有切片（rev 4 新增 AC-45 → S8）；每個切片的完成定義都引用 AC ID。
 
 ### Design 不變量的測試策略
 
-| 不變量 | 測試                                                                                       |
-| ------ | ------------------------------------------------------------------------------------------ |
-| I-1    | catalog Tab 走訪（AC-04）＋原始碼掃描 `focusable-without-recipe`（AC-10）                  |
-| I-2    | catalog 逐列比對 `outline-color` 與 `--ring`／例外色（AC-01、AC-07）；選單測試（AC-17）    |
-| I-3    | `presets.test.ts` token 運算＋`style-browser` 實際畫出的顏色（AC-02、AC-23、AC-25、AC-27） |
-| I-4    | `create-theme.test.ts` 8192 主色窮舉（AC-11、AC-24、AC-32）                                |
-| I-5    | `ensureContrast` 窮舉 property 與突變（AC-12、AC-32）                                      |
-| I-6    | preset 結構測試、`createTheme` property、consumer CSS 退回測試（AC-29、AC-32、AC-34）      |
-| I-7    | jsdom 的 `applyTheme` 序列測試（AC-33）                                                    |
-| I-8    | preset 比對與 hover-signals 測試重跑（AC-30、AC-36、AC-38）                                |
-| I-9    | 掃描例外表總數斷言（AC-21）                                                                |
-| I-10   | 新快照與「只差三個 key」比對（AC-15、AC-16）                                               |
+| 不變量 | 測試                                                                                            |
+| ------ | ----------------------------------------------------------------------------------------------- |
+| I-1    | catalog Tab 走訪（AC-04）＋原始碼掃描 `focusable-without-recipe`（AC-10）                       |
+| I-2    | catalog 逐列比對 `outline-color` 與 `--ring`／例外色（AC-01、AC-07）；選單測試（AC-17）         |
+| I-3    | `presets.test.ts` token 運算＋`style-browser` 實際畫出的顏色（AC-02、AC-23、AC-25、AC-27）      |
+| I-4    | `create-theme.test.ts` 8192 主色窮舉（AC-11、AC-24、AC-32）                                     |
+| I-5    | `ensureContrast` 窮舉 property 與突變（AC-12、AC-32）                                           |
+| I-6    | preset 結構測試、`createTheme` property（含成對）、consumer CSS 退回測試（AC-29、AC-32、AC-34） |
+| I-7    | jsdom 的 `applyTheme` 序列測試（AC-33）                                                         |
+| I-8    | preset 比對與 hover-signals 測試重跑（AC-30、AC-36、AC-38）                                     |
+| I-9    | 掃描例外表總數斷言（AC-21）                                                                     |
+| I-10   | 新快照與「只差三個 key」比對（AC-15、AC-16）                                                    |
+| I-11   | `link-css-delivery.test.ts` 4096 窮舉＋五個 preset、style-browser 真實畫色（AC-45）             |
 
 ### 與 producer 規範的衝突檢查
 
@@ -160,5 +178,5 @@ S1 → S5 → S6 必須序列（同改 `create-theme.ts`、`presets.ts`、`creat
 ### 尚未解決的項目
 
 1. 閘門 A：D1 到 D19、Q1 到 Q7（Q5 已由協調者劃分，待確認）。
-2. S0 spike 的三項結論可能修訂 D7、附錄 A 第 12、48、49 列。
+2. ~~S0 spike 的三項結論可能修訂 D7、附錄 A 第 12、48、49 列。~~ rev 2 已處理：D7 採退路；第 12 列加固定欄限制；第 48、49 列不變。
 3. hover-signals 合入後的重量測可能修訂 `input`／`link` 建議值。

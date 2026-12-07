@@ -1,5 +1,6 @@
 import { forwardRef, useId, useRef, useState, type DragEvent } from 'react'
 import { cn } from '../../utils/cn'
+import { focusRing, focusRingOnImage } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
 import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { Plus, X, ImageIcon } from 'lucide-react'
@@ -164,21 +165,34 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
                 </div>
               )}
               {!disabled && (
-                <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                <div
+                  className={cn(
+                    'absolute inset-0 flex items-center justify-center gap-2 bg-black/50 opacity-0 transition-opacity group-hover:opacity-100',
+                    // Keyboard focus on a button inside shows the scrim at once,
+                    // as hover does (SC 2.4.7: a hidden button has no visible focus).
+                    'has-[:focus-visible]:opacity-100 has-[:focus-visible]:transition-none'
+                  )}
+                >
                   {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- a11y-semantics D8 */}
                   <button
                     type="button"
                     onClick={openPicker}
                     aria-invalid={ariaInvalid}
                     aria-describedby={ariaDescribedBy}
-                    className="rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-black hover:bg-white"
+                    className={cn(
+                      'rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-black hover:bg-white',
+                      focusRingOnImage
+                    )}
                   >
                     {locale.fileUpload.replace}
                   </button>
                   <button
                     type="button"
                     onClick={() => onRemove?.(url)}
-                    className="text-destructive rounded-md bg-white/90 px-2 py-1 text-xs font-medium hover:bg-white"
+                    className={cn(
+                      'text-destructive rounded-md bg-white/90 px-2 py-1 text-xs font-medium hover:bg-white',
+                      focusRingOnImage
+                    )}
                   >
                     {locale.fileUpload.remove}
                   </button>
@@ -198,6 +212,7 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
               disabled={disabled}
               className={cn(
                 'flex h-32 w-32 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed transition-colors',
+                focusRing,
                 isDragging
                   ? 'border-primary bg-primary/5'
                   : hasError
@@ -243,7 +258,14 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
                 <button
                   type="button"
                   onClick={() => onRemove?.(url)}
-                  className="absolute top-1 right-1 rounded-full bg-black/60 p-0.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/80"
+                  className={cn(
+                    'absolute top-1 right-1 rounded-full bg-black/60 p-0.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/80',
+                    'focus-visible:opacity-100 focus-visible:transition-none',
+                    focusRingOnImage,
+                    // No scrim behind this one: a dark halo under the white frame
+                    // gives it the 50% black the frame is held to (AC-07).
+                    'focus-visible:shadow-[0_0_0_4px_rgb(0_0_0/0.5)]'
+                  )}
                   aria-label={locale.fileUpload.removeImage}
                 >
                   <X className="h-3.5 w-3.5" />
@@ -265,6 +287,7 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
               disabled={disabled}
               className={cn(
                 'flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed transition-colors',
+                focusRing,
                 isDragging
                   ? 'border-primary bg-primary/5'
                   : hasError

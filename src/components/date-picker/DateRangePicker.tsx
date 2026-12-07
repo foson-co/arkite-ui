@@ -9,7 +9,7 @@ import {
   type HTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
-import { focusRingTight } from '../../utils/focus'
+import { focusRing, focusRingTight } from '../../utils/focus'
 import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
@@ -414,7 +414,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               type="button"
               onClick={handlePrevMonth}
               aria-label={locale.calendar.previousMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -428,7 +428,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               type="button"
               onClick={handleNextMonth}
               aria-label={locale.calendar.nextMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -479,7 +479,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                     focusRingTight,
                     isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                     isInRange && 'bg-primary/10',
-                    isToday && !isSelected && 'border-primary text-primary border font-medium',
+                    isToday && !isSelected && 'border-primary text-link border font-medium',
                     isDisabledDay && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                   )}
                 >
@@ -500,7 +500,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                   setViewDate(today)
                 }
               }}
-              className={cn(linkText, 'w-full text-sm')}
+              className={cn(linkText, 'w-full text-sm', focusRing)}
             >
               {locale.datePicker.today}
             </button>
@@ -679,7 +679,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                       focusRingTight,
                       isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
                       isInRange && 'bg-primary/10',
-                      isToday && !isSelected && 'border-primary text-primary border font-medium',
+                      isToday && !isSelected && 'border-primary text-link border font-medium',
                       isDisabledDay && 'cursor-not-allowed opacity-50 hover:bg-transparent'
                     )}
                   >
@@ -702,7 +702,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             <button
               type="button"
               onClick={handleCalendarPrevMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
               aria-label={locale.calendar.previousMonth}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -715,7 +715,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             <button
               type="button"
               onClick={handleCalendarNextMonth}
-              className="hover:bg-muted rounded-sm p-1"
+              className={cn('hover:bg-muted rounded-sm p-1', focusRing)}
               aria-label={locale.calendar.nextMonth}
             >
               <ChevronRight className="h-4 w-4" />
@@ -731,13 +731,17 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
 
           {/* Footer */}
           <div className="mx-3 flex items-center justify-between border-t px-3 pt-1 pb-3">
-            <button type="button" onClick={handleCalendarToday} className={cn(linkText, 'text-sm')}>
+            <button
+              type="button"
+              onClick={handleCalendarToday}
+              className={cn(linkText, 'text-sm', focusRing)}
+            >
               {locale.datePicker.today}
             </button>
             <button
               type="button"
               onClick={handleCalendarClear}
-              className="text-muted-foreground hover:text-foreground text-sm"
+              className={cn('text-muted-foreground hover:text-foreground text-sm', focusRing)}
               aria-label={locale.dateRangePicker.clearDates}
             >
               {locale.dateRangePicker.clear}
@@ -874,6 +878,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               }
               className={cn(
                 'text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2',
+                focusRingTight,
                 disabled && 'cursor-not-allowed'
               )}
             >
@@ -936,6 +941,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               }
               className={cn(
                 'text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2',
+                focusRingTight,
                 disabled && 'cursor-not-allowed'
               )}
             >
@@ -951,6 +957,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             onClick={handleClear}
             className={cn(
               'text-muted-foreground hover:text-foreground hover:bg-muted flex shrink-0 items-center justify-center rounded-md transition-colors',
+              focusRingTight,
               size === 'sm' && 'h-8 w-8',
               size === 'md' && 'h-10 w-10',
               size === 'lg' && 'h-12 w-12'

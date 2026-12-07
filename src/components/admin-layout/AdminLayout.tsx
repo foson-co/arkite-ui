@@ -16,7 +16,7 @@ import { Badge, type BadgeVariant } from '../badge/Badge'
 import { ToastContainer } from '../toast/Toast'
 import { cn } from '../../utils/cn'
 import { currentMarkerStart } from '../../utils/current-marker'
-import { focusRingTight } from '../../utils/focus'
+import { focusRing, focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 
 // --- Types ---
@@ -174,7 +174,10 @@ function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          className="bg-primary text-primary-foreground hover:bg-primary-hover flex h-8 w-8 items-center justify-center rounded-md text-sm font-bold transition-colors"
+          className={cn(
+            'bg-primary text-primary-foreground hover:bg-primary-hover flex h-8 w-8 items-center justify-center rounded-md text-sm font-bold transition-colors',
+            focusRing
+          )}
           title={locale.adminLayout.expandMenu}
         >
           {brand.collapsedLogo || brand.shortName || brand.name.charAt(0)}

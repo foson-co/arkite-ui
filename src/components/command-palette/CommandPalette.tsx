@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { Command as CommandPrimitive } from 'cmdk'
 import { cn } from '../../utils/cn'
+import { selectedItemRing } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { warnDeprecated } from '../../utils/deprecate'
 
@@ -142,7 +143,8 @@ export const CommandItem = forwardRef<
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
+      'relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm select-none',
+      selectedItemRing,
       'data-[selected=true]:bg-secondary data-[selected=true]:text-secondary-foreground',
       'data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
       className

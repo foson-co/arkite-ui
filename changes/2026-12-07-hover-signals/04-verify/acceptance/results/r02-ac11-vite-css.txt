@@ -1,0 +1,3 @@
+app-none OK {"containers":2,"properties":2,"ink":"--arkite-ink: 24 10% 13%","mix":["--color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%))"],"reads":4}
+app-esbuild OK {"containers":2,"properties":2,"ink":"--arkite-ink:24 10% 13%","mix":["--color-primary-hover-mix:hsl(var(--primary-hover-mix,0 0% 0%))"],"reads":4}
+app-lightningcss OK {"containers":2,"properties":2,"ink":"--arkite-ink:24 10% 13%","mix":["--color-primary-hover-mix:hsl(var(--primary-hover-mix,0 0% 0%))"],"reads":4}

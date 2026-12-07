@@ -1,0 +1,21 @@
+{
+  "flagged": {
+    "admin-layout/AdminLayout.tsx": ["369 <button>"],
+    "combobox/Combobox.tsx": ["323 <input>"],
+    "file-upload/FileUpload.tsx": ["189 <div>"],
+    "navbar/Navbar.tsx": ["224 <a>"],
+    "sidebar/Sidebar.tsx": ["214 <a>", "228 <button>"],
+    "tag-input/TagInput.tsx": ["181 <input>"]
+  },
+  "allow": {
+    "combobox/Combobox.tsx": 1,
+    "command-palette/CommandPalette.tsx": 1,
+    "popover/Popover.tsx": 1,
+    "tag-input/TagInput.tsx": 1,
+    "color-picker/ColorPicker.tsx": 1,
+    "navbar/Navbar.tsx": 1,
+    "admin-layout/AdminLayout.tsx": 1,
+    "sidebar/Sidebar.tsx": 2,
+    "file-upload/FileUpload.tsx": 1
+  }
+}

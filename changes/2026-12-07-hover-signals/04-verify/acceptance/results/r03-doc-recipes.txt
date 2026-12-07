@@ -1,0 +1,20 @@
+== recipe=rev3 chromium
+cand chromium none: 0/3 checked scenarios pass {"DOC":{"pass":0,"fail":3}}
+  FAIL DOC re-resolve recipe: default page / applyTheme(violet, E) [{"pos":"deep","want":"oklab(0.495396 0.0474097 -0.213945)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"nested","want":"oklab(0.495396 0.0474097 -0.213945)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"btn","want":"oklab(0.49539
+  FAIL DOC re-resolve recipe: applyTheme(neutral) page / applyTheme(ocean, E) [{"pos":"deep","want":"oklab(0.500273 -0.0412474 -0.166035)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"nested","want":"oklab(0.500273 -0.0412474 -0.166035)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"btn","want":"
+  FAIL DOC re-resolve recipe: dark createTheme #2563eb page / applyDarkTheme(violet, E) [{"pos":"deep","want":"oklab(0.513722 0.0501144 -0.202412)","got":"oklab(0.633721 0.0501198 -0.202409)","near":false},{"pos":"nested","want":"oklab(0.513722 0.0501144 -0.202412)","got":"oklab(0.633721 0.0501198 -
+== recipe=rev3 webkit
+cand webkit none: 0/3 checked scenarios pass {"DOC":{"pass":0,"fail":3}}
+  FAIL DOC re-resolve recipe: default page / applyTheme(violet, E) [{"pos":"deep","want":"oklab(0.495413 0.047391 -0.213957)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"nested","want":"oklab(0.495413 0.047391 -0.213957)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"btn","want":"oklab(0.495413
+  FAIL DOC re-resolve recipe: applyTheme(neutral) page / applyTheme(ocean, E) [{"pos":"deep","want":"oklab(0.500288 -0.041264 -0.166046)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"nested","want":"oklab(0.500288 -0.041264 -0.166046)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"btn","want":"ok
+  FAIL DOC re-resolve recipe: dark createTheme #2563eb page / applyDarkTheme(violet, E) [{"pos":"deep","want":"oklab(0.513738 0.050094 -0.202424)","got":"oklab(0.633738 0.050094 -0.202424)","near":false},{"pos":"nested","want":"oklab(0.513738 0.050094 -0.202424)","got":"oklab(0.633738 0.050094 -0.20
+== recipe=fbonly chromium
+cand chromium none: 2/3 checked scenarios pass {"DOC":{"pass":2,"fail":1}}
+  FAIL DOC re-resolve recipe: dark createTheme #2563eb page / applyDarkTheme(violet, E) [{"pos":"deep","want":"oklab(0.513722 0.0501144 -0.202412)","got":"oklab(0.633721 0.0501198 -0.202409)","near":false},{"pos":"nested","want":"oklab(0.513722 0.0501144 -0.202412)","got":"oklab(0.633721 0.0501198 -
+== recipe=fbonly webkit
+cand webkit none: 2/3 checked scenarios pass {"DOC":{"pass":2,"fail":1}}
+  FAIL DOC re-resolve recipe: dark createTheme #2563eb page / applyDarkTheme(violet, E) [{"pos":"deep","want":"oklab(0.513738 0.050094 -0.202424)","got":"oklab(0.633738 0.050094 -0.202424)","near":false},{"pos":"nested","want":"oklab(0.513738 0.050094 -0.202424)","got":"oklab(0.633738 0.050094 -0.20
+== recipe=rev4 chromium
+cand chromium none: 3/3 checked scenarios pass {"DOC":{"pass":3,"fail":0}}
+== recipe=rev4 webkit
+cand webkit none: 3/3 checked scenarios pass {"DOC":{"pass":3,"fail":0}}
