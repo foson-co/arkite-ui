@@ -1,6 +1,10 @@
 // hover-signals round-01: #20 / #17 browser scenarios (AC-01..09, 15, 16, 17).
 // round-02 (rev 3): AC-02's m is <html>'s --primary-hover-mix; adds AC-35,
 // AC-36, AC-37 and the second .dark subtree (dk0..dk3, btnDk2).
+// round-04 (rev 5): applyTheme(theme, el) on a non-<html> element writes the
+// subtree's --color-primary / -foreground / -hover-mix literals (D20). AC-06
+// loses its sub-container case, AC-17 gains the element version, AC-36 / 37 (b)
+// / 38 follow the theme without any recipe, new AC-39 / AC-40 and ADV39.
 // Written from the Proposal's AC text.
 //
 //   node hover20.mjs --work <dir> --tag cand|base --engine chromium|webkit
@@ -61,6 +65,26 @@ const randHex = () =>
       .toString(16)
       .padStart(2, '0')
   ).join('')
+
+const TH = await import(path.join(REPO, 'dist/theme.js'))
+const themeOf = (n) =>
+  n.startsWith('b-') ? TH.createTheme({ name: 'b', primary: '#' + n.slice(2) }) : TH.themePresets[n]
+const want38 = (n, mode) => {
+  const t = themeOf(n)[mode]
+  const key = t['primary-hover-mix']
+  const m = key ? `hsl(${key})` : t.primary === '24 10% 13%' ? 'white' : 'black'
+  return {
+    hover: `color-mix(in oklab, hsl(${t.primary}) 88%, ${m})`,
+    fg: `hsl(${t['primary-foreground']})`,
+    m,
+    // rev 5 (AC-17 / AC-38): the three inline literals applyTheme(T, el) writes
+    inline: {
+      '--color-primary': `hsl(${t.primary})`,
+      '--color-primary-foreground': `hsl(${t['primary-foreground']})`,
+      '--color-primary-hover-mix': `hsl(${key ?? '0 0% 0%'})`,
+    },
+  }
+}
 
 const S = [] // scenarios
 const add = (s) => S.push({ css: 'app', mode: 'light', setup: '', ...s })
@@ -248,10 +272,7 @@ for (const hex of ['2563eb', '4263EB']) {
 const six = [
   { n: 'stylesheet', setup: '' },
   { n: 'applyTheme(defaultTheme) on <html>', setup: `A.applyTheme(A.defaultTheme)` },
-  {
-    n: 'applyTheme(violetTheme, .section)',
-    setup: `A.applyTheme(T('violet'), document.querySelector('.section'))`,
-  },
+  // rev 5: 'applyTheme(violetTheme, .section)' removed from AC-06 (now AC-36 / AC-38)
 ]
 for (const s of six)
   add({
@@ -376,6 +397,92 @@ add({
   setup: `A.applyDarkTheme(T('violet'), document.querySelector('.section'))`,
 })
 
+// rev 5 element version: named case, inline literals exactly the last theme's,
+// descendants = applying the last theme directly; removing style -> page
+const SEC = `document.querySelector('.section')`
+add({
+  id: 'AC-17 rev5 el: lightening page, applyDarkTheme(#2563eb, el) then applyDarkTheme(violet, el)',
+  ac: 'AC-17',
+  mode: 'dark',
+  setup: `A.applyDarkTheme(T('b-2563eb')); A.applyDarkTheme(T('b-2563eb'), ${SEC}); A.applyDarkTheme(T('violet'), ${SEC})`,
+  inlineOn: '.section',
+  inline3: { sel: '.section', want: want38('violet', 'dark').inline },
+  htmlNoColor: true,
+  expect: exp(INSIDE_SECTION, want38('violet', 'dark').hover),
+  sameAs: 'AC-17 rev5 ref lightening page, violet dark on el',
+})
+add({
+  id: 'AC-17 rev5 ref lightening page, violet dark on el',
+  ac: 'AC-17-ref',
+  mode: 'dark',
+  setup: `A.applyDarkTheme(T('b-2563eb')); A.applyDarkTheme(T('violet'), ${SEC})`,
+})
+// mode switch on the same el and theme switch keyed -> keyed
+for (const [a, am, b, bm] of [
+  ['violet', 'light', 'violet', 'dark'],
+  ['b-2563eb', 'light', 'b-2563eb', 'dark'],
+  ['b-2563eb', 'dark', 'b-4263EB', 'light'],
+  ['ocean', 'dark', 'default', 'light'],
+]) {
+  const call = (n, m) => `A.${m === 'dark' ? 'applyDarkTheme' : 'applyTheme'}(T('${n}'), ${SEC});`
+  const w = want38(b, bm)
+  add({
+    id: `AC-17 rev5 el switch ${a} ${am} -> ${b} ${bm} (lightening page)`,
+    ac: 'AC-17',
+    mode: 'dark',
+    setup: `A.applyDarkTheme(T('b-2563eb')); ${call(a, am)} ${call(b, bm)}`,
+    inline3: { sel: '.section', want: w.inline },
+    htmlNoColor: true,
+    expect: exp(INSIDE_SECTION, w.hover),
+    alpha1: INSIDE_SECTION,
+  })
+}
+// consumer removes el's style attribute -> descendants = a <body> direct child
+for (const [pg, mode, page] of [
+  ['default page', 'light', ''],
+  ['lightening dark page', 'dark', `A.applyDarkTheme(T('b-2563eb'));`],
+  ['applyTheme(violet) page', 'light', `A.applyTheme(T('violet'));`],
+])
+  for (const [n, m] of [
+    ['b-2563eb', 'dark'],
+    ['ocean', 'light'],
+  ])
+    add({
+      id: `AC-17 rev5 el remove style: ${pg} / ${n} ${m}`,
+      ac: 'AC-17',
+      mode,
+      setup: `${page} A.${m === 'dark' ? 'applyDarkTheme' : 'applyTheme'}(T('${n}'), ${SEC}); ${SEC}.removeAttribute('style')`,
+      htmlNoColor: true,
+      inline3: {
+        sel: '.section',
+        want: {
+          '--color-primary': '',
+          '--color-primary-foreground': '',
+          '--color-primary-hover-mix': '',
+        },
+      },
+      expect: exp(['deep', 'nested', 'btn'], '@raw:bodyChild'),
+    })
+// <html>: no --color-* whether element is omitted or documentElement passed
+for (const [n, setup] of [
+  [
+    'omitted',
+    `A.applyDarkTheme(T('b-2563eb')); A.applyTheme(T('violet')); A.applyDarkTheme(T('ocean'))`,
+  ],
+  [
+    'documentElement',
+    `A.applyDarkTheme(T('b-2563eb'), document.documentElement); A.applyTheme(T('violet'), document.documentElement)`,
+  ],
+])
+  add({
+    id: `AC-17 rev5 html ${n}: no --color-* inline`,
+    ac: 'AC-17',
+    mode: 'dark',
+    setup,
+    htmlNoColor: true,
+    expect: {},
+  })
+
 // ---- AC-35 (rev 3): nested .dark keeps the page's hover direction ----------
 const AC35 = {
   '2563eb': 'oklab(0.479475 -0.0239316 -0.188001)',
@@ -438,7 +545,24 @@ for (const [page, pre, ref] of [
       id: `AC-36 ${page} page / ${n}`,
       ac: 'AC-36',
       setup: pre + setup,
-      expect: { ...exp(INSIDE_SECTION, '@raw:bodyChild'), bodyChild: ref },
+      // rev 5: el's descendants follow the theme (D20); outside unchanged
+      expect: {
+        ...exp(
+          INSIDE_SECTION,
+          want38(
+            n.includes('2563eb') ? 'b-2563eb' : 'b-4263EB',
+            n.startsWith('applyDark') ? 'dark' : 'light'
+          ).hover
+        ),
+        bodyChild: ref,
+        rootOnly: ref,
+      },
+      fgWant: {
+        btn: want38(
+          n.includes('2563eb') ? 'b-2563eb' : 'b-4263EB',
+          n.startsWith('applyDark') ? 'dark' : 'light'
+        ).fg,
+      },
       contrastOn: 'btn',
       minContrast: 4.5,
     })
@@ -475,7 +599,7 @@ add({
   id: 'AC-37 (b) violet page, E re-resolves applyDarkTheme(createTheme #2563eb, E)',
   ac: 'AC-37',
   setup: `A.applyTheme(T('violet')); A.applyDarkTheme(T('b-2563eb'), document.querySelector('.section'))`,
-  style: `.section { ${RESOLVE} }`,
+  style: '', // rev 5: E writes no CSS of its own
   expect: exp(INSIDE_SECTION, 'color-mix(in oklab, hsl(221 83% 61%) 88%, white)'),
   contrastOn: 'btn',
   minContrast: 4.5,
@@ -543,37 +667,36 @@ for (const [n, mode, setup] of [
 // objects (dist/theme.js of the verified commit), not from the page's own
 // variables: color-mix(in oklab, hsl(P) 88%, m), m = hsl(key) | black | white
 // when P is the ink.
-const TH = await import(path.join(REPO, 'dist/theme.js'))
-const themeOf = (n) =>
-  n.startsWith('b-') ? TH.createTheme({ name: 'b', primary: '#' + n.slice(2) }) : TH.themePresets[n]
-const want38 = (n, mode) => {
-  const t = themeOf(n)[mode]
-  const key = t['primary-hover-mix']
-  const m = key ? `hsl(${key})` : t.primary === '24 10% 13%' ? 'white' : 'black'
-  return {
-    hover: `color-mix(in oklab, hsl(${t.primary}) 88%, ${m})`,
-    fg: `hsl(${t['primary-foreground']})`,
-    m,
-  }
-}
 const E38 = `document.querySelector('.section')`
 const apply38 = (n, mode, el = E38, darkClass = false) =>
   mode === 'dark'
     ? `A.applyDarkTheme(T('${n}'), ${el});` + (darkClass ? ` ${el}.classList.add('dark');` : '')
     : `A.applyTheme(T('${n}'), ${el});`
-const add38 = ({ id, ac = 'AC-38', mode, page, n, tmode, darkClass = false, style }) => {
+const add38 = ({
+  id,
+  ac = 'AC-38',
+  mode,
+  page,
+  n,
+  tmode,
+  darkClass = false,
+  style,
+  extra = {},
+}) => {
   const w = want38(n, tmode)
   add({
     id,
     ac,
     mode,
     setup: page + ' ' + apply38(n, tmode, E38, darkClass),
-    style: style ?? `.section { ${RESOLVE_REV4} }`,
+    style: style ?? '', // rev 5: E writes no CSS of its own
     expect: exp(INSIDE_SECTION, w.hover),
     contrastOn: 'btn',
     minContrast: 4.5,
     fgWant: { btn: w.fg, btnDark: w.fg, btnDk2: w.fg },
     alpha1: INSIDE_SECTION,
+    inline3: { sel: '.section', want: w.inline },
+    ...extra,
   })
 }
 const PRESETS = ['default', 'violet', 'neutral', 'ocean', 'forest']
@@ -722,6 +845,190 @@ for (const n of ['violet', 'b-2563eb'])
     tmode: 'dark',
     style: '',
   })
+
+// ---- AC-39 (rev 5): the subtree theme does not depend on stylesheet order ----
+const PAGE_RULES = `acc.addStyle(A.themeToCSS(T('b-2563eb')));` // after styles.css and E's rules
+// (a) the rev 4 recipe already inline on E, lightening page (applyDarkTheme on <html>)
+for (const n of PRESETS)
+  add38({
+    id: `AC-39 (a) rev4 recipe inline on E, applyDarkTheme page / ${n} dark`,
+    ac: 'AC-39',
+    mode: 'dark',
+    page: PAGE_B + ` ${E38}.style.cssText += '${RESOLVE_REV4}';`,
+    n,
+    tmode: 'dark',
+  })
+// (b) E.dark, page theme as rules after E's rule (with / without .tenant recipe)
+for (const withRule of [true, false])
+  for (const n of PRESETS)
+    add38({
+      id: `AC-39 (b) E.dark, themeToCSS page after ${withRule ? 'recipe rule' : 'nothing'} / ${n} dark`,
+      ac: 'AC-39',
+      mode: 'dark',
+      page: (withRule ? `acc.addStyle('.section { ${RESOLVE_REV4} }'); ` : '') + PAGE_RULES,
+      n,
+      tmode: 'dark',
+      darkClass: true,
+    })
+// (c) plain CSS, no applyTheme: E.dark, three literals in a rule before the page rules
+for (const [n, tmode] of [
+  ...PRESETS.flatMap((p) => [
+    [p, 'light'],
+    [p, 'dark'],
+  ]),
+  ['b-4263EB', 'dark'],
+  ['b-2563eb', 'light'],
+]) {
+  const w = want38(n, tmode)
+  const decl = Object.entries(w.inline)
+    .map(([k, v]) => `${k}: ${v};`)
+    .join(' ')
+  add({
+    id: `AC-39 (c) plain CSS literals on E.dark, themeToCSS page after / ${n} ${tmode}`,
+    ac: 'AC-39',
+    mode: 'dark',
+    setup: `acc.addStyle('.section { ${decl} }'); ${PAGE_RULES} ${E38}.classList.add('dark');`,
+    expect: exp(INSIDE_SECTION, w.hover),
+    contrastOn: 'btn',
+    minContrast: 4.5,
+    fgWant: { btn: w.fg, btnDark: w.fg, btnDk2: w.fg },
+    alpha1: INSIDE_SECTION,
+  })
+}
+
+// ---- AC-40 (rev 5): nested subtrees. E = .section, F = the div holding deep + btn
+const F40 = `${E38}.querySelector('[data-m="deep"]').parentElement`
+const IN_F = ['deep', 'btn']
+const E_NOT_F = INSIDE_SECTION.filter((p) => !IN_F.includes(p))
+const call40 = (n, m, el) =>
+  `A.${m === 'dark' ? 'applyDarkTheme' : 'applyTheme'}(T('${n}'), ${el});`
+for (const [pg, mode, page, n1, m1, n2, m2] of [
+  [
+    'applyTheme(violet) page',
+    'light',
+    `A.applyTheme(T('violet'));`,
+    'b-2563eb',
+    'dark',
+    'violet',
+    'dark',
+  ],
+  [
+    'applyTheme(violet) page',
+    'light',
+    `A.applyTheme(T('violet'));`,
+    'violet',
+    'dark',
+    'b-2563eb',
+    'dark',
+  ],
+  ['lightening dark page', 'dark', PAGE_B, 'b-4263EB', 'dark', 'ocean', 'dark'],
+  [
+    'applyTheme(violet) page',
+    'light',
+    `A.applyTheme(T('violet'));`,
+    'violet',
+    'light',
+    'default',
+    'light',
+  ],
+  ['default page', 'light', '', 'default', 'light', 'violet', 'light'],
+]) {
+  const w1 = want38(n1, m1)
+  const w2 = want38(n2, m2)
+  add({
+    id: `AC-40 ${pg}: E ${n1} ${m1} / F ${n2} ${m2}`,
+    ac: 'AC-40',
+    mode,
+    setup: `${page} ${call40(n1, m1, E38)} ${call40(n2, m2, F40)}`,
+    expect: { ...exp(E_NOT_F, w1.hover), ...exp(IN_F, w2.hover) },
+    fgWant: { btn: w2.fg, btnDark: w1.fg },
+    contrastOn: 'btn',
+    minContrast: 4.5,
+    alpha1: INSIDE_SECTION,
+  })
+}
+
+// ---- round-04 verifier's adversarial cases (ADV39) -------------------------
+// (1) el = <body>: everything on the page, portals included, takes the theme
+for (const [pg, mode, page] of [
+  ['default page', 'light', ''],
+  ['lightening dark page', 'dark', PAGE_B],
+  ['themeToCSS page rules', 'dark', PAGE_RULES],
+])
+  for (const [n, m] of [
+    ['violet', 'dark'],
+    ['b-2563eb', 'dark'],
+    ['default', 'light'],
+  ]) {
+    const w = want38(n, m)
+    add({
+      id: `ADV39 el=<body> ${pg} / ${n} ${m}`,
+      ac: 'ADV39',
+      mode,
+      setup: `${page} ${call40(n, m, 'document.body')}`,
+      expect: exp(ALL, w.hover),
+      inline3: { sel: 'body', want: w.inline },
+      htmlNoColor: true,
+      alpha1: ALL,
+      contrastOn: 'btnPortal',
+      minContrast: 4.5,
+    })
+  }
+// (1b) el = #root (a <body> direct child): works like any deeper element
+for (const [pg, mode, page] of [
+  ['default page', 'light', ''],
+  ['lightening dark page', 'dark', PAGE_B],
+])
+  for (const [n, m] of [
+    ['violet', 'dark'],
+    ['b-2563eb', 'dark'],
+  ]) {
+    const w = want38(n, m)
+    add({
+      id: `ADV39 el=#root ${pg} / ${n} ${m}`,
+      ac: 'ADV39',
+      mode,
+      setup: `${page} ${call40(n, m, "document.getElementById('root')")}`,
+      expect: exp(INSIDE_ROOT, w.hover),
+      inline3: { sel: '#root', want: w.inline },
+      alpha1: INSIDE_ROOT,
+      contrastOn: 'btn',
+      minContrast: 4.5,
+    })
+  }
+// (2) consumer edits el's --primary (or --primary-hover-mix) by hand after applyTheme:
+// the literal fill stays the theme's (documented: literals) — record only
+add({
+  id: 'ADV39 consumer sets --primary on el after applyTheme(violet, el) [record]',
+  ac: 'ADV39-ref',
+  setup: `A.applyTheme(T('violet'), ${E38}); ${E38}.style.setProperty('--primary', '0 80% 40%')`,
+  inline3: { sel: '.section', want: want38('violet', 'light').inline },
+  expect: exp(['deep', 'btn'], want38('violet', 'light').hover),
+})
+// (3) portal (a <body> child) while the theme sits on .section: keeps the page
+for (const [pg, mode, page, ref] of [
+  ['default page', 'light', '', L(INK)],
+  ['lightening dark page', 'dark', PAGE_B, '@body:' + L('hsl(var(--primary))')],
+])
+  add({
+    id: `ADV39 portal outside el keeps the page: ${pg} / violet dark on .section`,
+    ac: 'ADV39',
+    mode,
+    setup: `${page} A.applyDarkTheme(T('violet'), ${E38})`,
+    expect: { ...exp(OUTSIDE_ROOT, ref), deep: want38('violet', 'dark').hover },
+  })
+// (4) E.dark under a page whose `.dark` rule is more specific (html .dark) and later
+add38({
+  id: 'ADV39 E.dark, `html .dark { --primary… }` page rule later / violet dark',
+  ac: 'ADV39',
+  mode: 'dark',
+  page:
+    PAGE_RULES +
+    ` acc.addStyle('html .dark { --primary: 221 83% 61%; --primary-foreground: 0 0% 0%; --primary-hover-mix: 0 0% 100%; }');`,
+  n: 'violet',
+  tmode: 'dark',
+  darkClass: true,
+})
 
 // IF clause: --primary-hover-mix alone on a subtree has no effect
 const IFS = [
@@ -926,6 +1233,28 @@ for (const s of selected) {
       s.inlineOn
     )
     r.checks.push({ pos: 'inline --primary-hover-mix', got: r.inline, pass: r.inline === '' })
+  }
+  if (s.inline3) {
+    const got = await page.evaluate(
+      ({ sel, keys }) => {
+        const el = document.querySelector(sel)
+        return Object.fromEntries(keys.map((k) => [k, el.style.getPropertyValue(k).trim()]))
+      },
+      { sel: s.inline3.sel, keys: Object.keys(s.inline3.want) }
+    )
+    for (const [k, w] of Object.entries(s.inline3.want))
+      r.checks.push({
+        pos: `inline ${s.inline3.sel} ${k}`,
+        want: w,
+        got: got[k],
+        pass: got[k] === w,
+      })
+  }
+  if (s.htmlNoColor) {
+    const props = await page.evaluate(() =>
+      Array.from(document.documentElement.style).filter((p) => p.startsWith('--color-'))
+    )
+    r.checks.push({ pos: 'html inline --color-*', want: [], got: props, pass: props.length === 0 })
   }
   r.pass = r.checks.every((c) => c.pass)
   results.push(r)

@@ -1,0 +1,35 @@
+M1 CAUGHT — drop the element branch (no literals on el)
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  5 failed | 5 passed (10)]
+    impl-style: exit 1 [Test Files  1 failed (1) | Tests  51 failed | 114 passed (165)]
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  19 failed | 101 passed (120)]
+M2 CAUGHT — invert the <html> check
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  6 failed | 4 passed (10)]
+    impl-style: exit 1 [Test Files  1 failed (1) | Tests  51 failed | 114 passed (165)]
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  20 failed | 100 passed (120)]
+M3 CAUGHT — direction ignores the key (always black)
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  1 failed | 9 passed (10)]
+    impl-style: exit 1 [Test Files  1 failed (1) | Tests  12 failed | 153 passed (165)]
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  3 failed | 117 passed (120)]
+M4a CAUGHT — only two values: drop --color-primary-hover-mix
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  4 failed | 6 passed (10)]
+    impl-style: exit 1 [Test Files  1 failed (1) | Tests  33 failed | 132 passed (165)]
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  19 failed | 101 passed (120)]
+M4b CAUGHT — only two values: drop --color-primary-foreground
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  4 failed | 6 passed (10)]
+    impl-style: exit 1 [Test Files  1 failed (1) | Tests  30 failed | 135 passed (165)]
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  19 failed | 101 passed (120)]
+M5 CAUGHT — hsl(var(--primary)) instead of literals
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  5 failed | 5 passed (10)]
+    impl-style: exit 1 [Test Files  1 failed (1) | Tests  23 failed | 142 passed (165)]
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  19 failed | 101 passed (120)]
+M6 CAUGHT — compare with the global document, not ownerDocument (iframe)
+    impl-unit: exit 0 [Test Files  1 passed (1) | Tests  10 passed (10)]
+    impl-style: exit 0 [Test Files  1 passed (1) | Tests  165 passed (165)]
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  1 failed | 119 passed (120)]
+D1 CAUGHT — MIGRATION.md plain-CSS block: wrong violet primary
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  1 failed | 119 passed (120)]
+D2 CAUGHT — ThemeSystem.mdx block: rev 4 `initial` line back
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  2 failed | 118 passed (120)]
+D3 CAUGHT — DESIGN.md drops "No CSS of your own is needed."
+    mine: exit 1 [Test Files  1 failed | 5 passed (6) | Tests  1 failed | 119 passed (120)]
+git diff after restore: (empty)
