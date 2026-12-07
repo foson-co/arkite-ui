@@ -1,0 +1,225 @@
+[
+  {
+    "id": "M1",
+    "desc": "withAriaCurrent: drop the 'consumer already set' skip",
+    "file": "src/components/admin-layout/AdminLayout.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  3 failed | 22 passed (25)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-09 consumer aria-current wins; non-elements untouched, no warnings > consumer aria-current=step is kept (classic and rail)",
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-09 consumer aria-current wins; non-elements untouched, no warnings > consumer aria-current=false is kept (classic and rail)",
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-09 consumer aria-current wins; non-elements untouched, no warnings > consumer aria-current=location is kept (classic and rail)"
+    ]
+  },
+  {
+    "id": "M2",
+    "desc": "mergeDescribedBy returns only the last part (error id)",
+    "file": "src/utils/field-a11y.ts",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  28 failed | 115 passed (143)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'Input' > AC-25 consumer aria-describedby kept first, message id appended once",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'PasswordInput' > AC-25 consumer aria-describedby kept first, message id appended once",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'Textarea' > AC-25 consumer aria-describedby kept first, message id appended once",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'Select' > AC-25 consumer aria-describedby kept first, message id appended once",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'Checkbox' > AC-25 consumer aria-describedby kept first, message id appended once",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'CheckboxCard' > AC-25 consumer aria-describedby kept first, message id appended once"
+    ]
+  },
+  {
+    "id": "M3",
+    "desc": "drop zone: remove the peer (script focus) frame",
+    "file": "src/components/file-upload/FileUpload.tsx",
+    "project": "style-browser",
+    "killed": true,
+    "summary": ["Tests  1 failed | 23 passed (24)"],
+    "failing": [
+      "FAIL  |style-browser (chromium)| src/__verify_r01__/r01-focus.style.test.tsx > AC-43 hidden input focused by script > drop zone draws the AC-42 frame until the input blurs"
+    ]
+  },
+  {
+    "id": "M4",
+    "desc": "FileUpload hidden input: remove tabIndex={-1}",
+    "file": "src/components/file-upload/FileUpload.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  3 failed | 312 passed (315)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-file-upload.test.tsx > AC-41 hidden input of FileUpload > tabindex=-1 and aria-hidden=true",
+      "FAIL  |unit| src/__verify_r01__/r01-tab-order.keyboard.test.tsx > AC-40 FileUpload: the drop zone is the only stop > empty value: exactly one stop, the role=button drop zone",
+      "FAIL  |unit| src/__verify_r01__/r01-tab-order.keyboard.test.tsx > AC-40 FileUpload: the drop zone is the only stop > n files + showFileList: drop zone, then the n remove buttons in order"
+    ]
+  },
+  {
+    "id": "M5",
+    "desc": "classic renderLink: wrap SidebarItem again (0.24.0 shape)",
+    "file": "src/components/admin-layout/AdminLayout.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  12 failed | 303 passed (315)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-01 [property] no interactive element inside another, any navigation > holds for 120 random configurations (classic + anchor renderLink)",
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-02 one renderLink call per enabled, non-external item > passes href = basePath + path, active, className, children; one link, no button",
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-03 link classes contain every SidebarItem root class, same state > active=false collapsed=false",
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-03 link classes contain every SidebarItem root class, same state > active=true collapsed=false",
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-03 link classes contain every SidebarItem root class, same state > active=false collapsed=true",
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-03 link classes contain every SidebarItem root class, same state > active=true collapsed=true"
+    ]
+  },
+  {
+    "id": "M6",
+    "desc": "withAriaCurrent: clone Fragments too",
+    "file": "src/components/admin-layout/AdminLayout.tsx",
+    "project": "unit",
+    "killed": false,
+    "summary": ["Tests  25 passed (25)"],
+    "failing": []
+  },
+  {
+    "id": "M7",
+    "desc": "invalidAttr: false instead of absent when no error",
+    "file": "src/utils/field-a11y.ts",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  22 failed | 121 passed (143)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'Input' > AC-20 [property] aria-invalid=\"true\" iff error is truthy, absent otherwise",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'PasswordInput' > AC-20 [property] aria-invalid=\"true\" iff error is truthy, absent otherwise",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'Textarea' > AC-20 [property] aria-invalid=\"true\" iff error is truthy, absent otherwise",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'Select' > AC-20 [property] aria-invalid=\"true\" iff error is truthy, absent otherwise",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'Checkbox' > AC-20 [property] aria-invalid=\"true\" iff error is truthy, absent otherwise",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'CheckboxCard' > AC-20 [property] aria-invalid=\"true\" iff error is truthy, absent otherwise"
+    ]
+  },
+  {
+    "id": "M8",
+    "desc": "disabled items go to renderLink again",
+    "file": "src/components/admin-layout/AdminLayout.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  2 failed | 313 passed (315)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-10 disabled item under renderLink > not passed to renderLink; a disabled button named by label; no tab stop; no navigate",
+      "FAIL  |unit| src/__verify_r01__/r01-tab-order.keyboard.test.tsx > AC-07 classic + renderLink: one stop per visible enabled item, in order > stops = visible, non-disabled items, screen order"
+    ]
+  },
+  {
+    "id": "M9",
+    "desc": "FormControl injects aria-invalid without an error message",
+    "file": "src/components/form/Form.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  2 failed | 141 passed (143)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > AC-31 no FormField errorMessage: nothing injected > errorMessage=undefined",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > AC-31 no FormField errorMessage: nothing injected > errorMessage=\"\""
+    ]
+  },
+  {
+    "id": "M10",
+    "desc": "collapsed item text removed instead of sr-only",
+    "file": "src/components/sidebar/sidebar-item-parts.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  3 failed | 22 passed (25)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-05 link content expanded vs collapsed > collapsed: only the icon shows; the name is exactly the label (badge too)",
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-06 collapsed SidebarItem button keeps its name > standalone SidebarItem: name = text content, text is sr-only",
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-06 collapsed SidebarItem button keeps its name > AdminLayout without renderLink: collapsed buttons named, text sr-only"
+    ]
+  },
+  {
+    "id": "M11",
+    "desc": "disabled drop zone stays tabbable",
+    "file": "src/components/file-upload/FileUpload.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  2 failed | 313 passed (315)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-file-upload.test.tsx > AC-44 disabled FileUpload > drop zone aria-disabled=true, tabindex=-1; input disabled",
+      "FAIL  |unit| src/__verify_r01__/r01-tab-order.keyboard.test.tsx > AC-40 FileUpload: the drop zone is the only stop > AC-44 disabled: no stop at all in the drop zone"
+    ]
+  },
+  {
+    "id": "M12",
+    "desc": "DateRangePicker end input loses aria-describedby",
+    "file": "src/components/date-picker/DateRangePicker.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  4 failed | 139 passed (143)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'DateRangePicker input' > AC-21 [property] message id in every described control; no dangling tokens",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'DateRangePicker input' > AC-22 two instances: unique message ids, each control points at its own",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'DateRangePicker input' > AC-23 accessible description of the control is the message",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > AC-28 DateRangePicker > input variant: both inputs invalid and described"
+    ]
+  },
+  {
+    "id": "M13",
+    "desc": "Input error <p> gains a class (AC-35)",
+    "file": "src/components/input/Input.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  9 failed | 117 passed (126)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-ac35-classname.test.tsx > AC-35 className / DOM tree equals 0.24.0 > Input — error+message",
+      "FAIL  |unit| src/__verify_r01__/r01-ac35-classname.test.tsx > AC-35 className / DOM tree equals 0.24.0 > Input — message only",
+      "FAIL  |unit| src/__verify_r01__/r01-ac35-classname.test.tsx > AC-35 className / DOM tree equals 0.24.0 > Input — disabled+error+message",
+      "FAIL  |unit| src/__verify_r01__/r01-ac35-classname.test.tsx > AC-35 className / DOM tree equals 0.24.0 > Input addon — error+message",
+      "FAIL  |unit| src/__verify_r01__/r01-ac35-classname.test.tsx > AC-35 className / DOM tree equals 0.24.0 > Input addon — message only",
+      "FAIL  |unit| src/__verify_r01__/r01-ac35-classname.test.tsx > AC-35 className / DOM tree equals 0.24.0 > Input addon — disabled+error+message"
+    ]
+  },
+  {
+    "id": "M14",
+    "desc": "FormControl ignores the child's own aria-invalid",
+    "file": "src/components/form/Form.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  2 failed | 141 passed (143)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > AC-33 child explicit aria-* inside FormField > child aria-invalid wins; child describedby tokens first",
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > AC-33 child explicit aria-* inside FormField > same through a component (Input)"
+    ]
+  },
+  {
+    "id": "M15",
+    "desc": "drop zone: remove the keyboard focusRing",
+    "file": "src/components/file-upload/FileUpload.tsx",
+    "project": "style-browser",
+    "killed": true,
+    "summary": ["Tests  11 failed | 13 passed (24)"],
+    "failing": [
+      "FAIL  |style-browser (chromium)| src/__verify_r01__/r01-focus.style.test.tsx > AC-42 drop zone keyboard frame > 'default light': 2px solid ring, offset 2px, at once, ≥3:1 on background",
+      "FAIL  |style-browser (chromium)| src/__verify_r01__/r01-focus.style.test.tsx > AC-42 drop zone keyboard frame > 'default dark': 2px solid ring, offset 2px, at once, ≥3:1 on background",
+      "FAIL  |style-browser (chromium)| src/__verify_r01__/r01-focus.style.test.tsx > AC-42 drop zone keyboard frame > 'violet light': 2px solid ring, offset 2px, at once, ≥3:1 on background",
+      "FAIL  |style-browser (chromium)| src/__verify_r01__/r01-focus.style.test.tsx > AC-42 drop zone keyboard frame > 'violet dark': 2px solid ring, offset 2px, at once, ≥3:1 on background",
+      "FAIL  |style-browser (chromium)| src/__verify_r01__/r01-focus.style.test.tsx > AC-42 drop zone keyboard frame > 'neutral light': 2px solid ring, offset 2px, at once, ≥3:1 on background",
+      "FAIL  |style-browser (chromium)| src/__verify_r01__/r01-focus.style.test.tsx > AC-42 drop zone keyboard frame > 'neutral dark': 2px solid ring, offset 2px, at once, ≥3:1 on background"
+    ]
+  },
+  {
+    "id": "M16",
+    "desc": "Checkbox: consumer aria-describedby replaced, not merged",
+    "file": "src/components/checkbox/Checkbox.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  1 failed | 142 passed (143)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-fields.test.tsx > 'Checkbox' > AC-25 consumer aria-describedby kept first, message id appended once"
+    ]
+  },
+  {
+    "id": "M17",
+    "desc": "withAriaCurrent only in classic (rail unwrapped)",
+    "file": "src/components/admin-layout/AdminLayout.tsx",
+    "project": "unit",
+    "killed": true,
+    "summary": ["Tests  1 failed | 24 passed (25)"],
+    "failing": [
+      "FAIL  |unit| src/__verify_r01__/r01-admin-layout.test.tsx > AC-08 aria-current on the active renderLink element > rail: active renderLink element has aria-current=page, exactly one"
+    ]
+  }
+]

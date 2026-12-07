@@ -1,0 +1,226 @@
+{
+  "verified_commit": "e12db3b",
+  "round": "round-01-fix.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "acceptance/r01-admin-layout.test.tsx「AC-01 [property]」：fast-check 120 組（1–4 群組、0–6 項；icon/badge/disabled/external/permissions/activeMatch/basePath/currentPath/收合/variant 省略或 classic 皆隨機），aside 內每個互動元素的祖先都不是互動元素；突變 M5（改回包 SidebarItem）被擋"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-02」：vi.fn renderLink 呼叫 2 次，href＝basePath+path，active 正確，className/children 存在；項目包裝 div 內恰一個互動元素且無 button；M5 被擋"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-03」4 例（active×collapsed）：連結 class 含同狀態 SidebarItem 根元素每個 token；作用中含 bg-primary/5、text-primary；皆含 focus-visible:outline*；M5 被擋"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "acceptance/r01-focus.style.test.tsx「AC-04」：五 preset×light/dark 真鍵盤 Tab，連結 outline solid、2px、offset 0、alpha 1、色＝ring；作用中連結 ::before 寬 2px、left 0、solid，非作用中無"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-05」：展開時 icon、文字、badge 可見；收合時 icon 可見、所有文字節點都在 sr-only 內，name＝label（有 badge 的項目也只有 label）；M10 被擋"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-06」：單獨 SidebarItem 與無 renderLink 的 AdminLayout 收合時 name＝文字、文字 sr-only；展開時仍是 truncate span；M10 被擋"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "acceptance/r01-tab-order.keyboard.test.tsx「AC-07」：jsdom 與 keyboard-browser（Chromium）皆過；含停用、權限過濾、external 與跨群組項目，停點＝[A(link), D(external button), E(link)]，順序同畫面；M8 被擋"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-08」：classic 與 rail 的作用中連結 aria-current=page，非作用中沒有，aside 內恰 1 個；轉送 props 的自訂元件也落到 <a>；顯式 undefined 視為未設；M17（rail 不包 withAriaCurrent）被擋"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-09」：consumer 設的 step／false／location 在 classic 與 rail 都保留；Fragment／字串／陣列／null 原樣渲染、無屬性，console.error／warn 0 次；M1 被擋。M6（Fragment 也 clone）在 repo 的 React 18.3.1 下是等價突變，見 round-01 觀察 O-1"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-10」：停用項目不交給 renderLink，改渲染 disabled 按鈕（name＝label），點擊不呼叫 onNavigate，Tab 12 次都不經過；r01-tab-order AC-07 也驗證不停；M8 被擋"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-11」：external 項目不呼叫 renderLink，渲染按鈕，點擊 window.open('/app/docs','_blank','noopener,noreferrer')"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "acceptance/r01-ac12.sh：1b6b106 版 AdminLayout.test.tsx、Sidebar.test.tsx（unit）與 current-marker.style.test.tsx（style-browser）原封不動跑在 e12db3b：只有 Sidebar「hides text when sidebar is collapsed」失敗，屬 AC-06 例外，已列於 03-build 偏離 9；其餘 69 個 unit、83 個 style 全過"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "acceptance/r01-fields.test.tsx「AC-20 [property]」：表 T 22 列（含 PasswordInput、Switch、DateRangePicker 兩 variant、ImageUpload 三模式）各 40 組 error×errorMessage×disabled×size：error truthy ⇔ aria-invalid=\"true\"，否則沒有屬性；M7 被擋"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "r01-fields「AC-21 [property]」：有 errorMessage 的 21 列各 40 組；非空時訊息有 id，每個被描述控制項都含該 id；空或省略時沒有 aria-describedby；所有 token 都 getElementById 得到；M12 被擋"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "r01-fields「AC-22」：每列同頁兩實例，訊息 id 不同，各控制項只指向自己的訊息"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "r01-fields「AC-23」：每個有 errorMessage 的列 toHaveAccessibleDescription('Required field')"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "r01-fields「AC-24」：13 個轉送屬性的元件，consumer 的 aria-invalid=false／'grammar' 都勝出"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "r01-fields「AC-25」：13 個轉送屬性的元件，aria-describedby＝['hint-1', 訊息 id]；M2、M16 被擋"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "r01-fields「AC-26」：radiogroup 與每個 radio aria-invalid=true，radiogroup 的 description＝訊息"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "r01-fields「AC-27」：PinInput 6 格皆 aria-invalid=true"
+    },
+    {
+      "id": "AC-28",
+      "passes": true,
+      "evidence": "r01-fields「AC-28」：input variant 兩個 input、calendar variant 的 trigger 都 invalid 且 description＝訊息；M12 被擋"
+    },
+    {
+      "id": "AC-29",
+      "passes": true,
+      "evidence": "r01-fields「AC-29」：已棄用字串 error 時，單張空白、單張有圖（Replace）、多張的選圖按鈕都 invalid 且 description＝字串；隱藏 file input 無 aria-invalid；error=true 加 errorMessage 亦同"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "r01-fields「AC-30」：原生 input／select／textarea 與 Input、PasswordInput、Textarea、Select、Checkbox、CheckboxCard、Radio、Toggle、NumberInput、TagInput、DatePicker、SheetSelect 放在 FormField+FormControl+FormMessage：invalid、describedby 含 FormMessage id、description 含錯誤文字；已棄用的 FormField error 亦同"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "r01-fields「AC-31」：errorMessage 省略或空字串時不注入 aria-invalid／aria-describedby；子元素自己的 error 照常運作；M9 被擋"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "r01-fields「AC-32」：FormField 加 Input 自身錯誤時，只有一個 aria-invalid=\"true\"，describedby＝[FormMessage id, 元件訊息 id]"
+    },
+    {
+      "id": "AC-33",
+      "passes": true,
+      "evidence": "r01-fields「AC-33」：子元素的 aria-invalid=false／'grammar' 勝出；子元素的 describedby token 在 FormMessage id 之前；M14 被擋"
+    },
+    {
+      "id": "AC-34",
+      "passes": true,
+      "evidence": "r01-fields「AC-34」：兩個 FormField 的 FormMessage id 非空且不同；label for＝注入的 id；只有 children 的 FormMessage 也有 id"
+    },
+    {
+      "id": "AC-35",
+      "passes": true,
+      "evidence": "acceptance/r01-ac35-classname.test.tsx＋r01-baseline.json（在 1b6b106 以 AC35_CAPTURE 擷取）：25 個情境（表 T 全部、Input addon、Checkbox/Toggle 無 label、FormField+FormMessage）×5 狀態＝125 棵 tag＋class＋文字樹，與 0.24.0 逐字相同；M13（錯誤 <p> 多一個 class）被擋"
+    },
+    {
+      "id": "AC-36",
+      "passes": true,
+      "evidence": "vitest --project storybook：e12db3b 414 過 7 敗，1b6b106 411 過 7 敗，兩邊失敗清單逐字相同（DataTable×2、Table Frozen Columns、WideTable×3、ScrollFade Full Bleed）；新增的 3 個錯誤 story 皆通過；表單元件錯誤 story 0 violation"
+    },
+    {
+      "id": "AC-37",
+      "passes": true,
+      "evidence": "DESIGN.md API conventions「Error display on form controls」逐項比對：aria-invalid、describedby 順序、FormField→FormControl、可達與不可達元件清單都有"
+    },
+    {
+      "id": "AC-40",
+      "passes": true,
+      "evidence": "r01-tab-order「AC-40」：jsdom 與 Chromium：空值恰一個停點（div role=button）；3 檔加 showFileList 依序為 drop zone 與 3 個移除鈕；M4 被擋"
+    },
+    {
+      "id": "AC-41",
+      "passes": true,
+      "evidence": "acceptance/r01-file-upload.test.tsx「AC-41」：隱藏 input tabindex=-1、aria-hidden=true；M4 被擋"
+    },
+    {
+      "id": "AC-42",
+      "passes": true,
+      "evidence": "r01-focus.style「AC-42」：五 preset×light/dark 真鍵盤 Tab：solid、2px、offset 2px、alpha 1、色＝ring、底色＝background token、對比 ≥3、祖先沒有 overflow 裁切；forced-colors 下 solid、≥2px；滑鼠點擊無外框；M15 被擋"
+    },
+    {
+      "id": "AC-43",
+      "passes": true,
+      "evidence": "r01-focus.style「AC-43」：ref.current.focus() 後 drop zone 畫 solid 2px、offset 2px、ring 色外框，blur 後回到 none；M3 被擋"
+    },
+    {
+      "id": "AC-44",
+      "passes": true,
+      "evidence": "r01-file-upload「AC-44」與 r01-tab-order：disabled 時 drop zone aria-disabled=true、tabindex=-1、0 個停點，input disabled；啟用時沒有 aria-disabled、tabindex=0；M11 被擋"
+    },
+    {
+      "id": "AC-45",
+      "passes": true,
+      "evidence": "r01-file-upload「AC-45」：Enter、Space、點擊各觸發 input.click() 一次；ref＝隱藏 input；name、id、required 落在 input；選檔與拖放時 onChange 參數正確；maxSize 與 accept 錯誤進 onError；既有 FileUpload.test.tsx 在 unit 全套中通過"
+    },
+    {
+      "id": "AC-46",
+      "passes": true,
+      "evidence": "r01-tab-order「AC-46」：只停可見按鈕一次；r01-file-upload：隱藏 input tabindex=-1、aria-hidden；focus-composite 既有案例在 style-browser 全套 526 個中通過（src/theme 與 1b6b106 無差異）"
+    },
+    {
+      "id": "AC-47",
+      "passes": true,
+      "evidence": "r01-tab-order「AC-47」：三種模式都不停在 file input（jsdom 與 Chromium）；r01-file-upload：tabindex=-1、aria-hidden，選圖按鈕觸發 input.click()"
+    },
+    {
+      "id": "AC-48",
+      "passes": true,
+      "evidence": "focus-source.test.ts 通過；src/theme 與 1b6b106 無差異，三張例外表未動"
+    },
+    {
+      "id": "AC-49",
+      "passes": true,
+      "evidence": "DESIGN.md Focus 一節新增「Hidden native inputs」；Exceptions 段加上「The FileUpload drop zone is not one of them」"
+    },
+    {
+      "id": "AC-60",
+      "passes": true,
+      "evidence": "DESIGN.md「You are here」改寫為 classic 與 rail 自動加、consumer 已設不動、元素須轉到 <a>、NavbarLink 自己設，不再有「classic 不要設」；MIGRATION v0.24.0 一節加註「0.25.0 起改為…」，另有 0.25.0 一節"
+    },
+    {
+      "id": "AC-61",
+      "passes": true,
+      "evidence": "pnpm build（exit 0）後工作樹只多 04-verify/ 新檔：llms.txt、llms-full.txt、api-report.txt 與提交版本一致"
+    },
+    {
+      "id": "AC-62",
+      "passes": true,
+      "evidence": "api-surface.test.ts 通過；api-report.txt 與 1b6b106 無差異"
+    },
+    {
+      "id": "AC-63",
+      "passes": true,
+      "evidence": ".changeset/a11y-semantics.md 為 minor，列出 className、不再有內層按鈕（改用 getByRole('link')）、aria-current、上傳元件少一個停點、錯誤欄位的 aria-*；pnpm verify-changesets 6 過、3 警告、0 敗。另外，其中 Checkbox/Radio/Toggle「the accessible name does not change」一句與實測不符，見 FIX-1"
+    }
+  ]
+}

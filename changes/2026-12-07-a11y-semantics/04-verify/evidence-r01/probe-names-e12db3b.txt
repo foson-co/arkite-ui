@@ -1,0 +1,7 @@
+PROBE-NAMES
+Checkbox label only => name="I agree" labelledby=:r0:-label
+Checkbox label inside FormField+FormLabel => name="I agree" labelledby=:r2:-label
+Checkbox label + external <label for> => name="Weekly" labelledby=:r3:-label
+Toggle label inside FormField+FormLabel => name="Email" labelledby=:r5:-label
+Radio label inside FormField+FormLabel => name="Monthly" labelledby=:r7:-label
+Checkbox label + description => name="I agree" labelledby=:r8:-label
