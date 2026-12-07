@@ -104,7 +104,7 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 | 5   | **`secondary`、`outline`、`ghost` 按鈕的 hover 看得出來**（#13）：hover 底色改為新 token `--color-secondary-hover`（`secondary` 往前景色混 10%：light 變深、dark 變亮），取代幾乎看不出的 `bg-secondary/80`；`outline`／`ghost` 的 hover 也由 `bg-secondary` 改為它            | `Button`、`CopyButton`                                                                                         |
 | 6   | **`variant="gradient"` 棄用**（#9）：外觀與行為等同 `primary`（主題的主色、hover、對比保證），不再是寫死的紫色漸層；開發模式在主控台警告一次；1.0 移除                                                                                                                         | `Button`、`CopyButton` 的 `variant="gradient"`                                                                 |
 
-沒有改的：`gradient-primary`、`gradient-accent`、`gradient-mesh` 三個 utility（不跟主題、不保證文字對比的品牌裝飾，未標棄用）；`destructive` 與 `link` variant；選單、清單、`Combobox` 選項等其他元件的 `hover:bg-secondary` 高亮；五個 preset 與 `:root`／`html` 層級品牌色的主要按鈕 hover。
+沒有改的：`gradient-primary`、`gradient-accent`、`gradient-mesh` 三個 utility（不跟主題、不保證文字對比的品牌裝飾，未標棄用）；`destructive` 與 `link` variant；選單、清單、`Combobox` 選項等其他元件的 `hover:bg-secondary` 高亮；五個 preset 與 `:root`／`html` 層級品牌色的主要按鈕 hover。唯一的例外是主色恰為內建墨色、只是寫法不同的主題（例如 `:root { --primary: 24deg 10% 13%; }`，或其他與 `hsl(24 10% 13%)` 等值的寫法）：0.24.0 只認 `24 10% 13%` 這個字面，其他寫法的 hover 是加深；0.25.0 依實際畫出的顏色判斷，改為與預設主題相同的提亮。兩個方向的白字都過 AA（提亮 11.10:1），但 hover 的顏色看得出不同。
 
 #### 需要你處理或確認的情況
 
