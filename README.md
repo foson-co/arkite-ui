@@ -423,7 +423,7 @@ applyTheme(myTheme)
 
 Foregrounds are picked by actual WCAG contrast (black or white, whichever contrasts more), so every generated pair meets AA (4.5:1) for any brand color — in light and dark mode alike.
 
-`createTheme()` takes its neutrals (borders, muted surfaces, text) from the **Violet** preset, defaults `radius` to `0.5rem`, and sets the focus ring to `primary`. For the same input it returns what it returned in v0.23.x, so an existing brand theme — including a committed `arkite-theme.css` — is not affected by the new default.
+`createTheme()` takes its neutrals (borders, muted surfaces, text) from the **Violet** preset, defaults `radius` to `0.5rem`, and sets the focus ring to `primary` — deepened where the brand color is under 3:1, with a `link` text color added where it is under 4.5:1 as text. The same input always gives the same output, so a brand theme — including a committed `arkite-theme.css` — is not affected by changes to the default theme. v0.25.0 changed the output once on purpose; re-run `theme apply` (see [MIGRATION.md](./MIGRATION.md)).
 
 ## API Stability
 

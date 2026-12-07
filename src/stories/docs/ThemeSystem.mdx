@@ -103,18 +103,22 @@ applyTheme(myTheme)
 Foregrounds are computed from the actual WCAG contrast ratio — black or white, whichever reads better on your brand color, in both light and dark mode. Every generated pair is guaranteed to meet AA (4.5:1), so any hex value is safe.
 
 `createTheme()` builds on the **violet** preset's neutrals, not on the default theme's: borders, muted
-surfaces and text come out cool grey, `radius` defaults to `0.5rem`, and the focus ring equals
-`primary`. For a given input it returns exactly what it returned in v0.23.x, so an existing brand theme
-does not shift when the library's default changes — with one addition since v0.25.0: when the
-darkened primary hover would drop a mode's foreground below 4.5:1 (bright brand colors with black
-text, mostly in dark mode), the theme also carries `primary-hover-mix: 0 0% 100%` for that mode and
-its hover lightens instead. The key is then written in both modes; every other key is unchanged. A
-committed `arkite-theme.css` from an older version lacks it and keeps darkening — re-run
-`theme apply`.
+surfaces and text come out cool grey, and `radius` defaults to `0.5rem`. The same input always gives
+the same output, and it does not shift when the library's default changes. v0.25.0 changed it once,
+on purpose:
 
-Because the focus ring equals `primary`, a brand theme's focus outline has the brand color's own
-contrast against the page. The built-in presets keep it at 3:1 or more on all four surfaces; a light
-brand color can fall short (`#10b981` is 2.59:1 on white). Set a darker `--ring` if yours does.
+- `input` follows violet's: control borders at 3:1 on `background` and `card`.
+- `ring` equals `primary` unless the brand color is under 3:1 against `background`, `card`, `muted`,
+  `secondary` or a soft status fill — then it is the brand color with its lightness moved the fewest
+  whole points that pass (`#10b981` light: `160 84% 34%`, 3.36:1 on white instead of 2.59:1).
+- `link` (the primary as text, `text-link`) is added for a mode whose primary is under 4.5:1 as text
+  on `background`, `card` or `muted`, derived the same way.
+- `primary-hover-mix: 0 0% 100%` is added (in both modes) when the darkened primary hover would drop
+  a mode's foreground below 4.5:1 — bright brand colors with black text, mostly in dark mode — and
+  that mode's hover lightens instead.
+
+Every other key is as in v0.24. A committed `arkite-theme.css` from an older version keeps the old
+values (a missing `--link` falls back to the primary) — re-run `theme apply`.
 
 If you override CSS variables by hand instead, check the contrast ratios yourself. The
 **Foundation / Design Tokens → Contrast Audit** page audits the hex values exported by

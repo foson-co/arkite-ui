@@ -43,15 +43,15 @@ Log failures as bugs — each maps to a spec we can pin.
 
 - **RTL layouts are not supported.** No consumer market requires them; the
   keyboard specs assume LTR arrow semantics.
-- **Not every focusable element uses the library outline.** Menu items in
-  DropdownMenu, Combobox and CommandPalette show the keyboard position with a
-  highlight fill; about forty elements (Breadcrumb links, Toast buttons,
-  DataTable sort buttons, Tree rows, ViewToggle options and others) keep the
-  browser's own focus outline. The 3:1 figure covers the outlines the library
-  draws.
-- **Brand themes from `createTheme()`** use the brand color as the focus
-  outline, so its contrast is the brand color's own; a light brand color can
-  fall below 3:1.
+- **Three elements draw no focus frame on purpose:** the search inputs inside
+  Combobox and CommandPalette (they show a caret) and the Popover content
+  container. Every other focusable element draws the library outline; the
+  highlighted item of DropdownMenu, Combobox and CommandPalette is framed too.
+- **Two places use another frame color** because `ring` cannot promise 3:1
+  there: buttons on the ImageUpload image scrim (white) and the expand button
+  inside a selected Tree row (`accent-foreground`).
+- **DataTable with a pinned column:** the pinned cell covers the side of a
+  clickable row's focus frame next to it.
 - Screen reader testing is manual (above). Automated tooling exercises the
   accessibility *tree*; only humans can validate the *experience*.
 - Grid-level arrow navigation exists in the date components; DataTable
