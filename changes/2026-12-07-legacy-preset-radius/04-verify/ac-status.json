@@ -1,0 +1,41 @@
+{
+  "verified_commit": "89708e5",
+  "round": "round-01-fix.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "acceptance/ac01-07-compile.mjs：git archive 1b6b106 的 src/styles + preset 與 HEAD 並排以 tailwindcss compile()（真的載入 tw-animate-css）；styles.css only 與 styles.css+@config 兩種接法的 .rounded-lg/md/sm 規則、--radius* 宣告逐字相同，15 個候選的整份輸出 byte-identical；git diff 1b6b106 HEAD -- src/styles src/tailwind-preset.ts 為空；突變 M6（@theme --radius-md 下限改 1px）使本腳本與實作者 compile.test 皆紅"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "acceptance/browser-nested.mjs（Chromium，fast-check seed 20261207，各 200 次）：C=styles.css、B=styles.css+@config，:root r∈[0,32]px、巢狀 n∈[0,48]px，區域內外 rounded-lg/md/sm 皆＝lg r、md max(r−2,min(r,2))、sm max(r−4,min(r,2))；既有 pnpm vitest run --project style-browser src/theme/radius.style.test.tsx 13/13 通過"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "acceptance/ac03-preset-config.mjs：HEAD 與 1b6b106 的 preset 物件 isDeepStrictEqual（colors、fontFamily、fontSize、boxShadow、transitionTimingFunction、transitionDuration 各自、darkMode、content，另含 borderRadius、plugins 與整個物件）；突變 M5（colors.primary 改值）使本腳本與實作者 inline snapshot 皆紅"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "於 89708e5：pnpm test 105 檔 1564 測試全過；pnpm lint、pnpm typecheck 通過；pnpm build 後 pnpm size 通過（dist/tailwind-preset.js 965 B brotli < 10 kB）；node scripts/verify-tree-shaking.mjs PASS；grep -c 'use client' dist/tailwind-preset.js = 0"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "acceptance/ac05-06-docs.mjs：DESIGN Radius 條目含 (a)(b)(c) 且 llms-full.txt 逐字含同一行；pnpm generate:llms 後 git diff --exit-code llms.txt llms-full.txt = 0；browser-nested.mjs 實測 (a) B/C 巢狀不變、(b) 單用 preset 巢狀內＝公式(n)（200 次中 192 次內外不同）、(c) :root r=0..32px 時 A/B/C 三種接法角度相同"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "acceptance/ac05-06-docs.mjs：README §2 標 deprecated、建議 styles.css、說明不定義 --radius 與顏色、巢狀差異並連到 DESIGN.md#spacing-radius-elevation（錨點存在）；ThemeSystem.mdx .dark 條目帶 'Loaded through styles.css'；browser-nested.mjs 實測 violet.css + 巢狀 .dark：styles.css 下 rounded-lg 維持 :root 12px，單用 preset 變 8px。另見 round-01 F-1（README 新句『differs in one behaviour』與實際輸出不符，AC 文字外的缺口）"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "acceptance/ac01-07-compile.mjs：單用 preset 編譯 .rounded-lg { border-radius: var(--radius) }，md/sm 與 styles.css 的 --radius-md/--radius-sm 字面相等且與 base 輸出相同；src/tailwind-preset.compile.test.ts 存在且檔頭寫明失敗時同步文件；突變 M1（lg→var(--radius-lg)）、M2、M3、M4 皆使 compile.test 的 'with the deprecated preset alone…' 與本腳本紅（results/mutations.json）"
+    }
+  ]
+}

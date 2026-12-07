@@ -1,0 +1,511 @@
+/*! tailwindcss v4.2.1 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+  :root,
+  :host {
+    --font-sans: 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Menlo', 'Monaco', monospace;
+    --radius-sm: max(calc(var(--radius) - 4px), min(var(--radius), 2px));
+    --radius-md: max(calc(var(--radius) - 2px), min(var(--radius), 2px));
+    --radius-lg: var(--radius);
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+    --color-border: hsl(var(--border));
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-primary: hsl(var(--primary));
+    --color-primary-hover: color-mix(in srgb, hsl(var(--primary)) 88%, black);
+    @supports (color: color-mix(in lab, red, red)) {
+      --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, black);
+    }
+  }
+}
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html,
+  :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(
+      --default-font-family,
+      ui-sans-serif,
+      system-ui,
+      sans-serif,
+      'Apple Color Emoji',
+      'Segoe UI Emoji',
+      'Segoe UI Symbol',
+      'Noto Color Emoji'
+    );
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b,
+  strong {
+    font-weight: bolder;
+  }
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(
+      --default-mono-font-family,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Monaco,
+      Consolas,
+      'Liberation Mono',
+      'Courier New',
+      monospace
+    );
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub,
+  sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol,
+  ul,
+  menu {
+    list-style: none;
+  }
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    display: block;
+    vertical-align: middle;
+  }
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+  button,
+  input,
+  select,
+  optgroup,
+  textarea,
+  ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit,
+  ::-webkit-datetime-edit-year-field,
+  ::-webkit-datetime-edit-month-field,
+  ::-webkit-datetime-edit-day-field,
+  ::-webkit-datetime-edit-hour-field,
+  ::-webkit-datetime-edit-minute-field,
+  ::-webkit-datetime-edit-second-field,
+  ::-webkit-datetime-edit-millisecond-field,
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button,
+  input:where([type='button'], [type='reset'], [type='submit']),
+  ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button,
+  ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden='until-found'])) {
+    display: none !important;
+  }
+}
+@layer utilities {
+  .rounded-lg {
+    border-radius: var(--radius-lg);
+  }
+  .rounded-md {
+    border-radius: var(--radius-md);
+  }
+  .rounded-sm {
+    border-radius: var(--radius-sm);
+  }
+}
+@property --tw-animation-delay {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0s;
+}
+@property --tw-animation-direction {
+  syntax: '*';
+  inherits: false;
+  initial-value: normal;
+}
+@property --tw-animation-duration {
+  syntax: '*';
+  inherits: false;
+}
+@property --tw-animation-fill-mode {
+  syntax: '*';
+  inherits: false;
+  initial-value: none;
+}
+@property --tw-animation-iteration-count {
+  syntax: '*';
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-enter-blur {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-enter-opacity {
+  syntax: '*';
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-enter-rotate {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-enter-scale {
+  syntax: '*';
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-enter-translate-x {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-enter-translate-y {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-exit-blur {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-exit-opacity {
+  syntax: '*';
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-exit-rotate {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-exit-scale {
+  syntax: '*';
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-exit-translate-x {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-exit-translate-y {
+  syntax: '*';
+  inherits: false;
+  initial-value: 0;
+}
+:root {
+  --primary: 24 10% 13%;
+  --primary-foreground: 40 20% 97%;
+  --secondary: 40 12% 93%;
+  --secondary-foreground: 24 10% 22%;
+  --accent: 40 12% 93%;
+  --accent-foreground: 24 10% 12%;
+  --success: 145 65% 42%;
+  --success-foreground: 0 0% 0%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 0%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --info: 217 91% 53%;
+  --info-foreground: 0 0% 100%;
+  --success-soft: 138 76% 97%;
+  --success-soft-foreground: 143 64% 24%;
+  --success-border: 141 79% 85%;
+  --warning-soft: 55 92% 95%;
+  --warning-soft-foreground: 32 81% 29%;
+  --warning-border: 53 98% 77%;
+  --destructive-soft: 0 86% 97%;
+  --destructive-soft-foreground: 0 70% 35%;
+  --destructive-border: 0 96% 89%;
+  --info-soft: 214 100% 97%;
+  --info-soft-foreground: 226 71% 40%;
+  --info-border: 213 97% 87%;
+  --background: 0 0% 100%;
+  --foreground: 24 10% 12%;
+  --muted: 40 12% 95%;
+  --muted-foreground: 28 6% 38%;
+  --card: 0 0% 100%;
+  --card-foreground: 24 10% 12%;
+  --border: 35 10% 87%;
+  --input: 35 10% 80%;
+  --ring: 30 70% 40%;
+  --chart-1: 30 70% 42%;
+  --chart-2: 168 80% 45%;
+  --chart-3: 70 45% 38%;
+  --chart-4: 280 65% 60%;
+  --chart-5: 200 80% 50%;
+  --status-online: 145 65% 42%;
+  --status-offline: 220 9% 46%;
+  --status-busy: 0 72% 51%;
+  --status-away: 38 92% 50%;
+  --radius: 0.125rem;
+}
+.dark {
+  --primary: 40 15% 94%;
+  --primary-foreground: 24 10% 10%;
+  --secondary: 24 7% 17%;
+  --secondary-foreground: 0 0% 95%;
+  --accent: 24 7% 17%;
+  --accent-foreground: 40 15% 94%;
+  --success: 145 65% 50%;
+  --success-foreground: 0 0% 0%;
+  --warning: 38 92% 55%;
+  --warning-foreground: 0 0% 0%;
+  --destructive: 0 72% 53%;
+  --destructive-foreground: 0 0% 100%;
+  --info: 217 91% 60%;
+  --info-foreground: 0 0% 0%;
+  --success-soft: 145 80% 10%;
+  --success-soft-foreground: 141 79% 85%;
+  --success-border: 144 61% 20%;
+  --warning-soft: 26 83% 14%;
+  --warning-soft-foreground: 53 98% 77%;
+  --warning-border: 28 73% 26%;
+  --destructive-soft: 0 75% 15%;
+  --destructive-soft-foreground: 0 96% 89%;
+  --destructive-border: 0 63% 31%;
+  --info-soft: 226 57% 21%;
+  --info-soft-foreground: 213 97% 87%;
+  --info-border: 224 64% 33%;
+  --background: 24 8% 8%;
+  --foreground: 0 0% 95%;
+  --muted: 24 7% 15%;
+  --muted-foreground: 30 6% 62%;
+  --card: 24 7% 11%;
+  --card-foreground: 0 0% 95%;
+  --border: 24 7% 20%;
+  --input: 24 7% 25%;
+  --ring: 32 75% 55%;
+  --chart-1: 28 65% 48%;
+  --chart-2: 168 80% 55%;
+  --chart-3: 70 45% 55%;
+  --chart-4: 280 65% 68%;
+  --chart-5: 200 80% 58%;
+  --status-online: 145 65% 50%;
+  --status-offline: 220 9% 60%;
+  --status-busy: 0 72% 55%;
+  --status-away: 38 92% 55%;
+}
+@property --arkite-primary-probe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --arkite-primary-hover-probe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@layer base {
+  :root,
+  :host {
+    --arkite-primary-hover-probe: var(--color-primary-hover);
+  }
+  body {
+    --arkite-primary-probe: var(--color-primary);
+  }
+  @container style(--primary: 24 10% 13%) and style(--arkite-primary-probe: hsl(var(--primary))) and style(--arkite-primary-hover-probe: color-mix(in oklab, var(--color-primary) 88%, black)) {
+    body > * {
+      --color-primary-hover: color-mix(in srgb, hsl(var(--primary)) 88%, white);
+      @supports (color: color-mix(in lab, red, red)) {
+        --color-primary-hover: color-mix(in oklab, var(--color-primary) 88%, white);
+      }
+    }
+  }
+}
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings:
+      'rlig' 1,
+      'calt' 1;
+  }
+}
+@keyframes stripes {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 1rem 0;
+  }
+}
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or
+    ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
+    :root,
+    :host {
+      --arkite-primary-probe: transparent;
+      --arkite-primary-hover-probe: transparent;
+    }
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      --tw-animation-delay: 0s;
+      --tw-animation-direction: normal;
+      --tw-animation-duration: initial;
+      --tw-animation-fill-mode: none;
+      --tw-animation-iteration-count: 1;
+      --tw-enter-blur: 0;
+      --tw-enter-opacity: 1;
+      --tw-enter-rotate: 0;
+      --tw-enter-scale: 1;
+      --tw-enter-translate-x: 0;
+      --tw-enter-translate-y: 0;
+      --tw-exit-blur: 0;
+      --tw-exit-opacity: 1;
+      --tw-exit-rotate: 0;
+      --tw-exit-scale: 1;
+      --tw-exit-translate-x: 0;
+      --tw-exit-translate-y: 0;
+    }
+  }
+}
