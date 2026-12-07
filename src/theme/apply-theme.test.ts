@@ -34,10 +34,11 @@ describe('applyTheme / applyDarkTheme and the optional primary-hover-mix (#17)',
   })
 })
 
-// Hover signals rev 5 (verify round-03 FIX-4): on an element other than
-// <html>, the theme's primary fill, foreground and hover direction are written
-// as literal --color-* on the element, so the subtree needs no CSS of its own.
-describe('applyTheme / applyDarkTheme on an element other than <html>', () => {
+// Hover signals rev 5 (verify round-03 FIX-4): on an element inside <body>, the
+// theme's primary fill, foreground and hover direction are written as literal
+// --color-* on the element, so the subtree needs no CSS of its own (rev 6:
+// not on <body> itself, verify round-04 FIX-5).
+describe('applyTheme / applyDarkTheme on an element other than <html> and <body>', () => {
   const brand = createTheme({ primary: '#2563eb' })
   const SUBTREE = ['--color-primary', '--color-primary-foreground', '--color-primary-hover-mix']
 
@@ -106,16 +107,48 @@ describe('applyTheme / applyDarkTheme on an element other than <html>', () => {
     expect(el.style.getPropertyValue('--primary-hover-mix')).toBe('')
   })
 
-  it('also on <body>, which is not <html>', () => {
-    applyTheme(violetTheme, document.body)
-    expect(subtreeColors(document.body)[0]).toBe(`hsl(${violetTheme.light.primary})`)
-    document.body.removeAttribute('style')
-  })
-
   it('writes no --color-* on <html>, given or by default', () => {
     applyDarkTheme(brand)
     applyTheme(violetTheme, document.documentElement)
     expect(subtreeColors(document.documentElement)).toEqual(['', '', ''])
+  })
+
+  // Hover signals rev 6 (verify round-04 FIX-5): the stylesheet never
+  // re-declares <body> itself, so a literal fill there could not get the
+  // theme's hover. <body> is treated like <html>, as in 0.24.0.
+  it('writes no --color-* on <body>, only the theme tokens', () => {
+    try {
+      applyDarkTheme(brand, document.body)
+      applyTheme(violetTheme, document.body)
+      expect(subtreeColors(document.body)).toEqual(['', '', ''])
+      expect(Array.from(document.body.style).filter((name) => name.startsWith('--color-'))).toEqual(
+        []
+      )
+      expect(document.body.style.getPropertyValue('--primary')).toBe(violetTheme.light.primary)
+    } finally {
+      document.body.removeAttribute('style')
+    }
+  })
+
+  it('judges <html> and <body> by the element’s own document (an iframe)', () => {
+    const frame = document.createElement('iframe')
+    document.body.appendChild(frame)
+    const doc = frame.contentDocument as Document
+    const inner = doc.createElement('div')
+    doc.body.appendChild(inner)
+
+    applyDarkTheme(violetTheme, doc.documentElement)
+    applyDarkTheme(violetTheme, doc.body)
+    applyDarkTheme(violetTheme, inner)
+
+    expect(subtreeColors(doc.documentElement), 'the iframe’s <html>').toEqual(['', '', ''])
+    expect(subtreeColors(doc.body), 'the iframe’s <body>').toEqual(['', '', ''])
+    expect(doc.body.style.getPropertyValue('--primary')).toBe(violetTheme.dark.primary)
+    expect(subtreeColors(inner), 'an element inside the iframe').toEqual([
+      `hsl(${violetTheme.dark.primary})`,
+      `hsl(${violetTheme.dark['primary-foreground']})`,
+      'hsl(0 0% 0%)',
+    ])
   })
 })
 

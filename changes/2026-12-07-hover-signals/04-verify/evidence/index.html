@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
   <head>
     <meta charset="UTF-8" />
-    <title>hover-signals 閘門 B 目視對照（Verify round-03，16559cd）</title>
+    <title>hover-signals 閘門 B 目視對照（Verify round-05，04a91a9）</title>
     <style>
       body {
         font:
@@ -59,7 +59,169 @@
   <body>
     <h1>hover-signals（#20、#13、#9、#17）閘門 B 目視對照</h1>
 
-    <h2>Round-03（驗證 commit <code>16559cd</code>）——閘門 B 請看本節</h2>
+    <h2>Round-05（驗證 commit <code>04a91a9</code>）——閘門 B 請看本節</h2>
+    <p>
+      Storybook 靜態建置（<code>04a91a9</code>）以<b>預設 globals</b>開啟，Chromium 2x。截圖腳本
+      <code>../acceptance/r05-shots.mjs</code>，量測在
+      <code>../acceptance/results/r05-shots.txt</code>。四個 story 的 #20 列：常態 5.17、hover
+      6.83，真指標 hover 與靜態 hover 欄逐字相同（與 round-04 相同；story 未改）。
+    </p>
+    <div class="grid">
+      <figure>
+        <figcaption>預設主題 light</figcaption>
+        <img src="r05-hover-signals-default-light.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>預設主題 dark</figcaption>
+        <img src="r05-hover-signals-default-dark.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>violet</figcaption>
+        <img src="r05-hover-signals-violet.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption><code>createTheme('#2563eb')</code> dark</figcaption>
+        <img src="r05-hover-signals-brand-dark.png" alt="" />
+      </figure>
+    </div>
+    <h3>
+      AC-41（rev 6）：<code>applyTheme(theme, document.body)</code> 與同頁不呼叫相同（round-04 FIX-5
+      已修好）
+    </h3>
+    <p>
+      與上方 round-04 的 FIX-5 截圖同一呼叫：<code>&lt;body&gt;</code> 不再寫
+      <code>--color-*</code>，主要按鈕維持頁面的填色與 hover。預設頁 墨色、hover 提亮，淺字
+      11.10（round-04 為黑字 1.21）；往白頁面 藍底、hover 往白，黑字 6.63（round-04 為白字
+      3.17）。對照組：同一主題套在 <code>#root</code> 時跟主題走，白字 6.17。量測
+      <code>../acceptance/results/r05-shots.txt</code>、<code>r05-body-*.txt</code>（兩引擎相同）。
+    </p>
+    <div class="grid">
+      <figure>
+        <figcaption>預設頁，createTheme('#2563eb') dark 套在 body，常態</figcaption>
+        <img src="r05-ac41-body-2563eb-dark-default-page-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>同上，hover（11.10，與不呼叫相同）</figcaption>
+        <img src="r05-ac41-body-2563eb-dark-default-page-hover.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>往白頁面，violet dark 套在 body，常態</figcaption>
+        <img src="r05-ac41-body-violet-dark-lightening-page-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>同上，hover（6.63，與不呼叫相同）</figcaption>
+        <img src="r05-ac41-body-violet-dark-lightening-page-hover.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>對照：往白頁面，violet dark 套在 #root，常態</figcaption>
+        <img src="r05-ac41-root-violet-dark-lightening-page-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>同上，hover（violet 加深，白字 6.17）</figcaption>
+        <img src="r05-ac41-root-violet-dark-lightening-page-hover.png" alt="" />
+      </figure>
+    </div>
+    <h3>
+      AC-38：只呼叫 <code>applyTheme(themePresets.violet, section)</code>（預設頁），白字 6.76
+    </h3>
+    <div class="grid">
+      <figure>
+        <figcaption>常態</figcaption>
+        <img src="r05-ac38-applytheme-violet-no-recipe-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>指標 hover</figcaption>
+        <img src="r05-ac38-applytheme-violet-no-recipe-hover.png" alt="" />
+      </figure>
+    </div>
+
+    <h2>Round-04（驗證 commit <code>f48db27</code>），保留紀錄</h2>
+    <p>
+      Storybook 靜態建置（<code>f48db27</code>）以<b>預設 globals</b>開啟，Chromium 2x。截圖腳本
+      <code>../acceptance/r04-shots.mjs</code>，量測在
+      <code>../acceptance/results/r04-shots.txt</code>。四個 story 的 #20 列：常態 5.17、hover
+      6.83，真指標 hover 與靜態 hover 欄逐字相同（與 round-03 相同；本輪 story 未改）。
+    </p>
+    <div class="grid">
+      <figure>
+        <figcaption>預設主題 light</figcaption>
+        <img src="r04-hover-signals-default-light.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>預設主題 dark</figcaption>
+        <img src="r04-hover-signals-default-dark.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>violet</figcaption>
+        <img src="r04-hover-signals-violet.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption><code>createTheme('#2563eb')</code> dark</figcaption>
+        <img src="r04-hover-signals-brand-dark.png" alt="" />
+      </figure>
+    </div>
+    <h3>
+      AC-38（rev 5）：只呼叫 <code>applyTheme(themePresets.violet, section)</code>，不寫任何
+      CSS（預設頁）
+    </h3>
+    <p>hover 為 violet 加深，白字 6.76。</p>
+    <div class="grid">
+      <figure>
+        <figcaption>常態</figcaption>
+        <img src="r04-ac38-applytheme-violet-no-recipe-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>指標 hover</figcaption>
+        <img src="r04-ac38-applytheme-violet-no-recipe-hover.png" alt="" />
+      </figure>
+    </div>
+    <h3>AC-39：round-03 FIX-4 的兩個情境已修好（白字 6.17，round-03 為 3.73）</h3>
+    <div class="grid">
+      <figure>
+        <figcaption>四行寫在 el inline，常態</figcaption>
+        <img src="r04-fix4-trap-inline-recipe-violet-dark-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>四行寫在 el inline，hover</figcaption>
+        <img src="r04-fix4-trap-inline-recipe-violet-dark-hover.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>主題檔規則在後、el 帶 .dark，常態</figcaption>
+        <img src="r04-fix4-trap-theme-file-after-recipe-violet-dark-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>主題檔規則在後、el 帶 .dark，hover</figcaption>
+        <img src="r04-fix4-trap-theme-file-after-recipe-violet-dark-hover.png" alt="" />
+      </figure>
+    </div>
+    <h3>FIX-5（round-04）：<code>applyTheme(theme, document.body)</code> 填色換了、hover 沒換</h3>
+    <p class="note">
+      <code>&lt;body&gt;</code> 不是 <code>&lt;html&gt;</code>，rev 5
+      在它身上寫入三個字面值；但樣式表的 hover 機制從不重新宣告
+      <code>&lt;body&gt;</code>，主要按鈕畫主題的填色、hover 卻是頁面的。 往白頁面上 violet
+      dark：白字 3.17；預設頁上 <code>createTheme('#2563eb')</code> dark：黑字對墨色加深 1.21。量測
+      <code>../acceptance/results/r04-fix5-body.txt</code>（兩引擎相同）。
+    </p>
+    <div class="grid">
+      <figure>
+        <figcaption>往白頁面，violet dark 套在 body，常態</figcaption>
+        <img src="r04-fix5-body-violet-dark-lightening-page-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>同上，hover（白字 3.17）</figcaption>
+        <img src="r04-fix5-body-violet-dark-lightening-page-hover.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>預設頁，createTheme('#2563eb') dark 套在 body，常態</figcaption>
+        <img src="r04-fix5-body-2563eb-dark-default-page-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>同上，hover（黑字 1.21）</figcaption>
+        <img src="r04-fix5-body-2563eb-dark-default-page-hover.png" alt="" />
+      </figure>
+    </div>
+
+    <h2>Round-03（驗證 commit <code>16559cd</code>），保留紀錄</h2>
     <p>
       Storybook 靜態建置以<b>預設 globals</b>開啟，Chromium 2x。截圖腳本
       <code>../acceptance/r03-shots.mjs</code>，量測在

@@ -1,0 +1,23 @@
+N1 CAUGHT — drop the <body> exclusion (= rev 5)
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  2 failed | 9 passed (11)]
+    impl-style: exit 1 [Test Files  1 failed (1) | Tests  42 failed | 165 passed (207)]
+    mine: exit 1 [Test Files  1 failed | 6 passed (7) | Tests  21 failed | 137 passed (158)]
+N2 CAUGHT — judge with the global document, not ownerDocument (iframe)
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  1 failed | 10 passed (11)]
+    impl-style: exit 0 [Test Files  1 passed (1) | Tests  207 passed (207)]
+    mine: exit 1 [Test Files  2 failed | 5 passed (7) | Tests  2 failed | 156 passed (158)]
+N3 CAUGHT — invert the <html> check
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  6 failed | 5 passed (11)]
+    impl-style: exit 1 [Test Files  1 failed (1) | Tests  51 failed | 156 passed (207)]
+    mine: exit 1 [Test Files  2 failed | 5 passed (7) | Tests  26 failed | 132 passed (158)]
+N4 CAUGHT — invert the <body> check
+    impl-unit: exit 1 [Test Files  1 failed (1) | Tests  6 failed | 5 passed (11)]
+    impl-style: exit 1 [Test Files  1 failed (1) | Tests  93 failed | 114 passed (207)]
+    mine: exit 1 [Test Files  2 failed | 5 passed (7) | Tests  41 failed | 117 passed (158)]
+D4 CAUGHT — DESIGN.md drops the portal sentence
+    mine: exit 1 [Test Files  1 failed | 6 passed (7) | Tests  1 failed | 157 passed (158)]
+D5 CAUGHT — MIGRATION.md item 7 back to "<html> 以外的元素"
+    mine: exit 1 [Test Files  1 failed | 6 passed (7) | Tests  2 failed | 156 passed (158)]
+D6 CAUGHT — ThemeSystem.mdx drops "and on <body> itself"
+    mine: exit 1 [Test Files  1 failed | 6 passed (7) | Tests  1 failed | 157 passed (158)]
+git diff after restore: (empty)

@@ -17,8 +17,8 @@ export interface ThemeTokens {
    *
    * As a raw token it only takes effect on `:root` / `html`: the stylesheet
    * resolves it there as `--color-primary-hover-mix`, which every element
-   * inherits. `applyTheme(theme, el)` on another element writes that
-   * element's `--color-primary-hover-mix` (with `--color-primary` and
+   * inherits. `applyTheme(theme, el)` on an element inside `<body>` writes
+   * that element's `--color-primary-hover-mix` (with `--color-primary` and
    * `--color-primary-foreground`) from it — black when unset — so a whole
    * theme on a subtree needs no CSS of its own (see DESIGN.md, Hover).
    */

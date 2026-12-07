@@ -1,0 +1,44 @@
+== B6 drop the <body> exclusion (= rev 5)
+mut chromium none: 51/102 checked scenarios pass {"AC-17":{"pass":16,"fail":0},"AC-38":{"pass":27,"fail":0},"ADV39":{"pass":7,"fail":9},"AC-41":{"pass":0,"fail":42},"ADV39-ref":{"pass":1,"fail":0}}
+CAUGHT
+   r05-adv: 9 FAIL lines
+     FAIL A default page: parent applyDarkTheme(#2563eb, iframe <body>) = no call
+     FAIL A default page: parent applyDarkTheme(violet, iframe #root) follows violet
+     FAIL B default page: replaced <body>, applyDarkTheme(#2563eb, new body) = no call
+     FAIL C default page: SSR tokens on <body>, then violet dark on body = before
+     FAIL C default page: SSR tokens on <body>, then b-2563eb dark on body = before
+     FAIL D default page: body then #root — #root follows violet dark, the portal keeps the page
+     FAIL A lightening dark page: parent applyDarkTheme(#2563eb, iframe <body>) = no call
+     FAIL C lightening dark page: SSR tokens on <body>, then violet dark on body = before
+     FAIL C lightening dark page: SSR tokens on <body>, then default light on body = before
+== B7 judge with the global document
+mut chromium none: 102/102 checked scenarios pass {"AC-17":{"pass":16,"fail":0},"AC-38":{"pass":27,"fail":0},"ADV39":{"pass":16,"fail":0},"AC-41":{"pass":42,"fail":0},"ADV39-ref":{"pass":1,"fail":0}}
+
+NOT CAUGHT
+   r05-adv: 3 FAIL lines
+     FAIL A default page: parent applyDarkTheme(#2563eb, iframe <body>) = no call
+     FAIL A default page: parent applyDarkTheme(violet, iframe #root) follows violet
+     FAIL A lightening dark page: parent applyDarkTheme(#2563eb, iframe <body>) = no call
+== B8 invert the <html> check
+mut chromium none: 25/102 checked scenarios pass {"AC-17":{"pass":5,"fail":11},"AC-38":{"pass":0,"fail":27},"ADV39":{"pass":6,"fail":10},"AC-41":{"pass":14,"fail":28},"ADV39-ref":{"pass":0,"fail":1}}
+CAUGHT
+   r05-adv: 4 FAIL lines
+     FAIL A default page: parent applyDarkTheme(violet, iframe #root) follows violet
+     FAIL D default page: body then #root — #root follows violet dark, the portal keeps the page
+     FAIL A lightening dark page: parent applyDarkTheme(violet, iframe #root) follows violet
+     FAIL D lightening dark page: body then #root — #root follows violet dark, the portal keeps the page
+== B9 invert the <body> check
+mut chromium none: 11/102 checked scenarios pass {"AC-17":{"pass":11,"fail":5},"AC-38":{"pass":0,"fail":27},"ADV39":{"pass":0,"fail":16},"AC-41":{"pass":0,"fail":42},"ADV39-ref":{"pass":0,"fail":1}}
+CAUGHT
+   r05-adv: 11 FAIL lines
+     FAIL A default page: parent applyDarkTheme(#2563eb, iframe <body>) = no call
+     FAIL A default page: parent applyDarkTheme(violet, iframe #root) follows violet
+     FAIL B default page: replaced <body>, applyDarkTheme(#2563eb, new body) = no call
+     FAIL C default page: SSR tokens on <body>, then violet dark on body = before
+     FAIL C default page: SSR tokens on <body>, then b-2563eb dark on body = before
+     FAIL D default page: body then #root — #root follows violet dark, the portal keeps the page
+     FAIL A lightening dark page: parent applyDarkTheme(#2563eb, iframe <body>) = no call
+     FAIL A lightening dark page: parent applyDarkTheme(violet, iframe #root) follows violet
+     FAIL C lightening dark page: SSR tokens on <body>, then violet dark on body = before
+     FAIL C lightening dark page: SSR tokens on <body>, then default light on body = before
+     FAIL D lightening dark page: body then #root — #root follows violet dark, the portal keeps the page

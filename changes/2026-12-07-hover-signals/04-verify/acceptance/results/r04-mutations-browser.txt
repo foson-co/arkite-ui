@@ -1,0 +1,15 @@
+== B1 drop the element branch
+mut chromium none: 37/103 checked scenarios pass {"AC-17":{"pass":8,"fail":8},"AC-36":{"pass":0,"fail":4},"AC-37":{"pass":17,"fail":7},"AC-38":{"pass":0,"fail":27},"AC-39":{"pass":12,"fail":15},"AC-40":{"pass":0,"fail":5}}
+CAUGHT
+== B2 invert the <html> check
+mut chromium none: 31/103 checked scenarios pass {"AC-17":{"pass":2,"fail":14},"AC-36":{"pass":0,"fail":4},"AC-37":{"pass":17,"fail":7},"AC-38":{"pass":0,"fail":27},"AC-39":{"pass":12,"fail":15},"AC-40":{"pass":0,"fail":5}}
+CAUGHT
+== B3 direction ignores the key
+mut chromium none: 80/103 checked scenarios pass {"AC-17":{"pass":11,"fail":5},"AC-36":{"pass":2,"fail":2},"AC-37":{"pass":17,"fail":7},"AC-38":{"pass":21,"fail":6},"AC-39":{"pass":27,"fail":0},"AC-40":{"pass":2,"fail":3}}
+CAUGHT
+== B4 only two values (no --color-primary-hover-mix)
+mut chromium none: 41/103 checked scenarios pass {"AC-17":{"pass":8,"fail":8},"AC-36":{"pass":2,"fail":2},"AC-37":{"pass":17,"fail":7},"AC-38":{"pass":0,"fail":27},"AC-39":{"pass":12,"fail":15},"AC-40":{"pass":2,"fail":3}}
+CAUGHT
+== B5 hsl(var(--primary)) instead of the literal fill
+mut chromium none: 47/103 checked scenarios pass {"AC-17":{"pass":8,"fail":8},"AC-36":{"pass":4,"fail":0},"AC-37":{"pass":18,"fail":6},"AC-38":{"pass":0,"fail":27},"AC-39":{"pass":12,"fail":15},"AC-40":{"pass":5,"fail":0}}
+CAUGHT
