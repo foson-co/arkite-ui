@@ -110,6 +110,7 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 - **classic `renderLink` 要把 `className` 傳到 `<a>`。** 不傳的話項目會失去樣式（之前只給 `'block'`，現在是完整的項目 class）。React Router、Next.js 的 `Link` 照常傳即可。
 - **`renderLink` 的 `aria-current` 不用再自己設**（classic 與 rail 都是）。你的元件必須把 `aria-current` 轉到 `<a>`；自訂元件若丟掉未知 props，就不會有。`NavbarLink` 的 `renderLink` 規則不變：`active` 時自己設。
 - **測試**：用 `getByRole('button')` 找 classic `renderLink` 側欄項目的要改 `getByRole('link')`；數 `FileUpload`／`FileUploadButton`／`ImageUpload` Tab 停點的會少一個；斷言收合時「沒有文字」的會找到 `sr-only` 文字；記錄了屬性的快照要更新。
+- **自己跑 axe（jest-axe、Storybook a11y addon）時，帶 `errorMessage` 的 `Checkbox`、`Radio`、`Toggle` 會新出現 `label-title-only`。** 這是 axe 誤判：axe 只讀第一個 `label[for]`（方框／圓圈／軌道），沒看到文字 label。accessible name 與 0.24.0 相同，可在該測試關掉這條規則。
 - **`FormField` 可能顯示錯誤時要渲染 `FormMessage`**，且不要覆寫它的 `id`，`FormControl` 指向的就是它。`RadioGroup`、`PinInput`、`Combobox`、`ColorPicker`、`DateRangePicker`、`ImageUpload` 拿不到 `FormControl` 注入的屬性，放在 `FormField` 裡時請自己傳 `error`。
 - **為了避開連結包按鈕而寫的 workaround 可以移除**，例如在手機選單改用 `SidebarItem` 按鈕取代 `renderLink`。
 
