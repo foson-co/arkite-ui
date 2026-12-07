@@ -262,7 +262,8 @@ describe('stylesheet source (AC-08, I-5, AC-23, AC-27, AC-29)', () => {
   })
 
   it('I-5: the stylesheet never declares --primary-hover-mix', () => {
-    expect(code).not.toMatch(/--primary-hover-mix\s*:/)
+    // round-02: rev 3 adds --color-primary-hover-mix; match the exact name only
+    expect(code).not.toMatch(/(?<![\w-])--primary-hover-mix\s*:/)
   })
 
   it('AC-23: --color-secondary-hover declared as the AC says', () => {

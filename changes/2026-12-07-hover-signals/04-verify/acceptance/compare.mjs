@@ -29,6 +29,31 @@ for (const r of cand.results) {
     console.log('DIFF', r.id, JSON.stringify(diffs.map((k) => ({ k, v024: w[k], cand: r.raw[k] }))))
   }
 }
+// round-02 (AC-35, rev 3): the second .dark subtree (dk0..dk3, the .dark inside
+// a .dark, btnDk2) under the AC-15 light themes must equal v0.24.0's nested
+// .dark value (frozen 'nestedDark' / 'btnDark'), and so must the AC-35
+// scenarios' every position.
+let n35 = 0
+for (const r of cand.results) {
+  const m = r.id.match(/^AC-(15|35) (themeToCSS|themeFileToCSS|applyTheme)\((#\w+)\) light$/)
+  if (!m) continue
+  const w = want.get(`AC-15 ${m[2]}(${m[3]}) light`)
+  if (!w) continue
+  n35++
+  const diffs = []
+  for (const k of ['nestedDark', 'dk0', 'dk1', 'dk2', 'dk3', 'bodyChild'])
+    if (k in r.raw && r.raw[k] !== w.nestedDark)
+      diffs.push({ k, v024: w.nestedDark, cand: r.raw[k] })
+  for (const k of ['btnDark', 'btnDk2'])
+    if (k in r.raw && r.raw[k] !== w.btnDark) diffs.push({ k, v024: w.btnDark, cand: r.raw[k] })
+  if (diffs.length) {
+    bad++
+    console.log('DIFF-35', r.id, JSON.stringify(diffs))
+  }
+}
+console.log(
+  `${cand.engine}: AC-15/AC-35 light scenarios with every .dark position = v0.24.0 nested .dark: ${n35} checked`
+)
 // Discrimination: #20 scenarios must differ from v0.24.0 somewhere.
 const changed = cand.results.filter(
   (r) =>

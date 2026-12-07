@@ -44,6 +44,26 @@ function HoverTree({ selfStyle }) {
             <Button {...M('btnDark')}>Dark</Button>
           </div>
         </div>
+        {/* round-02 (AC-35): a second .dark subtree whose own elements draw the
+            hover, deep descendants, and a .dark nested inside it. Added after
+            the round-01 positions; the frozen fixture only keys those. */}
+        <div className="dark bg-primary-hover" {...M('dk0')}>
+          <div>
+            <div>
+              <div>
+                <span className="bg-primary-hover block h-4 w-4" {...M('dk1')} />
+              </div>
+            </div>
+          </div>
+          <div className="dark bg-primary-hover" {...M('dk2')}>
+            <div>
+              <div>
+                <span className="bg-primary-hover block h-4 w-4" {...M('dk3')} />
+                <Button {...M('btnDk2')}>Dark2</Button>
+              </div>
+            </div>
+          </div>
+        </div>
         <div>
           <Button {...M('btnSelf')} style={selfStyle}>
             Self

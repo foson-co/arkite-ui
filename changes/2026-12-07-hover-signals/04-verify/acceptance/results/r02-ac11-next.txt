@@ -1,0 +1,21 @@
+# round-02, next-ac11.mjs on the 2a75735 tarball (smoke/next copy; Next 15.5.23, @tailwindcss/postcss 4.3.3)
+Next CSS product: {"containers":2,"properties":["@property --arkite-primary-hover-probe","@property --arkite-primary-probe"],"ink":"--arkite-ink:24 10% 13%","mix":"--color-primary-hover-mix:hsl(var(--primary-hover-mix,0 0% 0%))"}
+chromium PASS AC-06 default light
+chromium PASS AC-01 #acc-root #2563eb
+chromium PASS AC-01 .acc-sec #10b981
+chromium PASS AC-04 #acc-root ink
+chromium PASS AC-07 :root override
+chromium PASS AC-07 <body> override
+chromium PASS AC-07 #acc-root override
+chromium PASS AC-35 themeFileToCSS(#2563eb) light, .dark > .dark
+Next path (chromium): product OK; scenarios 8/8
+Next CSS product: (same as above)
+webkit PASS AC-06 default light
+webkit PASS AC-01 #acc-root #2563eb
+webkit PASS AC-01 .acc-sec #10b981
+webkit PASS AC-04 #acc-root ink
+webkit PASS AC-07 :root override
+webkit PASS AC-07 <body> override
+webkit PASS AC-07 #acc-root override
+webkit PASS AC-35 themeFileToCSS(#2563eb) light, .dark > .dark
+Next path (webkit): product OK; scenarios 8/8

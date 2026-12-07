@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
   <head>
     <meta charset="UTF-8" />
-    <title>hover-signals 閘門 B 目視對照（Verify round-01，2425b90）</title>
+    <title>hover-signals 閘門 B 目視對照（Verify round-02，2a75735）</title>
     <style>
       body {
         font:
@@ -58,6 +58,78 @@
   </head>
   <body>
     <h1>hover-signals（#20、#13、#9、#17）閘門 B 目視對照</h1>
+
+    <h2>Round-02（驗證 commit <code>2a75735</code>）——閘門 B 請看本節</h2>
+    <p>
+      Storybook 靜態建置以<b>預設 globals</b>（URL 不帶 <code>globals=</code>）開啟，Chromium 2x。
+      截圖腳本：<code>../acceptance/r02-shots.mjs</code>，每張截圖前記錄的
+      <code>&lt;html&gt;</code> 狀態在
+      <code>../acceptance/results/r02-shots.txt</code>（DefaultDark：
+      <code>class="dark"</code>、<code>--primary: 40 15% 94%</code>、外框
+      <code>rgb(22, 20, 19)</code>）。「hover」欄是 story 以 hover class 靜態上色。
+    </p>
+    <div class="grid">
+      <figure>
+        <figcaption>預設主題 light</figcaption>
+        <img src="r02-hover-signals-default-light.png" alt="default light" />
+      </figure>
+      <figure>
+        <figcaption>
+          預設主題 dark（預設 globals 直接開 DefaultDark；FIX-2 已修，畫面是 dark）。#20
+          列深色字配藍底是 story 只設 <code>--color-primary</code> 的示範寫法（觀察 O-3，未變）
+        </figcaption>
+        <img src="r02-hover-signals-default-dark.png" alt="default dark" />
+      </figure>
+      <figure>
+        <figcaption>violet</figcaption>
+        <img src="r02-hover-signals-violet.png" alt="violet" />
+      </figure>
+      <figure>
+        <figcaption><code>createTheme('#2563eb')</code> dark</figcaption>
+        <img src="r02-hover-signals-brand-dark.png" alt="brand dark" />
+      </figure>
+    </div>
+    <h3>
+      AC-35：亮色頁面 <code>.dark</code> 內再巢狀 <code>.dark</code>，<code
+        >themeFileToCSS({ primary: '#2563eb' })</code
+      >，指標在內層按鈕
+    </h3>
+    <div class="grid">
+      <figure>
+        <figcaption>
+          v0.24.0（c77bf1b）：<code>oklab(0.479475 -0.0239316 -0.188001)</code>，白字 6.84
+        </figcaption>
+        <img src="r02-ac35-nested-dark-2563eb-before-v0.24.0-hover.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>本 change（2a75735）：逐字相同</figcaption>
+        <img src="r02-ac35-nested-dark-2563eb-after-2a75735-hover.png" alt="" />
+      </figure>
+    </div>
+    <h3>FIX-3（round-02）：文件的「子樹整套重新解析主題」寫法配 preset</h3>
+    <p class="note">
+      預設主題頁面中，<code>.section</code> 照 DESIGN.md／MIGRATION.md 的寫法設
+      <code
+        >--color-primary: hsl(var(--primary)); --color-primary-foreground:
+        hsl(var(--primary-foreground)); --color-primary-hover-mix:
+        hsl(var(--primary-hover-mix))</code
+      >， 再 <code>applyTheme(themePresets.violet, section)</code>。指標移上去後主要按鈕的
+      <code>background-color</code> 是
+      <code>rgba(0, 0, 0, 0)</code>：按鈕底色消失，白字落在白底上。見
+      <code>../round-02-fix.md</code> FIX-3。
+    </p>
+    <div class="grid">
+      <figure>
+        <figcaption>常態</figcaption>
+        <img src="r02-fix3-recipe-violet-rest.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>指標 hover</figcaption>
+        <img src="r02-fix3-recipe-violet-hover.png" alt="" />
+      </figure>
+    </div>
+
+    <h2>Round-01（驗證 commit <code>2425b90</code>，保留紀錄）</h2>
     <p>
       驗證 commit <code>2425b90</code>（<code>feat/hover-signals</code>），基準
       <code>c77bf1b</code>（src 與 v0.24.0 相同）。 Chromium（Playwright 1.58.2），2x
@@ -65,7 +137,7 @@
       hover class 靜態上色（實作者的 story 設計）；gradient 與 FIX-1 兩組是真指標 hover。
     </p>
 
-    <h2>1. Storybook「Foundation/Hover Signals」四個情境（AC-34）</h2>
+    <h3>1. Storybook「Foundation/Hover Signals」四個情境（AC-34）</h3>
     <div class="grid">
       <figure>
         <figcaption>預設主題 light</figcaption>
@@ -100,7 +172,7 @@
       </figure>
     </div>
 
-    <h2>2. <code>variant="gradient"</code> 前後（#9，AC-25）</h2>
+    <h3>2. <code>variant="gradient"</code> 前後（#9，AC-25；round-02 未變）</h3>
     <p>
       每張圖是一列七個
       variant（primary、secondary、outline、ghost、destructive、gradient、link）。右欄 hover
@@ -141,10 +213,10 @@
       </figure>
     </div>
 
-    <h2>
+    <h3>
       3. FIX-1：亮色頁面裡的巢狀 <code>.dark</code>，主題以
       <code>themeFileToCSS({ primary: '#2563eb' })</code>（= <code>theme apply</code> 輸出）套用
-    </h2>
+    </h3>
     <p class="note">
       指標停在巢狀 <code>.dark</code> 內的主要按鈕上。v0.24.0：加深藍，白字 6.84:1。本
       change：提亮藍，白字 <b>4.08:1（低於 AA）</b>。 <code>#4263EB</code> 同理 6.54 → 3.90。見

@@ -1,0 +1,53 @@
+R1 impl-unit: rc=1 Test Files  1 failed (1) | Tests  2 failed | 12 passed (14)
+R1 impl-style: rc=1 Test Files  1 failed (1) | Tests  9 failed | 93 passed (102)
+R1 mine: rc=1 Test Files  1 failed | 3 passed (4) | Tests  2 failed | 75 passed (77)
+R1 browser hover20: rc=1 mut chromium none: 102/130 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-02":{"pass":40,"fail":2},"AC-03":{"pass":1,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":6,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail /   FAIL AC-02 themeToCSS(createTheme #2563eb) light [extra] / #root #10b981 [{"pos":"nestedDark","want":"oklab(0.612363 -0.12507 0.0395008)","got":"oklab(0.732362 -0.125064 0.0395032)","near":false},{"pos":"btnDark","want":"oklab(0.612363 -0.12507 0.0395008)","got":"oklab(0.732362 -0.125064 0.0395032 / CAUGHT
+R1 browser failing scenarios by AC: {'AC-02': 2, 'AC-35': 3}
+R1 AC-35 sweep: rc=1 mut AC-35 sweep: 3093/4096 inputs with every nested .dark position (5 spans + real-pointer Button in .dark>.dark) = <body> child; pre-rounding contrast < 4.5: 854 (min 3.4493 at #284); 8-bit contrast < 4.5: 852 (#05f 4.36, #06b 4.435, #06c 4.312, #06d 4.199, #
+R1 [impl 1] rule 1 re-declaration reads raw hsl(var(--primary-hover-mix, 0 0% 0%)) (rev 2): CAUGHT
+R2 impl-unit: rc=1 Test Files  1 failed (1) | Tests  4 failed | 10 passed (14)
+R2 impl-style: rc=0 Test Files  1 passed (1) | Tests  102 passed (102)
+R2 mine: rc=1 Test Files  1 failed | 3 passed (4) | Tests  2 failed | 75 passed (77)
+R2 browser hover20: rc=0 mut chromium none: 130/130 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-02":{"pass":42,"fail":0},"AC-03":{"pass":1,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":6,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail / NOT CAUGHT / NOT CAUGHT
+R2 AC-35 sweep: rc=0 mut AC-35 sweep: 4096/4096 inputs with every nested .dark position (5 spans + real-pointer Button in .dark>.dark) = <body> child; pre-rounding contrast < 4.5: 0 (min 4.5014 at #e57); 8-bit contrast < 4.5: 1 (#399 4.494)
+R2 [impl 2] both queries' darkening form reads the raw token: CAUGHT
+R3 impl-unit: rc=1 Test Files  1 failed (1) | Tests  1 failed | 13 passed (14)
+R3 mine: rc=1 Test Files  1 failed | 3 passed (4) | Tests  2 failed | 75 passed (77)
+R3 browser hover20: rc=1 mut chromium none: 13/130 checked scenarios pass {"AC-01":{"pass":0,"fail":33},"AC-02":{"pass":0,"fail":42},"AC-03":{"pass":0,"fail":1},"AC-04":{"pass":0,"fail":2},"AC-15":{"pass":0,"fail":6},"AC-06":{"pass":0,"fail":3},"AC-07":{"pass":4,"fail":1},"AC-09":{"pass":0,"fail":1},"AC-17":{"pass":3,"fail" /   FAIL AC-01 #root #2563eb [{"pos":"deep","want":"oklab(0.480594 -0.0234554 -0.187913)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"nested","want":"oklab(0.480594 -0.0234554 -0.187913)","got":"rgba(0, 0, 0, 0)","near":false},{"pos":"nestedDark","want":"oklab(0.480594 -0.0234554 -0.187913)","got": / CAUGHT
+R3 browser failing scenarios by AC: {'AC-01': 5}
+R3 [impl 3] delete the :root --color-primary-hover-mix: CAUGHT
+R4 impl-unit: rc=1 Test Files  1 failed (1) | Tests  1 failed | 13 passed (14)
+R4 impl-style: rc=0 Test Files  1 passed (1) | Tests  102 passed (102)
+R4 mine: rc=1 Test Files  1 failed | 3 passed (4) | Tests  1 failed | 76 passed (77)
+R4 [impl 4] move the declaration into @theme: CAUGHT
+R5 impl-unit: rc=1 Test Files  1 failed (1) | Tests  1 failed | 13 passed (14)
+R5 impl-style: rc=1 Test Files  1 failed (1) | Tests  5 failed | 97 passed (102)
+R5 mine: rc=1 Test Files  1 failed | 3 passed (4) | Tests  1 failed | 76 passed (77)
+R5 browser hover20: rc=1 mut chromium none: 103/130 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-02":{"pass":40,"fail":2},"AC-03":{"pass":1,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":6,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail /   FAIL AC-02 themeToCSS(createTheme #2563eb) light [extra] / #root #10b981 [{"pos":"nestedDark","want":"oklab(0.612363 -0.12507 0.0395008)","got":"oklab(0.732362 -0.125064 0.0395032)","near":false},{"pos":"btnDark","want":"oklab(0.612363 -0.12507 0.0395008)","got":"oklab(0.732362 -0.125064 0.0395032 / CAUGHT
+R5 browser failing scenarios by AC: {'AC-02': 2, 'AC-35': 3}
+R5 AC-35 sweep: rc=1 mut AC-35 sweep: 3093/4096 inputs with every nested .dark position (5 spans + real-pointer Button in .dark>.dark) = <body> child; pre-rounding contrast < 4.5: 854 (min 3.4493 at #284); 8-bit contrast < 4.5: 852 (#05f 4.36, #06b 4.435, #06c 4.312, #06d 4.199, #
+R5 [own] resolve again on .dark (:root, .dark): CAUGHT
+R6 impl-unit: rc=1 Test Files  1 failed (1) | Tests  1 failed | 13 passed (14)
+R6 impl-style: rc=1 Test Files  1 failed (1) | Tests  9 failed | 93 passed (102)
+R6 mine: rc=1 Test Files  1 failed | 3 passed (4) | Tests  1 failed | 76 passed (77)
+R6 browser hover20: rc=1 mut chromium none: 102/130 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-02":{"pass":40,"fail":2},"AC-03":{"pass":1,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":6,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail /   FAIL AC-02 themeToCSS(createTheme #2563eb) light [extra] / #root #10b981 [{"pos":"nestedDark","want":"oklab(0.612363 -0.12507 0.0395008)","got":"oklab(0.732362 -0.125064 0.0395032)","near":false},{"pos":"btnDark","want":"oklab(0.612363 -0.12507 0.0395008)","got":"oklab(0.732362 -0.125064 0.0395032 / CAUGHT
+R6 browser failing scenarios by AC: {'AC-02': 2, 'AC-35': 3}
+R6 AC-35 sweep: rc=1 mut AC-35 sweep: 3093/4096 inputs with every nested .dark position (5 spans + real-pointer Button in .dark>.dark) = <body> child; pre-rounding contrast < 4.5: 854 (min 3.4493 at #284); 8-bit contrast < 4.5: 852 (#05f 4.36, #06b 4.435, #06c 4.312, #06d 4.199, #
+R6 [own] resolve on every element (:root, body *): CAUGHT
+R7 impl-unit: rc=1 Test Files  1 failed (1) | Tests  1 failed | 13 passed (14)
+R7 mine: rc=1 Test Files  1 failed | 3 passed (4) | Tests  1 failed | 76 passed (77)
+R7 browser hover20: rc=1 mut chromium none: 63/132 checked scenarios pass {"AC-01":{"pass":0,"fail":33},"AC-02":{"pass":9,"fail":33},"AC-03":{"pass":0,"fail":1},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":6,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail" /   FAIL AC-01 #root #2563eb [{"pos":"deep","want":"oklab(0.480594 -0.0234554 -0.187913)","got":"oklab(0.600594 -0.0234499 -0.18791)","near":false},{"pos":"nested","want":"oklab(0.480594 -0.0234554 -0.187913)","got":"oklab(0.600594 -0.0234499 -0.18791)","near":false},{"pos":"nestedDark","want":"oklab( / CAUGHT
+R7 browser failing scenarios by AC: {'AC-01': 5}
+R7 [own] fallback direction white (0 0% 100%): CAUGHT
+R8 impl-unit: rc=1 Test Files  1 failed (1) | Tests  1 failed | 13 passed (14)
+R8 mine: rc=1 Test Files  1 failed | 3 passed (4) | Tests  1 failed | 76 passed (77)
+R8 browser hover20: rc=1 mut chromium none: 117/132 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-02":{"pass":38,"fail":4},"AC-03":{"pass":1,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":0,"fail":6},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail /   FAIL AC-02 applyDarkTheme(createTheme #2563eb) dark / #root #10b981 [{"pos":"deep","want":"oklab(0.732362 -0.125064 0.0395032)","got":"oklab(0.539695 -0.0181674 -0.156505)","near":false},{"pos":"nested","want":"oklab(0.732362 -0.125064 0.0395032)","got":"oklab(0.539695 -0.0181674 -0.156505)","near / CAUGHT
+R8 browser failing scenarios by AC: {'AC-02': 4, 'AC-15': 1}
+R8 [own] @theme hover ignores the mix (black): CAUGHT
+S7 impl-story: rc=1 Test Files  1 failed (1) | Tests  2 failed | 3 passed (5)
+S7 [impl S7] story: theme === null only toggles .dark (pre-fix): CAUGHT
+git diff -- src: (empty)
+R2 re-run with the I-13 extra: mut chromium none: 42/44 checked scenarios pass {"AC-02":{"pass":42,"fail":2}}
+R1 (final hover20): mut chromium none: 104/137 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-02":{"pass":40,"fail":4},"AC-03":{"pass":1,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":6,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail":0},"AC-35":{"pass":2,"fail":6},"AC-36":{"pass":3,"fail":1},"AC-37":{"pass":3,"fail":21},"DOC":{"pass":2,"fail":1}}
+R5 (final hover20): mut chromium none: 105/137 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-02":{"pass":40,"fail":4},"AC-03":{"pass":1,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":6,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail":0},"AC-35":{"pass":4,"fail":4},"AC-36":{"pass":3,"fail":1},"AC-37":{"pass":4,"fail":20},"DOC":{"pass":0,"fail":3}}
+R6 (final hover20): mut chromium none: 103/137 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-02":{"pass":40,"fail":4},"AC-03":{"pass":1,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":6,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail":0},"AC-35":{"pass":2,"fail":6},"AC-36":{"pass":3,"fail":1},"AC-37":{"pass":3,"fail":21},"DOC":{"pass":1,"fail":2}}

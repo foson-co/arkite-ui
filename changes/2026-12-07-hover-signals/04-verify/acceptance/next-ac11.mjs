@@ -10,7 +10,12 @@
 import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { NO_TRANSITIONS, PAGE_HELPERS, close, contrast, launch } from './lib.mjs'
+import { NO_TRANSITIONS, PAGE_HELPERS, REPO, close, contrast, launch } from './lib.mjs'
+// round-02 (rev 3): AC-35 #2563eb named scenario; the theme file CSS comes
+// from the app's installed package (the verified tarball).
+const themeMod = await import(
+  path.join(process.argv[2], 'node_modules/@arkite-ui/core/dist/theme.js')
+).catch(() => import(path.join(REPO, 'dist/theme.js')))
 
 const [appDir, ...rest] = process.argv.slice(2)
 const engine = rest.includes('--engine') ? rest[rest.indexOf('--engine') + 1] : 'chromium'
@@ -32,6 +37,7 @@ const product = {
   containers: (css.match(/@container style\([^{]*/g) ?? []).length,
   properties: (css.match(/@property --arkite-[a-z-]+/g) ?? []).sort(),
   ink: (css.match(/--arkite-ink:[^;}]*/) ?? [''])[0],
+  mix: (css.match(/--color-primary-hover-mix:[^;}]*/) ?? [''])[0],
 }
 console.log('Next CSS product:', JSON.stringify(product))
 const port = 3900 + Math.floor(Math.random() * 90)
@@ -95,6 +101,15 @@ const SC = [
     inside: X,
     outside: L(INK),
   },
+  {
+    id: 'AC-35 themeFileToCSS(#2563eb) light, .dark > .dark',
+    style: themeMod.themeFileToCSS({ primary: '#2563eb' }),
+    darkWrap: true,
+    inside: '@out',
+    outside: 'color-mix(in oklab, var(--color-primary) 88%, black)',
+    literal: engine === 'chromium' ? 'oklab(0.479475 -0.0239316 -0.188001)' : null,
+    minContrast: 4.5,
+  },
 ]
 const rows = []
 for (const s of SC) {
@@ -112,7 +127,7 @@ for (const s of SC) {
   await new Promise((r) => setTimeout(r, 1500))
   await page.evaluate(PAGE_HELPERS)
   const vals = await page.evaluate(
-    ({ style, nt, inside, outside }) => {
+    ({ style, nt, inside, outside, darkWrap }) => {
       const add = (c) => {
         const el = document.createElement('style')
         el.textContent = c
@@ -131,8 +146,8 @@ for (const s of SC) {
         return sp
       }
       const root = mk('div', { id: 'acc-root' })
-      const sec = mk('div', { className: 'acc-sec' })
-      const inner = mk('div')
+      const sec = mk('div', { className: darkWrap ? 'acc-sec dark' : 'acc-sec' })
+      const inner = mk('div', { className: darkWrap ? 'dark' : '' })
       const bi = btn.cloneNode(true)
       bi.id = 'acc-bin'
       const si = span()
@@ -149,11 +164,17 @@ for (const s of SC) {
       return {
         spanIn: getComputedStyle(si).backgroundColor,
         spanOut: getComputedStyle(so).backgroundColor,
-        wantIn: ref(inside, inner),
+        wantIn: inside === '@out' ? getComputedStyle(so).backgroundColor : ref(inside, inner),
         wantOut: ref(outside, out),
       }
     },
-    { style: s.style, nt: NO_TRANSITIONS, inside: s.inside, outside: s.outside }
+    {
+      style: s.style,
+      nt: NO_TRANSITIONS,
+      inside: s.inside,
+      outside: s.outside,
+      darkWrap: !!s.darkWrap,
+    }
   )
   for (const id of ['acc-bin', 'acc-bout']) {
     await page.hover('#' + id)
@@ -174,6 +195,7 @@ for (const s of SC) {
     btnIn: vals['acc-bin'] === vals.wantIn,
     btnOut: vals['acc-bout'] === vals.wantOut,
   }
+  if (s.literal) checks.literal = vals.spanIn === s.literal && vals['acc-bin'] === s.literal
   if (s.rgb)
     checks.rgb = close(await rgb(vals.spanIn), s.rgb) && close(await rgb(vals.spanOut), s.rgb)
   if (s.minContrast)
@@ -188,7 +210,11 @@ for (const s of SC) {
 await browser.close()
 srv.kill()
 const productOk =
-  product.containers === 2 && product.properties.length === 2 && /24 10% 13%/.test(product.ink)
+  product.containers === 2 &&
+  product.properties.length === 2 &&
+  /24 10% 13%/.test(product.ink) &&
+  product.mix.replace(/\s+/g, '') ===
+    '--color-primary-hover-mix:hsl(var(--primary-hover-mix,0 0% 0%))'.replace(/\s+/g, '')
 console.log(
   `Next path (${engine}): product ${productOk ? 'OK' : 'BAD'}; scenarios ${rows.filter((r) => r.pass).length}/${rows.length}`
 )

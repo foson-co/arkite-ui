@@ -1,4 +1,6 @@
 // hover-signals round-01: #20 / #17 browser scenarios (AC-01..09, 15, 16, 17).
+// round-02 (rev 3): AC-02's m is <html>'s --primary-hover-mix; adds AC-35,
+// AC-36, AC-37 and the second .dark subtree (dk0..dk3, btnDk2).
 // Written from the Proposal's AC text.
 //
 //   node hover20.mjs --work <dir> --tag cand|base --engine chromium|webkit
@@ -26,12 +28,14 @@ const builds = JSON.parse(fs.readFileSync(path.join(work, 'builds.json'), 'utf8'
 const INK = 'hsl(24 10% 13%)'
 const D = (c) => `color-mix(in oklab, ${c} 88%, black)`
 const L = (c) => `color-mix(in oklab, ${c} 88%, white)`
-const SPANS = ['bodyChild', 'portal', 'deep', 'nested', 'nestedDark', 'rootOnly']
-const BTNS = ['btn', 'btnPortal', 'btnDark', 'btnSelf']
-const INSIDE_SECTION = ['deep', 'nested', 'nestedDark', 'btn', 'btnDark']
+const DK = ['dk0', 'dk1', 'dk2', 'dk3']
+const SPANS = ['bodyChild', 'portal', 'deep', 'nested', 'nestedDark', 'rootOnly', ...DK]
+const BTNS = ['btn', 'btnPortal', 'btnDark', 'btnSelf', 'btnDk2']
+const INSIDE_SECTION = ['deep', 'nested', 'nestedDark', 'btn', 'btnDark', ...DK, 'btnDk2']
+const DARK_SUB = ['nestedDark', 'btnDark', ...DK, 'btnDk2']
 const INSIDE_ROOT = [...INSIDE_SECTION, 'rootOnly']
 const OUTSIDE_ROOT = ['bodyChild', 'portal', 'btnPortal']
-const ALL = [...SPANS, 'btn', 'btnPortal', 'btnDark']
+const ALL = [...SPANS, 'btn', 'btnPortal', 'btnDark', 'btnDk2']
 
 // Expectation helpers: map positions to a reference expression. Strings are
 // resolved in the page; {mixFrom: sel, c} = darken c toward the
@@ -97,11 +101,28 @@ const themes02 = [
     mode: 'light',
     setup: `A.applyTheme(T('b-4263EB'))`,
   },
-  // extra (not in the AC list): a lightening createTheme mode
+  // rev 3: in the AC list (round-01 ran it as an extra)
   {
-    n: 'applyDarkTheme(createTheme #2563eb) dark [extra]',
+    n: 'applyDarkTheme(createTheme #2563eb) dark',
     mode: 'dark',
     setup: `A.applyDarkTheme(T('b-2563eb'))`,
+  },
+  // round-02 extras: the theme as CSS rules (.dark { --primary-hover-mix }
+  // also hits the nested .dark positions)
+  {
+    n: 'themeToCSS(createTheme #2563eb) light [extra]',
+    mode: 'light',
+    setup: `acc.addStyle(A.themeToCSS(T('b-2563eb')))`,
+  },
+  {
+    n: 'themeToCSS(createTheme #2563eb) dark [extra]',
+    mode: 'dark',
+    setup: `acc.addStyle(A.themeToCSS(T('b-2563eb')))`,
+  },
+  {
+    n: 'themeFileToCSS(#4263EB) light [extra]',
+    mode: 'light',
+    setup: `acc.addStyle(A.themeFileToCSS({ primary: '#4263EB' }))`,
   },
 ]
 for (const t of themes02)
@@ -113,7 +134,7 @@ for (const t of themes02)
       mode: t.mode,
       setup: t.setup,
       style: `#root { --color-primary: ${c}; }`,
-      expect: exp(INSIDE_ROOT, { mixFrom: '#root', c }),
+      expect: exp(INSIDE_ROOT, { mixFrom: 'html', c }),
       sample: c !== '#10b981',
     })
 
@@ -346,6 +367,200 @@ add({
   setup: `A.applyDarkTheme(T('violet'), document.querySelector('.section'))`,
 })
 
+// ---- AC-35 (rev 3): nested .dark keeps the page's hover direction ----------
+const AC35 = {
+  '2563eb': 'oklab(0.479475 -0.0239316 -0.188001)',
+  '4263EB': 'oklab(0.490831 -0.00583595 -0.182643)',
+}
+for (const hex of Object.keys(AC35))
+  for (const [how, setup] of Object.entries({
+    themeToCSS: `acc.addStyle(A.themeToCSS(T('b-${hex}')))`,
+    themeFileToCSS: `acc.addStyle(A.themeFileToCSS({ primary: '#${hex}' }))`,
+    applyTheme: `A.applyTheme(T('b-${hex}'))`,
+  }))
+    add({
+      id: `AC-35 ${how}(#${hex}) light`,
+      ac: 'AC-35',
+      setup,
+      expect: exp(DARK_SUB, '@raw:bodyChild'),
+      literal: { pos: 'bodyChild', value: AC35[hex], engine: 'chromium' },
+      contrastOn: 'btnDk2',
+      minContrast: 4.5,
+    })
+
+// round-02 extra (Proposal 坑 14's third case): <body class="dark"> on a light
+// <html> with the theme file: the whole page keeps the light hover
+for (const hex of Object.keys(AC35))
+  add({
+    id: `AC-35 [extra] <body class=dark> themeFileToCSS(#${hex})`,
+    ac: 'AC-35',
+    setup: `document.body.classList.add('dark'); acc.addStyle(A.themeFileToCSS({ primary: '#${hex}' }))`,
+    expect: exp(ALL, '@raw:bodyChild'),
+    literal: { pos: 'bodyChild', value: AC35[hex], engine: 'chromium' },
+  })
+
+// round-02 extra (Design I-13): a brand set inside a nested .dark, under a
+// theme file whose light and dark directions differ. The brand's descendants
+// darken toward the page's (:root) direction, not the .dark rule's raw one.
+for (const [how, setup] of Object.entries({
+  themeFileToCSS: `acc.addStyle(A.themeFileToCSS({ primary: '#2563eb' }))`,
+  themeToCSS: `acc.addStyle(A.themeToCSS(T('b-4263EB')))`,
+}))
+  add({
+    id: `AC-02 [extra] I-13 ${how} light / brand #10b981 inside nested .dark`,
+    ac: 'AC-02',
+    setup,
+    // matches both children of dk0: the plain div above dk1 and the .dark dk2
+    style: '[data-m="dk0"] > div { --color-primary: #10b981; }',
+    expect: { dk1: D('#10b981'), dk3: D('#10b981'), btnDk2: D('#10b981') },
+  })
+
+// ---- AC-36 (rev 3): a theme applied to a sub-container keeps the page's hover
+const SUBS = {
+  'applyDarkTheme(createTheme #2563eb, el)': `A.applyDarkTheme(T('b-2563eb'), document.querySelector('.section'))`,
+  'applyTheme(createTheme #4263EB, el)': `A.applyTheme(T('b-4263EB'), document.querySelector('.section'))`,
+}
+for (const [page, pre, ref] of [
+  ['default', '', L(INK)],
+  ['applyTheme(violet)', `A.applyTheme(T('violet'));`, '@body:' + D('var(--color-primary)')],
+])
+  for (const [n, setup] of Object.entries(SUBS))
+    add({
+      id: `AC-36 ${page} page / ${n}`,
+      ac: 'AC-36',
+      setup: pre + setup,
+      expect: { ...exp(INSIDE_SECTION, '@raw:bodyChild'), bodyChild: ref },
+      contrastOn: 'btn',
+      minContrast: 4.5,
+    })
+
+// ---- AC-37 (rev 3): a subtree sets --color-primary-hover-mix -----------------
+const RESOLVE =
+  '--color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground)); --color-primary-hover-mix: hsl(var(--primary-hover-mix));'
+add({
+  id: 'AC-37 (a) dark createTheme #2563eb, E #7c3aed + mix black',
+  ac: 'AC-37',
+  mode: 'dark',
+  setup: `A.applyDarkTheme(T('b-2563eb'))`,
+  style: '.section { --color-primary: #7c3aed; --color-primary-hover-mix: hsl(0 0% 0%); }',
+  expect: exp(INSIDE_SECTION, 'color-mix(in oklab, #7c3aed 88%, hsl(0 0% 0%))'),
+  whiteOn: 'btn',
+})
+add({
+  id: 'AC-37 (a) control: E #7c3aed without --color-primary-hover-mix [record]',
+  ac: 'AC-37-ref',
+  mode: 'dark',
+  setup: `A.applyDarkTheme(T('b-2563eb'))`,
+  style: '.section { --color-primary: #7c3aed; }',
+  whiteOn: 'btn',
+})
+add({
+  id: 'AC-37 (b) violet page, E re-resolves applyDarkTheme(createTheme #2563eb, E)',
+  ac: 'AC-37',
+  setup: `A.applyTheme(T('violet')); A.applyDarkTheme(T('b-2563eb'), document.querySelector('.section'))`,
+  style: `.section { ${RESOLVE} }`,
+  expect: exp(INSIDE_SECTION, 'color-mix(in oklab, hsl(221 83% 61%) 88%, white)'),
+  contrastOn: 'btn',
+  minContrast: 4.5,
+})
+// [property] random C and M (several CSS color syntaxes) under three pages
+const mixes = () => [
+  randHex(),
+  `rgb(${Math.floor(rnd() * 256)} ${Math.floor(rnd() * 256)} ${Math.floor(rnd() * 256)})`,
+  `hsl(${Math.floor(rnd() * 360)} ${Math.floor(rnd() * 100)}% ${Math.floor(rnd() * 100)}%)`,
+  'white',
+]
+for (const [pg, mode, setup] of [
+  ['default light', 'light', ''],
+  ['default dark', 'dark', ''],
+  ['applyTheme(violet)', 'light', `A.applyTheme(T('violet'))`],
+  ['themeToCSS(createTheme #2563eb) dark', 'dark', `acc.addStyle(A.themeToCSS(T('b-2563eb')))`],
+])
+  for (const M of mixes()) {
+    const C = randHex()
+    add({
+      id: `AC-37 ${pg} / .section C=${C} M=${M}`,
+      ac: 'AC-37',
+      mode,
+      setup,
+      style: `.section { --color-primary: ${C}; --color-primary-hover-mix: ${M}; }`,
+      expect: exp(INSIDE_SECTION, `color-mix(in oklab, ${C} 88%, ${M})`),
+      sample: true,
+    })
+  }
+// round-02 adversarial (DOC): the documented "re-resolve a whole theme on a
+// subtree" recipe (DESIGN.md Hover/Theming, ThemeSystem.mdx, MIGRATION.md
+// v0.25.0) with a theme that has no primary-hover-mix (every preset).
+// Expectation per AC-13/D5: a theme without the key darkens toward black.
+const DOC_POS = ['deep', 'nested', 'btn']
+for (const [n, mode, setup] of [
+  [
+    'default page / applyTheme(violet, E)',
+    'light',
+    `A.applyTheme(T('violet'), document.querySelector('.section'))`,
+  ],
+  [
+    'applyTheme(neutral) page / applyTheme(ocean, E)',
+    'light',
+    `A.applyTheme(T('neutral')); A.applyTheme(T('ocean'), document.querySelector('.section'))`,
+  ],
+  [
+    'dark createTheme #2563eb page / applyDarkTheme(violet, E)',
+    'dark',
+    `A.applyDarkTheme(T('b-2563eb')); A.applyDarkTheme(T('violet'), document.querySelector('.section'))`,
+  ],
+])
+  add({
+    id: `DOC re-resolve recipe: ${n}`,
+    ac: 'DOC',
+    mode,
+    setup,
+    style: `.section { ${RESOLVE} }`,
+    expect: exp(DOC_POS, 'color-mix(in oklab, hsl(var(--primary)) 88%, black)'),
+    contrastOn: 'btn',
+    minContrast: 4.5,
+  })
+
+// IF clause: --primary-hover-mix alone on a subtree has no effect
+const IFS = [
+  ['default light, E brand #2563eb', 'light', '', '--color-primary: #2563eb;', '0 0% 100%'],
+  ['default light, no brand', 'light', '', '', '0 0% 100%'],
+  ['default dark, no brand', 'dark', '', '', '0 0% 100%'],
+  ['applyTheme(violet), no brand', 'light', `A.applyTheme(T('violet'))`, '', '0 0% 100%'],
+  [
+    'dark createTheme #2563eb, E brand #7c3aed',
+    'dark',
+    `A.applyDarkTheme(T('b-2563eb'))`,
+    '--color-primary: #7c3aed;',
+    '0 0% 0%',
+  ],
+  [
+    'themeFileToCSS(#2563eb) light, nested E',
+    'light',
+    `acc.addStyle(A.themeFileToCSS({ primary: '#2563eb' }))`,
+    '',
+    '0 0% 100%',
+  ],
+]
+for (const [n, mode, setup, brand, mix] of IFS) {
+  add({
+    id: `AC-37 IF ${n} + --primary-hover-mix: ${mix}`,
+    ac: 'AC-37',
+    mode,
+    setup,
+    style: `.section { ${brand} --primary-hover-mix: ${mix}; }`,
+    sameAs: `AC-37 IF ref ${n}`,
+    sameAll: true,
+  })
+  add({
+    id: `AC-37 IF ref ${n}`,
+    ac: 'AC-37-ref',
+    mode,
+    setup,
+    style: brand ? `.section { ${brand} }` : '',
+  })
+}
+
 // ---------------------------------------------------------------------------
 const selected = S.filter((s) => !only || only.includes(s.ac))
 const servers = {}
@@ -410,7 +625,9 @@ for (const s of selected) {
       const { ref, q, v } = window.__v
       const out = {}
       for (const [pos, e] of Object.entries(expect)) {
-        if (typeof e === 'string') {
+        if (typeof e === 'string' && e.startsWith('@raw:')) {
+          out[pos] = null
+        } else if (typeof e === 'string') {
           // resolve at the measured element's parent so var() in the expression
           // (e.g. hsl(var(--primary))) reads the same scope
           out[pos] = e.startsWith('@body:')
@@ -431,7 +648,8 @@ for (const s of selected) {
     const rgbOf = (str) => page.evaluate((c) => window.__v.rgba(c), str)
     for (const pos of Object.keys(s.expect)) {
       const got = raw[pos]
-      const want = refs[pos]
+      const e = s.expect[pos]
+      const want = typeof e === 'string' && e.startsWith('@raw:') ? raw[e.slice(5)] : refs[pos]
       const g8 = await rgbOf(got)
       const w8 = await rgbOf(want)
       const c = { pos, want, got, exact: got === want, near: close(g8, w8), g8, w8 }
@@ -453,6 +671,20 @@ for (const s of selected) {
       r.checks.push({ pos: 'contrast', got: r.contrast, pass: cr >= (s.minContrast ?? 4.5) })
       if (s.minRatio) r.checks.push({ pos: 'ratio', got: r.ratio, pass: ratio >= s.minRatio })
     }
+  }
+  if (s.literal && s.literal.engine === engine) {
+    const got = raw[s.literal.pos]
+    r.checks.push({
+      pos: s.literal.pos + ' literal',
+      want: s.literal.value,
+      got,
+      pass: got === s.literal.value,
+    })
+  }
+  if (s.whiteOn) {
+    const bg = await page.evaluate((c) => window.__v.rgba(c), raw[s.whiteOn])
+    r.white = +contrast([255, 255, 255], bg).toFixed(2)
+    if (s.expect) r.checks.push({ pos: 'white text', got: r.white, pass: r.white >= 4.5 })
   }
   if (s.record16) {
     r.record16 = {
@@ -484,7 +716,7 @@ for (const r of results) {
   const s = S.find((x) => x.id === r.id)
   if (!s.sameAs) continue
   const ref = results.find((x) => x.id === s.sameAs)
-  for (const m of ['btn', 'btnDark', 'deep']) {
+  for (const m of s.sameAll ? [...SPANS, ...BTNS] : ['btn', 'btnDark', 'deep']) {
     const pass = ref && ref.raw[m] === r.raw[m]
     r.checks.push({ pos: `${m} same as ${s.sameAs}`, want: ref?.raw[m], got: r.raw[m], pass })
   }
