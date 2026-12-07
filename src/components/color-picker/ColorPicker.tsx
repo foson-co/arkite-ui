@@ -1,6 +1,15 @@
-import { forwardRef, useCallback, useRef, useState, type ChangeEvent, type MouseEvent } from 'react'
+import {
+  forwardRef,
+  useCallback,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type MouseEvent,
+} from 'react'
 import { cn } from '../../utils/cn'
 import { focusRing, focusRingTight, focusRingWithinTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { useLocale } from '../../locale'
 
 export type ColorPickerSize = 'sm' | 'md' | 'lg'
@@ -97,6 +106,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     const locale = useLocale()
     const nativeInputRef = useRef<HTMLInputElement>(null)
     const cfg = sizeConfig[size]
+    const errorId = useId()
+    const describedBy = mergeDescribedBy(errorMessage && errorId)
 
     const isControlled = value !== undefined
     const [internalValue, setInternalValue] = useState(defaultValue ?? '#000000')
@@ -177,6 +188,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
               backgroundColor: isValidHex(currentValue) ? expandHex(currentValue) : undefined,
             }}
             aria-label={locale.colorPicker.pickColor}
+            aria-describedby={describedBy}
           />
 
           {/* Hidden native color input */}
@@ -222,6 +234,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                 'pl-0'
               )}
               aria-label={locale.colorPicker.hexValue}
+              aria-invalid={invalidAttr(error)}
+              aria-describedby={describedBy}
             />
           </div>
         </div>
@@ -271,7 +285,11 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           </div>
         )}
 
-        {errorMessage && <p className="text-destructive text-xs">{errorMessage}</p>}
+        {errorMessage && (
+          <p id={errorId} className="text-destructive text-xs">
+            {errorMessage}
+          </p>
+        )}
       </div>
     )
   }

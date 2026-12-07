@@ -172,3 +172,34 @@ describe('ImageUpload', () => {
     expect(screen.queryByText(/\//)).not.toBeInTheDocument()
   })
 })
+
+describe('ImageUpload error semantics', () => {
+  it('marks the visible pick button invalid and describes it by the message', () => {
+    const { unmount } = render(<ImageUpload max={1} error errorMessage="Too large" />)
+    const upload = screen.getByRole('button', { name: /Upload image/ })
+    expect(upload).toHaveAttribute('aria-invalid', 'true')
+    expect(upload).toHaveAccessibleDescription('Too large')
+    unmount()
+
+    render(<ImageUpload max={1} value={['https://example.com/a.png']} error errorMessage="Bad" />)
+    const replace = screen.getByRole('button', { name: 'Replace' })
+    expect(replace).toHaveAttribute('aria-invalid', 'true')
+    expect(replace).toHaveAccessibleDescription('Bad')
+  })
+
+  it('treats the deprecated string error as both the flag and the message', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(<ImageUpload max={3} error="Upload failed" />)
+    const add = screen.getByRole('button', { name: /Add image/ })
+    expect(add).toHaveAttribute('aria-invalid', 'true')
+    expect(add).toHaveAccessibleDescription('Upload failed')
+    warn.mockRestore()
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<ImageUpload max={1} />)
+    const upload = screen.getByRole('button', { name: /Upload image/ })
+    expect(upload).not.toHaveAttribute('aria-invalid')
+    expect(upload).not.toHaveAttribute('aria-describedby')
+  })
+})

@@ -123,3 +123,22 @@ describe('ColorPicker uncontrolled', () => {
     expect(input).toHaveValue('ff0000')
   })
 })
+
+describe('ColorPicker error semantics', () => {
+  it('marks the hex field invalid; the field and the swatch are described by the message', () => {
+    render(<ColorPicker error errorMessage="Required" />)
+    const hex = screen.getByRole('textbox', { name: 'Hex color value' })
+    expect(hex).toHaveAttribute('aria-invalid', 'true')
+    expect(hex).toHaveAccessibleDescription('Required')
+    expect(screen.getByRole('button', { name: 'Pick a color' })).toHaveAccessibleDescription(
+      'Required'
+    )
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<ColorPicker />)
+    const hex = screen.getByRole('textbox', { name: 'Hex color value' })
+    expect(hex).not.toHaveAttribute('aria-invalid')
+    expect(hex).not.toHaveAttribute('aria-describedby')
+  })
+})

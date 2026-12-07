@@ -1,6 +1,7 @@
-import { forwardRef, useRef, useState, type DragEvent } from 'react'
+import { forwardRef, useId, useRef, useState, type DragEvent } from 'react'
 import { cn } from '../../utils/cn'
 import { warnDeprecated } from '../../utils/deprecate'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { Plus, X, ImageIcon } from 'lucide-react'
 import { useLocale } from '../../locale'
 
@@ -70,6 +71,10 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
     }
     const resolvedErrorMessage = errorMessage ?? (typeof error === 'string' ? error : undefined)
     const hasError = Boolean(error)
+    const errorId = useId()
+    // The pick button is what the user focuses to fix the error (a11y-semantics D8).
+    const ariaInvalid = invalidAttr(hasError)
+    const ariaDescribedBy = mergeDescribedBy(resolvedErrorMessage && errorId)
 
     const isSingle = max === 1
     const isFull = max != null && value.length >= max
@@ -157,9 +162,12 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
               )}
               {!disabled && (
                 <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                  {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- a11y-semantics D8 */}
                   <button
                     type="button"
                     onClick={openPicker}
+                    aria-invalid={ariaInvalid}
+                    aria-describedby={ariaDescribedBy}
                     className="rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-black hover:bg-white"
                   >
                     {locale.fileUpload.replace}
@@ -175,9 +183,12 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
               )}
             </div>
           ) : (
+            // eslint-disable-next-line jsx-a11y/role-supports-aria-props -- a11y-semantics D8
             <button
               type="button"
               onClick={openPicker}
+              aria-invalid={ariaInvalid}
+              aria-describedby={ariaDescribedBy}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
@@ -204,7 +215,9 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
             </button>
           )}
           {resolvedErrorMessage && (
-            <p className="text-destructive text-xs">{resolvedErrorMessage}</p>
+            <p id={errorId} className="text-destructive text-xs">
+              {resolvedErrorMessage}
+            </p>
           )}
         </div>
       )
@@ -237,9 +250,12 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
           ))}
 
           {!isFull && (
+            // eslint-disable-next-line jsx-a11y/role-supports-aria-props -- a11y-semantics D8
             <button
               type="button"
               onClick={openPicker}
+              aria-invalid={ariaInvalid}
+              aria-describedby={ariaDescribedBy}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
@@ -266,7 +282,11 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
             {value.length} / {max}
           </p>
         )}
-        {resolvedErrorMessage && <p className="text-destructive text-xs">{resolvedErrorMessage}</p>}
+        {resolvedErrorMessage && (
+          <p id={errorId} className="text-destructive text-xs">
+            {resolvedErrorMessage}
+          </p>
+        )}
       </div>
     )
   }
