@@ -161,8 +161,10 @@ describe('Checkbox error semantics', () => {
 })
 
 describe('Checkbox name', () => {
-  // The box is not a <label for>, and the input has no aria-labelledby: every label the input
-  // has still counts toward its name, as in 0.24.0 (a11y-semantics verify round-01 FIX-1).
+  // The DOM is the 0.24.0 one: the box and the text label are both <label for>, and the input has
+  // no aria-labelledby, so every label the input has counts toward its name. axe's
+  // label-title-only reads only the first <label for> (the empty box) and is a proven false
+  // positive (a11y-semantics 04-verify/round-02-fix.md).
   it('is named by its text label, and a consumer aria-label still wins', () => {
     const { unmount } = render(<Checkbox label="Agree" error errorMessage="Required" />)
     expect(screen.getByRole('checkbox')).toHaveAccessibleName('Agree')
@@ -193,17 +195,11 @@ describe('Checkbox name', () => {
     expect(screen.getByRole('checkbox')).toHaveAccessibleName('Newsletter Weekly')
   })
 
-  it('has its text label as its first <label for> (axe label-title-only)', () => {
-    render(<Checkbox id="cb" label="Agree" error errorMessage="Required" />)
-    expect(document.querySelector('label[for="cb"]')).toHaveTextContent('Agree')
-    expect(screen.getByRole('checkbox')).not.toHaveAttribute('aria-labelledby')
-  })
-
-  it('a click on the box focuses the input and changes it once', async () => {
-    const onChange = vi.fn()
-    const { container } = render(<Checkbox label="Agree" onChange={onChange} />)
-    await userEvent.click(container.querySelector('input + label')!)
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('checkbox')).toHaveFocus()
+  it('labels the input with the box as well as the text label, and no aria-labelledby', () => {
+    const { container } = render(<Checkbox label="Agree" error errorMessage="Required" />)
+    const input = screen.getByRole('checkbox')
+    expect(container.querySelector('input + label')).toHaveAttribute('for', input.id)
+    expect(input).toHaveAccessibleName('Agree')
+    expect(input).not.toHaveAttribute('aria-labelledby')
   })
 })

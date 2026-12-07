@@ -1,7 +1,7 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingPeer } from '../../utils/focus'
-import { activatePreviousInput, invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { Check } from 'lucide-react'
 
 export type CheckboxSize = 'sm' | 'md' | 'lg'
@@ -76,11 +76,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             aria-invalid={invalidAttr(error, ariaInvalid)}
             aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
           />
-          {/* The box is not a <label for>; see activatePreviousInput. Keyboard users reach the
-              input itself, so the click handler needs no key handler. */}
-          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control, jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
           <label
-            onClick={activatePreviousInput}
+            htmlFor={checkboxId}
             className={cn(
               'flex shrink-0 cursor-pointer items-center justify-center rounded-sm border',
               focusRingPeer,

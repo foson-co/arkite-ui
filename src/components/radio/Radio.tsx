@@ -1,7 +1,7 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingPeer } from '../../utils/focus'
-import { activatePreviousInput, invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 
 export type RadioSize = 'sm' | 'md' | 'lg'
 
@@ -76,14 +76,12 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
             aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
           />
           {/* 這個 label 是**視覺上的那顆圓**，本身刻意不含文字：它的存在是為了
-              讓點圓圈也能選取，而 input 的 accessible name 由下面帶 {label} 的
-              label 提供。硬塞文字進來只會讓 accessible name 被串接兩次。
-              它也刻意不是 <label for>（點擊由 activatePreviousInput 轉給 input）：
-              axe 只讀 input 的第一個 <label for>，空的那個排在前面會蓋掉文字 label。
-              鍵盤使用者直接操作 input，所以 click handler 不需要對應的 key handler。 */}
-          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control, jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+              讓點圓圈也能選取（htmlFor 指向 sr-only 的 input），而 input 的
+              accessible name 由下面帶 {label} 的第二個 label 提供。
+              硬塞文字進來只會讓 accessible name 被串接兩次。 */}
+          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
           <label
-            onClick={activatePreviousInput}
+            htmlFor={radioId}
             className={cn(
               'flex shrink-0 cursor-pointer items-center justify-center rounded-full border',
               focusRingPeer,

@@ -15,7 +15,7 @@
 // The component computes both and writes them after its `{...props}` spread,
 // so the spread cannot overwrite the merged value.
 
-import type { AriaAttributes, MouseEvent } from 'react'
+import type { AriaAttributes } from 'react'
 
 /**
  * Joins `aria-describedby` sources into one token list: split on whitespace,
@@ -43,23 +43,4 @@ export function invalidAttr(
 ): AriaAttributes['aria-invalid'] {
   if (consumer !== undefined) return consumer
   return error ? true : undefined
-}
-
-/**
- * Click handler for the decorative box (`Checkbox`) or circle (`Radio`) drawn
- * right after its sr-only input. The box is a `<label>` with no text, and it
- * is deliberately not a `<label for>`: axe's `label-title-only` reads only the
- * first `<label for>` of an input, so an empty one in front of the text label
- * makes an input with an error description look unnamed. An `aria-labelledby`
- * on the input would hide that label from axe, but it also overrides every
- * other label (a `FormLabel`, a consumer's `<label htmlFor>`) and changes the
- * accessible name. This does what a label click does instead: focus the input
- * and click it. A disabled input ignores both.
- */
-export function activatePreviousInput(event: MouseEvent<HTMLLabelElement>) {
-  const input = event.currentTarget.previousElementSibling
-  if (input instanceof HTMLInputElement) {
-    input.focus()
-    input.click()
-  }
 }

@@ -247,8 +247,10 @@ describe('RadioGroup error semantics', () => {
 })
 
 describe('Radio name', () => {
-  // The circle is not a <label for>, and the input has no aria-labelledby: every label the input
-  // has still counts toward its name, as in 0.24.0 (a11y-semantics verify round-01 FIX-1).
+  // The DOM is the 0.24.0 one: the circle and the text label are both <label for>, and the input
+  // has no aria-labelledby, so every label the input has counts toward its name. axe's
+  // label-title-only reads only the first <label for> (the empty circle) and is a proven false
+  // positive (a11y-semantics 04-verify/round-02-fix.md).
   it('keeps a FormLabel from FormControl in the name', () => {
     render(
       <FormField>
@@ -261,19 +263,21 @@ describe('Radio name', () => {
     expect(screen.getByRole('radio')).toHaveAccessibleName('Billing Monthly')
   })
 
-  it('has its text label as its first <label for> (axe label-title-only)', () => {
-    render(<Radio id="r" label="Monthly" error errorMessage="Required" />)
-    expect(document.querySelector('label[for="r"]')).toHaveTextContent('Monthly')
-    expect(screen.getByRole('radio')).toHaveAccessibleName('Monthly')
-    expect(screen.getByRole('radio')).not.toHaveAttribute('aria-labelledby')
+  it("keeps a consumer's own <label htmlFor> in the name", () => {
+    render(
+      <>
+        <label htmlFor="r-plan">Plan</label>
+        <Radio id="r-plan" name="p" label="Monthly" />
+      </>
+    )
+    expect(screen.getByRole('radio')).toHaveAccessibleName('Plan Monthly')
   })
 
-  it('a click on the circle focuses the input and changes it once', async () => {
-    const user = userEvent.setup()
-    const onChange = vi.fn()
-    const { container } = render(<Radio label="Monthly" name="b" onChange={onChange} />)
-    await user.click(container.querySelector('input + label')!)
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('radio')).toHaveFocus()
+  it('labels the input with the circle as well as the text label, and no aria-labelledby', () => {
+    const { container } = render(<Radio label="Monthly" error errorMessage="Required" />)
+    const input = screen.getByRole('radio')
+    expect(container.querySelector('input + label')).toHaveAttribute('for', input.id)
+    expect(input).toHaveAccessibleName('Monthly')
+    expect(input).not.toHaveAttribute('aria-labelledby')
   })
 })

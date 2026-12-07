@@ -61,9 +61,8 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
 
     const toggle = (
       <div className="group relative flex items-center">
-        {/* The track labels the input by wrapping it, not with `for`: axe reads only the first
-            <label for> of an input, and this one has no text, which would hide the text label. */}
         <label
+          htmlFor={toggleId}
           className={cn(
             'bg-input cursor-pointer rounded-full transition-colors duration-200',
             'has-[:checked]:bg-primary',

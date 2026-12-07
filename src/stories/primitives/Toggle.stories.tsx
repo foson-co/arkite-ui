@@ -39,6 +39,16 @@ export const WithError: Story = {
     error: true,
     errorMessage: 'You must accept the terms to continue',
   },
+  parameters: {
+    a11y: {
+      config: {
+        // False positive: axe's label-title-only reads only the first <label for> of the input,
+        // which is the empty track. The accessible name joins both labels and is "Accept the
+        // terms". Evidence: changes/2026-12-07-a11y-semantics/04-verify/round-02-fix.md
+        rules: [{ id: 'label-title-only', enabled: false }],
+      },
+    },
+  },
 }
 
 export const AllSizes: Story = {

@@ -72,9 +72,10 @@ describe('Toggle error semantics', () => {
 })
 
 describe('Toggle name', () => {
-  // The track labels the input by wrapping it, not with `for`, and the input has no
-  // aria-labelledby: every label still counts toward the name, as in 0.24.0 (a11y-semantics
-  // verify round-01 FIX-1).
+  // The DOM is the 0.24.0 one: the track wraps the input and is also its <label for>, the text
+  // label is a second <label for>, and the input has no aria-labelledby, so every label counts
+  // toward the name. axe's label-title-only reads only the first <label for> (the empty track)
+  // and is a proven false positive (a11y-semantics 04-verify/round-02-fix.md).
   it('keeps a FormLabel from FormControl in the name', () => {
     render(
       <FormField>
@@ -87,11 +88,22 @@ describe('Toggle name', () => {
     expect(screen.getByRole('switch')).toHaveAccessibleName('Notifications Email')
   })
 
-  it('has its text label as its first <label for> (axe label-title-only)', () => {
-    render(<Toggle id="t" label="Notify" error errorMessage="Required" />)
-    expect(document.querySelector('label[for="t"]')).toHaveTextContent('Notify')
-    expect(screen.getByRole('switch')).toHaveAccessibleName('Notify')
-    expect(screen.getByRole('switch')).not.toHaveAttribute('aria-labelledby')
+  it("keeps a consumer's own <label htmlFor> in the name", () => {
+    render(
+      <>
+        <label htmlFor="t-alerts">Alerts</label>
+        <Toggle id="t-alerts" label="Email" />
+      </>
+    )
+    expect(screen.getByRole('switch')).toHaveAccessibleName('Alerts Email')
+  })
+
+  it('labels the input with the track as well as the text label, and no aria-labelledby', () => {
+    const { container } = render(<Toggle label="Notify" error errorMessage="Required" />)
+    const input = screen.getByRole('switch')
+    expect(container.querySelector('label:has(input)')).toHaveAttribute('for', input.id)
+    expect(input).toHaveAccessibleName('Notify')
+    expect(input).not.toHaveAttribute('aria-labelledby')
   })
 
   it('a click on the track changes it once', async () => {
