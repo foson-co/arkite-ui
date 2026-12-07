@@ -1,0 +1,4 @@
+round 1 (lightningcss): ctrl 20.8 ms, cand 43.5 ms, v024 21.4 ms; cand/ctrl 2.091, v024/ctrl 1.029; elements in body 22001
+round 2 (lightningcss): ctrl 21.5 ms, cand 48.0 ms, v024 21.9 ms; cand/ctrl 2.233, v024/ctrl 1.019; elements in body 22001
+round 3 (lightningcss): ctrl 21.1 ms, cand 62.2 ms, v024 21.4 ms; cand/ctrl 2.948, v024/ctrl 1.014; elements in body 22001
+AC-10 median ratio (lightningcss): 2.233 (budget <= 6): PASS

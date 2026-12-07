@@ -1,0 +1,3 @@
+default-dark (default globals) {"htmlClass":"dark","inlinePrimary":"24 10% 13%","wrapperBg":"rgb(255, 255, 255)"}
+default-dark mode:dark {"htmlClass":"dark","inlinePrimary":"40 15% 94%","wrapperBg":"rgb(22, 20, 19)"}
+brand-dark (default globals) {"htmlClass":"dark","inlinePrimary":"221 83% 61%","wrapperBg":"rgb(20, 24, 31)"}

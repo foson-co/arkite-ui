@@ -1,0 +1,1 @@
+cand chromium none: 91/91 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-02":{"pass":37,"fail":0},"AC-03":{"pass":1,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-15":{"pass":6,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0},"AC-09":{"pass":1,"fail":0},"AC-17":{"pass":3,"fail":0}}

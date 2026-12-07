@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <title>hover-signals 閘門 B 目視對照（Verify round-01，2425b90）</title>
+    <style>
+      body {
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        margin: 24px;
+        color: #222;
+        max-width: 1200px;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      h2 {
+        font-size: 16px;
+        margin-top: 32px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 4px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      figure {
+        margin: 0;
+        border: 1px solid #e5e5e5;
+        padding: 8px;
+        border-radius: 6px;
+        background: #fafafa;
+      }
+      figcaption {
+        font-size: 12px;
+        color: #555;
+        margin-bottom: 6px;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      .note {
+        background: #fff7e6;
+        border: 1px solid #f0c36d;
+        padding: 8px 12px;
+        border-radius: 6px;
+      }
+      code {
+        background: #f1f1f1;
+        padding: 0 3px;
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>hover-signals（#20、#13、#9、#17）閘門 B 目視對照</h1>
+    <p>
+      驗證 commit <code>2425b90</code>（<code>feat/hover-signals</code>），基準
+      <code>c77bf1b</code>（src 與 v0.24.0 相同）。 Chromium（Playwright 1.58.2），2x
+      解析度。截圖腳本：<code>../acceptance/shots.mjs</code>。 Storybook 對照頁的「hover」欄是以
+      hover class 靜態上色（實作者的 story 設計）；gradient 與 FIX-1 兩組是真指標 hover。
+    </p>
+
+    <h2>1. Storybook「Foundation/Hover Signals」四個情境（AC-34）</h2>
+    <div class="grid">
+      <figure>
+        <figcaption>預設主題 light</figcaption>
+        <img src="hover-signals-default-light.png" alt="default light" />
+      </figure>
+      <figure>
+        <figcaption>
+          預設主題 dark——<b
+            >Storybook 預設狀態下開 DefaultDark story 的實際畫面（仍是 light，見 FIX-2）</b
+          >
+        </figcaption>
+        <img src="hover-signals-default-dark.png" alt="default dark story as shipped" />
+      </figure>
+      <figure>
+        <figcaption>
+          預設主題 dark（工具列 Mode 切到 Dark，<code>&amp;globals=mode:dark</code>）——閘門 B
+          目視請看這張。#20 列的深色字是 story 只設
+          <code>--color-primary</code>、沒設前景色的結果（觀察 O-3）
+        </figcaption>
+        <img src="hover-signals-default-dark-globals-dark.png" alt="default dark" />
+      </figure>
+      <figure>
+        <figcaption>violet</figcaption>
+        <img src="hover-signals-violet.png" alt="violet" />
+      </figure>
+      <figure>
+        <figcaption>
+          <code>createTheme('#2563eb')</code> dark（#17：hover 改提亮；#20
+          列可見文件化的風險：子樹品牌色沿用頁面的往白）
+        </figcaption>
+        <img src="hover-signals-brand-dark.png" alt="brand dark" />
+      </figure>
+    </div>
+
+    <h2>2. <code>variant="gradient"</code> 前後（#9，AC-25）</h2>
+    <p>
+      每張圖是一列七個
+      variant（primary、secondary、outline、ghost、destructive、gradient、link）。右欄 hover
+      圖的指標停在 gradient 上。
+    </p>
+    <div class="grid">
+      <figure>
+        <figcaption>v0.24.0（c77bf1b），light，常態</figcaption>
+        <img src="gradient-before-v0.24.0-light.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>v0.24.0，light，指標在 gradient（opacity-90，白字 3.97／3.17）</figcaption>
+        <img src="gradient-before-v0.24.0-light-hover-gradient.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>本 change，light，常態（gradient = primary）</figcaption>
+        <img src="gradient-after-light.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>本 change，light，指標在 gradient（= primary 的 hover）</figcaption>
+        <img src="gradient-after-light-hover-gradient.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>v0.24.0，dark，常態</figcaption>
+        <img src="gradient-before-v0.24.0-dark.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>v0.24.0，dark，指標在 gradient</figcaption>
+        <img src="gradient-before-v0.24.0-dark-hover-gradient.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>本 change，dark，常態</figcaption>
+        <img src="gradient-after-dark.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>本 change，dark，指標在 gradient</figcaption>
+        <img src="gradient-after-dark-hover-gradient.png" alt="" />
+      </figure>
+    </div>
+
+    <h2>
+      3. FIX-1：亮色頁面裡的巢狀 <code>.dark</code>，主題以
+      <code>themeFileToCSS({ primary: '#2563eb' })</code>（= <code>theme apply</code> 輸出）套用
+    </h2>
+    <p class="note">
+      指標停在巢狀 <code>.dark</code> 內的主要按鈕上。v0.24.0：加深藍，白字 6.84:1。本
+      change：提亮藍，白字 <b>4.08:1（低於 AA）</b>。 <code>#4263EB</code> 同理 6.54 → 3.90。見
+      <code>../round-01-fix.md</code> FIX-1。
+    </p>
+    <div class="grid">
+      <figure>
+        <figcaption>v0.24.0（c77bf1b）</figcaption>
+        <img src="fix1-nested-dark-2563eb-before-v0.24.0-hover.png" alt="" />
+      </figure>
+      <figure>
+        <figcaption>本 change（2425b90）</figcaption>
+        <img src="fix1-nested-dark-2563eb-after-hover.png" alt="" />
+      </figure>
+    </div>
+  </body>
+</html>

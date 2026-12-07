@@ -1,0 +1,4 @@
+cand chromium esbuild: 43/43 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0}}
+cand webkit esbuild: 43/43 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0}}
+cand chromium lightningcss: 43/43 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0}}
+cand webkit lightningcss: 43/43 checked scenarios pass {"AC-01":{"pass":33,"fail":0},"AC-04":{"pass":2,"fail":0},"AC-06":{"pass":3,"fail":0},"AC-07":{"pass":5,"fail":0}}

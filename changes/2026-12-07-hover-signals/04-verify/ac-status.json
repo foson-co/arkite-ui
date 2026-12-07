@@ -1,0 +1,176 @@
+{
+  "verified_commit": "2425b90",
+  "round": "round-01-fix.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "round-01 acceptance/hover20.mjs（Chromium、WebKit）：4 具名色＋12 固定種子隨機色 × #root／.section，加 .scope 的 --primary＋hsl(var(--primary)) 寫法，33 情境；E 的每個後代逐字等於同頁 加深(C,黑)，真指標按鈕相同；#2563eb 白字 6.44；results/hover20-cand-*.txt；v0.24.0 同腳本 33／33 失敗"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "hover20.mjs：12 個主題模式（default dark、violet.css、applyTheme 四 preset 兩模式、createTheme #4263EB light）× #10b981＋2 隨機色＝36 情境，加 createTheme #2563eb dark 子樹（m＝白），逐字等於 加深(C,m)，兩引擎"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "hover20.mjs「AC-03 :root blue, #root green, .section red」：三範圍各自加深，portal＝#2563eb 加深，兩引擎"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "hover20.mjs：#root／.section 設 hsl(24 10% 13%)，後代逐字等於提亮、8-bit [59,55,52]，兩引擎；五條建置路徑亦成立"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "compare.mjs 對 acceptance/fixtures/v024-{chromium,webkit}.json（c77bf1b 建置一次產生的凍結基準）：41 個 AC-05 情境 × 六位置＋四按鈕常態與 hover 逐字相同；results/ac05-compare-*.txt（該檔另列 AC-15 的 4 筆差異，見 AC-15）"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "hover20.mjs：樣式表、applyTheme(defaultTheme) on <html>、applyTheme(violetTheme,.section) 全位置（含巢狀 .dark）逐字提亮 [59,55,52]，白字 11.10、亮度比 1.37（results/ac06-recheck-chromium.txt），並與凍結基準逐字相同，兩引擎"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "hover20.mjs：rgb(200,30,30) 覆寫於 :root（含 #root 品牌色、violet.css）、<body>、#root 五情境全過，兩引擎；Next 路徑亦過"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "r01-theme.test.ts「AC-08」：區塊祖先鏈追蹤，@theme 外的 --color-primary-hover 宣告都在 @container style( 內；無 from、無 if("
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "hover20.mjs「AC-09」：Button 自帶 --color-primary:#2563eb，hover 逐字等於提亮(#2563eb)，兩引擎；DESIGN.md「Set the brand on a wrapper, not on the button」"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "acceptance/perf.mjs：中位數比值 未壓縮 2.561（2.561/2.495/2.712）、lightningcss 2.233（2.091/2.233/2.948），預算 6；三輪原始數字 results/ac10-*.json、round-01-fix.md"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "Vite 不壓縮／esbuild／lightningcss（results/hover20-cand-*.txt、ac11-vite-minified.txt）與 Next 15.5.29＋@tailwindcss/postcss 4.3.5（next-ac11.mjs、results/ac11-next.txt）：AC-01/04/06/07 兩引擎全過；產物含 2 條 @container style(、2 個 @property、--arkite-ink 24 10% 13%"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "hover20.mjs 91 個 AC-01–09 情境在 Chromium 與 WebKit（webkit-2359）皆過"
+    },
+    {
+      "id": "AC-13",
+      "passes": true,
+      "evidence": "r01-theme.test.ts「AC-13」：4096＋5 輸入 8202 模式全 ≥ 4.5，最低 4.501（#075 dark）；獨立 oklab 與 hoverLuminance 交叉驗算亦全過；0.23.1 基準同掃描 1187 失敗（鑑別力）"
+    },
+    {
+      "id": "AC-14",
+      "passes": true,
+      "evidence": "r01-theme.test.ts「AC-14」：(a)(b)(c)(d) 窮舉 4101 輸入＋fast-check 3000 組隨機 accent/radius/name；(a) 與獨立 oklab 判定一致"
+    },
+    {
+      "id": "AC-15",
+      "passes": false,
+      "evidence": "FIX-1（round-01）：dark 六情境提亮、黑字 6.63/7.18 通過；light 的 applyTheme 與凍結基準相同，但 themeToCSS／themeFileToCSS 下巢狀 .dark 位置與 v0.24.0 不同且白字 6.84→4.08（#2563eb）、6.54→3.90（#4263EB）；results/ac05-compare-*.txt、acceptance/fix1-impact.test.ts"
+    },
+    {
+      "id": "AC-16",
+      "passes": true,
+      "evidence": "r01-ac16.test.ts：20 個主題模式 × Chromium/WebKit，瀏覽器 hover 亮度與 hoverLuminance(primary,mix) 差 ≤ 0.005（results/ac16-*.json）"
+    },
+    {
+      "id": "AC-17",
+      "passes": true,
+      "evidence": "hover20.mjs「AC-17」：<html> 與元素兩路徑（另加元素 dark 版本）inline 無 --primary-hover-mix，hover 與直接套 violet 逐字相同，兩引擎"
+    },
+    {
+      "id": "AC-18",
+      "passes": true,
+      "evidence": "r01-theme.test.ts「AC-18」：interaction-baseline.json、create-theme-0.23.1.ts、baseline-0.23.1.json 與 c77bf1b 逐位元組相同、preset 無 key；interaction-baseline.style.test.tsx 只白名單兩列，style-browser 全綠"
+    },
+    {
+      "id": "AC-19",
+      "passes": true,
+      "evidence": "acceptance/ac19-cli.sh 兩版本 CLI 實跑：#2563eb 只多 :root 0 0% 0% 與 .dark 0 0% 100% 兩行；#10b981 與 c77bf1b 逐字相同（results/ac19.txt）；theme-file.ts 未改"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "buttons.mjs＋buttons-check.mjs：20 主題模式 × 兩元件 × 4 size，亮度比最低 1.213、secondary-foreground 最低 4.78（results/buttons-cand.txt）"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "buttons-check.mjs：outline/ghost hover 對 background 最低 1.307、對 card 1.332、文字 4.78"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "buttons-check.mjs：三 variant hover opacity 1、底色 alpha 1"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "buttons-check.mjs：var(--color-secondary-hover) 20 模式等於同頁 color-mix 運算式；:root 覆寫 --color-secondary-hover 與 --secondary 時三 variant hover 跟著變；r01-theme.test.ts 宣告逐字"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "buttons-check.mjs 對 v0.24.0：五 preset 兩模式，三 variant 常態與 PageHeader/TenantSwitcher/Combobox 選項常態與 hover 的 background-color、color、border-*-color 逐字相同"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "buttons-check.mjs：20 主題模式 × 兩元件 × 4 size × 常態/disabled/loading × 常態/真指標 hover，16,800 項屬性 gradient 與 primary 逐字相同"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "r01-deprecate.test.tsx：Button、CopyButton 各恰一次、訊息前綴與內容正確、production 不印、其他六 variant 不印"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "r01-theme.test.ts「AC-27」：三個 @utility 與 c77bf1b 逐字相同、無棄用字樣；DESIGN.md Hover 段文字"
+    },
+    {
+      "id": "AC-28",
+      "passes": true,
+      "evidence": "r01-theme.test.ts「AC-28」：dist/index.d.ts JSDoc 緊接 'gradient'；api-report 只多 primary-hover-mix 一行；兩檔無舊 class；README Button 列；r01-deprecate.test.tsx 七 variant 兩檔相同"
+    },
+    {
+      "id": "AC-29",
+      "passes": true,
+      "evidence": "buttons-check.mjs 對 v0.24.0：destructive、link 常態與 hover 20 項屬性逐字相同（五 preset 兩模式）；r01-theme.test.ts 宣告逐字"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "人工審閱 DESIGN.md（token 表、Hover (a)–(f)、Theming）、ThemeSystem.mdx；pnpm build 後 llms-full.txt 無差異（results/ac33.txt）"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "人工審閱 primary-hover.style.test.tsx：無 F-4 提亮斷言，改為 #root 品牌加深、白字 ≥ 4.5"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "人工審閱 MIGRATION.md v0.24.x → v0.25.0 (a)–(f)"
+    },
+    {
+      "id": "AC-33",
+      "passes": true,
+      "evidence": "acceptance/ac33.sh：lint、typecheck、test（1591）、style-browser（539）、keyboard-browser（74）、build、format:check、verify-changesets 全部 exit 0，build 後工作樹無差異（results/ac33.txt）；changeset minor 涵蓋四 issue"
+    },
+    {
+      "id": "AC-34",
+      "passes": false,
+      "evidence": "截圖已重截（evidence/index.html，Chromium 2x），待 Wilson 目視；FIX-2：DefaultDark story 在 Storybook 預設狀態下為 light（acceptance/fix2-story.mjs、results/fix2-story.txt）"
+    }
+  ]
+}

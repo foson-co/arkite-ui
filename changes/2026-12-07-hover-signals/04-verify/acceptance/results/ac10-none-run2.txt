@@ -1,0 +1,4 @@
+round 1 (none): ctrl 20.5 ms, cand 52.5 ms, v024 20.9 ms; cand/ctrl 2.561, v024/ctrl 1.02; elements in body 22001
+round 2 (none): ctrl 20.6 ms, cand 51.4 ms, v024 21.8 ms; cand/ctrl 2.495, v024/ctrl 1.058; elements in body 22001
+round 3 (none): ctrl 21.2 ms, cand 57.5 ms, v024 21.1 ms; cand/ctrl 2.712, v024/ctrl 0.995; elements in body 22001
+AC-10 median ratio (none): 2.561 (budget <= 6): PASS

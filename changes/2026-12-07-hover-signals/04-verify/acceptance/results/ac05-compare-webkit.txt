@@ -1,0 +1,5 @@
+DIFF AC-15 themeToCSS(#2563eb) light [{"k":"nestedDark","v024":"oklab(0.479492 -0.023947 -0.188011)","cand":"oklab(0.599492 -0.023947 -0.188011)"},{"k":"btnDark","v024":"oklab(0.479492 -0.023947 -0.188011)","cand":"oklab(0.599492 -0.023947 -0.188011)"}]
+DIFF AC-15 themeFileToCSS(#2563eb) light [{"k":"nestedDark","v024":"oklab(0.479492 -0.023947 -0.188011)","cand":"oklab(0.599492 -0.023947 -0.188011)"},{"k":"btnDark","v024":"oklab(0.479492 -0.023947 -0.188011)","cand":"oklab(0.599492 -0.023947 -0.188011)"}]
+DIFF AC-15 themeToCSS(#4263EB) light [{"k":"nestedDark","v024":"oklab(0.490847 -0.005853 -0.182654)","cand":"oklab(0.610847 -0.005853 -0.182654)"},{"k":"btnDark","v024":"oklab(0.490847 -0.005853 -0.182654)","cand":"oklab(0.610847 -0.005853 -0.182654)"}]
+DIFF AC-15 themeFileToCSS(#4263EB) light [{"k":"nestedDark","v024":"oklab(0.490847 -0.005853 -0.182654)","cand":"oklab(0.610847 -0.005853 -0.182654)"},{"k":"btnDark","v024":"oklab(0.490847 -0.005853 -0.182654)","cand":"oklab(0.610847 -0.005853 -0.182654)"}]
+webkit: 46/50 v0.24.0-identical scenarios match the frozen fixture; #20 scenarios differing from v0.24.0: 71/71

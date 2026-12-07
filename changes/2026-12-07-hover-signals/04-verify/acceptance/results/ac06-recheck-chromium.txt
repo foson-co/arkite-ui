@@ -1,0 +1,4 @@
+cand chromium none: 3/3 checked scenarios pass {"AC-06":{"pass":3,"fail":0}}
+AC-06 stylesheet contrast 11.1 ratio(L+0.05) 1.37
+AC-06 applyTheme(defaultTheme) on <html> contrast 11.1 ratio(L+0.05) 1.37
+AC-06 applyTheme(violetTheme, .section) contrast 11.1 ratio(L+0.05) 1.37
