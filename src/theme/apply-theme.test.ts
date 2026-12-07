@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect } from 'vitest'
 import { applyDarkTheme, applyTheme, themeToCSS } from './apply-theme'
 import { createTheme } from './create-theme'
-import { oceanTheme, violetTheme } from './presets'
+import { defaultTheme, neutralTheme, oceanTheme, violetTheme } from './presets'
 
 afterEach(() => {
   document.documentElement.removeAttribute('style')
@@ -123,23 +123,29 @@ describe('applyTheme / applyDarkTheme and the optional link (contrast-focus #16)
   it('writes link when the theme has it and removes it when the next has none', () => {
     applyDarkTheme(violetTheme)
     expect(document.documentElement.style.getPropertyValue('--link')).toBe('250 100% 76%')
-    applyDarkTheme(oceanTheme)
+    applyDarkTheme(defaultTheme)
     expect(document.documentElement.style.getPropertyValue('--link')).toBe('')
 
     const el = document.createElement('div')
     applyTheme(oceanTheme, el)
     expect(el.style.getPropertyValue('--link')).toBe('210 100% 43%')
-    applyTheme(violetTheme, el)
+    applyTheme(neutralTheme, el)
     expect(el.style.getPropertyValue('--link')).toBe('')
+  })
+
+  it('writes the link a mode repeats from its primary (ocean dark)', () => {
+    applyDarkTheme(violetTheme)
+    applyDarkTheme(oceanTheme)
+    expect(document.documentElement.style.getPropertyValue('--link')).toBe(oceanTheme.dark.primary)
   })
 })
 
 describe('themeToCSS', () => {
-  it('writes --link only for a mode that has it', () => {
-    const css = themeToCSS(violetTheme)
-    const [light, dark] = css.split('.dark {')
-    expect(light).not.toContain('--link')
-    expect(dark).toContain('  --link: 250 100% 76%;\n')
+  it('writes --link in each block exactly as the mode has it', () => {
+    const [light, dark] = themeToCSS(violetTheme).split('.dark {')
+    expect(light).toContain('  --ring: 250 100% 65%;\n  --link: 250 100% 65%;\n')
+    expect(dark).toContain('  --ring: 250 100% 67%;\n  --link: 250 100% 76%;\n')
+    expect(themeToCSS(neutralTheme)).not.toContain('--link')
   })
 
   it('writes the key in both blocks exactly as the theme has it', () => {

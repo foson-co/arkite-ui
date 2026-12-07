@@ -119,8 +119,20 @@ describe.skipIf(!built)('theme apply CLI (smoke)', () => {
     const [crmLight, crmDark] = printFor({ primary: '#2563eb' }).split('.dark {')
     expect(crmLight).toContain('  --primary-hover-mix: 0 0% 0%;\n')
     expect(crmDark).toContain('  --primary-hover-mix: 0 0% 100%;\n')
-    expect(crmLight).not.toContain('--link')
+    // `link` in both blocks: crm's dark needs one, light repeats its primary.
+    const crmLightPrimary = crmLight.match(/ {2}--primary: ([^;]+);/)![1]
+    expect(crmLight).toMatch(new RegExp(` {2}--ring: [^;]+;\\n {2}--link: ${crmLightPrimary};\\n`))
     expect(crmDark).toMatch(/ {2}--ring: [^;]+;\n {2}--link: [^;]+;\n/)
+  })
+
+  // verify round-01 FIX-1 (AC-45): .dark sits on the same <html> as :root, so
+  // a --link only :root declares would paint dark mode. ark-shield's light
+  // needs a darker link (160 84% 27%); dark must keep its own primary.
+  it('declares --link in .dark whenever :root does', () => {
+    const [shieldLight, shieldDark] = printFor({ primary: '#10b981' }).split('.dark {')
+    expect(shieldLight).toContain('  --link: 160 84% 27%;\n')
+    expect(shieldDark).toContain('  --primary: 160 84% 47%;\n')
+    expect(shieldDark).toContain('  --link: 160 84% 47%;\n')
   })
 
   it('exits 1 with an actionable message when the file is missing', () => {

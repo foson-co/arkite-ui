@@ -251,10 +251,10 @@ describe('theme presets (public shape and frozen values)', () => {
     }
   )
 
-  it('link is set exactly in violet dark, ocean light and forest light (#16)', () => {
+  it('link differs from primary exactly in violet dark, ocean light and forest light (#16)', () => {
     const set = Object.entries(themePresets).flatMap(([name, preset]) =>
       (['light', 'dark'] as const)
-        .filter((mode) => preset[mode].link !== undefined)
+        .filter((mode) => (preset[mode].link ?? preset[mode].primary) !== preset[mode].primary)
         .map((mode) => `${name} ${mode} ${preset[mode].link}`)
     )
     expect(set).toEqual([
@@ -262,6 +262,36 @@ describe('theme presets (public shape and frozen values)', () => {
       'ocean light 210 100% 43%',
       'forest light 152 60% 31%',
     ])
+  })
+
+  // contrast-focus rev 4 (verify round-01 FIX-1): `link` is set in both modes
+  // or neither. themeToCSS() writes :root and .dark onto the same <html>, so a
+  // --link only :root declared would paint dark mode too; the mode that needs
+  // none repeats its primary, which is what var(--link, var(--primary)) paints.
+  it('link is set in both modes or neither; the other mode repeats its primary', () => {
+    const paired = Object.entries(themePresets).map(([name, preset]) => [
+      name,
+      preset.light.link !== undefined,
+      preset.dark.link !== undefined,
+    ])
+    expect(paired).toEqual([
+      ['default', false, false],
+      ['violet', true, true],
+      ['neutral', false, false],
+      ['ocean', true, true],
+      ['forest', true, true],
+    ])
+    expect(violetTheme.light.link).toBe(violetTheme.light.primary)
+    expect(themePresets.ocean.dark.link).toBe(themePresets.ocean.dark.primary)
+    expect(themePresets.forest.dark.link).toBe(themePresets.forest.dark.primary)
+    for (const preset of Object.values(themePresets)) {
+      for (const mode of ['light', 'dark'] as const) {
+        const keys = Object.keys(preset[mode])
+        if (preset[mode].link !== undefined) {
+          expect(keys[keys.indexOf('ring') + 1], `${preset.name} ${mode}`).toBe('link')
+        }
+      }
+    }
   })
 
   it.each(Object.keys(themePresets) as Array<keyof typeof themePresets>)(

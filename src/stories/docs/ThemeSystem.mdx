@@ -111,8 +111,9 @@ on purpose:
 - `ring` equals `primary` unless the brand color is under 3:1 against `background`, `card`, `muted`,
   `secondary` or a soft status fill — then it is the brand color with its lightness moved the fewest
   whole points that pass (`#10b981` light: `160 84% 34%`, 3.36:1 on white instead of 2.59:1).
-- `link` (the primary as text, `text-link`) is added for a mode whose primary is under 4.5:1 as text
-  on `background`, `card` or `muted`, derived the same way.
+- `link` (the primary as text, `text-link`) is derived the same way where a mode's primary is under
+  4.5:1 as text on `background`, `card` or `muted` — and then written in both modes, the other one
+  equal to its primary, so the `:root` value never stays in effect under `.dark`.
 - `primary-hover-mix: 0 0% 100%` is added (in both modes) when the darkened primary hover would drop
   a mode's foreground below 4.5:1 — bright brand colors with black text, mostly in dark mode — and
   that mode's hover lightens instead.

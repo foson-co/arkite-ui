@@ -59,10 +59,13 @@ export interface ThemeTokens {
   /**
    * Optional: the primary as a text color (`--link`; `text-link`) — links,
    * today's date, the current Sidebar / Navbar item. Unset means `primary`.
-   * Set only where `primary` is under 4.5:1 as text on `background`, `card` or
-   * `muted`: violet dark, ocean light, forest light, and `createTheme()` modes
-   * that need it. `applyTheme()` removes a previous theme's `--link` when the
-   * new one has none.
+   * Differs from `primary` only where `primary` is under 4.5:1 as text on
+   * `background`, `card` or `muted`: violet dark, ocean light, forest light,
+   * and `createTheme()` modes that need it. Set in both modes or in neither —
+   * the mode that does not need it repeats its `primary`: `themeToCSS()`
+   * writes `:root` and `.dark` onto the same element, so a `--link` only
+   * `:root` declares would also paint dark mode. `applyTheme()` removes a
+   * previous theme's `--link` when the new one has none.
    */
   link?: string
   radius: string
@@ -202,6 +205,7 @@ export const violetTheme: ThemePreset = {
     border: '220 13% 91%',
     input: '220 13% 57%',
     ring: '250 100% 65%',
+    link: '250 100% 65%',
     radius: '0.5rem',
   },
   dark: {
@@ -404,6 +408,7 @@ export const oceanTheme: ThemePreset = {
     border: '210 18% 20%',
     input: '210 18% 44%',
     ring: '210 100% 60%',
+    link: '210 100% 60%',
     radius: '0.5rem',
   },
 }
@@ -486,6 +491,7 @@ export const forestTheme: ThemePreset = {
     border: '150 15% 20%',
     input: '150 15% 42%',
     ring: '152 60% 48%',
+    link: '152 60% 48%',
     radius: '0.5rem',
   },
 }

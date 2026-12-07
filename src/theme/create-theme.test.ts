@@ -322,20 +322,48 @@ describe('createTheme ring (contrast-focus #15)', () => {
 })
 
 describe('createTheme link (contrast-focus #16)', () => {
-  it('adds a link only where the primary is under 4.5:1 as text', () => {
+  it('adds a link where a mode’s primary is under 4.5:1 as text, in both modes', () => {
+    // ark-crm: dark needs one; light repeats its primary so the generated
+    // :root --link cannot be missing from .dark (verify round-01 FIX-1).
     const crm = createTheme({ primary: '#2563eb' })
-    expect('link' in crm.light).toBe(false)
-    expect(crm.dark.link).toBeDefined()
-    const stripe = createTheme({ primary: '#1a1a2e' })
-    expect('link' in stripe.light).toBe(false)
+    expect(crm.light.link).toBe(crm.light.primary)
+    expect(crm.dark.link).not.toBe(crm.dark.primary)
+    // ark-shield: light needs one; dark keeps its own primary as the link.
+    const shield = createTheme({ primary: '#10b981' })
+    expect(shield.light.link).toBe('160 84% 27%')
+    expect(shield.dark.link).toBe(shield.dark.primary)
   })
 
-  it('never inherits violet dark’s own link', () => {
+  it('writes link in both modes or neither, for every three-digit hex (AC-32)', () => {
+    const digits = '0123456789abcdef'
+    const unpaired: string[] = []
+    let withLink = 0
+    for (const r of digits)
+      for (const g of digits)
+        for (const b of digits) {
+          const theme = createTheme({ primary: `#${r}${g}${b}` })
+          const [light, dark] = [theme.light.link !== undefined, theme.dark.link !== undefined]
+          if (light !== dark) unpaired.push(`#${r}${g}${b}`)
+          if (light) withLink++
+        }
+    expect(unpaired).toEqual([])
+    expect(withLink).toBe(4095)
+  })
+
+  it('never inherits violet’s own link', () => {
     for (const primary of ['#1a1a2e', '#ffffff', '#635bff']) {
       const theme = createTheme({ primary })
-      if (theme.dark.link !== undefined) expect(theme.dark.link).not.toBe(violetTheme.dark.link)
+      for (const mode of ['light', 'dark'] as const) {
+        if (theme[mode].link !== undefined && violetTheme[mode].link !== theme[mode].primary) {
+          expect(theme[mode].link).not.toBe(violetTheme[mode].link)
+        }
+      }
     }
-    expect(createTheme({ primary: '#635bff' }).dark.link).toBeUndefined()
+    // #635bff: light needs a darker link; dark clears 4.5:1 and repeats its
+    // primary rather than violet dark's 250 100% 76%.
+    const brand = createTheme({ primary: '#635bff' })
+    expect(brand.light.link).toBe('243 100% 66%')
+    expect(brand.dark.link).toBe(brand.dark.primary)
   })
 
   it('puts link right after ring, keeps hue and saturation, clears 4.5:1 on background, card and muted (sampled)', () => {

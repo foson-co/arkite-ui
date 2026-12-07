@@ -23,6 +23,8 @@ import { Toggle } from '../components/toggle/Toggle'
 import { resolveColor } from './__fixtures__/browser-color'
 import { setTheme } from './__fixtures__/theme-matrix'
 import { themePresets } from './presets'
+import { themeToCSS } from './apply-theme'
+import { themeFileToCSS } from './theme-file'
 import { channelDistance, tokenColor } from './__fixtures__/browser-color'
 import { clickAndPark, parkPointer, readOutline, tabTo } from './__fixtures__/interaction'
 import { PRESET_CASES, SurfaceBlock, resetTheme } from './__fixtures__/theme-matrix'
@@ -230,7 +232,7 @@ describe('primary as text paints the link color (contrast-focus #16)', () => {
     expect(channelDistance(textColor(), tokenColor('250 100% 76%'))).toBeLessThanOrEqual(1)
   })
 
-  it('ocean dark (no link): a link button takes the primary', () => {
+  it('ocean dark (link is the primary): a link button takes the primary', () => {
     setTheme({ theme: themePresets.ocean, mode: 'dark' })
     render(<Button variant="link">Details</Button>)
     expect(
@@ -242,6 +244,37 @@ describe('primary as text paints the link color (contrast-focus #16)', () => {
     document.documentElement.style.setProperty('--primary', '160 84% 39%')
     render(<Button variant="link">Details</Button>)
     expect(channelDistance(textColor(), tokenColor('160 84% 39%'))).toBeLessThanOrEqual(1)
+  })
+
+  // verify round-01 FIX-1 (AC-45): delivered as a `:root {…} .dark {…}`
+  // stylesheet, the light block's --link must not stay in effect under
+  // <html class="dark">. The full matrix is link-css-delivery.test.ts.
+  describe('a theme delivered as CSS, in dark mode', () => {
+    let sheet: HTMLStyleElement | undefined
+    afterEach(() => {
+      sheet?.remove()
+      sheet = undefined
+    })
+    function useStylesheet(css: string) {
+      sheet = document.createElement('style')
+      sheet.textContent = css
+      document.head.appendChild(sheet)
+      document.documentElement.classList.add('dark')
+    }
+
+    it('themeFileToCSS({ primary: "#10b981" }) (`theme apply`): the dark primary, not the light link', () => {
+      useStylesheet(themeFileToCSS({ primary: '#10b981' }))
+      render(<Button variant="link">Details</Button>)
+      expect(channelDistance(textColor(), tokenColor('160 84% 47%'))).toBeLessThanOrEqual(1)
+    })
+
+    it.each(['ocean', 'forest'] as const)('themeToCSS(%s): the dark primary', (name) => {
+      useStylesheet(themeToCSS(themePresets[name]))
+      render(<Button variant="link">Details</Button>)
+      expect(
+        channelDistance(textColor(), tokenColor(themePresets[name].dark.primary))
+      ).toBeLessThanOrEqual(1)
+    })
   })
 })
 
