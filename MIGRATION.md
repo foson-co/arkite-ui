@@ -89,6 +89,36 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 ---
 
+## v0.24.x → v0.25.0
+
+### Hover 訊號（#20、#17、#13、#9）
+
+沒有移除或改名任何 export、prop、型別，程式碼不需要修改就能編譯與執行；改變的是 hover 的顏色、`createTheme()` 的輸出，以及 `variant="gradient"` 的外觀。
+
+| #   | 改變                                                                                                                                                                                                                                                                       | 影響範圍                                                                                                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1   | **子樹品牌色有自己的 hover**（#20）：把 `--color-primary` 設在 `<body>` 裡的元素上（`#root`、租戶區塊、巢狀區塊），該元素之內的主要按鈕 hover 是這個品牌色的加深（`#2563eb`：白字由 3.83:1 變 6.44:1）；元素之外（例如掛在 `<body>` 下的 portal）維持頁面的 hover          | 支援自訂屬性 style query 的瀏覽器（已在 Chromium 與 WebKit 實測）；不支援時與 0.24.0 相同，用 `:root` 的 hover |
+| 2   | **寫在 `<body>` 上的 `--color-primary-hover` 覆寫改為勝出**；0.24.0 在預設主題 light 下會被元件庫的提亮蓋掉。寫在子樹（例如 `#root`）上的覆寫只影響該子樹                                                                                                                  | 在 `<body>` 上覆寫 hover 的專案                                                                                |
+| 3   | **`createTheme()` 主題的 hover 文字對比**（#17）：某個模式的前景對加深後的 hover 不到 4.5:1 時（多半是亮色品牌、dark 模式的黑字），該模式改為提亮；`#2563eb` dark 由 4.04 變 6.62、`#4263EB` dark 由 4.41 變 7.17。4096 個三位色碼裡 1095 個受影響，其餘輸出與之前逐字相同 | `createTheme()`、`arkite.theme.json`、`arkite-ui theme apply`                                                  |
+| 4   | **`ThemeTokens` 新增選用 key `primary-hover-mix`**（`--primary-hover-mix`，HSL 三個值，未設定等於黑＝加深）。只有 `createTheme()` 會在需要時輸出（兩個模式都帶）；五個 preset 不帶                                                                                         | 型別；`api-report.txt` 多一個選用 key                                                                          |
+| 5   | **`secondary`、`outline`、`ghost` 按鈕的 hover 看得出來**（#13）：hover 底色改為新 token `--color-secondary-hover`（`secondary` 往前景色混 10%：light 變深、dark 變亮），取代幾乎看不出的 `bg-secondary/80`；`outline`／`ghost` 的 hover 也由 `bg-secondary` 改為它        | `Button`、`CopyButton`                                                                                         |
+| 6   | **`variant="gradient"` 棄用**（#9）：外觀與行為等同 `primary`（主題的主色、hover、對比保證），不再是寫死的紫色漸層；開發模式在主控台警告一次；1.0 移除                                                                                                                     | `Button`、`CopyButton` 的 `variant="gradient"`                                                                 |
+
+沒有改的：`gradient-primary`、`gradient-accent`、`gradient-mesh` 三個 utility（不跟主題、不保證文字對比的品牌裝飾，未標棄用）；`destructive` 與 `link` variant；選單、清單、`Combobox` 選項等其他元件的 `hover:bg-secondary` 高亮；五個 preset 與 `:root`／`html` 層級品牌色的主要按鈕 hover。
+
+#### 需要你處理或確認的情況
+
+- **已提交的 `arkite-theme.css` 要重跑 `npx arkite-ui theme apply`** 才拿得到第 3 項的修正。不重跑時維持舊行為（往黑加深），不會更糟。用 `applyTheme(createTheme(…))` 在執行期套用的專案不需要做任何事。
+- **自建 preset 不需要改**：`primary-hover-mix` 是選用的，沒有這個 key 的主題照舊加深。`applyTheme()`／`applyDarkTheme()` 遇到沒有這個 key 的主題時會移除前一個主題留下的 `--primary-hover-mix`。
+- **子樹品牌色要設在外層元素，不要設在按鈕本身**（第 1 項的限制）：hover 的方向取自父元素，`<Button style={{ '--color-primary': '#2563eb' }}>` 這種寫法在預設主題 light 下 hover 會是品牌色提亮。把品牌色設在包住按鈕的元素上。只在子樹設 `--primary` 不會換色（`--color-primary` 在 `:root` 解析）；要用 HSL 三個值時寫 `--primary: …; --color-primary: hsl(var(--primary));`。
+- **子樹品牌色配 `createTheme()` 主題**：若頁面主題的某個模式是提亮（`primary-hover-mix: 0 0% 100%`），子樹會沿用；子樹品牌色用白字時，在子樹上一併設 `--primary-hover-mix: 0 0% 0%`（或對應的 `--primary-foreground`）。
+- **在 `<body>` 上覆寫 hover 的專案**（第 2 項）：覆寫現在會生效；若你原本依賴它「在預設主題 light 下不生效」，請改寫在需要的範圍。
+- **次要按鈕外觀改變**（第 5 項）：想還原舊的 hover，用 `className` 覆寫，例如 `secondary` 傳 `className="hover:bg-secondary/80"`，`outline`／`ghost` 傳 `className="hover:bg-secondary"`。要整站調整則在 `:root` 覆寫 `--color-secondary-hover`。
+- **`variant="gradient"`**（第 6 項）：1.0 之前改成省略 `variant` 或 `variant="primary"`，行為與現在相同、不會再警告。需要舊的紫色漸層外觀時改寫 `className="gradient-primary text-white"`，並自行確認文字對比（較亮的一端白字只有 3.66:1）。
+- **快照測試** 若記錄了 `Button`／`CopyButton` 的 class 字串，升版後需要更新。
+
+---
+
 ## v0.23.x → v0.24.0
 
 這個版本有兩組視覺上的改變：新的預設主題（松煙），以及「互動訊號」——focus 外框、主要按鈕 hover、目前位置、連結與選中的外觀。兩者都不需要改程式碼。
@@ -216,8 +246,8 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 - **在元件上傳了 `focus-visible:ring-*`。** 會與新的 `outline` 同時出現，移除自己的 `ring` 即可。
 - **`transition-all` 改為 `transition`（第 16 項）。** `transition` 只轉場顏色、`opacity`、`box-shadow`、`transform`、`filter` 等；你以 `className` 加在 `Button`、`CopyButton`、`TabsTrigger` 上的寬、高、內距、`margin` 轉場不再有動畫。需要時自己加 `transition-[width]` 之類的 class。
-- **覆寫 `--color-primary-hover`。** 仍然有效，在每個主題（含預設主題 light）都勝出，但要寫在 `:root`、不分層、放在 `styles.css` 之後。**寫在 `<body>` 上的覆寫，在預設主題 light 下會被元件庫的提亮蓋掉**；寫在 `<body>` 更下層的元素則仍然勝出。**限制**：只在主色是預設墨色時，覆寫值若算出來就是元件庫預設的加深色（`color-mix(in oklab, var(--color-primary) 88%, black)` 或任何算出同一顏色的值），會與預設值無從區分，不會被偵測為覆寫（仍是提亮）；請改寫成其他值，例如具體顏色或不同比例。
-- **品牌色要設在 `:root`／`html` 層級。** 建議設在 `--primary`（HSL 三個值，例如 `--primary: 221 83% 53%`）或用 `createTheme()` 產生。直接覆寫 Tailwind 的 `--color-primary` 也可以，但只限 `@theme { --color-primary: … }`、`:root`（或 `html`）規則、`@layer base` 裡的 `:root`，或放在 `styles.css` 之前的這幾種寫法；主要按鈕的 hover 和其他主題一樣加深。**把 `--color-primary` 設在 `<body>` 裡的元素上（例如 `#root`、某個區塊）不支援**：填色會變，hover 不會依它重新計算。預設主題 light 下，這些位置的 hover 會被提亮；寫在 `<body>` 的直接子元素（例如 `#root`）上時，提亮的是品牌色本身，`#2563eb` 的白字只剩 3.83:1。之前的版本在這些位置顯示的是預設墨色的加深 hover。寫在 `<body>` 本身時，hover 仍是預設墨色的加深，與之前相同。
+- **覆寫 `--color-primary-hover`。** 仍然有效，在每個主題（含預設主題 light）都勝出，但要寫在 `:root`、不分層、放在 `styles.css` 之後。**寫在 `<body>` 上的覆寫，在預設主題 light 下會被元件庫的提亮蓋掉**；寫在 `<body>` 更下層的元素則仍然勝出。**限制**：只在主色是預設墨色時，覆寫值若算出來就是元件庫預設的加深色（`color-mix(in oklab, var(--color-primary) 88%, black)` 或任何算出同一顏色的值），會與預設值無從區分，不會被偵測為覆寫（仍是提亮）；請改寫成其他值，例如具體顏色或不同比例。（0.25.0 起寫在 `<body>` 上的覆寫也會勝出；見 v0.24.x → v0.25.0。）
+- **品牌色要設在 `:root`／`html` 層級。** 建議設在 `--primary`（HSL 三個值，例如 `--primary: 221 83% 53%`）或用 `createTheme()` 產生。直接覆寫 Tailwind 的 `--color-primary` 也可以，但只限 `@theme { --color-primary: … }`、`:root`（或 `html`）規則、`@layer base` 裡的 `:root`，或放在 `styles.css` 之前的這幾種寫法；主要按鈕的 hover 和其他主題一樣加深。**把 `--color-primary` 設在 `<body>` 裡的元素上（例如 `#root`、某個區塊）不支援**：填色會變，hover 不會依它重新計算。預設主題 light 下，這些位置的 hover 會被提亮；寫在 `<body>` 的直接子元素（例如 `#root`）上時，提亮的是品牌色本身，`#2563eb` 的白字只剩 3.83:1。之前的版本在這些位置顯示的是預設墨色的加深 hover。寫在 `<body>` 本身時，hover 仍是預設墨色的加深，與之前相同。（0.25.0 起 `<body>` 裡的元素上的品牌色有自己的 hover；見 v0.24.x → v0.25.0。）
 - **`createTheme()` 主題的 focus 對比取決於品牌色。** 品牌主題的 `ring` 等於 `primary`，外框結構相同，但對比就是品牌色對底色的對比；偏亮的品牌色不到 3:1（例如 `#10b981` 對白底 2.59:1）。需要時另外設一個較深的 `--ring`。`createTheme()` 的輸出本身沒有改。
 - **`renderLink` 的 `aria-current` 依版面不同。** 元件庫只能替自己渲染的元素加 `aria-current`。`AdminLayout` 收合導覽列（rail）與 `NavbarLink` 的 `renderLink`：`active` 為 true 時請在你的連結上設 `aria-current="page"`。`AdminLayout` classic 版面的 `renderLink`：**不要**再設，內層 `SidebarItem` 的按鈕已經有。
 - **`NavbarLink` 的 `renderLink` 收到的 `children` 是 `<span>`（第 7 項）。** 直接渲染它即可；若你的 `renderLink` 把 `children` 當字串用（當 `title`、做字串處理），要改成自己另外傳文字。測試裡用 `getByText` 取 Navbar 連結會取到 span，請改用 `getByRole('link')`。
@@ -228,7 +258,7 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 #### 已知限制（不在這一版處理）
 
 - **部分 preset 的連結文字對比不到 4.5:1**：violet dark、ocean light、forest light 的 `primary` 當文字色在 `background`／`card` 上是 3.57 到 4.49。這是 preset 本來的顏色，之前也一樣。追蹤：[#16](https://github.com/foson-co/arkite-ui/issues/16)。
-- **`createTheme()` 主題的主要按鈕 hover 文字對比可能不到 4.5:1**：深色前景配加深的 hover，例如 `#2563eb` dark 4.04:1、`#4263EB` dark 4.41:1。之前也一樣，這一版沒有改其他主題的 hover。追蹤：[#17](https://github.com/foson-co/arkite-ui/issues/17)。
+- **`createTheme()` 主題的主要按鈕 hover 文字對比可能不到 4.5:1**：深色前景配加深的 hover，例如 `#2563eb` dark 4.04:1、`#4263EB` dark 4.41:1。之前也一樣，這一版沒有改其他主題的 hover。追蹤：[#17](https://github.com/foson-co/arkite-ui/issues/17)。（0.25.0 已修正，需重跑 `theme apply`；見 v0.24.x → v0.25.0。）
 - `neutral` light 的主要按鈕 hover 仍偏弱（亮度比 1.14）；`Tree` 選取列被 hover 時，`neutral` dark 的標記對 hover 底色是 2.95:1。
 
 ---

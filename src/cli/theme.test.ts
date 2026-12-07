@@ -89,21 +89,38 @@ describe.skipIf(!built)('theme apply CLI (smoke)', () => {
   // A consumer's committed arkite-theme.css must not drift when the library's
   // default theme changes: re-running the CLI on the same file gives the same
   // bytes as 0.23.1. The expectation comes from the frozen reference, not from
-  // the code under test.
-  it('prints the same CSS as 0.23.1 for a committed theme file', () => {
-    const file = { name: 'Ark CRM', primary: '#2563eb', radius: '0.5rem' }
+  // the code under test. Since 0.25.0 (#17) the one exception is a theme whose
+  // hover has to lighten in some mode: it gains `--primary-hover-mix` in both
+  // blocks, every other line unchanged.
+  function printFor(file: Record<string, string>) {
     const project = mkdtempSync(join(tmpdir(), 'arkite-theme-stable-'))
     try {
       writeFileSync(join(project, 'arkite.theme.json'), JSON.stringify(file))
-
       const printed = run(project, ['theme', 'apply', '--print'])
-      expect(printed).toBe(themeFileToCSSBaseline(file, { source: 'arkite.theme.json' }))
-
       run(project, ['theme', 'apply'])
       expect(readFileSync(join(project, 'src/styles/arkite-theme.css'), 'utf-8')).toBe(printed)
+      return printed
     } finally {
       rmSync(project, { recursive: true, force: true })
     }
+  }
+
+  it('prints the same CSS as 0.23.1 for a committed theme file that needs no lightening', () => {
+    const file = { primary: '#10b981' }
+    expect(printFor(file)).toBe(themeFileToCSSBaseline(file, { source: 'arkite.theme.json' }))
+  })
+
+  it('adds only --primary-hover-mix, in both blocks, for a theme whose dark hover lightens', () => {
+    const file = { name: 'Ark CRM', primary: '#2563eb', radius: '0.5rem' }
+    const printed = printFor(file)
+    const [light, dark] = printed.split('.dark {')
+    expect(light).toContain('  --primary-hover-mix: 0 0% 0%;\n')
+    expect(dark).toContain('  --primary-hover-mix: 0 0% 100%;\n')
+    const withoutMix = printed
+      .split('\n')
+      .filter((line) => !line.includes('--primary-hover-mix'))
+      .join('\n')
+    expect(withoutMix).toBe(themeFileToCSSBaseline(file, { source: 'arkite.theme.json' }))
   })
 
   it('exits 1 with an actionable message when the file is missing', () => {
