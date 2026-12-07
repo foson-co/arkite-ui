@@ -71,25 +71,30 @@ describe('a theme delivered as CSS paints the runtime link color in both modes (
     expect(linkFromStylesheet(css, 'dark')).toBe('160 84% 47%')
   })
 
-  it('themeFileToCSS() for every three-digit hex: same link as applyTheme() / applyDarkTheme(), 4.5:1 on background, card and muted', () => {
-    const mismatched: string[] = []
-    const faint: string[] = []
-    for (const primary of THREE_DIGIT_HEX) {
-      const theme = createTheme({ primary })
-      const css = themeFileToCSS({ primary })
-      for (const mode of MODES) {
-        const painted = linkFromStylesheet(css, mode)
-        if (painted !== linkFromRuntime(theme, mode)) mismatched.push(`${primary} ${mode}`)
-        const ratio = minTextContrast(theme, mode, painted)
-        if (ratio < WCAG_AA) faint.push(`${primary} ${mode} ${ratio.toFixed(2)}`)
+  // Split by the first digit so no single test runs long enough to time out
+  // when the unit project runs in parallel; together they still cover all 4096.
+  it.each([...HEX])(
+    'themeFileToCSS() for every three-digit hex #%s__: same link as applyTheme() / applyDarkTheme(), 4.5:1 on background, card and muted',
+    (first) => {
+      const mismatched: string[] = []
+      const faint: string[] = []
+      for (const primary of THREE_DIGIT_HEX.filter((hex) => hex[1] === first)) {
+        const theme = createTheme({ primary })
+        const css = themeFileToCSS({ primary })
+        for (const mode of MODES) {
+          const painted = linkFromStylesheet(css, mode)
+          if (painted !== linkFromRuntime(theme, mode)) mismatched.push(`${primary} ${mode}`)
+          const ratio = minTextContrast(theme, mode, painted)
+          if (ratio < WCAG_AA) faint.push(`${primary} ${mode} ${ratio.toFixed(2)}`)
+        }
       }
+      expect({ count: mismatched.length, sample: mismatched.slice(0, 5) }).toEqual({
+        count: 0,
+        sample: [],
+      })
+      expect({ count: faint.length, sample: faint.slice(0, 5) }).toEqual({ count: 0, sample: [] })
     }
-    expect({ count: mismatched.length, sample: mismatched.slice(0, 5) }).toEqual({
-      count: 0,
-      sample: [],
-    })
-    expect({ count: faint.length, sample: faint.slice(0, 5) }).toEqual({ count: 0, sample: [] })
-  })
+  )
 
   it.each(Object.keys(themePresets) as Array<keyof typeof themePresets>)(
     'themeToCSS(%s): same link as applyTheme() / applyDarkTheme(), 4.5:1 on background, card and muted',
