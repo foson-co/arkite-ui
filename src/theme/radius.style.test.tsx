@@ -156,7 +156,7 @@ function renderSamples() {
     input: screen.getByRole('textbox', { name: 'Name' }),
     card: screen.getByTestId('card'),
     // The visible box is the label that sits next to the sr-only input.
-    checkboxBox: document.querySelector('label[for="agree"]')!,
+    checkboxBox: document.querySelector('#agree + label')!,
     kbd: screen.getByTestId('kbd'),
     code: screen.getByTestId('code'),
     textSkeleton: screen.getByTestId('text-skeleton'),

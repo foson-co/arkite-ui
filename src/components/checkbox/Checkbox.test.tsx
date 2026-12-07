@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
+import { FormControl, FormField, FormLabel } from '../form/Form'
 import { Checkbox } from './Checkbox'
 
 describe('Checkbox', () => {
@@ -160,11 +161,49 @@ describe('Checkbox error semantics', () => {
 })
 
 describe('Checkbox name', () => {
+  // The box is not a <label for>, and the input has no aria-labelledby: every label the input
+  // has still counts toward its name, as in 0.24.0 (a11y-semantics verify round-01 FIX-1).
   it('is named by its text label, and a consumer aria-label still wins', () => {
     const { unmount } = render(<Checkbox label="Agree" error errorMessage="Required" />)
     expect(screen.getByRole('checkbox')).toHaveAccessibleName('Agree')
     unmount()
     render(<Checkbox label="Agree" aria-label="Accept terms" />)
     expect(screen.getByRole('checkbox')).toHaveAccessibleName('Accept terms')
+  })
+
+  it('keeps a FormLabel from FormControl in the name', () => {
+    render(
+      <FormField>
+        <FormLabel>Terms</FormLabel>
+        <FormControl>
+          <Checkbox label="I agree" />
+        </FormControl>
+      </FormField>
+    )
+    expect(screen.getByRole('checkbox')).toHaveAccessibleName('Terms I agree')
+  })
+
+  it("keeps a consumer's own <label htmlFor> in the name", () => {
+    render(
+      <>
+        <label htmlFor="cb-news">Newsletter</label>
+        <Checkbox id="cb-news" label="Weekly" />
+      </>
+    )
+    expect(screen.getByRole('checkbox')).toHaveAccessibleName('Newsletter Weekly')
+  })
+
+  it('has its text label as its first <label for> (axe label-title-only)', () => {
+    render(<Checkbox id="cb" label="Agree" error errorMessage="Required" />)
+    expect(document.querySelector('label[for="cb"]')).toHaveTextContent('Agree')
+    expect(screen.getByRole('checkbox')).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('a click on the box focuses the input and changes it once', async () => {
+    const onChange = vi.fn()
+    const { container } = render(<Checkbox label="Agree" onChange={onChange} />)
+    await userEvent.click(container.querySelector('input + label')!)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('checkbox')).toHaveFocus()
   })
 })

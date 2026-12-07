@@ -1,7 +1,7 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingPeer } from '../../utils/focus'
-import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
+import { activatePreviousInput, invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { Check } from 'lucide-react'
 
 export type CheckboxSize = 'sm' | 'md' | 'lg'
@@ -62,14 +62,6 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const stableId = useId()
     const checkboxId = id || stableId
     const errorId = `${stableId}-error`
-    const labelId = `${stableId}-label`
-    // The box drawn next to the input is the first <label for> in the DOM and has no text, so
-    // tools that read only that label (axe's label-title-only) see an input named by nothing
-    // but its error description. Point at the text label by id; the computed name is the same.
-    const labelledBy =
-      label && props['aria-label'] === undefined && props['aria-labelledby'] === undefined
-        ? labelId
-        : undefined
 
     return (
       <div className={cn('flex items-start gap-3', className)}>
@@ -80,13 +72,15 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             id={checkboxId}
             disabled={disabled}
             className="peer sr-only"
-            aria-labelledby={labelledBy}
             {...props}
             aria-invalid={invalidAttr(error, ariaInvalid)}
             aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
           />
+          {/* The box is not a <label for>; see activatePreviousInput. Keyboard users reach the
+              input itself, so the click handler needs no key handler. */}
+          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control, jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
           <label
-            htmlFor={checkboxId}
+            onClick={activatePreviousInput}
             className={cn(
               'flex shrink-0 cursor-pointer items-center justify-center rounded-sm border',
               focusRingPeer,
@@ -109,7 +103,6 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           <div className="space-y-1">
             {label && (
               <label
-                id={labelId}
                 htmlFor={checkboxId}
                 className={cn(
                   'cursor-pointer leading-none font-medium',

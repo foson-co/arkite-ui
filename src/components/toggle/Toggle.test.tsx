@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
+import { FormControl, FormField, FormLabel } from '../form/Form'
 import { Toggle } from './Toggle'
 
 describe('Toggle', () => {
@@ -67,5 +68,38 @@ describe('Toggle error semantics', () => {
     const control = screen.getByRole('switch', { name: 'Notify' })
     expect(control).not.toHaveAttribute('aria-invalid')
     expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})
+
+describe('Toggle name', () => {
+  // The track labels the input by wrapping it, not with `for`, and the input has no
+  // aria-labelledby: every label still counts toward the name, as in 0.24.0 (a11y-semantics
+  // verify round-01 FIX-1).
+  it('keeps a FormLabel from FormControl in the name', () => {
+    render(
+      <FormField>
+        <FormLabel>Notifications</FormLabel>
+        <FormControl>
+          <Toggle label="Email" />
+        </FormControl>
+      </FormField>
+    )
+    expect(screen.getByRole('switch')).toHaveAccessibleName('Notifications Email')
+  })
+
+  it('has its text label as its first <label for> (axe label-title-only)', () => {
+    render(<Toggle id="t" label="Notify" error errorMessage="Required" />)
+    expect(document.querySelector('label[for="t"]')).toHaveTextContent('Notify')
+    expect(screen.getByRole('switch')).toHaveAccessibleName('Notify')
+    expect(screen.getByRole('switch')).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('a click on the track changes it once', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const { container } = render(<Toggle label="Notify" onChange={onChange} />)
+    await user.click(container.querySelector('label:has(input)')!)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('switch')).toBeChecked()
   })
 })

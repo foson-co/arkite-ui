@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
+import { FormControl, FormField, FormLabel } from '../form/Form'
 import { Radio, RadioGroup } from './Radio'
 
 describe('Radio', () => {
@@ -242,5 +243,37 @@ describe('RadioGroup error semantics', () => {
     for (const radio of screen.getAllByRole('radio')) {
       expect(radio).toHaveAttribute('aria-invalid', 'true')
     }
+  })
+})
+
+describe('Radio name', () => {
+  // The circle is not a <label for>, and the input has no aria-labelledby: every label the input
+  // has still counts toward its name, as in 0.24.0 (a11y-semantics verify round-01 FIX-1).
+  it('keeps a FormLabel from FormControl in the name', () => {
+    render(
+      <FormField>
+        <FormLabel>Billing</FormLabel>
+        <FormControl>
+          <Radio name="b" label="Monthly" />
+        </FormControl>
+      </FormField>
+    )
+    expect(screen.getByRole('radio')).toHaveAccessibleName('Billing Monthly')
+  })
+
+  it('has its text label as its first <label for> (axe label-title-only)', () => {
+    render(<Radio id="r" label="Monthly" error errorMessage="Required" />)
+    expect(document.querySelector('label[for="r"]')).toHaveTextContent('Monthly')
+    expect(screen.getByRole('radio')).toHaveAccessibleName('Monthly')
+    expect(screen.getByRole('radio')).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('a click on the circle focuses the input and changes it once', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const { container } = render(<Radio label="Monthly" name="b" onChange={onChange} />)
+    await user.click(container.querySelector('input + label')!)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('radio')).toHaveFocus()
   })
 })

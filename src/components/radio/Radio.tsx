@@ -1,7 +1,7 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingPeer } from '../../utils/focus'
-import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
+import { activatePreviousInput, invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 
 export type RadioSize = 'sm' | 'md' | 'lg'
 
@@ -58,14 +58,6 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
     const stableId = useId()
     const radioId = id || stableId
     const errorId = `${stableId}-error`
-    const labelId = `${stableId}-label`
-    // The box drawn next to the input is the first <label for> in the DOM and has no text, so
-    // tools that read only that label (axe's label-title-only) see an input named by nothing
-    // but its error description. Point at the text label by id; the computed name is the same.
-    const labelledBy =
-      label && props['aria-label'] === undefined && props['aria-labelledby'] === undefined
-        ? labelId
-        : undefined
 
     return (
       <div className={cn('flex items-start gap-3', className)}>
@@ -79,18 +71,19 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
             id={radioId}
             disabled={disabled}
             className="peer sr-only"
-            aria-labelledby={labelledBy}
             {...props}
             aria-invalid={invalidAttr(error, ariaInvalid)}
             aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
           />
           {/* 這個 label 是**視覺上的那顆圓**，本身刻意不含文字：它的存在是為了
-              讓點圓圈也能選取（htmlFor 指向 sr-only 的 input），而 input 的
-              accessible name 由下面帶 {label} 的第二個 label 提供。
-              硬塞文字進來只會讓 accessible name 被串接兩次。 */}
-          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
+              讓點圓圈也能選取，而 input 的 accessible name 由下面帶 {label} 的
+              label 提供。硬塞文字進來只會讓 accessible name 被串接兩次。
+              它也刻意不是 <label for>（點擊由 activatePreviousInput 轉給 input）：
+              axe 只讀 input 的第一個 <label for>，空的那個排在前面會蓋掉文字 label。
+              鍵盤使用者直接操作 input，所以 click handler 不需要對應的 key handler。 */}
+          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control, jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
           <label
-            htmlFor={radioId}
+            onClick={activatePreviousInput}
             className={cn(
               'flex shrink-0 cursor-pointer items-center justify-center rounded-full border',
               focusRingPeer,
@@ -110,7 +103,6 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
           <div className="space-y-1">
             {label && (
               <label
-                id={labelId}
                 htmlFor={radioId}
                 className={cn(
                   'cursor-pointer leading-none font-medium',
