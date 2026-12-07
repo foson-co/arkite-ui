@@ -15,7 +15,7 @@ related_issues:
     'foson-co/arkite-ui#15',
     'foson-co/arkite-ui#16',
   ]
-implementation_commits: ['03453be', 'b20aa0a', '2cf16de', 'bf3611d', 'a20384e', 'd4d4a83']
+implementation_commits: ['fd1e298', '7bf4a4e', 'fd7d6b6', 'ef8630a', '5848c12', '7a1f9fd']
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-07：「都照建議」）。D1–D19 全採建議值；Q1 同意修訂松煙 AC-19（`createTheme()` 輸出於 0.25.0 改變，MIGRATION 寫明重跑 `theme apply`，consumer MR 另行授權）；Q2 #11 `input` 值於 S5 後出截圖再定（限 ≥ 3:1 範圍）；Q3 接受 Combobox／CommandPalette 作用中項滑鼠移過也出框；Q4 ImageUpload 隱藏 input 歸 a11y-semantics；Q5 FileUpload drop zone 歸 a11y-semantics、移除鈕歸本 change；Q6 token 名稱 `link`；Q7 選單底色本 change 不改。跨 change 取代（Proposal 3.3）一併同意。ImageUpload 遮罩鍵盤可見性（D5）歸本 change，不另開 issue。開工條件：hover-signals 先合入。
