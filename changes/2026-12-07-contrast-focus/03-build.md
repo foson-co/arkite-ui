@@ -1,8 +1,8 @@
 # 03 Build：對比與 focus 收尾
 
-based_on_proposal_revision: 3
-based_on_design_revision: 3
-based_on_plan_revision: 3
+based_on_proposal_revision: 4
+based_on_design_revision: 4
+based_on_plan_revision: 4
 
 - Repository：`arkite-ui`，分支 `feat/contrast-focus`（自 `feat/hover-signals` HEAD `2425b90` 開出；2026-12-07 已 rebase 到 hover-signals rev 3 的 `2a75735`，見「rebase 到 hover-signals rev 3」一節。本表與下文的 commit 已換成 rebase 後的 hash）
 - 工作樹：獨立 git worktree（agent 專屬），未 push
@@ -10,19 +10,21 @@ based_on_plan_revision: 3
 
 ## 進度
 
-| 切片   | 狀態                  | Commit               | 備註                                                                                          |
-| ------ | --------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| S0     | 完成（spike 推翻 D7） | `cdf1f38`            | baseline、重量測、三項 spike；拋棄式產物在 session scratch，未進 repository                   |
-| rev 2  | 完成                  | `fcc554e`            | 規格升 revision 2（D7 採退路、AC-18 改寫、附錄 A 第 12 列固定欄限制、Design 第 6 節）         |
-| S1     | 完成                  | `fd1e298`            | `ensureContrast()`、`createTheme()` 的 `ring`                                                 |
-| S2     | 完成                  | `7bf4a4e`            | `focus.ts` 新常數、第一批 12 檔、掃描規則 `focusable-without-recipe`（PENDING 列 S3 的 5 檔） |
-| S3     | 完成                  | `fd7d6b6`            | 第二批（DataTable、Tree、ImageUpload、FileUpload 移除鈕、VirtualList、Table）；PENDING 清空   |
-| S4     | 完成                  | `ef8630a`            | 選單高亮外框；例外表 9 → 3                                                                    |
-| S5     | 完成                  | `5848c12`、`afff939` | `input` token；Control Borders story 與 Q2 截圖                                               |
-| S6     | 完成                  | `7a1f9fd`            | `link` token、`createTheme()` 的 `link`、0.25.0 凍結快照、CLI、api-report                     |
-| S7     | 完成                  | `b1e94ad`            | DESIGN、MIGRATION、ThemeSystem／Accessibility／README、changeset、llms-full；本檔             |
-| rebase | 完成                  | —                    | rebase 到 hover-signals rev 3（`2a75735`）；無衝突、無重產差異                                |
-| rev 3  | 完成                  | `3064248`            | 規格升 revision 3（AC-07 後半、坑 4、附錄 A 第 45 列加註；Q2 定案）                           |
+| 切片   | 狀態                  | Commit               | 備註                                                                                             |
+| ------ | --------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
+| S0     | 完成（spike 推翻 D7） | `cdf1f38`            | baseline、重量測、三項 spike；拋棄式產物在 session scratch，未進 repository                      |
+| rev 2  | 完成                  | `fcc554e`            | 規格升 revision 2（D7 採退路、AC-18 改寫、附錄 A 第 12 列固定欄限制、Design 第 6 節）            |
+| S1     | 完成                  | `fd1e298`            | `ensureContrast()`、`createTheme()` 的 `ring`                                                    |
+| S2     | 完成                  | `7bf4a4e`            | `focus.ts` 新常數、第一批 12 檔、掃描規則 `focusable-without-recipe`（PENDING 列 S3 的 5 檔）    |
+| S3     | 完成                  | `fd7d6b6`            | 第二批（DataTable、Tree、ImageUpload、FileUpload 移除鈕、VirtualList、Table）；PENDING 清空      |
+| S4     | 完成                  | `ef8630a`            | 選單高亮外框；例外表 9 → 3                                                                       |
+| S5     | 完成                  | `5848c12`、`afff939` | `input` token；Control Borders story 與 Q2 截圖                                                  |
+| S6     | 完成                  | `7a1f9fd`            | `link` token、`createTheme()` 的 `link`、0.25.0 凍結快照、CLI、api-report                        |
+| S7     | 完成                  | `b1e94ad`            | DESIGN、MIGRATION、ThemeSystem／Accessibility／README、changeset、llms-full；本檔                |
+| rebase | 完成                  | —                    | rebase 到 hover-signals rev 3（`2a75735`）；無衝突、無重產差異                                   |
+| rev 3  | 完成                  | `3064248`            | 規格升 revision 3（AC-07 後半、坑 4、附錄 A 第 45 列加註；Q2 定案）                              |
+| rev 4  | 完成                  | `5866fb2`            | 規格升 revision 4（verify round-01 FIX-1：`link` 兩模式成對、坑 13、AC-29／32／33 改、AC-45 新） |
+| S8     | 完成                  | `7189c65`            | FIX-1 修正：`createTheme()`／preset 的 `link` 成對、`violet.css`、快照重產、AC-45 常駐測試       |
 
 ## 開工前 baseline
 
@@ -272,3 +274,90 @@ hover-signals 經 verify round-01 FIX 修正（規格 rev 3），HEAD 由 `2425b
 | `pnpm verify:treeshake`                 | PASS：button-only 10,843、lazy-route 11,573、full 68,126、motion 13,488（與 rebase 前相同）    |
 | `pnpm size`                             | 通過：`tailwind-preset.js` 979 B、`tokens.js` 1.29 kB、`theme.js` 4.17 kB                      |
 | `check-changes changes/`                | 10 個 lifecycle change，錯誤 0；本檔 `based_on_*` 更新為 3 後無 stale WARN                     |
+
+## verify round-01 FIX 修正（S8，2026-12-07）
+
+依 `04-verify/round-01-fix.md` FIX-1 與 Gate A rev 4（使用者選「兩個模式都輸出 `link`」）。分支同上（`feat/contrast-focus`，獨立 worktree，未 push、未 rebase；`feat/hover-signals` 未動）。
+
+| Commit    | 內容                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------- |
+| `5866fb2` | 規格 rev 4：Proposal（坑 13、2.4、2.6、D10／D14／D15／D16、3.3、AC-29／32／33、AC-45）、Design、Plan S8 |
+| `7189c65` | 修正切片：產品碼、快照、測試、文件、`llms-full.txt`                                                     |
+
+### baseline（`944cb07`，修正前）
+
+`pnpm build`、`pnpm lint`、`pnpm typecheck` 通過；`pnpm test` 106 檔、1627 測試全綠（與 round-01 紀錄相同）。驗證者的 `r01-fix1-link-leak.test.ts` 以 `r01-run.sh` 重現 4 敗（orchestrator 已確認）。
+
+### 修正內容
+
+- `src/theme/create-theme.ts`：原 `withLink(tokens, direction)` 拆成 `linkFor(tokens, direction)`（算該模式的 link 色，＝ `ensureContrast(primary, [background, card, muted], 4.5, …)`）與 `withLink(tokens, link | undefined)`（移除繼承自 `violetTheme` 的 `link`，有值時插在 `ring` 之後）。`createTheme()` 先組 `lightBase`／`darkBase`，兩模式各算 link 色；任一模式不等於 `primary` 時兩模式都插入（達標的模式值即其 `primary` 字串），否則都不插入。註解比照 #17 `primary-hover-mix` 的寫法。
+- `src/theme/presets.ts`：`violetTheme.light.link = '250 100% 65%'`、`oceanTheme.dark.link = '210 100% 60%'`、`forestTheme.dark.link = '152 60% 48%'`（各等於該模式 `primary`，放在 `ring` 之後）；`ThemeTokens.link` JSDoc 改寫（兩模式成對、自組 token 以 `themeToCSS()` 輸出時兩模式都要設）。
+- `src/styles/themes/violet.css`：`:root` 加 `--link: 250 100% 65%;`（`violet-sync.test.ts` 要求與 `violetTheme` 逐 key 一致）。
+- **未改** `src/theme/apply-theme.ts`、`src/theme/theme-file.ts`、`cli/`：`themeToCSS()` 只寫有的 key，洩漏由 token 成對避免。`api-report.txt` 經 `pnpm build` 無差異（只有 JSDoc 改）。
+- 0.25.0 凍結快照 `src/theme/__fixtures__/create-theme-0.25.0.ts` 重產：以一次性腳本把 `create-theme.ts` 的 `linkFor`／`withLink` 與 `createTheme` 本體逐字搬入（函式名加 `Snapshot` 後綴），violet 字面量加 light `link`，檔頭加一句 rev 4 重產說明。確認方式（一次性測試，已刪）：字面量與現行 `violetTheme` 深度相等且 key 順序相同；4096 個三位 hex ×｛只給 `primary`、另帶 `accent`／`radius`／`name`｝共 8192 組，`createTheme()` 與 `themeFileToCSS()` 和快照逐字相同（差異 0）。
+- `cli/theme.test.ts`（以快照為 fixture）：「`link` 只在 dark」的斷言改為 light 也有 `--link`、值等於 light `--primary`；新增「`.dark` 在 `:root` 有 `--link` 時也宣告」一例（`#10b981`：light `160 84% 27%`、dark `160 84% 47%`）。
+- 文件：`DESIGN.md`（Core 的 `text-link` 段、Contrast 的 `createTheme()` 段、violet.css 段）、`MIGRATION.md`（c、d、e 列與「自建 `ThemeTokens`」）、`README.md`（Theming）、`src/stories/docs/ThemeSystem.mdx`、`.changeset/contrast-focus.md`；`llms-full.txt` 由 `pnpm build` 重產。
+
+### 永久回歸測試（先證明在 `944cb07` 下失敗）
+
+| 測試                                                                                                                                                                           | `944cb07`（修正前）                                                                                                                                                                                | `7189c65`（修正後） |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `src/theme/link-css-delivery.test.ts`（新，unit）：`themeFileToCSS()` 4096 窮舉＋五個 preset 的 `themeToCSS()`，比對 `applyTheme()`／`applyDarkTheme()` 寫在元素上的值與 4.5:1 | 4 敗／7：`#10b981` dark `expected '160 84% 27%' to be '160 84% 47%'`；4096 窮舉 `count: 2449`；ocean dark `'210 100% 43%'` 應為 `'210 100% 60%'`；forest dark `'152 60% 31%'` 應為 `'152 60% 48%'` | 7／7 通過           |
+| `src/theme/contrast-focus.style.test.tsx` 「a theme delivered as CSS, in dark mode」（style-browser，真實畫色）：注入產物、`<html class="dark">`、量 `Button variant="link"`   | 3 敗／3：channel distance 94（`#10b981`）、51（ocean）、70（forest），門檻 ≤ 1                                                                                                                     | 3／3 通過           |
+
+`r01-fix1-link-leak.test.ts`（驗證者）在 `7189c65` 上 4／4 通過。驗證者 round-01 的 `r01-theme.test.ts` 有 5 個以 rev 1–3 條文寫的斷言在 rev 4 下預期失敗（AC-32「`link` 只在未達標時存在」、AC-29「只在三處」、AC-26 的 violet.css `:root` 無 `--link`、`applyDarkTheme(violet)` 後 `applyDarkTheme(ocean)` 移除 `--link`、`themeToCSS` 只在有的模式寫 `--link`），由 round-02 依 rev 4 改寫。
+
+定向突變抽查：移除 `oceanTheme.dark.link` → `link-css-delivery`（themeToCSS(ocean)）與 `presets.test`（成對）失敗；`createTheme()` 回到「只在需要的模式」即 `944cb07` 的行為，上表 7 敗。
+
+### 數字（rev 4 後）
+
+4096 個三位 hex：4095 個至少一個模式需要 `link`（只有 light 2449、只有 dark 1307、兩者 339），兩模式成對後 8190 個模式帶 `link` key，其中值不等於 `primary` 的仍是 4434 個（與 rev 3 相同，`create-theme.test.ts` 鎖定成對與 4095）。
+
+### 實作層決策
+
+- `withLink()` 改為接收已算好的 link 色而非 direction：讓「兩模式都算完再決定」的流程寫在 `createTheme()` 裡，與 #17 的 `primaryHoverMix` 判斷同一層，閱讀順序一致。
+- 不另寫 dedupe：達標模式的 `link` 字串直接用 `ensureContrast()` 原樣回傳的 `primary`（Design 3.2 規定原字串回傳），所以「等於該模式 `primary`」是逐字相等。
+- violet.css 的 `:root` 也寫 `--link`：violet.css 單獨使用時本來不會洩漏（只有 `.dark` 有），但 `violet-sync.test.ts` 鎖定 stylesheet 與 `violetTheme` 逐 key 相同，preset 補齊後 stylesheet 跟著補齊，避免兩個載體不一致。
+
+### 收尾檢查（`7189c65` 之上）
+
+| 指令                                    | 結果                                                                                           |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `pnpm lint`                             | 通過（0 warning）                                                                              |
+| `pnpm typecheck`                        | 通過                                                                                           |
+| `pnpm test`（`unit`，含 `dist/`）       | 通過：107 檔、1638 測試（+1 檔 +11）                                                           |
+| `vitest run --project style-browser`    | 通過：18 檔、578 測試（+3）                                                                    |
+| `vitest run --project keyboard-browser` | 通過：7 檔、74 測試                                                                            |
+| `pnpm build`                            | 通過；產物無未提交差異（`llms-full.txt` 已隨 `7189c65` 提交，`api-report.txt` 無變化）         |
+| `pnpm format:check`                     | 通過                                                                                           |
+| `pnpm verify-changesets`（build 後）    | Passed 6、Warned 3、Failed 0（與 baseline 相同的三個警告）                                     |
+| `pnpm verify:treeshake`                 | PASS：button-only 10,843、lazy-route 11,573、full 68,207（+81）、motion 13,488                 |
+| `pnpm size`                             | 通過：`tailwind-preset.js` 979 B、`tokens.js` 1.29 kB、`theme.js` 4.24 kB（+0.07 kB，≤ 10 kB） |
+| `check-changes changes/`                | 10 個 lifecycle change，錯誤 0；本 change 無 WARN                                              |
+
+### 收斂比對（rev 4 受影響的 AC）
+
+其餘 AC 的對照不變（見「收斂比對（AC ↔ diff）」）；下表只列 rev 4 改寫、新增或可能受影響者。
+
+| AC    | 狀態   | 依據（diff）                                                                                                                           |
+| ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-15 | 已實作 | 快照重產後 property 500 次＋consumer 三例；CLI 對快照逐字                                                                              |
+| AC-16 | 已實作 | `link` 屬「0.25.0 改變的 key」，對 0.23.1 的比對不變、全綠                                                                             |
+| AC-27 | 已實作 | preset 的 `link ?? primary` 值未變（另一模式的 `link` 等於原本的退回值）                                                               |
+| AC-28 | 已實作 | 元件未改；style-browser 全綠                                                                                                           |
+| AC-29 | 已實作 | 三個 preset 另一模式 `link = primary`；`presets.test`「不等於 `primary` 恰三處」＋「兩模式成對」                                       |
+| AC-32 | 已實作 | `linkFor()`＋成對插入；`create-theme.test` 4096 窮舉成對（4095 帶 `link`）、抽樣最小步與 `ring` 之後                                   |
+| AC-33 | 已實作 | `applyTokens()` 未改（仍移除缺席的 `--link`）；`apply-theme.test` 改用 default／neutral 驗移除、ocean dark 驗寫入；`themeToCSS` 逐模式 |
+| AC-34 | 已實作 | `index.css` 未改，`:root`／`.dark` 無 `--link`；`default-sync` 與瀏覽器回歸全綠                                                        |
+| AC-36 | 已實作 | preset 除 `input`、`link` 外未動；`violet.css` 只多 `:root` 的 `--link`（AC-36 已排除 `--link`）                                       |
+| AC-40 | 已實作 | `MIGRATION.md` (c)(d)(e) 與自建 `ThemeTokens` 改寫為成對                                                                               |
+| AC-41 | 已實作 | `pnpm build` 重產 `llms-full.txt`；`api-report.txt` 無變化                                                                             |
+| AC-42 | 已實作 | changeset 的 Link text、`createTheme()`、`violet.css` 三條改寫                                                                         |
+| AC-45 | 已實作 | 成對輸出；`link-css-delivery.test.ts`（4096 窮舉、五個 preset）、`cli/theme.test.ts`（`theme apply` 產物）、style-browser 真實畫色     |
+
+未實作：AC-43（閘門 B 證據，交 Verify；FIX-1 段需重錄候選版）。部分：無。
+
+### 下一步
+
+- 狀態 `built`，交 verify round-02。round-02 需依 rev 4 改寫 round-01 中以舊條文寫的 5 個斷言（見上），並重錄 AC-43 的 FIX-1 候選截圖。
+- hover-signals 若再變動，由 orchestrator rebase；衝突點在 `create-theme.ts`（`#17` 段落緊接本次的 `#16` 段落）、`create-theme-0.25.0.ts`、`cli/theme.test.ts`、`MIGRATION.md`；rebase 後依「重產項目」一節的方法重確認快照。
