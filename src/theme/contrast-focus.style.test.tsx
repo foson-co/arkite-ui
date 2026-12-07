@@ -7,6 +7,15 @@ import { DataTable } from '../components/data-table/DataTable'
 import { ImageUpload } from '../components/file-upload/ImageUpload'
 import { Toast } from '../components/toast/Toast'
 import { TenantSwitcher } from '../components/tenant-switcher/TenantSwitcher'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../components/dropdown-menu/DropdownMenu'
+import { Combobox } from '../components/combobox/Combobox'
+import { Command, CommandItem, CommandList } from '../components/command-palette/CommandPalette'
+import { userEvent } from 'vitest/browser'
 import { channelDistance, tokenColor } from './__fixtures__/browser-color'
 import { clickAndPark, parkPointer, readOutline, tabTo } from './__fixtures__/interaction'
 import { PRESET_CASES, SurfaceBlock, resetTheme } from './__fixtures__/theme-matrix'
@@ -133,5 +142,74 @@ describe('focus made visible where it was hidden', () => {
     expect(getComputedStyle(remove).opacity).toBe('0')
     await expectFrame(remove, 0, [255, 255, 255])
     expect(getComputedStyle(remove).opacity).toBe('1')
+  })
+})
+
+describe('the highlighted menu item draws the tight frame (contrast-focus #10)', () => {
+  function frameOf(item: Element) {
+    const outline = readOutline(item)
+    expect(outline).toMatchObject({ style: 'solid', width: 2, offset: 0, alpha: 1 })
+    expect(channelDistance(outline.color, RING)).toBeLessThanOrEqual(1)
+  }
+
+  it('DropdownMenu: arrow keys and pointer both frame the highlighted item, and only it', async () => {
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>Open</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>One</DropdownMenuItem>
+          <DropdownMenuItem>Two</DropdownMenuItem>
+          <DropdownMenuItem destructive>Delete</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )
+    await tabTo(screen.getByText('Open'))
+    await userEvent.keyboard('{Enter}')
+    const one = await screen.findByRole('menuitem', { name: 'One' })
+    await userEvent.keyboard('{ArrowDown}')
+    const two = screen.getByRole('menuitem', { name: 'Two' })
+    expect(two).toHaveAttribute('data-highlighted')
+    frameOf(two)
+    expect(readOutline(one).style).toBe('none')
+    const destructive = screen.getByRole('menuitem', { name: 'Delete' })
+    await userEvent.hover(destructive)
+    frameOf(destructive)
+    expect(readOutline(two).style).toBe('none')
+  })
+
+  it('Combobox: the active option is framed', async () => {
+    render(
+      <Combobox
+        options={[
+          { value: 'a', label: 'Apple' },
+          { value: 'b', label: 'Banana' },
+        ]}
+      />
+    )
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
+    const input = await screen.findByPlaceholderText('Search...')
+    await userEvent.keyboard('{ArrowDown}')
+    const active = document.getElementById(input.getAttribute('aria-activedescendant') ?? '')!
+    expect(active).not.toBeNull()
+    frameOf(active)
+    for (const option of screen.getAllByRole('option')) {
+      if (option !== active) expect(readOutline(option).style).toBe('none')
+    }
+  })
+
+  it('CommandPalette: the selected item is framed', async () => {
+    render(
+      <Command>
+        <CommandList>
+          <CommandItem>First</CommandItem>
+          <CommandItem>Second</CommandItem>
+        </CommandList>
+      </Command>
+    )
+    const [first, second] = screen.getAllByRole('option')
+    expect(first).toHaveAttribute('data-selected', 'true')
+    frameOf(first)
+    expect(readOutline(second).style).toBe('none')
   })
 })

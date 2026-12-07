@@ -20,22 +20,19 @@ import {
 // if an entry is left behind — and the change is done when the list is empty.
 
 /**
- * Places that remove the outline on purpose (Proposal, appendix C). The count
- * is per file and fixed: a tenth menu-style exception is a design decision,
- * not something to add here quietly.
+ * Places that remove the outline on purpose. The count is per file and fixed:
+ * a fourth exception is a design decision, not something to add here quietly.
+ * contrast-focus (AC-21) cut appendix C's nine to these three — the menu items
+ * and options now draw a frame on the highlighted item.
  */
 const NO_OUTLINE_BY_DESIGN: Record<string, { count: number; why: string }> = {
-  'dropdown-menu/DropdownMenu.tsx': {
-    count: 4,
-    why: 'Item, CheckboxItem, RadioItem, SubTrigger — keyboard position is the bg-secondary highlight',
-  },
   'combobox/Combobox.tsx': {
-    count: 2,
-    why: 'the option (highlight) and the search input inside the popup (caret)',
+    count: 1,
+    why: 'the search input inside the popup (caret)',
   },
   'command-palette/CommandPalette.tsx': {
-    count: 2,
-    why: 'the item (highlight) and the input (caret)',
+    count: 1,
+    why: 'the input (caret)',
   },
   'popover/Popover.tsx': {
     count: 1,
@@ -231,10 +228,10 @@ describe('focus indicators in component source', () => {
     expect(stale).toEqual([])
   })
 
-  it('the exception tables are exactly appendix C: 9 without an outline, 2 drawn by a wrapper, 1 drawn inside', () => {
+  it('the exception tables are fixed: 3 without an outline (AC-21), 2 drawn by a wrapper, 1 drawn inside', () => {
     const total = (table: Record<string, { count: number }>) =>
       Object.values(table).reduce((sum, { count }) => sum + count, 0)
-    expect(total(NO_OUTLINE_BY_DESIGN)).toBe(9)
+    expect(total(NO_OUTLINE_BY_DESIGN)).toBe(3)
     expect(total(OUTLINE_ON_WRAPPER)).toBe(2)
     expect(total(OUTLINE_ON_CONTENT)).toBe(1)
     const files = new Set(sources.map((source) => source.file))
