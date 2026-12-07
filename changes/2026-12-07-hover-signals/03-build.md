@@ -1,8 +1,8 @@
 # 03 Build：Hover 訊號
 
-based_on_proposal_revision: 3
-based_on_design_revision: 3
-based_on_plan_revision: 3
+based_on_proposal_revision: 4
+based_on_design_revision: 4
+based_on_plan_revision: 4
 
 - Repository：`arkite-ui`，分支 `feat/hover-signals`（自 `c77bf1b` 開出；`c77bf1b` 是 `feat/a11y-0.25` 上本 change rev 2 規格的 commit，base `main` `1b6b106`）
 - 工作樹：獨立 git worktree（agent 專屬），未 push
@@ -10,16 +10,17 @@ based_on_plan_revision: 3
 
 ## 進度
 
-| 切片 | 狀態 | Commit    | 備註                                                                                                  |
-| ---- | ---- | --------- | ----------------------------------------------------------------------------------------------------- |
-| S0   | 完成 | —         | 拋棄式 spike，產物在 session scratch；判定：方案 B（效能比值 2.03，預算 6）                           |
-| S1   | 完成 | `9a06c06` | #17 `primary-hover-mix`；README status 改 `implementing`                                              |
-| S2   | 完成 | `4467c92` | #20 逐元素重算（方案 B）                                                                              |
-| S3   | 完成 | `bc81c48` | #13 `--color-secondary-hover`                                                                         |
-| S4   | 完成 | `a5b1fca` | #9 `gradient` 棄用（G3）                                                                              |
-| S5   | 完成 | `2425b90` | MIGRATION、changeset、Storybook 對照頁、`llms-full.txt` 重產、CLI 測試補改、本檔、README 狀態         |
-| S6   | 完成 | `94c5e87` | （rev 3）FIX-1：混色方向在 `:root` 解析成 `--color-primary-hover-mix`；見「verify round-01 FIX 修正」 |
-| S7   | 完成 | `397a6f5` | （rev 3）FIX-2：`DefaultDark` story 在預設 globals 下畫成 dark                                        |
+| 切片 | 狀態 | Commit                                 | 備註                                                                                                  |
+| ---- | ---- | -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| S0   | 完成 | —                                      | 拋棄式 spike，產物在 session scratch；判定：方案 B（效能比值 2.03，預算 6）                           |
+| S1   | 完成 | `9a06c06`                              | #17 `primary-hover-mix`；README status 改 `implementing`                                              |
+| S2   | 完成 | `4467c92`                              | #20 逐元素重算（方案 B）                                                                              |
+| S3   | 完成 | `bc81c48`                              | #13 `--color-secondary-hover`                                                                         |
+| S4   | 完成 | `a5b1fca`                              | #9 `gradient` 棄用（G3）                                                                              |
+| S5   | 完成 | `2425b90`                              | MIGRATION、changeset、Storybook 對照頁、`llms-full.txt` 重產、CLI 測試補改、本檔、README 狀態         |
+| S6   | 完成 | `94c5e87`                              | （rev 3）FIX-1：混色方向在 `:root` 解析成 `--color-primary-hover-mix`；見「verify round-01 FIX 修正」 |
+| S7   | 完成 | `397a6f5`                              | （rev 3）FIX-2：`DefaultDark` story 在預設 globals 下畫成 dark                                        |
+| S8   | 完成 | `78d786a`（追加 `633305c`、`f020025`） | （rev 4）FIX-3：子樹整套重新解析寫法改四行、AC-38 回歸測試、O-7、O-8；見「verify round-02 FIX 修正」  |
 
 rev 3 閘門 A 通過後的 README 狀態 commit：`30fbbe9`（`proposed` → `approved` → `implementing`）。
 
@@ -295,3 +296,105 @@ brand-dark    {"htmlClass":"dark","inlinePrimary":"221 83% 61%","frameBg":"rgb(2
 - 預期 verify 的 `compare.mjs` 兩個引擎 50／50、`fix1-impact.test.ts` 轉綠（Plan S6 完成定義）。
 - AC-11 要另查產物中 `:root` 的 `--color-primary-hover-mix` 仍為 `hsl(var(--primary-hover-mix, 0 0% 0%))`（可有空白差異）。
 - 4096 窮舉以 8-bit 計時 `#399` 為 4.49（頂層同值，量化誤差），見 S6-1。
+
+## verify round-02 FIX 修正（rev 4，S8）
+
+依 Proposal／Design／Plan rev 4（閘門 A 2026-12-07 通過，使用者「照修正寫法，升 rev 4」：只改文件寫法與 AC、加回歸測試，`src` 程式邏輯不動）。同一分支 `feat/hover-signals`、專屬 worktree，自 `3fc8623` 起；未 push。
+
+| Commit    | 內容                                                                                                                                                      |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `37647e4` | 規格 rev 4：Proposal 坑 15、D19、AC-12、AC-30 (g)、AC-32 (g)、AC-37、新 AC-38；Design I-14、3.8；Plan S8；README 狀態 `built` → `implementing`            |
+| `78d786a` | S8（FIX-3）：DESIGN／ThemeSystem／MIGRATION／changeset 改四行寫法、`llms-full.txt` 重產、`ThemeTokens` JSDoc、回歸測試                                    |
+| `633305c` | 追加（Gate B 預先裁決，使用者 2026-12-07 同意）：verify round-01 O-1，MIGRATION「沒有改的」與 DESIGN Hover 補「墨色換寫法改為提亮」；`llms-full.txt` 重產 |
+| `f020025` | 追加（同上）：verify round-01／02 O-3，`HoverSignals` story 的 #20 列 wrapper 補前景與方向；story 測試補對比斷言                                          |
+| 本節所在  | 本檔 `based_on_*` 改為 4、本節、README `implementation_commits` 與狀態 `built`                                                                            |
+
+### 開工前 baseline（`3fc8623`，`pnpm install --frozen-lockfile` 後，未建置）
+
+| 指令                                         | 結果                                                       |
+| -------------------------------------------- | ---------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`                | 通過                                                       |
+| `pnpm test`（`unit`）                        | 通過：104 檔、1581 測試、11 skipped（需要 `dist/` 的 CLI） |
+| `pnpm vitest run --project style-browser`    | 通過：17 檔、560 測試                                      |
+| `pnpm vitest run --project keyboard-browser` | 通過：7 檔、74 測試                                        |
+
+沒有既有失敗。
+
+### S8：子樹整套重新解析的寫法（FIX-3）
+
+- 文件：`DESIGN.md` Hover 的「A subtree that needs another direction…」一點改寫為四行寫法（`--primary-hover-mix: initial; --color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground)); --color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%));`）並說明 `initial` 與 fallback 的用途；Theming 段改為指向 Hover 的四行。`src/stories/docs/ThemeSystem.mdx` 子樹段落改為四行的 CSS 區塊加說明。`MIGRATION.md` v0.24.x → v0.25.0 第二段 CSS 改四行，下接一段說明 `initial` 必要的原因（沒有 key 時 `applyTheme()` 移除 el 上的 key、el 繼承頁面方向；fallback 防透明；有 key 時 inline 勝過 `initial`）。changeset #17 那點補一句寫法。`llms-full.txt` 由 `pnpm build` 重產（未手改）。
+- `src/theme/presets.ts`：只改 `ThemeTokens['primary-hover-mix']` 的 JSDoc（O-8：只在 `:root`／`html` 有效，子樹用上述寫法）。`api-report.txt` 不收 JSDoc，建置與 `api-surface` 測試後無差異。
+- 未改：`src/styles/index.css`、`create-theme.ts`、`apply-theme.ts`、`theme-file.ts`、`contrast.ts`、凍結 fixture（相對 `3fc8623`，`src` 只有 `presets.ts` 的註解與 `primary-hover.style.test.tsx` 有差異）。
+- 測試（`src/theme/primary-hover.style.test.tsx`）：
+  - 檔首新增常數 `RE_RESOLVE`（四行寫法），AC-37 (b) 改用它。
+  - 新 describe「a subtree re-resolving a whole theme (FIX-3)」：子樹 `.tenant` 為 `<body>` 子元素，規則 `.tenant { RE_RESOLVE }`，以 `applyTheme`／`applyDarkTheme(T, el)` 套主題；每例量真指標 hover 的 `Button`、`Button` 旁與更深巢狀容器內兩個 `bg-primary-hover`，斷言 alpha 1、逐字等於同頁解析的 `color-mix(in oklab, hsl(P) 88%, m)`（m：T 有 key 取 `hsl(key)`；沒有時黑，P 為墨色時白），前景對 hover ≥ 4.5。AC-38 (a) 10 例、(b) 5 例、(c) 12 例（三種頁面 × `#2563eb`／`#4263EB` × 兩模式，dark 時 el 另帶 `dark` class；先斷言主題帶 key）。反例 3 例：rev 3 寫法在預設頁 hover 與 `bg-primary-hover` alpha 0；rev 3 寫法與「只加 fallback」在往白頁面套 violet dark 都等於 violet 往白、白字 < 4.5。
+  - O-7：FIX-1 describe 新增「a brand inside a nested .dark darkens toward the page direction」2 例（`themeFileToCSS('#2563eb')`、`themeToCSS(createTheme('#4263EB'))` 的 light 規則；`.dark` > 品牌色 `#10b981` 的 div > 深層 `bg-primary-hover` 與再一層 `.dark` 內的真指標 `Button`，期望 `color-mix(in oklab, #10b981 88%, hsl(0 0% 0%))`）。
+
+### 追加：O-1、O-3（使用者 2026-12-07 同意，Gate B 預先裁決，不改 AC）
+
+- **O-1（`633305c`）**：`MIGRATION.md` v0.24.x → v0.25.0「沒有改的」一句後補例外：主色恰為內建墨色、只是寫法不同（`:root { --primary: 24deg 10% 13%; }` 或其他等值寫法）的主題，0.24.0 只認 `24 10% 13%` 字面、hover 為加深；0.25.0 依畫出的顏色判斷，改為提亮；兩方向白字都過 AA（提亮 11.10:1）。`DESIGN.md` Hover 的「default theme in light mode is the exception」一點補同樣的一句（「Before v0.25.0 only the exact `--primary: 24 10% 13%` lightened…」）。changeset 未改（MIGRATION 已涵蓋）。`llms-full.txt` 以 `pnpm build` 重產。
+- **O-3（`f020025`）**：`src/stories/primitives/HoverSignals.stories.tsx` 的 #20 列 wrapper 由只設 `--color-primary: #2563eb` 改為常數 `brandWrapper`：`--color-primary: #2563eb; --color-primary-foreground: white; --color-primary-hover-mix: black`（DESIGN 的子樹品牌色寫法），列標題同步。`HoverSignals.style.test.tsx` 新增 4 例：每個 story 的 #20 列兩顆按鈕（常態與畫 `bg-primary-hover` 的 hover 欄）文字對底色 ≥ 4.5。
+  - 修正前（wrapper 只有 `--color-primary`）：2 紅——`DefaultDark` 常態 3.38、`BrandDark` 常態 4.06。
+  - 只補前景、不補方向：1 紅——`BrandDark` hover 4.07（頁面 `createTheme('#2563eb')` dark 往白）。所以三行都需要。
+  - 修正後 9／9。
+
+### 回歸測試：修正前失敗、修正後通過
+
+把 `RE_RESOLVE` 暫時換成 rev 3 寫法（`--color-primary: …; --color-primary-foreground: …; --color-primary-hover-mix: hsl(var(--primary-hover-mix));`），`pnpm vitest run --project style-browser src/theme/primary-hover.style.test.tsx -t "FIX-3|AC-37"`：**14 failed／20 passed**（34）。
+
+```text
+× AC-38 (a) default dark / violet × 2 / neutral × 2 / ocean × 2 / forest × 2 on the default page   (9)
+    button under the pointer: opaque: expected +0 to be 1
+× AC-38 (b) default dark   expected 'oklab(0.962032 0.000410713 0.00387269)' to be 'oklab(0.842033 0.000405245 0.00387028)'
+× AC-38 (b) violet dark    expected 'oklab(0.633721 0.0501198 -0.202409)'   to be 'oklab(0.513722 0.0501144 -0.202412)'
+× AC-38 (b) neutral dark   expected 'oklab(0.986622 0.0000447285 …)'       to be 'oklab(0.866623 0.0000392604 …)'
+× AC-38 (b) ocean dark     expected 'oklab(0.714428 -0.0472894 -0.147887)'  to be 'oklab(0.594428 -0.0472948 -0.147889)'
+× AC-38 (b) forest dark    expected 'oklab(0.760661 -0.12782 0.0527279)'    to be 'oklab(0.640662 -0.127826 0.0527255)'
+```
+
+（violet dark 的 `oklab(0.633721 …)` 與 round-02 FIX-3 的重現值相同。）rev 3 寫法下仍通過的：(a) default light（墨色走提亮規則，不讀 mix）、(c) 12 例與 AC-37 (b)（主題帶 key，inline 值存在），屬不變性守門。換回四行寫法：同一指令加上 O-7 兩例 **36／36 通過**；全檔 134／134。
+
+### 定向突變自查（O-7，改 `src/styles/index.css` 跑完即還原，`cmp` 確認逐位元組相同）
+
+| 突變                                                                                            | style（`primary-hover`，134 例）                                                                                                                                       |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R2：兩條 `@container` 查詢的加深式改讀 `hsl(var(--primary-hover-mix, 0 0% 0%))`（重新宣告不動） | 2 紅：O-7 兩例，`deep: expected 'oklab(0.479475 …)'`／`'oklab(0.490831 …)'`（頁面的 hover）`to be 'oklab(0.612363 -0.12507 0.0395008)'`（`#10b981` 加深）；其餘 132 綠 |
+
+S6 時此突變在 style 測試 0 紅（當時判斷「行為相同」不正確，round-02 O-7 已指出）；現在由 O-7 兩例守住。
+
+### 實作決策（實作層，未動範圍／合約／AC）
+
+- **S8-1 AC-38 用自己的讀取函式 `readTenant()`**，不沿用檔內 `read()`：`read()` 在 hover 時就斷言 alpha 1，反例（透明）會在讀取途中丟錯；`readTenant()` 不帶斷言，由各測試自己判斷。
+- **S8-2 期望方向的「墨色為白」**：AC-38 寫「沒有 key 時為黑，但 P 為墨色時為白」。default light 子樹畫墨色，依機制（與 AC-04、AC-06 相同）提亮；測試以 `tokens.primary === '24 10% 13%'` 判斷。
+- **S8-3 反例以斷言記錄現象**（alpha 0、等於往白、白字 < 4.5），測試名稱標 `counterexample`。這些斷言鎖的是瀏覽器對舊寫法的行為，不是產品要求；若日後瀏覽器或機制改變讓舊寫法也成立，可直接刪除反例，不影響 AC-38。
+- **S8-4 寫法字面集中在 `RE_RESOLVE` 一個常數**，修正前失敗的證據即由替換這個常數取得。
+
+### 收尾檢查（`f020025`，`pnpm build` 之後）
+
+| 指令                                         | 結果                                                                                               |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`                | 通過                                                                                               |
+| `pnpm build`                                 | 通過；`llms-full.txt` 重產後分別納入 `78d786a`、`633305c`，之後工作樹無差異；`api-report.txt` 不變 |
+| `pnpm test`（`unit`，含 `dist/`）            | 通過：105 檔、1592 測試（baseline 的 11 skipped 是未建置時的 CLI 測試）                            |
+| `pnpm vitest run --project style-browser`    | 通過：17 檔、596 測試（+36：AC-38 27、反例 3、O-7 2、O-3 4）                                       |
+| `pnpm vitest run --project keyboard-browser` | 通過：7 檔、74 測試                                                                                |
+| `pnpm format:check`                          | 通過                                                                                               |
+| `pnpm verify-changesets`                     | Passed 6、Warned 3、Failed 0（警告同前）                                                           |
+| `check-changes changes/`                     | 錯誤 0；本 change 無 WARN（`37647e4` 後本檔 stale 3 個 WARN，本節更新 `based_on_*` 為 4 後消除）   |
+
+### 收斂比對（rev 4 新增與改寫的 AC）
+
+| AC    | 狀態                        | 依據（diff）                                                                                                              |
+| ----- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| AC-38 | 已實作                      | 文件四行寫法；`primary-hover.style.test.tsx` (a) 10、(b) 5、(c) 12 例全綠，rev 3 寫法下 (a) 9、(b) 5 紅；反例 3 例記錄    |
+| AC-37 | 已實作                      | 字面改為四行寫法；(b) 測試改用 `RE_RESOLVE` 仍綠；(a)、IF 句不變                                                          |
+| AC-30 | 已實作                      | (g)：`DESIGN.md` Hover 寫四行與 `initial` 用途，Theming 指向 Hover；`ThemeSystem.mdx` 一致；`llms-full.txt` 由 build 重產 |
+| AC-32 | 已實作                      | (g)：`MIGRATION.md` 第二段 CSS 為四行並說明 `--primary-hover-mix: initial`                                                |
+| AC-12 | 已實作（正式驗證屬 Verify） | repo 的 browser 只有 Chromium；AC-38 的 WebKit 具名情境屬 verify round-03                                                 |
+
+其餘 AC 未改寫，既有測試全綠；`src` 程式邏輯與 `createTheme()`／`applyTheme()`／`index.css` 輸出不變。觀察 O-7（R2 的 style 例）、O-8（JSDoc）已處理；追加的 O-1、O-3 已處理；O-6、O-9 未處理（不在 S8 範圍）。未實作：無。
+
+### 給 verify round-03
+
+- AC-38 在 WebKit 的具名情境（AC-12），以及 round-02 `hover20.mjs` 的 `DOC` 情境改用四行寫法重跑。
+- 反例斷言的是舊寫法的瀏覽器行為（S8-3），不屬 AC 要求。
