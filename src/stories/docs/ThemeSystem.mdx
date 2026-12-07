@@ -245,14 +245,19 @@ hover direction works the same way: `--primary-hover-mix` on a subtree has no ef
 dark mode that lightens).
 
 For a whole theme on part of the page, call `applyTheme(theme, el)` (or `applyDarkTheme(theme, el)`)
-on that element. On an element other than `<html>` it writes the theme's tokens and also `el`'s
+on that element. On an element inside `<body>` (an app's `#root`, a tenant section) it writes the
+theme's tokens and also `el`'s
 `--color-primary`, `--color-primary-foreground` and `--color-primary-hover-mix` as literal colors in
 its inline style, so the primary buttons inside paint the theme's primary and hover in the theme's
 own direction (black unless the theme has `primary-hover-mix`; the default ink still lightens) —
 whatever the page's theme, a theme file's `.dark` rules or `el`'s own classes say. No CSS of your own
 is needed. Applying another theme to `el` replaces all three; remove those inline properties (or the
-`style` attribute) to take the theme off. The other `--color-*` keep the page's values. Without
-JavaScript, write the same three as literal colors in a rule on the subtree:
+`style` attribute) to take the theme off. Only these three change: every other token (`ring`,
+`input`, background, borders, `secondary` …) keeps the page's value, and portals mounted on `<body>`
+(Modal, Popover, Toast) are outside the subtree and keep the page's primary and hover. On `<html>`
+and on `<body>` itself it writes the theme's tokens only, as in v0.24: apply a whole-page theme to
+`<html>` and a subtree theme to an element inside `<body>`. Without JavaScript, write the same three
+as literal colors in a rule on the subtree:
 
 ```css
 /* the violet preset, light mode */

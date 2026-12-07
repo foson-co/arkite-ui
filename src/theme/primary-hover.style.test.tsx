@@ -1092,6 +1092,83 @@ describe('a theme applied to a subtree element (FIX-3, FIX-4)', () => {
   })
 })
 
+// Verify round-04 FIX-5 (rev 6, AC-41): the stylesheet never re-declares
+// <body> itself, so the literal fill rev 5 wrote there could not get the
+// theme's hover (black text 1.21). On <body>, as on <html>, applyTheme() writes
+// the raw tokens only, which nothing reads there: the call changes nothing,
+// as in 0.24.0. Compared with the same page before the call.
+describe('a theme applied to <body> is the 0.24.0 call (FIX-5)', () => {
+  const pages = {
+    'the default page': () => {},
+    'applyTheme(violet)': () => applyTheme(themePresets.violet),
+    "createTheme('#2563eb') dark, lightening": () =>
+      setTheme({ theme: createTheme({ primary: '#2563eb' }), mode: 'dark' }),
+  }
+  type Page = keyof typeof pages
+
+  afterEach(() => {
+    document.body.removeAttribute('style')
+  })
+
+  interface RootReading {
+    rest: string
+    foreground: string
+    hover: string
+    deep: string
+  }
+
+  async function readRoot(button: HTMLElement, deep: HTMLElement): Promise<RootReading> {
+    const style = getComputedStyle(button)
+    return {
+      rest: style.backgroundColor,
+      foreground: style.color,
+      hover: await whileHovered(button, () => getComputedStyle(button).backgroundColor),
+      deep: getComputedStyle(deep).backgroundColor,
+    }
+  }
+
+  const themes = [...PRESET_CASES, ...brandCases('#2563eb'), ...brandCases('#4263EB')]
+  const cases = (Object.keys(pages) as Page[]).flatMap((page) =>
+    themes.map((themeCase) => ({ page, themeCase, id: `${themeCase.id} on ${page}` }))
+  )
+
+  it.each(cases)('$id: #root paints and hovers as before the call', async (c) => {
+    pages[c.page]()
+    const root = document.createElement('div')
+    root.id = 'root'
+    document.body.appendChild(root)
+    portals.push(root)
+    render(
+      <section>
+        <div>
+          <Button>Save</Button>
+          <div data-testid="deep" className="bg-primary-hover" />
+        </div>
+      </section>,
+      { container: root }
+    )
+    const button = screen.getByRole('button', { name: 'Save' })
+    const deep = screen.getByTestId('deep')
+    const before = await readRoot(button, deep)
+
+    if (c.themeCase.mode === 'dark') applyDarkTheme(c.themeCase.theme, document.body)
+    else applyTheme(c.themeCase.theme, document.body)
+
+    expect(await readRoot(button, deep), '#root after the call').toEqual(before)
+    expect(document.body.style.getPropertyValue('--primary'), 'the theme tokens').toBe(
+      c.themeCase.tokens.primary
+    )
+    expect(
+      Array.from(document.body.style).filter((name) => name.startsWith('--color-')),
+      'no --color-* on <body>'
+    ).toEqual([])
+    expect(
+      contrast(resolveColor(before.foreground).rgb, resolveColor(before.hover).rgb),
+      'primary-foreground on hover'
+    ).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
 describe('where the consumer overrides --color-primary-hover (#20)', () => {
   const override = 'rgb(200, 30, 30)'
 

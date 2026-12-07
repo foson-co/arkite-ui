@@ -4,13 +4,19 @@ import type { ThemePreset, ThemeTokens } from './presets'
  * Apply a theme preset's CSS variables to a DOM element.
  * Applies light tokens to the element and dark tokens to `.dark` selector.
  *
- * On an element other than `<html>` (a tenant section, an embedded widget) it
- * also writes that subtree's primary fill, foreground and hover direction —
- * `--color-primary`, `--color-primary-foreground` and
+ * On an element inside `<body>` (a tenant section, an embedded widget, an
+ * app's `#root`) it also writes that subtree's primary fill, foreground and
+ * hover direction — `--color-primary`, `--color-primary-foreground` and
  * `--color-primary-hover-mix` — as literal colors in the element's inline
  * style, so the subtree's primary buttons take the theme without any CSS of
  * their own. Applying another theme to the same element replaces all three.
- * The other `--color-*` (background, secondary …) keep the page's values.
+ * Only these three change: the other tokens (`ring`, `input`, background,
+ * borders, secondary …) keep the page's values, and portals mounted on
+ * `<body>` (Modal, Popover, Toast) are outside the subtree.
+ *
+ * On `<html>` and on `<body>` it writes the theme tokens only, as in 0.24.0:
+ * the stylesheet resolves the page's colors on `:root`. Put a subtree theme on
+ * an element inside `<body>`.
  *
  * @param theme - Theme preset to apply
  * @param element - Target element (defaults to document.documentElement)
@@ -21,8 +27,9 @@ export function applyTheme(theme: ThemePreset, element?: HTMLElement): void {
 }
 
 /**
- * Apply dark mode tokens to an element. On an element other than `<html>` it
- * also writes the subtree's primary colors, as `applyTheme()` does.
+ * Apply dark mode tokens to an element. On an element inside `<body>` it also
+ * writes the subtree's primary colors, as `applyTheme()` does; on `<html>`
+ * and `<body>` it writes the tokens only.
  *
  * @param theme - Theme preset to apply
  * @param element - Target element (defaults to document.documentElement)
@@ -42,7 +49,8 @@ function applyTokens(element: HTMLElement, tokens: ThemeTokens): void {
   if (tokens['primary-hover-mix'] === undefined) {
     element.style.removeProperty('--primary-hover-mix')
   }
-  if (element !== element.ownerDocument.documentElement) {
+  const { documentElement, body } = element.ownerDocument
+  if (element !== documentElement && element !== body) {
     applySubtreePrimary(element, tokens)
   }
 }
@@ -57,6 +65,12 @@ function applyTokens(element: HTMLElement, tokens: ThemeTokens): void {
  * no `primary-hover-mix`, cannot change the subtree's hover (hover signals,
  * verify round-03 FIX-4). The default ink still lightens: the stylesheet's
  * @container rule compares the painted fill, not this direction.
+ *
+ * Never on `<body>`: the per-element hover rules match `body *`, so `<body>`
+ * itself keeps the page's hover, and a literal fill there would hover in the
+ * page's color instead (black text 1.21:1 for createTheme('#2563eb') dark;
+ * hover signals, verify round-04 FIX-5). `ownerDocument` keeps an iframe's
+ * `<html>` and `<body>` out too.
  */
 function applySubtreePrimary(element: HTMLElement, tokens: ThemeTokens): void {
   const { style } = element
