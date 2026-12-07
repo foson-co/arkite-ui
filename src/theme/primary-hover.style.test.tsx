@@ -5,7 +5,7 @@ import { Button } from '../components/button'
 import { applyDarkTheme, applyTheme, themeToCSS } from './apply-theme'
 import { contrastRatio, hoverLuminance } from './contrast'
 import { createTheme } from './create-theme'
-import { defaultTheme, themePresets, type ThemePreset } from './presets'
+import { defaultTheme, themePresets, type ThemePreset, type ThemeTokens } from './presets'
 import { themeFileToCSS } from './theme-file'
 import {
   channelDistance,
@@ -43,10 +43,11 @@ const DARKEN = 'color-mix(in oklab, var(--color-primary) 88%, black)'
 const LIGHTEN = 'color-mix(in oklab, var(--color-primary) 88%, white)'
 
 /**
- * The documented way to re-resolve a whole theme on a subtree (hover signals
- * rev 4, D19): `initial` keeps a theme without primary-hover-mix from
- * inheriting the page's direction, the fallback makes it darken. A theme that
- * has the key writes it inline, which wins over `initial`.
+ * The rev 4 recipe for re-resolving a whole theme on a subtree (no longer
+ * documented since rev 5, D19). Kept to show applyTheme(theme, el) no longer
+ * depends on it: written inline, applyTheme() used to remove its `initial`;
+ * as a rule, a theme file's `.dark` after it overrode `initial` (verify
+ * round-03 FIX-4).
  */
 const RE_RESOLVE =
   '--primary-hover-mix: initial; --color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground)); --color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%));'
@@ -684,41 +685,47 @@ describe('nested .dark and sub-container themes keep the page hover direction (F
     ).toBe(0)
   })
 
-  // AC-36: a theme applied to a sub-container rewrites --primary and
-  // --primary-hover-mix there, but not the --color-* resolved on :root, so
-  // its descendants keep the page's fill and the page's hover.
+  // AC-36 (rev 5): a theme applied to a sub-container paints the sub-container
+  // with the theme's own primary and hover direction (applyTheme() writes its
+  // --color-primary* there, AC-38), and nothing outside it changes: the
+  // page's <body> children keep the page's hover.
   const subContainer = [
     {
       id: "applyDarkTheme(createTheme('#2563eb'), el)",
       apply: (el: HTMLElement) => applyDarkTheme(createTheme({ primary: '#2563eb' }), el),
+      tokens: createTheme({ primary: '#2563eb' }).dark,
     },
     {
       id: "applyTheme(createTheme('#4263EB'), el)",
       apply: (el: HTMLElement) => applyTheme(createTheme({ primary: '#4263EB' }), el),
+      tokens: createTheme({ primary: '#4263EB' }).light,
     },
   ]
   const pages = [
-    { page: 'the default theme', setPage: () => {}, expected: LIGHTEN },
+    { page: 'the default theme', setPage: () => {}, onPage: LIGHTEN },
     {
       page: 'applyTheme(violet)',
       setPage: () => applyTheme(themePresets.violet),
-      expected: DARKEN,
+      onPage: DARKEN,
     },
   ]
 
   it.each(pages.flatMap((page) => subContainer.map((sub) => ({ ...page, ...sub }))))(
-    'AC-36: $id on $page keeps the page hover',
-    async ({ setPage, apply, expected }) => {
+    'AC-36: $id on $page hovers with its own theme; the page keeps its hover',
+    async ({ setPage, apply, tokens, onPage }) => {
       setPage()
+      const pageHover = resolvedOnPage(onPage)
       const el = document.createElement('div')
       document.body.appendChild(el)
       portals.push(el)
       apply(el)
       const reading = await read({ container: el })
-      const onPage = resolvedOnPage(expected)
-      expect(reading.portal, 'child of <body>').toBe(onPage)
-      expect(reading.deep, 'bg-primary-hover, deep').toBe(onPage)
-      expect(reading.hover, 'button under the pointer').toBe(onPage)
+      const own = resolvedOnPage(
+        `color-mix(in oklab, hsl(${tokens.primary}) 88%, hsl(${tokens['primary-hover-mix']}))`
+      )
+      expect(reading.portal, 'child of <body>').toBe(pageHover)
+      expect(reading.deep, 'bg-primary-hover, deep').toBe(own)
+      expect(reading.hover, 'button under the pointer').toBe(own)
       expect(
         contrast(reading.foreground, resolveColor(reading.hover).rgb),
         'primary-foreground on hover'
@@ -752,9 +759,9 @@ describe('nested .dark and sub-container themes keep the page hover direction (F
     ).toBeGreaterThanOrEqual(4.5)
   })
 
-  it("AC-37 (b): a subtree re-resolving createTheme('#2563eb') dark on a violet page lightens, black text at AA", async () => {
+  it("AC-37 (b): applyDarkTheme(createTheme('#2563eb'), el) on a violet page lightens, black text at AA", async () => {
     applyTheme(themePresets.violet)
-    const scope = subtree(`.scope { ${RE_RESOLVE} }`)
+    const scope = subtree('')
     applyDarkTheme(createTheme({ primary: '#2563eb' }), scope)
     const reading = await read({ container: scope })
     const expected = resolvedOnPage('color-mix(in oklab, hsl(221 83% 61%) 88%, white)')
@@ -824,19 +831,15 @@ describe('nested .dark and sub-container themes keep the page hover direction (F
   )
 })
 
-// Verify round-02 FIX-3 (hover signals rev 4, AC-38): rev 3 documented
-// `--color-primary-hover-mix: hsl(var(--primary-hover-mix))` for a subtree
-// that re-resolves a whole theme. applyTheme(theme, el) removes the key when
-// the theme has none (every preset), so el read nothing — a transparent hover
-// on the default page — or the page's lightening under createTheme('#2563eb')
-// dark (violet: white text 3.73). RE_RESOLVE adds `initial` and a fallback.
-describe('a subtree re-resolving a whole theme (FIX-3)', () => {
-  /** The rev 3 recipe: no `initial`, no fallback. */
-  const REV3 =
-    '--color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground)); --color-primary-hover-mix: hsl(var(--primary-hover-mix));'
-  /** Fallback only, still inheriting the page's --primary-hover-mix. */
-  const FALLBACK_ONLY = RE_RESOLVE.replace('--primary-hover-mix: initial; ', '')
-
+// A whole theme on a subtree (hover signals rev 5, AC-17, AC-38 to AC-40).
+// The stylesheet resolves --color-primary* on :root, so the raw tokens a
+// theme writes on a subtree change nothing there by themselves. rev 3 and
+// rev 4 documented CSS recipes that re-read them on the subtree; both
+// depended on the cascade and broke (verify round-02 FIX-3, round-03 FIX-4:
+// violet white text 3.73). Since rev 5, applyTheme(theme, el) on an element
+// other than <html> writes el's --color-primary, --color-primary-foreground
+// and --color-primary-hover-mix itself, as literal colors.
+describe('a theme applied to a subtree element (FIX-3, FIX-4)', () => {
   const INK = '24 10% 13%'
 
   const pages = {
@@ -848,23 +851,45 @@ describe('a subtree re-resolving a whole theme (FIX-3)', () => {
   type Page = keyof typeof pages
   const LIGHTENING_PAGE: Page = "createTheme('#2563eb') dark, lightening"
 
-  /** A child of <body> styled `.tenant { recipe }`, with the case's theme applied to it. */
-  function tenant(recipe: string, { theme, mode }: ThemeCase, dark = false): HTMLElement {
+  /** The lightening page put on by a theme file's rules instead of applyDarkTheme(). */
+  const THEME_FILE = () => themeToCSS(createTheme({ primary: '#2563eb' }))
+
+  interface TenantOptions {
+    /** Also give the element the `dark` class. */
+    dark?: boolean
+    /** Inline style written on the element before the theme is applied. */
+    inline?: string
+    /** Where to mount it; a child of <body> by default. */
+    parent?: HTMLElement
+    /** Apply nothing: the subtree's colors come from a stylesheet rule. */
+    pureCss?: boolean
+  }
+
+  /** An element with the class `tenant`, with the case's theme applied to it. */
+  function tenant(
+    { theme, mode }: Pick<ThemeCase, 'theme' | 'mode'>,
+    { dark = false, inline, parent = document.body, pureCss = false }: TenantOptions = {}
+  ): HTMLElement {
     const element = document.createElement('div')
     element.className = dark ? 'tenant dark' : 'tenant'
-    document.body.appendChild(element)
-    portals.push(element)
-    addStyle(`.tenant { ${recipe} }`)
+    if (inline) element.style.cssText = inline
+    parent.appendChild(element)
+    if (parent === document.body) portals.push(element)
+    if (pureCss) return element
     if (mode === 'dark') applyDarkTheme(theme, element)
     else applyTheme(theme, element)
     return element
   }
 
-  /** What the subtree's theme should hover with, resolved on the page. */
-  function expectedHover({ tokens }: ThemeCase): string {
+  /** The hover direction the case's theme should have. */
+  function toward(tokens: ThemeTokens): string {
     const mix = tokens['primary-hover-mix']
-    const toward = mix ? `hsl(${mix})` : tokens.primary === INK ? 'white' : 'hsl(0 0% 0%)'
-    return resolvedOnPage(`color-mix(in oklab, hsl(${tokens.primary}) 88%, ${toward})`)
+    return mix ? `hsl(${mix})` : tokens.primary === INK ? 'white' : 'hsl(0 0% 0%)'
+  }
+
+  /** What the subtree's theme should hover with, resolved on the page. */
+  function expectedHover({ tokens }: Pick<ThemeCase, 'tokens'>): string {
+    return resolvedOnPage(`color-mix(in oklab, hsl(${tokens.primary}) 88%, ${toward(tokens)})`)
   }
 
   interface TenantReading {
@@ -903,9 +928,8 @@ describe('a subtree re-resolving a whole theme (FIX-3)', () => {
     }
   }
 
-  async function expectThemeHover(page: Page, themeCase: ThemeCase, dark = false) {
-    pages[page]()
-    const reading = await readTenant(tenant(RE_RESOLVE, themeCase, dark))
+  async function expectTenantHover(container: HTMLElement, themeCase: Pick<ThemeCase, 'tokens'>) {
+    const reading = await readTenant(container)
     const expected = expectedHover(themeCase)
     const where: Array<[string, string]> = [
       ['button under the pointer', reading.hover],
@@ -916,64 +940,155 @@ describe('a subtree re-resolving a whole theme (FIX-3)', () => {
       expect(resolveColor(value).alpha, `${label}: opaque`).toBe(1)
       expect(value, label).toBe(expected)
     }
+    expect(reading.foreground, 'the theme’s primary-foreground').toEqual(
+      resolveColor(resolvedOnPage(`hsl(${themeCase.tokens['primary-foreground']})`)).rgb
+    )
     expect(
       contrast(reading.foreground, resolveColor(reading.hover).rgb),
       'primary-foreground on hover'
     ).toBeGreaterThanOrEqual(4.5)
   }
 
-  it.each(PRESET_CASES)('AC-38 (a): $id on a subtree of the default page', async (themeCase) => {
-    await expectThemeHover('the default page', themeCase)
-  })
-
-  it.each(PRESET_CASES.filter(({ mode }) => mode === 'dark'))(
-    "AC-38 (b): $id on a subtree of a createTheme('#2563eb') dark page that lightens",
-    async (themeCase) => {
-      await expectThemeHover(LIGHTENING_PAGE, themeCase)
-    }
-  )
-
-  const keyed = (Object.keys(pages) as Page[]).flatMap((page) =>
-    ['#2563eb', '#4263EB'].flatMap((primary) =>
-      brandCases(primary).map((themeCase) => ({
-        page,
-        themeCase,
-        id: `${themeCase.id} on ${page}`,
-      }))
-    )
-  )
-  it.each(keyed)(
-    'AC-38 (c): $id — a theme with primary-hover-mix keeps its own',
-    async ({ page, themeCase }) => {
-      expect(themeCase.tokens['primary-hover-mix'], 'the theme carries the key').toBeDefined()
-      await expectThemeHover(page, themeCase, themeCase.mode === 'dark')
-    }
-  )
-
-  // Counterexamples (AC-38, recorded, not required): why the recipe needs
-  // both `initial` and the fallback.
+  const presetDark = PRESET_CASES.filter(({ mode }) => mode === 'dark')
   const violet = (mode: ThemeMode) =>
     PRESET_CASES.find(({ id }) => id === `violet ${mode}`) as ThemeCase
+  const brand = (primary: string, mode: ThemeMode) =>
+    brandCases(primary).find((themeCase) => themeCase.mode === mode) as ThemeCase
 
-  it('counterexample: the rev 3 recipe on the default page has a transparent hover', async () => {
-    const reading = await readTenant(tenant(REV3, violet('light')))
-    expect(resolveColor(reading.deep).alpha, 'bg-primary-hover, deep').toBe(0)
-    expect(resolveColor(reading.hover).alpha, 'button under the pointer').toBe(0)
+  describe('AC-38: applyTheme(theme, el) alone', () => {
+    it.each(PRESET_CASES)('(a) $id on a subtree of the default page', async (themeCase) => {
+      await expectTenantHover(tenant(themeCase), themeCase)
+    })
+
+    it.each(presetDark)(
+      "(b) $id on a subtree of a createTheme('#2563eb') dark page that lightens",
+      async (themeCase) => {
+        pages[LIGHTENING_PAGE]()
+        await expectTenantHover(tenant(themeCase), themeCase)
+      }
+    )
+
+    const keyed = (Object.keys(pages) as Page[]).flatMap((page) =>
+      ['#2563eb', '#4263EB'].flatMap((primary) =>
+        brandCases(primary).map((themeCase) => ({
+          page,
+          themeCase,
+          id: `${themeCase.id} on ${page}`,
+        }))
+      )
+    )
+    it.each(keyed)('(c) $id — a theme with primary-hover-mix keeps its own', async (c) => {
+      expect(c.themeCase.tokens['primary-hover-mix'], 'the theme carries the key').toBeDefined()
+      pages[c.page]()
+      await expectTenantHover(
+        tenant(c.themeCase, { dark: c.themeCase.mode === 'dark' }),
+        c.themeCase
+      )
+    })
   })
 
-  it.each([
-    { recipe: 'the rev 3 recipe', css: REV3 },
-    { recipe: 'the fallback without initial', css: FALLBACK_ONLY },
-  ])('counterexample: $recipe inherits the lightening page direction', async ({ css }) => {
-    pages[LIGHTENING_PAGE]()
-    const themeCase = violet('dark')
-    const reading = await readTenant(tenant(css, themeCase))
-    const lightened = resolvedOnPage(
-      `color-mix(in oklab, hsl(${themeCase.tokens.primary}) 88%, hsl(0 0% 100%))`
+  // Verify round-03 FIX-4: the two ways the rev 4 recipe broke.
+  describe('AC-39: no longer depends on the cascade', () => {
+    it.each(presetDark)(
+      '(a) $id with the rev 4 recipe written inline on el, on the lightening page',
+      async (themeCase) => {
+        pages[LIGHTENING_PAGE]()
+        await expectTenantHover(tenant(themeCase, { inline: RE_RESOLVE }), themeCase)
+      }
     )
-    expect(reading.hover).toBe(lightened)
-    expect(reading.deep).toBe(lightened)
-    expect(contrast(reading.foreground, resolveColor(reading.hover).rgb)).toBeLessThan(4.5)
+
+    it.each(
+      presetDark.flatMap((themeCase) =>
+        [true, false].map((recipe) => ({
+          themeCase,
+          recipe,
+          id: `${themeCase.id}, ${recipe ? 'the rev 4 recipe rule before it' : 'no rule of its own'}`,
+        }))
+      )
+    )(
+      '(b) $id: a theme file’s rules after, el carrying the dark class',
+      async ({ themeCase, recipe }) => {
+        if (recipe) addStyle(`.tenant { ${RE_RESOLVE} }`)
+        useStylesheetTheme(THEME_FILE(), 'dark')
+        await expectTenantHover(tenant(themeCase, { dark: true }), themeCase)
+      }
+    )
+
+    it.each([...PRESET_CASES, brand('#4263EB', 'dark'), brand('#2563eb', 'light')])(
+      '(c) $id as pure CSS: three literal --color-*, before a theme file, el carrying the dark class',
+      async (themeCase) => {
+        const { tokens } = themeCase
+        addStyle(
+          `.tenant { --color-primary: hsl(${tokens.primary}); --color-primary-foreground: hsl(${tokens['primary-foreground']}); --color-primary-hover-mix: hsl(${tokens['primary-hover-mix'] ?? '0 0% 0%'}); }`
+        )
+        useStylesheetTheme(THEME_FILE(), 'dark')
+        await expectTenantHover(tenant(themeCase, { dark: true, pureCss: true }), themeCase)
+      }
+    )
+  })
+
+  describe('AC-40: a theme applied inside another subtree’s theme', () => {
+    const nested = [
+      {
+        page: 'applyTheme(violet)' as Page,
+        outer: brand('#2563eb', 'dark'),
+        inner: violet('dark'),
+      },
+      {
+        page: 'applyTheme(violet)' as Page,
+        outer: violet('dark'),
+        inner: brand('#2563eb', 'dark'),
+      },
+      {
+        page: LIGHTENING_PAGE,
+        outer: brand('#4263EB', 'dark'),
+        inner: PRESET_CASES.find(({ id }) => id === 'ocean dark') as ThemeCase,
+      },
+      {
+        page: 'applyTheme(violet)' as Page,
+        outer: violet('light'),
+        inner: PRESET_CASES.find(({ id }) => id === 'default light') as ThemeCase,
+      },
+      {
+        page: 'the default page' as Page,
+        outer: PRESET_CASES.find(({ id }) => id === 'default light') as ThemeCase,
+        inner: violet('light'),
+      },
+    ].map((c) => ({ ...c, id: `${c.inner.id} inside ${c.outer.id} on ${c.page}` }))
+
+    it.each(nested)('$id: each subtree hovers with its own theme', async (c) => {
+      pages[c.page]()
+      const outer = tenant(c.outer)
+      const outerProbe = document.createElement('div')
+      outerProbe.className = 'bg-primary-hover'
+      outer.appendChild(outerProbe)
+      const inner = tenant(c.inner, { parent: outer })
+      await expectTenantHover(inner, c.inner)
+      expect(getComputedStyle(outerProbe).backgroundColor, 'the outer subtree').toBe(
+        expectedHover(c.outer)
+      )
+    })
+  })
+
+  describe('AC-17: applying another theme to the same element', () => {
+    it("createTheme('#2563eb') dark, then violet dark: as if violet were applied directly", async () => {
+      pages[LIGHTENING_PAGE]()
+      const el = tenant(brand('#2563eb', 'dark'))
+      applyDarkTheme(themePresets.violet, el)
+      expect(el.style.getPropertyValue('--primary-hover-mix')).toBe('')
+      await expectTenantHover(el, violet('dark'))
+    })
+
+    it('removing the inline style returns the subtree to the page', async () => {
+      pages[LIGHTENING_PAGE]()
+      const el = tenant(brand('#2563eb', 'dark'))
+      applyDarkTheme(themePresets.violet, el)
+      el.removeAttribute('style')
+      const reading = await readTenant(el)
+      const page = getComputedStyle(portalProbe()).backgroundColor
+      expect(reading.deep).toBe(page)
+      expect(reading.hover).toBe(page)
+    })
   })
 })
 

@@ -15,12 +15,12 @@ export interface ThemeTokens {
    * `primary-foreground` would drop below 4.5:1 on the darkened hover, and then
    * writes the key in both modes. Presets leave it out.
    *
-   * Only takes effect on `:root` / `html`: the stylesheet resolves it there as
-   * `--color-primary-hover-mix`, which every element inherits. On a subtree
-   * (`applyTheme(theme, el)`) it does nothing unless the subtree re-resolves
-   * the theme with `--primary-hover-mix: initial;` and
-   * `--color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%));` next
-   * to its other `--color-*` (see DESIGN.md, Hover).
+   * As a raw token it only takes effect on `:root` / `html`: the stylesheet
+   * resolves it there as `--color-primary-hover-mix`, which every element
+   * inherits. `applyTheme(theme, el)` on another element writes that
+   * element's `--color-primary-hover-mix` (with `--color-primary` and
+   * `--color-primary-foreground`) from it — black when unset — so a whole
+   * theme on a subtree needs no CSS of its own (see DESIGN.md, Hover).
    */
   'primary-hover-mix'?: string
   secondary: string

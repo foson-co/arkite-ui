@@ -4,6 +4,14 @@ import type { ThemePreset, ThemeTokens } from './presets'
  * Apply a theme preset's CSS variables to a DOM element.
  * Applies light tokens to the element and dark tokens to `.dark` selector.
  *
+ * On an element other than `<html>` (a tenant section, an embedded widget) it
+ * also writes that subtree's primary fill, foreground and hover direction —
+ * `--color-primary`, `--color-primary-foreground` and
+ * `--color-primary-hover-mix` — as literal colors in the element's inline
+ * style, so the subtree's primary buttons take the theme without any CSS of
+ * their own. Applying another theme to the same element replaces all three.
+ * The other `--color-*` (background, secondary …) keep the page's values.
+ *
  * @param theme - Theme preset to apply
  * @param element - Target element (defaults to document.documentElement)
  */
@@ -13,7 +21,8 @@ export function applyTheme(theme: ThemePreset, element?: HTMLElement): void {
 }
 
 /**
- * Apply dark mode tokens to an element.
+ * Apply dark mode tokens to an element. On an element other than `<html>` it
+ * also writes the subtree's primary colors, as `applyTheme()` does.
  *
  * @param theme - Theme preset to apply
  * @param element - Target element (defaults to document.documentElement)
@@ -33,6 +42,27 @@ function applyTokens(element: HTMLElement, tokens: ThemeTokens): void {
   if (tokens['primary-hover-mix'] === undefined) {
     element.style.removeProperty('--primary-hover-mix')
   }
+  if (element !== element.ownerDocument.documentElement) {
+    applySubtreePrimary(element, tokens)
+  }
+}
+
+/**
+ * The stylesheet resolves `--color-primary*` on `:root` and every element
+ * inherits the finished colors, so the raw tokens written on a subtree do not
+ * reach its buttons by themselves. Written as literals — not
+ * `hsl(var(--primary))` — they do not depend on which raw tokens reach the
+ * element either: a theme file's `.dark { --primary-hover-mix: … }` matching
+ * a dark tenant section, or the page's direction inherited when the theme has
+ * no `primary-hover-mix`, cannot change the subtree's hover (hover signals,
+ * verify round-03 FIX-4). The default ink still lightens: the stylesheet's
+ * @container rule compares the painted fill, not this direction.
+ */
+function applySubtreePrimary(element: HTMLElement, tokens: ThemeTokens): void {
+  const { style } = element
+  style.setProperty('--color-primary', `hsl(${tokens.primary})`)
+  style.setProperty('--color-primary-foreground', `hsl(${tokens['primary-foreground']})`)
+  style.setProperty('--color-primary-hover-mix', `hsl(${tokens['primary-hover-mix'] ?? '0 0% 0%'})`)
 }
 
 /**
