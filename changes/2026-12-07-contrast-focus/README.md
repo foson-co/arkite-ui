@@ -2,7 +2,7 @@
 
 ```yaml
 title: 對比與 focus 收尾（選單鍵盤高亮 #10、表單控制項邊界 3:1 #11、其餘可聚焦元素改用元件庫 focus 外框 #15、連結文字 4.5:1 #16）
-status: built
+status: verified
 revision: 4
 lifecycle: full
 owner: arkite-ui
@@ -33,13 +33,13 @@ rev 3：Tree 展開鈕一直是 `tabIndex={-1}`，AC-07 後半不可達；裁決
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態         | 備註                                                                                                              |
-| -------- | ---------------- | ------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 4   | 現況量測、#15 完整清單（附錄 A）、19 個決策點、AC-01 到 AC-45、待問 Q1 到 Q7；rev 4 坑 13、D16                    |
-| Design   | `01-design.md`   | revision 4   | 依 Proposal revision 4；契約、不變量（I-11 新增）、會改的檔案與 token、與 hover-signals 的衝突點                  |
-| Plan     | `02-plan.md`     | revision 4   | 依 Design revision 4；S0 到 S7 垂直切片、S8（FIX-1）、readiness check                                             |
-| Build    | `03-build.md`    | S0–S8 完成   | S0–S8 完成（S8 修正 FIX-1）；AC-43 屬閘門 B；AC-07 依 rev 3；已 rebase 到 hover-signals rev 3；Q2 已定案（S5 值） |
-| Verify   | `04-verify/`     | round-01 FIX | `round-01-fix.md`：43／44 PASS，AC-33 FAIL（FIX-1，CSS 交付路徑的 `--link` 洩漏）                                 |
+| 階段     | 文件             | 狀態          | 備註                                                                                                                      |
+| -------- | ---------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 4    | 現況量測、#15 完整清單（附錄 A）、19 個決策點、AC-01 到 AC-45、待問 Q1 到 Q7；rev 4 坑 13、D16                            |
+| Design   | `01-design.md`   | revision 4    | 依 Proposal revision 4；契約、不變量（I-11 新增）、會改的檔案與 token、與 hover-signals 的衝突點                          |
+| Plan     | `02-plan.md`     | revision 4    | 依 Design revision 4；S0 到 S7 垂直切片、S8（FIX-1）、readiness check                                                     |
+| Build    | `03-build.md`    | S0–S8 完成    | S0–S8 完成（S8 修正 FIX-1）；AC-43 屬閘門 B；AC-07 依 rev 3；已 rebase 到 hover-signals rev 3；Q2 已定案（S5 值）         |
+| Verify   | `04-verify/`     | round-02 SHIP | `round-02-ship.md`（15cecbf，驗證 0508007）：45／45 PASS；orchestrator 複跑 FIX-1 重現測試 4/4 綠；觀察 O-6–O-9 待 Gate B |
 
 ## Revision 歷史
 
