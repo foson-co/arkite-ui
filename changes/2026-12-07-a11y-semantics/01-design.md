@@ -1,7 +1,9 @@
 # 01 Design：無障礙語意三修
 
-revision: 1
-based_on_proposal_revision: 1
+revision: 2
+based_on_proposal_revision: 2
+
+rev 2（2026-12-07）：依 Proposal rev 2 更新第 8 節 AC-36 列（`label-title-only` 誤判除外、名稱常駐測試）；`Checkbox`／`Radio`／`Toggle` 的方框／圓圈／軌道維持 0.24.0 的 `<label for>`，input 不加 `aria-labelledby`。
 
 本檔依 Proposal 的建議選項（D1-A、D2-B、D3、D4、D5、D7、D8、D9 到 D12）撰寫。閘門 A 若改選，回到對應小節修訂。
 
@@ -177,7 +179,7 @@ rail 分支的 `renderLink(...)` 也包上 `withAriaCurrent`；rail 原本傳出
 | I-4／AC-24、AC-25、AC-32、AC-33 | 例舉測試：consumer 值優先、token 順序與去重                                                                                                                                                                             | `unit`                     |
 | AC-30、AC-31、AC-34             | `Form.test.tsx`：原生 input、`Input`、`Checkbox`、`Select`、`SheetSelect` 在 `FormField` 中，有／無 `errorMessage`                                                                                                      | `unit`                     |
 | I-8／AC-35                      | 每個元件錯誤／非錯誤狀態的 `className` 與 0.24.0 基準比對：實作者在 `1b6b106` 擷取一次基準（寫進測試常數），之後比對                                                                                                    | `unit`                     |
-| AC-36                           | 補錯誤狀態 story，跑 Storybook axe（error-based）                                                                                                                                                                       | `storybook`                |
+| AC-36                           | 補錯誤狀態 story，跑 Storybook axe（error-based）；`Checkbox`／`Radio`／`Toggle` 錯誤 story 只關 `label-title-only`（已證實誤判，註解附證據路徑），名稱改由元件 `*.test.tsx` 的常駐測試保護（`unit`）                   | `storybook`                |
 | I-9、I-10／AC-42、AC-43         | `focus-composite.style.test.tsx` 加 drop zone：鍵盤 `tabTo` 外框（offset 2，五 preset light／dark 對比、`forced-colors`）、滑鼠點擊不出框、`ref.current.focus()` 後 drop zone 外框存在、blur 後消失                     | `style-browser`            |
 | AC-44、AC-45                    | `FileUpload.test.tsx`：`tabindex`、`aria-disabled`、Enter／Space 觸發 `input.click`（spy）、既有上傳與驗證測試不改即通過                                                                                                | `unit`                     |
 | AC-48                           | 既有 `focus-source.test.ts`                                                                                                                                                                                             | `unit`                     |

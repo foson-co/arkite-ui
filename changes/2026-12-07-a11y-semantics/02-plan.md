@@ -1,7 +1,9 @@
 # 02 Plan：無障礙語意三修
 
-revision: 1
-based_on_design_revision: 1
+revision: 2
+based_on_design_revision: 2
+
+rev 2（2026-12-07）：依 Design rev 2 更新 S2 的 Story 項（`label-title-only` 誤判在 story 上關閉、名稱常駐測試）。
 
 所有路徑相對於 repo 根目錄。不引用行號；以 symbol 定位。
 
@@ -31,7 +33,7 @@ based_on_design_revision: 1
   - `src/utils/field-a11y.ts`（新，內部）：`mergeDescribedBy`、`invalidAttr`。
   - `src/components/input/Input.tsx`（`Input`；`PasswordInput` 經由它）、`textarea/Textarea.tsx`、`select/Select.tsx`、`checkbox/Checkbox.tsx`、`checkbox/CheckboxCard.tsx`、`radio/Radio.tsx`（`Radio` 與 `RadioGroup`）、`toggle/Toggle.tsx`、`number-input/NumberInput.tsx`、`pin-input/PinInput.tsx`、`tag-input/TagInput.tsx`、`date-picker/DatePicker.tsx`、`sheet-select/SheetSelect.tsx`。
   - 測試：各元件 `*.test.tsx`（AC-20 到 AC-27、AC-35，表 T 參數化可放在新檔 `src/components/__tests__/field-error-a11y.test.tsx` 或 `src/theme/` 同類位置，由實作者決定，但須在 `unit` project 內）；`src/utils/field-a11y.test.ts`。
-  - Story：補錯誤狀態 story（`PinInput`、`Toggle`、`SheetSelect` 若缺）。
+  - Story：補錯誤狀態 story（`PinInput`、`Toggle`、`SheetSelect` 若缺）。`Checkbox`／`Toggle` 錯誤 story 以 a11y parameters 只關 `label-title-only`（AC-36 rev 2 的誤判除外），旁附註解與證據路徑；`Checkbox`／`Radio`／`Toggle` 的 `*.test.tsx` 有名稱常駐測試。
 - **相依**：無（helper 為本 slice 第一個 commit）。
 - **完成定義**：AC-20 到 AC-27、AC-35、AC-36（本 slice 的元件）綠。
 - **可並行**：可與 S1、S5 並行；S3、S4 依賴本 slice 的 helper。

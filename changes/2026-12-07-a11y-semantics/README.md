@@ -3,7 +3,7 @@
 ```yaml
 title: 無障礙語意三修（#12 AdminLayout renderLink 巢狀互動元素、#14 錯誤狀態 aria-invalid／aria-describedby、#19 FileUpload 隱藏 file input 拿到 focus）
 status: built
-revision: 1
+revision: 2
 lifecycle: standard
 owner: arkite-ui
 depends_on: []
@@ -19,6 +19,7 @@ implementation_commits:
     '7551e7c',
     'ba81237',
     '53670a1',
+    '69640c9',
   ]
 ```
 
@@ -32,16 +33,17 @@ Standard path 理由：三個都是既有缺陷的修正，建議方案**不新�
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態         | 備註                                                                                                                         |
-| -------- | ---------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 1   | 現況與落差（含本機 consumer 盤點）、D1 到 D13、AC-01 到 AC-63、待問 Q1 到 Q4                                                 |
-| Design   | `01-design.md`   | revision 1   | 三條契約、元件對照表、不變量 I-1 到 I-10、failure semantics、測試策略                                                        |
-| Plan     | `02-plan.md`     | revision 1   | S1 到 S6 垂直切片、與 B 的重疊、readiness check                                                                              |
-| Build    | `03-build.md`    | built        | 分支 `feat/a11y-semantics`；baseline、偏離（axe `label-title-only`、lint disable）、收斂比對；round-01 FIX 修正（`53670a1`） |
-| Verify   | `04-verify/`     | round-01 FIX | FIX-1：`aria-labelledby` 蓋掉其他 label；已依 (a) 修正，待 round-02                                                          |
+| 階段     | 文件             | 狀態         | 備註                                                                                                                                                         |
+| -------- | ---------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Proposal | `00-proposal.md` | revision 2   | 現況與落差（含本機 consumer 盤點）、D1 到 D13、AC-01 到 AC-63、待問 Q1 到 Q4                                                                                 |
+| Design   | `01-design.md`   | revision 2   | 三條契約、元件對照表、不變量 I-1 到 I-10、failure semantics、測試策略                                                                                        |
+| Plan     | `02-plan.md`     | revision 2   | S1 到 S6 垂直切片、與 B 的重疊、readiness check                                                                                                              |
+| Build    | `03-build.md`    | built        | 分支 `feat/a11y-semantics`；baseline、偏離（axe `label-title-only`、lint disable）、收斂比對；round-01 FIX 修正（`53670a1`）；round-02 FIX 修正（`69640c9`） |
+| Verify   | `04-verify/`     | round-02 FIX | round-01 FIX-1 已修；round-02 FIX-2（滑鼠點擊出外框）、FIX-3（AC-35 `for`）依使用者裁決還原 DOM，待 round-03                                                 |
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響下游 |
-| -------- | ---------- | ---- | ---------- |
-| 1        | 2026-12-07 | 初版 | —          |
+| revision | 日期       | 內容                                                                                            | 受影響下游                               |
+| -------- | ---------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 1        | 2026-12-07 | 初版                                                                                            | —                                        |
+| 2        | 2026-12-07 | rev 2：round-02 後使用者裁決還原 DOM，axe label-title-only 列為已證實誤判（Wilson，2026-12-07） | Proposal AC-36、Design 8、Plan S2、Build |

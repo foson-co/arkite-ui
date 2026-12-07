@@ -1,6 +1,6 @@
 # 00 Proposal：無障礙語意三修（#12、#14、#19）
 
-revision: 1
+revision: 2
 
 來源：公開 issue foson-co/arkite-ui#12、#14、#19（都是 interaction-signals change 盤點時記下、Wilson 授權開的既有問題，見 `changes/2026-12-04-interaction-signals/00-proposal.md` 第 7 節「建議另開的 issue」第 4、6 項，#19 為後續新增）。base：main `1b6b106`（0.24.0）。
 
@@ -148,7 +148,7 @@ revision: 1
 - **AC-33** IF `FormControl` 的子元素明確傳入 `aria-invalid` 或 `aria-describedby` THEN THE SYSTEM SHALL 以子元素的 `aria-invalid` 為準，並把子元素的 `aria-describedby` token 保留在 `FormMessage` id 之前。
 - **AC-34** WHEN `FormField` 渲染 THE SYSTEM SHALL 使 `FormMessage` 元素（有內容時）帶 id，且同一頁兩個 `FormField` 的 `FormMessage` id 不同；`FormLabel` 的 `htmlFor` 與 `FormControl` 注入的 `id` 與 0.24.0 相同（不得改變）。
 - **AC-35**（不得改變）WHEN 表 T 的元件與 `FormMessage` 在錯誤與非錯誤狀態渲染 THE SYSTEM SHALL 使每個元素的 `className` 字串與 0.24.0（`1b6b106`）相同，除新增的 `aria-*`、`id` 外 DOM 結構相同。
-- **AC-36** WHEN Storybook 測試（`storybook` project，axe error-based）執行 THE SYSTEM SHALL 對所有表單元件的錯誤狀態 story 回報 0 個 violation；`SheetSelect`、`DateRangePicker`（兩種 variant）、`ImageUpload`、`Combobox`、`ColorPicker`、`PinInput`、`Toggle` 若沒有錯誤狀態 story 須補上。
+- **AC-36** WHEN Storybook 測試（`storybook` project，axe error-based）執行 THE SYSTEM SHALL 對所有表單元件的錯誤狀態 story 回報 0 個 violation，但已證實為誤判的 `label-title-only`（僅限 `Checkbox`／`Radio`／`Toggle` 的錯誤 story，story 上以 a11y parameters 只關這一條並附註解與證據路徑）除外，且這三個元件須有 accessible name 的常駐測試（`FormLabel`、consumer `<label htmlFor>` 併入名稱，input 無 `aria-labelledby`，方框／圓圈／軌道 `<label>` 的 `for` 指向 input）。（rev 2：axe 只讀第一個 `label[for]`，即無文字的方框／圓圈／軌道；Chromium 無障礙樹中名稱由兩個 label 串接、與 0.24.0 相同，證據 `04-verify/round-02-fix.md`）`SheetSelect`、`DateRangePicker`（兩種 variant）、`ImageUpload`、`Combobox`、`ColorPicker`、`PinInput`、`Toggle` 若沒有錯誤狀態 story 須補上。
 - **AC-37** WHEN 閱讀 `DESIGN.md` 的 API conventions THE SYSTEM SHALL 在「Error display on form controls」一點說明：`error` 輸出 `aria-invalid`、`errorMessage` 經 `aria-describedby` 連到控制項、`FormField` 的 `errorMessage` 經 `FormControl` 連到第一個子元素，以及注入到不了的元件清單（須自己傳 `error`）。
 
 ### 4.3 #19 FileUpload（bug：三欄）
@@ -203,6 +203,7 @@ revision: 1
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響下游 |
-| -------- | ---------- | ---- | ---------- |
-| 1        | 2026-12-07 | 初版 | —          |
+| revision | 日期       | 內容                                                                                                                                                                                                                  | 受影響下游                                             |
+| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1        | 2026-12-07 | 初版                                                                                                                                                                                                                  | —                                                      |
+| 2        | 2026-12-07 | AC-36：axe `label-title-only` 在 `Checkbox`／`Radio`／`Toggle` 錯誤 story 列為已證實誤判而除外，改以名稱常駐測試保護；DOM 還原為 0.24.0（只新增 `aria-*` 與錯誤描述 id）。round-02 後使用者裁決（Wilson，2026-12-07） | Design 8（AC-36 列）、Plan S2；Build round-02 FIX 修正 |

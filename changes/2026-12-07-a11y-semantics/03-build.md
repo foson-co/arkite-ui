@@ -1,8 +1,8 @@
 # 03 Build：無障礙語意三修
 
-based_on_proposal_revision: 1
-based_on_design_revision: 1
-based_on_plan_revision: 1
+based_on_proposal_revision: 2
+based_on_design_revision: 2
+based_on_plan_revision: 2
 
 - Repository：`arkite-ui`，分支 `feat/a11y-semantics`（自規格 commit `1009d8c`，其父為 main `1b6b106`／0.24.0）
 - 工作樹：獨立 git worktree（並行開發隔離）
@@ -10,14 +10,14 @@ based_on_plan_revision: 1
 
 ## 進度
 
-| 切片 | 狀態 | Commit                                     | 備註                                                                                                                      |
-| ---- | ---- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| S1   | 完成 | `c4f7819`                                  | classic `renderLink` 單一連結、`aria-current` 注入、停用項目、收合 `sr-only`                                              |
-| S2   | 完成 | `5b48072`、`3705949`、`86bfa74`、`53670a1` | helper；13 個會轉送屬性的元件；`86bfa74` 是 axe `label-title-only` 的修正，`53670a1` 依 round-01 FIX-1 改寫它（見偏離 1） |
-| S3   | 完成 | `370aa7d`                                  | Combobox、ColorPicker、DateRangePicker（兩種 variant）、ImageUpload                                                       |
-| S4   | 完成 | `1dfbcff`                                  | `FormControl` 注入、`FormMessage` id、`DESIGN.md` 錯誤一點、Accessibility 頁 CI 保證表一列                                |
-| S5   | 完成 | `7551e7c`                                  | 三個上傳元件的隱藏 input、drop zone 外框與 `focusRingPeerFocus`、`DESIGN.md` Focus 一節                                   |
-| S6   | 完成 | `ba81237`                                  | changeset、`MIGRATION.md` 0.25.0、`llms-full.txt` 重產                                                                    |
+| 切片 | 狀態 | Commit                                                | 備註                                                                                                                                                                 |
+| ---- | ---- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1   | 完成 | `c4f7819`                                             | classic `renderLink` 單一連結、`aria-current` 注入、停用項目、收合 `sr-only`                                                                                         |
+| S2   | 完成 | `5b48072`、`3705949`、`86bfa74`、`53670a1`、`69640c9` | helper；13 個會轉送屬性的元件；`86bfa74` 是 axe `label-title-only` 的修正，`53670a1` 依 round-01 FIX-1 改寫它，`69640c9` 依 round-02 裁決還原 0.24.0 DOM（見偏離 1） |
+| S3   | 完成 | `370aa7d`                                             | Combobox、ColorPicker、DateRangePicker（兩種 variant）、ImageUpload                                                                                                  |
+| S4   | 完成 | `1dfbcff`                                             | `FormControl` 注入、`FormMessage` id、`DESIGN.md` 錯誤一點、Accessibility 頁 CI 保證表一列                                                                           |
+| S5   | 完成 | `7551e7c`                                             | 三個上傳元件的隱藏 input、drop zone 外框與 `focusRingPeerFocus`、`DESIGN.md` Focus 一節                                                                              |
+| S6   | 完成 | `ba81237`                                             | changeset、`MIGRATION.md` 0.25.0、`llms-full.txt` 重產                                                                                                               |
 
 S3 與 S5 都改 `ImageUpload.tsx`，依序提交（S3 先）。
 
@@ -62,7 +62,8 @@ S3 與 S5 都改 `ImageUpload.tsx`，依序提交（S3 先）。
 
 1. **`Checkbox`、`Radio`、`Toggle` 的 axe `label-title-only`（Design 未列）。** 加上 `aria-describedby` 後，Storybook axe 的 `label-title-only` 對這三個元件報錯：axe 只讀第一個 `<label for>`，而它是 input 旁邊那個沒有文字的方框 label（`Toggle` 是包住 input 的軌道 label），於是判定「只有 describedby 命名」。
    - ~~原作法（`86bfa74`）：有 `label` 時 input 以 `aria-labelledby` 指向文字 label，宣稱「computed accessible name 不變」「FormField 路徑不受影響」。~~ **這兩句是錯的**：`aria-labelledby` 優先於所有 `<label for>`，`FormLabel` 經 `FormControl` 連過來的名稱、consumer 自寫的 `<label htmlFor>` 都會被蓋掉（Verify round-01 FIX-1）。
-   - 現行作法（`53670a1`，見「round-01 FIX 修正」）：不加 `aria-labelledby`；讓文字 label 成為元件內唯一指向 input 的 `<label for>`。`Checkbox` 方框與 `Radio` 圓圈的 label 拿掉 `for`，點擊由 `activatePreviousInput`（`src/utils/field-a11y.ts`）轉給 input；`Toggle` 軌道 label 拿掉 `for`，靠包住 input 關聯。tag 與 class 不變，accessible name 在所有情境都與 0.24.0 相同。`CheckboxCard` 的 label 包住 input 且有文字，不需要。
+   - 現行作法（`69640c9`，見「round-02 FIX 修正」）：DOM 回到 0.24.0（方框／圓圈／軌道保留 `<label for>`，input 不加 `aria-labelledby`），axe `label-title-only` 列為已證實誤判，只在 `Checkbox` `Error`、`Toggle` `WithError` story 關閉這一條（Proposal rev 2 的 AC-36）。
+   - 舊作法（`53670a1`，已由 `69640c9` 取代）：不加 `aria-labelledby`；讓文字 label 成為元件內唯一指向 input 的 `<label for>`。`Checkbox` 方框與 `Radio` 圓圈的 label 拿掉 `for`，點擊由 `activatePreviousInput`（`src/utils/field-a11y.ts`）轉給 input；`Toggle` 軌道 label 拿掉 `for`，靠包住 input 關聯。tag 與 class 不變，accessible name 在所有情境都與 0.24.0 相同。`CheckboxCard` 的 label 包住 input 且有文字，不需要。
 2. **eslint `jsx-a11y/role-supports-aria-props` 以 disable 註解放行。** `eslint-plugin-jsx-a11y` 依 aria-query（跟 ARIA 1.3 草案）不允許 `aria-invalid` 用在 `radio` 與 `button`。依 Proposal D8（以 Storybook axe 為現行裁決）與 AC-26，在 `Radio` 的 input、`SheetSelect` trigger、`DateRangePicker` calendar trigger、`ImageUpload` 的三個選圖按鈕上加 `eslint-disable-next-line` 並附理由。axe 對這些 story 0 violation，**D8 不需要退回**，Proposal 不需改版。這就是 Proposal R3 的具體出現，列為風險。
 3. **收合時 `renderLink` 項目的 `children` 只放 `label`。** AC-05 要求收合時 accessible name 等於 `label`；`NavItemContent` 會把 badge 一起放進去，名稱會變成「標籤＋badge 文字」。收合時改傳 `item.label`（包在 `sr-only`），展開時與 Design 相同。沒有 `renderLink` 的 `SidebarItem` 按鈕照 AC-06（名稱＝文字內容）不變。
 4. **`SidebarItemContent` 收合時一律輸出 `sr-only` 的 span**（即使 children 為空），與展開時一律輸出 `truncate` span 對稱。
@@ -101,6 +102,36 @@ Verify round-01（`04-verify/round-01-fix.md`）裁決 FIX，唯一必修項 FIX
 
 修正前一次 style-browser 有 2 敗：`radius.style.test.tsx` 以 `label[for="agree"]` 找方框，拿掉 `for` 後找不到元素；改選擇器後全過。
 
+## round-02 FIX 修正（2026-12-07）
+
+Verify round-02（`04-verify/round-02-fix.md`）裁決 FIX：FIX-2（`activatePreviousInput` 以 script `focus()` 讓滑鼠點方框／圓圈畫出鍵盤外框）、FIX-3（拿掉 `for` 不在 AC-35 允許的例外）。round-02 也證實 0.24.0 的 DOM 在 Chromium 無障礙樹中名稱正確，axe `label-title-only` 只讀第一個 `label[for]`（無文字的方框），是 axe 的誤判。使用者裁決（Wilson，2026-12-07）：還原 DOM，標註誤判。回退路徑：Verify → Proposal（rev 2，只改 AC-36）→ Design／Plan 同步 rev 2 → Build → Verify。
+
+- Commit：`69640c9`（分支 `feat/a11y-semantics`，未 push）
+- 元件：`Checkbox`、`Radio`、`Toggle` 的方框／圓圈／軌道 `<label>` 恢復 `htmlFor`；移除 `activatePreviousInput`（`src/utils/field-a11y.ts`，連同 `MouseEvent` import）與三條 `jsx-a11y` disable 註解，`Radio` 圓圈的註解與 `label-has-associated-control` disable 恢復成 0.24.0 原文。保留 #14 的 `aria-invalid`、`aria-describedby`、錯誤訊息 `id`，以及 `Radio` input 上 `role-supports-aria-props` 的 disable（偏離 2）。與 `1b6b106` 相比，三個元件的差異只剩這些。
+- Story：只在實際觸發的兩個 story 以 `parameters.a11y.config.rules` 關 `label-title-only`：`src/stories/form/Checkbox.stories.tsx` 的 `Error`、`src/stories/primitives/Toggle.stories.tsx` 的 `WithError`，旁附註解（axe 只讀第一個 `label[for]`、名稱由兩個 label 串接、證據路徑）。`Radio` 的錯誤 story 是 `RadioGroup`（描述掛在 group 上），沒有觸發，不加。沒有關其他規則。
+- `src/theme/radius.style.test.tsx`：選擇器還原為 `label[for="agree"]`。
+- 常駐測試：`Checkbox`／`Radio`／`Toggle` 的 `* name` describe 保留 `FormLabel` 情境與 `Checkbox` consumer `<label htmlFor>` 情境，`Radio`、`Toggle` 各補一條 consumer `<label htmlFor>`（名稱＝「外層＋文字」，與 0.24.0 相同）；刪掉「第一個 `label[for]` 有文字」與「點方框／圓圈聚焦 input」兩類斷言（後者是 `activatePreviousInput` 的行為）；新增每元件一條：方框（`input + label`）／圓圈／軌道（`label:has(input)`）的 `for` 等於 input 的 `id`，名稱等於文字 label，input 沒有 `aria-labelledby`。`Toggle` 既有的「點軌道恰好觸發一次 `onChange`」保留。
+- `focus.style.test.tsx`「a pointer click on a checkbox, radio or switch draws no frame」：以 `-t` 單獨執行即通過（DOM 回到原生 `<label for>`，Chromium 視為滑鼠聚焦），未修改測試。
+- changeset、`MIGRATION.md` 第 6 列：改為「DOM 與 0.24.0 相同（只新增 `aria-*` 與錯誤描述 id）、名稱不變」；移除 `label[for]` 選擇器的遷移說明。
+- 規格：Proposal／Design／Plan 升 revision 2（見各檔修訂紀錄），本檔 `based_on_*_revision` 同步為 2。
+
+### 修正後檢查（`69640c9`）
+
+| 指令                                                                                                                  | 結果                                                                                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WITH_FIX1=1 04-verify/acceptance/r01-run.sh unit`                                                                    | 7 檔、320 測試全過                                                                                                                                                                                                                 |
+| `04-verify/acceptance/r01-run.sh all`                                                                                 | unit 315、keyboard-browser 8、style-browser 24，全過                                                                                                                                                                               |
+| `04-verify/acceptance/r02-run.sh all`                                                                                 | style：`r02-click` ＋ `r02-pointer-frame` 40 例全過（FIX-2 已解）。unit：101 例中 99 過、2 敗，見下方「AC-35 SSR 比對」                                                                                                            |
+| `vitest run --project style-browser src/theme/focus.style.test.tsx -t "pointer click on a checkbox, radio or switch"` | 1 過（單獨執行）                                                                                                                                                                                                                   |
+| `pnpm lint`、`pnpm typecheck`、`pnpm format:check`                                                                    | 通過                                                                                                                                                                                                                               |
+| `pnpm test`（`unit`）                                                                                                 | 104 檔通過＋1 檔略過；1613 通過＋10 略過                                                                                                                                                                                           |
+| `vitest run --project keyboard-browser`                                                                               | 7 檔、74 測試，全過                                                                                                                                                                                                                |
+| `vitest run --project style-browser`                                                                                  | 16 檔、526 測試，全過                                                                                                                                                                                                              |
+| `vitest run --project storybook`                                                                                      | 414 過、7 敗；失敗清單與 `evidence-r01/storybook-fails-1b6b106.txt` 逐字相同（DataTable 2、Table 1、WideTable 3、ScrollFade 1）。關閉規則前為 9 敗，多出的 2 個就是 `Checkbox` `Error`、`Toggle` `WithError` 的 `label-title-only` |
+| `pnpm build`                                                                                                          | 通過；`llms.txt`、`llms-full.txt`、`api-report.txt` 無差異                                                                                                                                                                         |
+
+**AC-35 SSR 比對**：`r02-names` 的「AC-35」區塊 50 例中 48 例相同；Checkbox／Radio／Toggle 的 48 例全部相同（`for` 已恢復）。2 例失敗的是 `RadioGroup | label + options`、`RadioGroup | FormLabel + error`，差異**只有** `for` 屬性的 `useId` 值（例如 `:R1:` → `:R3:`）：`RadioGroup` 為錯誤訊息 id 新增了一次 `useId()`（AC-21／AC-26 要求），React 的 SSR id 依樹路徑產生，元件內呼叫 `useId` 會讓子孫的 id 值位移。驗證腳本的 `strip` 去掉了 `id` 屬性但沒有去掉指向它的 `for` 值。以暫時 spec（不提交）把 `for` 值依出現順序正規化後，50 例全部相同。53670a1 時這兩例本來就會因為少 `for` 而失敗，所以這個差異之前被蓋住。是否算 AC-35 的「新增 id」範圍，交 Verify／協調者判斷；若要求 id 值逐字相同，需要讓 `RadioGroup` 不呼叫 `useId`（例如從 `name` 推導錯誤 id），那會是另一個實作取捨。
+
 ## 瀏覽器 smoke（暫時 spec，未提交）
 
 `style-browser`，預設主題 light：
@@ -110,36 +141,36 @@ Verify round-01（`04-verify/round-01-fix.md`）裁決 FIX，唯一必修項 FIX
 
 ## 收斂比對
 
-| AC             | 狀態     | 說明                                                                                       |
-| -------------- | -------- | ------------------------------------------------------------------------------------------ |
-| AC-01          | 已實作   | classic `renderLink` 不再包按鈕；property test 交 Verify                                   |
-| AC-02          | 已實作   | `SidebarRenderedLink` 每項呼叫一次 `renderLink`                                            |
-| AC-03          | 已實作   | `sidebarItemClassName` 是 `SidebarItem` 與連結的唯一來源                                   |
-| AC-04          | 已實作   | smoke 量到 2px／offset 0／標記 2px（只量預設 light）                                       |
-| AC-05          | 已實作   | 收合時只顯示圖示，`label` 為 `sr-only`（偏離 3）                                           |
-| AC-06          | 已實作   | `SidebarItemContent`                                                                       |
-| AC-07          | 已實作   | 每項一個連結；Tab 序列的瀏覽器驗證交 Verify                                                |
-| AC-08、AC-09   | 已實作   | `withAriaCurrent`（classic 與 rail）；Fragment／字串／陣列／`null` 原樣                    |
-| AC-10          | 已實作   | 停用項目渲染 `disabled` 的 `SidebarItem`，不呼叫 `renderLink`                              |
-| AC-11          | 已實作   | `external` 分支未改                                                                        |
-| AC-12          | 已實作   | 一條既有斷言因 AC-06 修改（偏離 9）                                                        |
-| AC-20 到 AC-23 | 已實作   | 表 T 全部元件（含兩種 `DateRangePicker`、`ImageUpload` 三模式）；每元件一條基本測試        |
-| AC-24、AC-25   | 已實作   | consumer 屬性落在控制項的元件：取出後合併，寫在 spread 之後                                |
-| AC-26 到 AC-29 | 已實作   | `RadioGroup`、`PinInput`、`DateRangePicker`、`ImageUpload`                                 |
-| AC-30 到 AC-34 | 已實作   | `FormControl` 注入、`FormMessage` id；`FormLabel` 的 `htmlFor`／注入的 `id` 未改           |
-| AC-35          | 已實作   | 自檢結構比對相同；基準未寫成測試常數（見上）                                               |
-| AC-36          | 已實作   | 所有表單元件錯誤 story 0 violation；D8 不需退回                                            |
-| AC-37          | 已實作   | `DESIGN.md` API conventions                                                                |
-| AC-40、AC-41   | 已實作   | 隱藏 input `tabIndex={-1}`、`aria-hidden`；jsdom Tab 測試                                  |
-| AC-42          | 部分驗證 | 實作完成；smoke 只量預設 light，五 preset light／dark 對比與 `forced-colors` 交 Verify     |
-| AC-43          | 已實作   | `focusRingPeerFocus`（`peer-focus:`），smoke 通過                                          |
-| AC-44 到 AC-47 | 已實作   | 既有 `FileUpload`／`ImageUpload` 測試與 `focus-composite` 案例未修改即通過                 |
-| AC-48          | 已實作   | `focus-source.test.ts` 通過，例外表未動                                                    |
-| AC-49          | 已實作   | `DESIGN.md` Focus 新增「Hidden native inputs」一點，Exceptions 一段明寫 drop zone 不在其中 |
-| AC-60          | 已實作   | `DESIGN.md`「You are here」；`MIGRATION.md` v0.24.0 一節加註、0.25.0 一節說明              |
-| AC-61          | 已實作   | `llms-full.txt` 由 `pnpm build` 重產                                                       |
-| AC-62          | 已實作   | `api-report.txt` 與 `1b6b106` 相同，`api-surface.test.ts` 通過                             |
-| AC-63          | 已實作   | `.changeset/a11y-semantics.md`（minor）；`pnpm verify-changesets` 通過                     |
+| AC             | 狀態     | 說明                                                                                                                                               |
+| -------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01          | 已實作   | classic `renderLink` 不再包按鈕；property test 交 Verify                                                                                           |
+| AC-02          | 已實作   | `SidebarRenderedLink` 每項呼叫一次 `renderLink`                                                                                                    |
+| AC-03          | 已實作   | `sidebarItemClassName` 是 `SidebarItem` 與連結的唯一來源                                                                                           |
+| AC-04          | 已實作   | smoke 量到 2px／offset 0／標記 2px（只量預設 light）                                                                                               |
+| AC-05          | 已實作   | 收合時只顯示圖示，`label` 為 `sr-only`（偏離 3）                                                                                                   |
+| AC-06          | 已實作   | `SidebarItemContent`                                                                                                                               |
+| AC-07          | 已實作   | 每項一個連結；Tab 序列的瀏覽器驗證交 Verify                                                                                                        |
+| AC-08、AC-09   | 已實作   | `withAriaCurrent`（classic 與 rail）；Fragment／字串／陣列／`null` 原樣                                                                            |
+| AC-10          | 已實作   | 停用項目渲染 `disabled` 的 `SidebarItem`，不呼叫 `renderLink`                                                                                      |
+| AC-11          | 已實作   | `external` 分支未改                                                                                                                                |
+| AC-12          | 已實作   | 一條既有斷言因 AC-06 修改（偏離 9）                                                                                                                |
+| AC-20 到 AC-23 | 已實作   | 表 T 全部元件（含兩種 `DateRangePicker`、`ImageUpload` 三模式）；每元件一條基本測試                                                                |
+| AC-24、AC-25   | 已實作   | consumer 屬性落在控制項的元件：取出後合併，寫在 spread 之後                                                                                        |
+| AC-26 到 AC-29 | 已實作   | `RadioGroup`、`PinInput`、`DateRangePicker`、`ImageUpload`                                                                                         |
+| AC-30 到 AC-34 | 已實作   | `FormControl` 注入、`FormMessage` id；`FormLabel` 的 `htmlFor`／注入的 `id` 未改                                                                   |
+| AC-35          | 已實作   | 自檢結構比對相同；round-02 後 DOM 回到 0.24.0，只差 `RadioGroup` 子項 `for` 的 `useId` 值（見「round-02 FIX 修正」）                               |
+| AC-36          | 已實作   | rev 2：錯誤 story 0 violation，`Checkbox` `Error`／`Toggle` `WithError` 只關已證實誤判的 `label-title-only`；名稱常駐測試在三個元件的 `*.test.tsx` |
+| AC-37          | 已實作   | `DESIGN.md` API conventions                                                                                                                        |
+| AC-40、AC-41   | 已實作   | 隱藏 input `tabIndex={-1}`、`aria-hidden`；jsdom Tab 測試                                                                                          |
+| AC-42          | 部分驗證 | 實作完成；smoke 只量預設 light，五 preset light／dark 對比與 `forced-colors` 交 Verify                                                             |
+| AC-43          | 已實作   | `focusRingPeerFocus`（`peer-focus:`），smoke 通過                                                                                                  |
+| AC-44 到 AC-47 | 已實作   | 既有 `FileUpload`／`ImageUpload` 測試與 `focus-composite` 案例未修改即通過                                                                         |
+| AC-48          | 已實作   | `focus-source.test.ts` 通過，例外表未動                                                                                                            |
+| AC-49          | 已實作   | `DESIGN.md` Focus 新增「Hidden native inputs」一點，Exceptions 一段明寫 drop zone 不在其中                                                         |
+| AC-60          | 已實作   | `DESIGN.md`「You are here」；`MIGRATION.md` v0.24.0 一節加註、0.25.0 一節說明                                                                      |
+| AC-61          | 已實作   | `llms-full.txt` 由 `pnpm build` 重產                                                                                                               |
+| AC-62          | 已實作   | `api-report.txt` 與 `1b6b106` 相同，`api-surface.test.ts` 通過                                                                                     |
+| AC-63          | 已實作   | `.changeset/a11y-semantics.md`（minor）；`pnpm verify-changesets` 通過                                                                             |
 
 沒有未實作項。
 
@@ -159,4 +190,4 @@ Verify round-01（`04-verify/round-01-fix.md`）裁決 FIX，唯一必修項 FIX
 
 ## 下一步
 
-Verify round-02：重跑 `r01-run.sh all`、`WITH_FIX1=1` 的重現測試與 storybook（round-01 第 8 節）；另請確認「round-01 FIX 修正」中 AC-35 的解讀（拿掉 `for` 不算結構改變）。
+Verify round-03：重跑 `r01-run.sh all`、`WITH_FIX1=1 r01-run.sh unit`、`r02-run.sh all`（`r02-names` 的 FIX-1 區塊要求「第一個 `label[for]`」者已不適用，名稱與描述比對仍適用）、單獨執行 `focus.style` 的 pointer-click 測試、storybook 失敗清單比對；判斷「round-02 FIX 修正」的 `RadioGroup` `useId` 值位移是否在 AC-35 允許範圍。
