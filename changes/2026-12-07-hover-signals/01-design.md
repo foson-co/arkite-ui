@@ -1,45 +1,48 @@
 # 01 Design：Hover 訊號
 
-revision: 2
-based_on_proposal_revision: 2
+revision: 3
+based_on_proposal_revision: 3
 
-本文件以閘門 A 採納 Proposal 建議值為前提（閘門 A 2026-12-07：D1 = B、D3、D5 到 D11，D12／D13 = G3）。D1 退回方案 A 時的差異寫在 3.6。
+本文件以閘門 A 採納 Proposal 建議值為前提（閘門 A 2026-12-07：D1 = B、D3、D5 到 D11，D12／D13 = G3）。D1 退回方案 A 時的差異寫在 3.6。rev 3 以 D17 = A、D18–D20 採建議值為前提（待閘門 A 重新確認）；FIX-1 的方案比較在 3.7。
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                   | 受影響下游         |
-| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| 1        | 2026-12-07 | 初版                                                                                                                   | —                  |
-| 2        | 2026-12-07 | 閘門 A 將 #9 改為 G3：I-9 改寫、I-12 補「棄用的 union 成員仍可編譯」；第 6 節改為棄用契約；8.1、8.2、8.5、9.1 對應調整 | Plan S4、readiness |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                       | 受影響下游             |
+| -------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1        | 2026-12-07 | 初版                                                                                                                                                                                                                                                                       | —                      |
+| 2        | 2026-12-07 | 閘門 A 將 #9 改為 G3：I-9 改寫、I-12 補「棄用的 union 成員仍可編譯」；第 6 節改為棄用契約；8.1、8.2、8.5、9.1 對應調整                                                                                                                                                     | Plan S4、readiness     |
+| 3        | 2026-12-07 | verify round-01 FIX-1（契約錯誤）：混色方向改在 `:root` 解析成繼承值 `--color-primary-hover-mix`（Proposal D17–D20）。第 1 節資料流、I-1、I-5 改寫，新增 I-13；3.2 規則形狀、3.3 推演補巢狀 `.dark` 與子容器；新增 3.7 方案比較；4.1、4.2、8.1、8.2、8.5、9.1、10 對應調整 | Plan S6、S7、readiness |
 
 ## 1. 現行架構與資料流
 
 ```text
 主題來源                       :root（<html>）                      <body>                 元素
 --primary（樣式表/applyTheme） → --color-primary = hsl(var(--primary))   （繼承代換後的值）
-                               → --color-primary-hover = mix(…, black)   探針 = --color-primary
+                               → --color-primary-hover-mix = hsl(var(--primary-hover-mix, 0 0% 0%))   （rev 3，繼承代換後的值）
+                               → --color-primary-hover = mix(…, var(--color-primary-hover-mix))   探針 = --color-primary
                                                                           @container 成立 → body > * 改寫為 mix(自己的 --color-primary, white)
 utility：hover:bg-primary-hover → background-color: var(--color-primary-hover)
 ```
 
-要點：未註冊的自訂屬性在宣告它的元素上代換 `var()`，之後繼承的是代換後的 token 串。所以 `:root` 宣告的 `--color-*` 對整頁固定，子樹只改 `--primary` 不影響填色（O-1），子樹改 `--color-primary` 會改填色，但 `--color-primary-hover` 仍是 `:root` 的值，除非某條規則在該子樹的元素上**重新宣告**它。
+要點：未註冊的自訂屬性在宣告它的元素上代換 `var()`，之後繼承的是代換後的 token 串。（rev 3）hover 用到的三個值——填色 `--color-primary`、前景 `--color-primary-foreground`、方向 `--color-primary-hover-mix`——都必須以這種方式在同一處（`:root`）解析；rev 2 的逐元素規則直接讀原始 `--primary-hover-mix`，讓方向在每個元素自己身上解析，巢狀 `.dark` 因而拿到 dark 的方向配 light 的填色（verify round-01 FIX-1，Proposal 坑 14）。所以 `:root` 宣告的 `--color-*` 對整頁固定，子樹只改 `--primary` 不影響填色（O-1），子樹改 `--color-primary` 會改填色，但 `--color-primary-hover` 仍是 `:root` 的值，除非某條規則在該子樹的元素上**重新宣告**它。
 
 ## 2. 不變量
 
-| ID   | 不變量                                                                                                                                                                                                                                           | 測試策略                                                        |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| I-1  | 在支援 style query 的瀏覽器，任一元素 X 若繼承到的 `--color-primary-hover` 是元件庫自己的值，則 X 的 hover = 方向（X 的父元素畫出的主色）套用在 X 自己的 `--color-primary` 上；方向為：父元素畫出墨色 → 提亮，否則 → 往 `--primary-hover-mix` 混 | AC-01 到 AC-06 的瀏覽器測試（Chromium、WebKit）                 |
-| I-2  | consumer 寫在任何元素 E 上的 `--color-primary-hover`（不等於元件庫在 E 處的值）在 E 的整個子樹勝出                                                                                                                                               | AC-07                                                           |
-| I-3  | 沒有子樹品牌色時，全頁所有元素的 hover 與 0.24.0 相同                                                                                                                                                                                            | AC-05、AC-06（對 0.24.0 基準逐字比對）                          |
-| I-4  | 不支援 style query 時，每個元素的 hover = `:root` 的值                                                                                                                                                                                           | AC-08 原始碼斷言：重新宣告只出現在 `@container` 內              |
-| I-5  | `--primary-hover-mix` 未設定時等同黑；樣式表本身永不把它設成白                                                                                                                                                                                   | 原始碼斷言（樣式表不含 `--primary-hover-mix:` 的宣告）；AC-05   |
-| I-6  | `createTheme()` 的任一模式：`primary-foreground` 對 hover ≥ 4.5                                                                                                                                                                                  | AC-13 窮舉 4096 個輸入                                          |
-| I-7  | `createTheme()` 除 `primary-hover-mix` 外的輸出與 0.23.1 相同；不需要往白的輸入整體相同                                                                                                                                                          | AC-14（對凍結 fixture）                                         |
-| I-8  | `applyTheme()`／`applyDarkTheme()` 之後，目標元素的 `--primary-hover-mix` inline 值恰等於該主題該模式的值，主題沒有就不存在                                                                                                                      | AC-17                                                           |
-| I-9  | （rev 2）`variant="gradient"` 的 class 與 `primary` 逐字相同，所以兩者在任何主題、尺寸、狀態下的 computed 樣式相同；棄用警告只在非 production、每個元件每個頁面生命週期最多一次                                                                  | AC-25（逐項比對）、AC-26（`console.warn` spy、`NODE_ENV` 兩種） |
-| I-10 | 三種次要按鈕的 hover 都是不透明的 `--color-secondary-hover`                                                                                                                                                                                      | AC-20 到 AC-23                                                  |
-| I-11 | TS 複本（`contrast.ts`）與 CSS 的方向規則一致                                                                                                                                                                                                    | AC-16                                                           |
-| I-12 | `destructive`、`link`、三個 gradient utility、其他元件的 `hover:bg-secondary` 不變；`ButtonVariant` 仍接受 `'gradient'`（既有程式碼可編譯）                                                                                                      | AC-24、AC-27、AC-28、AC-29                                      |
+| ID   | 不變量                                                                                                                                                                                                                                                                     | 測試策略                                                                                                        |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| I-1  | 在支援 style query 的瀏覽器，任一元素 X 若繼承到的 `--color-primary-hover` 是元件庫自己的值，則 X 的 hover = 方向（X 的父元素畫出的主色）套用在 X 自己的 `--color-primary` 上；方向為：父元素畫出墨色 → 提亮，否則 → 往 X 繼承到的 `--color-primary-hover-mix` 混（rev 3） | AC-01 到 AC-06、AC-35 的瀏覽器測試（Chromium、WebKit）                                                          |
+| I-2  | consumer 寫在任何元素 E 上的 `--color-primary-hover`（不等於元件庫在 E 處的值）在 E 的整個子樹勝出                                                                                                                                                                         | AC-07                                                                                                           |
+| I-3  | 沒有子樹品牌色時，全頁所有元素的 hover 與 0.24.0 相同                                                                                                                                                                                                                      | AC-05、AC-06（對 0.24.0 基準逐字比對）                                                                          |
+| I-4  | 不支援 style query 時，每個元素的 hover = `:root` 的值                                                                                                                                                                                                                     | AC-08 原始碼斷言：重新宣告只出現在 `@container` 內                                                              |
+| I-5  | `--primary-hover-mix` 未設定時等同黑；樣式表本身永不把它設成白。（rev 3）樣式表不宣告名稱恰為 `--primary-hover-mix` 的屬性；只在 `:root` 宣告一次 `--color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%))`，除此之外不讀 `--primary-hover-mix`                  | AC-08 原始碼斷言（名稱比對要排除 `--color-primary-hover-mix`，例如 `(?<![\w-])--primary-hover-mix\s*:`）；AC-05 |
+| I-6  | `createTheme()` 的任一模式：`primary-foreground` 對 hover ≥ 4.5                                                                                                                                                                                                            | AC-13 窮舉 4096 個輸入                                                                                          |
+| I-7  | `createTheme()` 除 `primary-hover-mix` 外的輸出與 0.23.1 相同；不需要往白的輸入整體相同                                                                                                                                                                                    | AC-14（對凍結 fixture）                                                                                         |
+| I-8  | `applyTheme()`／`applyDarkTheme()` 之後，目標元素的 `--primary-hover-mix` inline 值恰等於該主題該模式的值，主題沒有就不存在                                                                                                                                                | AC-17                                                                                                           |
+| I-9  | （rev 2）`variant="gradient"` 的 class 與 `primary` 逐字相同，所以兩者在任何主題、尺寸、狀態下的 computed 樣式相同；棄用警告只在非 production、每個元件每個頁面生命週期最多一次                                                                                            | AC-25（逐項比對）、AC-26（`console.warn` spy、`NODE_ENV` 兩種）                                                 |
+| I-10 | 三種次要按鈕的 hover 都是不透明的 `--color-secondary-hover`                                                                                                                                                                                                                | AC-20 到 AC-23                                                                                                  |
+| I-11 | TS 複本（`contrast.ts`）與 CSS 的方向規則一致                                                                                                                                                                                                                              | AC-16                                                                                                           |
+| I-12 | `destructive`、`link`、三個 gradient utility、其他元件的 `hover:bg-secondary` 不變；`ButtonVariant` 仍接受 `'gradient'`（既有程式碼可編譯）                                                                                                                                | AC-24、AC-27、AC-28、AC-29                                                                                      |
+| I-13 | （rev 3）任一元素 X 重算 hover 時使用的方向，等於 X 繼承到的 `--color-primary-hover-mix`：`:root` 解析的值，或 consumer 在 X 或其祖先自設的值。X 或其祖先命中改寫原始 `--primary-hover-mix` 的規則（主題 CSS 的 `.dark`、子容器的 inline style）不改變 X 的 hover          | AC-35（含 4096 窮舉）、AC-36、AC-37 (IF 句)                                                                     |
 
 ## 3. #20：逐元素重算的 CSS 機制
 
@@ -51,13 +54,15 @@ utility：hover:bg-primary-hover → background-color: var(--color-primary-hover
 
 ```css
 :root {
-  --arkite-ink: 24 10% 13%;
-} /* 私有，與 :root 的 --primary、defaultTheme.light.primary 同步 */
+  --arkite-ink: 24 10% 13%; /* 私有，與 :root 的 --primary、defaultTheme.light.primary 同步 */
+  /* rev 3：公開；方向在 :root 解析一次後繼承，與 --color-primary 相同（不放 @theme，D18） */
+  --color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%));
+}
 @theme {
   --color-primary-hover: color-mix(
     in oklab,
     var(--color-primary) 88%,
-    hsl(var(--primary-hover-mix, 0 0% 0%))
+    var(--color-primary-hover-mix)
   );
 }
 
@@ -90,7 +95,7 @@ utility：hover:bg-primary-hover → background-color: var(--color-primary-hover
     }
   }
 }
-/* <加深式> = color-mix(in oklab, var(--color-primary) 88%, hsl(var(--primary-hover-mix, 0 0% 0%)))
+/* <加深式> = color-mix(in oklab, var(--color-primary) 88%, var(--color-primary-hover-mix))   （rev 3；rev 2 讀 hsl(var(--primary-hover-mix, 0 0% 0%))）
    <提亮式> = color-mix(in oklab, var(--color-primary) 88%, white)
    查詢內的 var() 以容器（父元素）解析；規則內的 var() 以 X 自己解析。 */
 ```
@@ -101,13 +106,16 @@ utility：hover:bg-primary-hover → background-color: var(--color-primary-hover
 
 ### 3.3 各情境的推演
 
-| 情境                                                     | 結果                                                                                                                                                                                 |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 預設 light、無子樹品牌色                                 | `<body>` 的 hover 是 `:root` 的加深墨色（守門成立）、主色是墨色 → `<body>` 的每個子元素提亮；之後每一層父元素的 hover 都是提亮其主色 → 守門成立、主色墨色 → 繼續提亮。與 0.24.0 相同 |
-| `#root` 品牌藍                                           | `#root` 的父元素 `<body>` 是墨色 → `#root` 自己提亮（藍色提亮，限制 AC-09）；`#root` 的子元素：父元素 hover = 提亮其主色 → 守門成立，主色藍 ≠ 墨 → 加深藍                            |
-| `:root` 覆寫                                             | `<body>` 的 hover 是 consumer 值 → 守門不成立 → 沒有任何重新宣告，全頁繼承 consumer 值                                                                                               |
-| 巢狀 `.dark`（預設 light）                               | `.dark` 改 `--primary`，但 `--color-primary` 仍是墨色 → 其子元素提亮（與 0.24.0 相同；這是用 `--arkite-ink` 而非 `--primary` 字面的原因，D3）                                        |
-| `createTheme()` dark（`--primary-hover-mix: 0 0% 100%`） | `:root` 的 hover 已是往白；守門的加深式也用同一個 mix → 成立 → 每個元素以同一 mix 重新宣告，值不變                                                                                   |
+| 情境                                                                            | 結果                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 預設 light、無子樹品牌色                                                        | `<body>` 的 hover 是 `:root` 的加深墨色（守門成立）、主色是墨色 → `<body>` 的每個子元素提亮；之後每一層父元素的 hover 都是提亮其主色 → 守門成立、主色墨色 → 繼續提亮。與 0.24.0 相同                                                                                                 |
+| `#root` 品牌藍                                                                  | `#root` 的父元素 `<body>` 是墨色 → `#root` 自己提亮（藍色提亮，限制 AC-09）；`#root` 的子元素：父元素 hover = 提亮其主色 → 守門成立，主色藍 ≠ 墨 → 加深藍                                                                                                                            |
+| `:root` 覆寫                                                                    | `<body>` 的 hover 是 consumer 值 → 守門不成立 → 沒有任何重新宣告，全頁繼承 consumer 值                                                                                                                                                                                               |
+| 巢狀 `.dark`（預設 light）                                                      | `.dark` 改 `--primary`，但 `--color-primary` 仍是墨色 → 其子元素提亮（與 0.24.0 相同；這是用 `--arkite-ink` 而非 `--primary` 字面的原因，D3）                                                                                                                                        |
+| `createTheme()` dark（`--primary-hover-mix: 0 0% 100%`）                        | `:root` 的 hover 已是往白；守門的加深式也用同一個 mix → 成立 → 每個元素以同一 mix 重新宣告，值不變                                                                                                                                                                                   |
+| （rev 3）`themeToCSS(createTheme('#2563eb'))` 的 light 頁面裡的巢狀 `.dark`     | `.dark` 規則改了該元素的 `--primary`、`--primary-hover-mix`，但 `--color-primary`、`--color-primary-hover-mix` 都是 `:root` 解析後繼承的 light 值 → 每個後代以 light 填色、往黑重新宣告 → 與頁面頂層、0.24.0 相同（AC-35）。rev 2 讀原始 `--primary-hover-mix`，此處得到往白（4.08） |
+| （rev 3）violet 頁面，子容器 el 上 `applyDarkTheme(createTheme('#2563eb'), el)` | el 的 inline `--primary`、`--primary-hover-mix` 都不影響已解析的 `--color-*` → 後代與頁面相同（AC-36）                                                                                                                                                                               |
+| （rev 3）子樹 E 設 `--color-primary` 與 `--color-primary-hover-mix`             | E 的子元素：守門以 E 的值比對 E 的 hover（E 自己以 E 的 mix 重新宣告，或父元素是墨色時提亮）→ 成立 → 以 E 的填色、E 的 mix 加深（AC-37）                                                                                                                                             |
 
 ### 3.4 失敗語意
 
@@ -123,26 +131,51 @@ utility：hover:bg-primary-hover → background-color: var(--color-primary-hover
 
 只把 0.24.0 的覆寫值改為 `color-mix(in oklab, var(--arkite-primary-probe) 88%, white)`（`body > *`），子樹品牌色得到墨色提亮（11.10:1）；其餘維持 0.24.0。此時 AC-01 到 AC-03、AC-07 的 `<body>` 一句、AC-09、AC-10 改為不適用，並以「AC-01′：預設 light 下子樹品牌色的後代 hover 為墨色提亮，白字 ≥ 4.5」取代；需在 Build 記錄並回寫 Proposal 的下一個 revision（行為改變）。
 
+### 3.7 混色方向的解析位置（rev 3，verify round-01 FIX-1）
+
+**問題**：rev 2 的 `<加深式>` 在重新宣告時讀 `hsl(var(--primary-hover-mix, 0 0% 0%))`，這個 `var()` 在元素 X 自己身上代換；填色與前景卻是 `:root` 代換後繼承的值。任何改寫 X 或其祖先 `--primary-hover-mix` 的規則（主題 CSS 的 `.dark`、`applyTheme(theme, el)` 的 inline style、`<body class="dark">`）都會讓方向與填色脫鉤。
+
+| 面向                                    | **A：在 `:root` 解析成繼承值（建議）**                                                                                                                                                               | B：讓巢狀 `.dark` 不改原始 token                                                                                                                              | C：由父元素的 hover 推斷方向                                                                                                      |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 機制                                    | `:root { --color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%)) }`；`@theme` 與兩條 `@container` 的查詢、重新宣告都讀 `var(--color-primary-hover-mix)`。方向與填色、前景同在 `:root` 解析 | 樣式表加不分層 `:not(:root).dark { --primary-hover-mix: inherit }`（特異度 0,2,0 勝過主題 CSS 的 `.dark`）；或 `themeToCSS()` 的 dark 選擇器改成 `:root.dark` | 重新宣告不讀 mix；拆成「父元素 hover = 往黑加深其主色 → 往黑」「= 往白 → 往白」兩條規則                                           |
+| 巢狀 `.dark`（AC-35）                   | 修好：4096 窮舉 0 差異                                                                                                                                                                               | 修好：0 差異                                                                                                                                                  | 修好                                                                                                                              |
+| 子容器 `applyTheme(theme, el)`（AC-36） | 修好（violet 6.76）                                                                                                                                                                                  | **未修**（inline 勝過選擇器，4.02）                                                                                                                           | 修好                                                                                                                              |
+| `<body class="dark">`                   | 修好                                                                                                                                                                                                 | 修好                                                                                                                                                          | 修好                                                                                                                              |
+| AC-01／AC-03／AC-09                     | 不變                                                                                                                                                                                                 | 不變                                                                                                                                                          | **破壞**：`#root` 品牌色自己是提亮（AC-09），子元素被推斷成往白；`createTheme()` 的往白與墨色的提亮同為 `mix(…, white)`，無法分辨 |
+| AC-02                                   | 不變（實測）                                                                                                                                                                                         | 不變                                                                                                                                                          | 不變                                                                                                                              |
+| AC-05／AC-06／AC-07                     | 不變（既有 139 個測試）                                                                                                                                                                              | 不變                                                                                                                                                          | 不變                                                                                                                              |
+| AC-13–AC-19                             | 不變（`createTheme()`、`themeToCSS()` 輸出不變）                                                                                                                                                     | 選擇器版本改變 `themeFileToCSS()` 輸出，與 AC-14 (c)、AC-19 衝突；`:not(:root)` 版本不改輸出                                                                  | 不變                                                                                                                              |
+| 第 6 節補救寫法                         | 不保留；改為設 `--color-primary-hover-mix`（D19、AC-37）                                                                                                                                             | 保留（`--primary-hover-mix`）                                                                                                                                 | 無補救：方向只能由父元素推得                                                                                                      |
+| 公開面                                  | 新增一個公開 CSS 變數（不進 `ThemeTokens`、不產生 utility）                                                                                                                                          | 無新變數；多一條不分層、高特異度的全域規則                                                                                                                    | 無                                                                                                                                |
+| 瀏覽器／建置                            | 與 rev 2 相同的語法；lightningcss、esbuild 不改寫（Proposal 附錄 A.5）；Chromium、WebKit 一致                                                                                                        | 同                                                                                                                                                            | 需多一組 `@container`，同                                                                                                         |
+| 效能（AC-10）                           | 與 rev 2 同量級（A／ctrl 1.70–1.96）                                                                                                                                                                 | 同 rev 2                                                                                                                                                      | 規則數增加，未量                                                                                                                  |
+
+**決定**：A。它是唯一同時修掉三種同根因情形、又不破壞 AC-01 的方案；代價是補救寫法改名（0.25.0 未發佈，沒有 consumer 依賴 rev 2 的寫法）。
+
+**A 的失敗語意**：`--color-primary-hover-mix` 只有在 consumer 把它設成無效值時才會讓 `--color-primary-hover` 失效（與 consumer 把 `--color-primary` 設成無效值相同）；樣式表的 `:root` 宣告有 `0 0% 0%` 的 fallback，主題沒有 `--primary-hover-mix` 時恆為黑（I-5）。不支援 style query 時只有 `@theme` 的 `:root` 宣告生效，結果與 rev 2 相同（I-4）。
+
 ## 4. #17：`primary-hover-mix` 主題 token
 
 ### 4.1 契約
 
-| 面向                               | 契約                                                                                                                                                                                                                                                                                         |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 型別                               | `ThemeTokens` 新增 `'primary-hover-mix'?: string`（選用，HSL 三值；只有 `0 0% 0%` 與 `0 0% 100%` 由元件庫產生，consumer 可寫其他色但不受對比保證）                                                                                                                                           |
-| CSS 變數                           | `--primary-hover-mix`；樣式表不宣告它（I-5），`--color-primary-hover` 以 `var(--primary-hover-mix, 0 0% 0%)` 讀取                                                                                                                                                                            |
-| `createTheme()`                    | 每個模式依 D6 決定；任一模式需要往白時兩模式都輸出（D7）；key 放在 `primary-foreground` 之後（影響 `themeToCSS()` 的行序，需固定）                                                                                                                                                           |
-| `applyTheme()`／`applyDarkTheme()` | 寫入主題有的 key；主題沒有 `primary-hover-mix` 時 `removeProperty('--primary-hover-mix')`。只對這一個選用 key 做移除，其他行為不變                                                                                                                                                           |
-| `themeToCSS()`／`themeFileToCSS()` | 原樣輸出主題的 key；不需要往白的主題輸出逐字不變                                                                                                                                                                                                                                             |
-| `parseThemeFile()`                 | 不變（主題檔仍只有 `name`、`primary`、`accent`、`radius`）                                                                                                                                                                                                                                   |
-| presets                            | 五個 preset 不帶 key（AC-18）                                                                                                                                                                                                                                                                |
-| `contrast.ts`                      | 新增 `primaryHoverMix(primary, foreground): '0 0% 0%' \| '0 0% 100%'`（D6 規則；`createTheme()` 使用），`hoverLuminance()` 增加選用的方向參數；`primaryHoverLightens()` 維持「墨色往白」語意。這些不是套件公開 export（`src/theme/index.ts` 不 export `contrast.ts`），不進 `api-report.txt` |
+| 面向                                 | 契約                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 型別                                 | `ThemeTokens` 新增 `'primary-hover-mix'?: string`（選用，HSL 三值；只有 `0 0% 0%` 與 `0 0% 100%` 由元件庫產生，consumer 可寫其他色但不受對比保證）                                                                                                                                                              |
+| CSS 變數                             | `--primary-hover-mix`；樣式表不宣告它（I-5）。（rev 3）樣式表只在 `:root` 讀它一次：`--color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%))`；`--color-primary-hover` 與逐元素規則讀 `var(--color-primary-hover-mix)`。`--primary-hover-mix` 只在 `:root`（`<html>`）上有效，設在子樹沒有作用（D19） |
+| `--color-primary-hover-mix`（rev 3） | 公開 CSS 變數，值為任一 CSS 顏色；樣式表在一般 `:root` 區塊宣告（不放 `@theme`，不產生 utility，D18）；consumer 可在子樹上設定以改變該子樹的方向（AC-37）。不加入 `ThemeTokens`，`applyTheme()`／`themeToCSS()` 不寫它                                                                                          |
+| `createTheme()`                      | 每個模式依 D6 決定；任一模式需要往白時兩模式都輸出（D7）；key 放在 `primary-foreground` 之後（影響 `themeToCSS()` 的行序，需固定）                                                                                                                                                                              |
+| `applyTheme()`／`applyDarkTheme()`   | 寫入主題有的 key；主題沒有 `primary-hover-mix` 時 `removeProperty('--primary-hover-mix')`。只對這一個選用 key 做移除，其他行為不變                                                                                                                                                                              |
+| `themeToCSS()`／`themeFileToCSS()`   | 原樣輸出主題的 key；不需要往白的主題輸出逐字不變                                                                                                                                                                                                                                                                |
+| `parseThemeFile()`                   | 不變（主題檔仍只有 `name`、`primary`、`accent`、`radius`）                                                                                                                                                                                                                                                      |
+| presets                              | 五個 preset 不帶 key（AC-18）                                                                                                                                                                                                                                                                                   |
+| `contrast.ts`                        | 新增 `primaryHoverMix(primary, foreground): '0 0% 0%' \| '0 0% 100%'`（D6 規則；`createTheme()` 使用），`hoverLuminance()` 增加選用的方向參數；`primaryHoverLightens()` 維持「墨色往白」語意。這些不是套件公開 export（`src/theme/index.ts` 不 export `contrast.ts`），不進 `api-report.txt`                    |
 
 ### 4.2 相容性
 
 - 舊的 `arkite-theme.css`（不含 key）：維持往黑，與 0.24.0 相同。
 - consumer 自建的 `ThemeTokens` 物件：key 是選用，型別不破壞。
 - `api-report.txt`：`ThemeTokens` 多一個選用 key。
+- （rev 3）子容器上的 `--primary-hover-mix`（rev 2 實作中會改變後代方向）不再有作用；0.25.0 未發佈，只相對於 rev 2 的實作。
 - 前一 change 的 hover 守門（預設 light 的提亮）把加深式也改成帶 mix 的版本；未設定 mix 時 computed 值與 `…, black)` 相同（spike：default dark 與 violet 的字串與 0.24.0 逐字相同）。
 
 ## 5. #13：`--color-secondary-hover`
@@ -179,7 +212,7 @@ utility：hover:bg-primary-hover → background-color: var(--color-primary-hover
 - `src/theme/create-theme.test.ts`：AC-13 窮舉 4096；AC-14 對 `createThemeBaseline()` 比對（(c) 整體相等的子集、(d) 去掉 `primary-hover-mix` 後相等）；`themeFileToCSS()` 對 baseline。`create-theme-0.23.1.ts` **不得修改**。
 - `src/theme/presets.test.ts`：preset 不帶 key；hover 防線改用帶方向的 `hoverLuminance()`。
 - `src/theme/theme-file.test.ts`：AC-19 的兩個輸入。
-- `src/theme/primary-hover-stylesheet.test.ts`：原始碼斷言（AC-08、I-5、AC-23 的宣告、AC-27 三個 utility 逐字、AC-29 destructive 宣告）。
+- `src/theme/primary-hover-stylesheet.test.ts`：原始碼斷言（AC-08、I-5、AC-23 的宣告、AC-27 三個 utility 逐字、AC-29 destructive 宣告）。（rev 3）加深式常數改為讀 `var(--color-primary-hover-mix)`；`--color-primary-hover-mix` 恰宣告一次於 `:root`、值逐字；除該處外無 `var(--primary-hover-mix`；「不宣告 `--primary-hover-mix`」的 regex 必須排除 `--color-primary-hover-mix:`（現行 `/--primary-hover-mix\s*:/` 會誤中）。
 - `src/components/button/Button.test.tsx`、`CopyButton` 測試：AC-28 class 斷言；AC-26 棄用警告（`vi.spyOn(console, 'warn')`、`__resetWarnings()`；`NODE_ENV` 以 `vi.stubEnv` 切成 `production` 驗證不印）。
 - 建置後檢查（S5，script 或 unit 讀 `dist/index.d.ts`）：AC-28 的 `@deprecated` 註解緊接 `'gradient'`。
 - `src/api-surface.test.ts`：`api-report.txt` 只多選用 key。
@@ -191,6 +224,8 @@ utility：hover:bg-primary-hover → background-color: var(--color-primary-hover
 - 新增 `src/theme/secondary-hover.style.test.tsx`：AC-20 到 AC-22、AC-24，真指標 hover（沿用 `__fixtures__/interaction.ts` 的 `whileHovered`）。
 - 新增 `src/theme/gradient.style.test.tsx`（rev 2）：AC-25，`gradient` 與 `primary` 並排渲染，逐項比對 computed 樣式（常態、真指標 hover、`disabled`、`loading`；四個 size；主題矩陣沿用 `__fixtures__/theme-matrix.tsx`）。
 - `createTheme()` 主題的瀏覽器套用（AC-15、AC-17）：沿用 `__fixtures__/theme-matrix.tsx` 的 `brandCases`／`setTheme`。
+- （rev 3）`src/theme/primary-hover.style.test.tsx` 新增 describe「nested .dark and sub-container themes keep the page's hover direction（verify round-01 FIX-1）」：AC-35 具名（`themeToCSS`、`themeFileToCSS`、`applyTheme` × `#2563eb`、`#4263EB`；`.dark` 深層後代、`.dark` 內再巢狀 `.dark`；真指標 hover 的 `Button`；具名字串對 0.24.0 凍結 fixture）與 4096 窮舉（同一個 `<style>` 逐一換 `themeFileToCSS()` 輸出，比對頂層與巢狀 `.dark` 的 computed 字串、前景對比；實驗約 1 秒）；AC-36；AC-37 (a)(b) 與 IF 句；AC-02 加 `<html>` 上 `applyDarkTheme(createTheme('#2563eb'))` 的情境（現有「a subtree brand under a theme that sets primary-hover-mix」可擴充）。
+- （rev 3，FIX-2）`src/stories/primitives/HoverSignals.style.test.tsx`（`style-browser` 會收 `src/**/*.style.test.tsx`）：先模擬 `.storybook/preview.ts` decorator 的預設 globals（`<html>` 無 `dark`、`applyTheme(themePresets.default)`），再 render 四個 story，斷言 `<html>` 的 `dark` class、inline `--primary` 與外框 `bg-background` 的 computed 色都屬於該 story 的主題模式（`DefaultDark` → `defaultTheme.dark`）。
 
 ### 8.3 引擎與建置路徑
 
@@ -203,22 +238,23 @@ utility：hover:bg-primary-hover → background-color: var(--color-primary-hover
 
 ### 8.5 property 測試與突變
 
-`[property]` 的 AC（01、02、05、13、14、16、20、21、25）在 Verify 做定向突變：把查詢改回 `body > *`、移除守門 G、把 D6 的 4.5 改成 4.4、`applyTokens()` 不移除 key、`secondary-hover` 的 90% 改成 97%、`gradient` 的 class 少一個 `hover:` 類別、拿掉 `warnDeprecated()` 的呼叫或去重，各至少要有一個測試轉紅。
+`[property]` 的 AC（01、02、05、13、14、16、20、21、25、35）在 Verify 做定向突變（rev 3 加：重新宣告的加深式改回讀 `hsl(var(--primary-hover-mix, 0 0% 0%))`、查詢的加深式改回讀原始 token、`:root` 的 `--color-primary-hover-mix` 移進 `@theme` 或刪除、`HoverSignals` 的 `theme === null` 改回只切 class）：把查詢改回 `body > *`、移除守門 G、把 D6 的 4.5 改成 4.4、`applyTokens()` 不移除 key、`secondary-hover` 的 90% 改成 97%、`gradient` 的 class 少一個 `hover:` 類別、拿掉 `warnDeprecated()` 的呼叫或去重，各至少要有一個測試轉紅。
 
 ## 9. 會改到的檔案與 token；與 B（`2026-12-07-contrast-focus`）的衝突
 
 ### 9.1 本 change 會改的檔案
 
-| 檔案                                                                            | 改動                                                                                                                                                                                                                               |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/styles/index.css`                                                          | `@theme`：改 `--color-primary-hover` 宣告、新增 `--color-secondary-hover`；`:root` 新增 `--arkite-ink`；替換 hover 機制的 `@layer base` 區塊與其註解；不動 `@utility gradient-*`                                                   |
-| `src/theme/presets.ts`                                                          | `ThemeTokens` 新增選用 `'primary-hover-mix'`                                                                                                                                                                                       |
-| `src/theme/create-theme.ts`                                                     | 依 D6／D7 輸出 key                                                                                                                                                                                                                 |
-| `src/theme/contrast.ts`                                                         | `primaryHoverMix()`、`hoverLuminance()` 方向參數                                                                                                                                                                                   |
-| `src/theme/apply-theme.ts`                                                      | `applyTokens()` 移除缺少的 `primary-hover-mix`                                                                                                                                                                                     |
-| `src/components/button/Button.tsx`、`src/components/copy-button/CopyButton.tsx` | `secondary`、`outline`、`ghost` 的 class；`gradient` 改為等同 `primary`、`ButtonVariant` 的 `'gradient'` 加 `@deprecated`、render 時呼叫 `warnDeprecated()`（rev 2）                                                               |
-| 測試                                                                            | 8.1、8.2 所列                                                                                                                                                                                                                      |
-| 文件與生成                                                                      | `DESIGN.md`、`README.md`（元件表標示 `gradient` 棄用，rev 2）、`src/stories/docs/ThemeSystem.mdx`、`MIGRATION.md`、`llms-full.txt`（生成）、`api-report.txt`（snapshot）、`.changeset/*.md`、Storybook 對照頁（`src/stories/` 下） |
+| 檔案                                                                            | 改動                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/styles/index.css`                                                          | `@theme`：改 `--color-primary-hover` 宣告、新增 `--color-secondary-hover`；`:root` 新增 `--arkite-ink` 與（rev 3）`--color-primary-hover-mix`；替換 hover 機制的 `@layer base` 區塊與其註解（rev 3：加深式讀 `var(--color-primary-hover-mix)`）；不動 `@utility gradient-*` |
+| `src/stories/primitives/HoverSignals.stories.tsx`（rev 3，FIX-2）               | `useThemeOnPage()` 在 `theme === null` 時以 `defaultTheme` 依模式套用，取代 decorator 寫在 `<html>` 的 inline token                                                                                                                                                         |
+| `src/theme/presets.ts`                                                          | `ThemeTokens` 新增選用 `'primary-hover-mix'`                                                                                                                                                                                                                                |
+| `src/theme/create-theme.ts`                                                     | 依 D6／D7 輸出 key                                                                                                                                                                                                                                                          |
+| `src/theme/contrast.ts`                                                         | `primaryHoverMix()`、`hoverLuminance()` 方向參數                                                                                                                                                                                                                            |
+| `src/theme/apply-theme.ts`                                                      | `applyTokens()` 移除缺少的 `primary-hover-mix`                                                                                                                                                                                                                              |
+| `src/components/button/Button.tsx`、`src/components/copy-button/CopyButton.tsx` | `secondary`、`outline`、`ghost` 的 class；`gradient` 改為等同 `primary`、`ButtonVariant` 的 `'gradient'` 加 `@deprecated`、render 時呼叫 `warnDeprecated()`（rev 2）                                                                                                        |
+| 測試                                                                            | 8.1、8.2 所列                                                                                                                                                                                                                                                               |
+| 文件與生成                                                                      | `DESIGN.md`、`README.md`（元件表標示 `gradient` 棄用，rev 2）、`src/stories/docs/ThemeSystem.mdx`、`MIGRATION.md`、`llms-full.txt`（生成）、`api-report.txt`（snapshot）、`.changeset/*.md`、Storybook 對照頁（`src/stories/` 下）                                          |
 
 ### 9.2 衝突點（A 先實作、B 後實作，B rebase 時處理）
 
@@ -238,16 +274,18 @@ C（`a11y-semantics`）只在 `AdminLayout.tsx` 有 `hover:bg-primary-hover`（l
 
 ## 10. 被否決的方案
 
-| 方案                                               | 否決理由                                                        |
-| -------------------------------------------------- | --------------------------------------------------------------- |
-| relative color 自適應公式                          | 前一 change 坑 15：部分支援的瀏覽器算錯                         |
-| `if(style(...))` 在元素自己身上判斷                | Firefox 不支援；Chrome 137、Safari 27.3 起才有                  |
-| `@theme inline` 讓 utility 直接帶公式              | consumer 覆寫 `--color-primary-hover` 失效（前一 change AC-16） |
-| `* { --color-primary-hover: … }` 無條件重宣告      | 蓋掉 consumer 覆寫，且仍會提亮子樹品牌色                        |
-| #17 改 `pickForeground()`                          | 1187 個模式兩種前景都不行                                       |
-| #17 讓樣式表預設往白、由主題改回往黑               | 坑 7：舊主題檔與手寫主題會被提亮                                |
-| #17 輸出明確的 hover 顏色 token                    | 不跟子樹品牌色；HSL token 無法在未設定時退回 `color-mix`        |
-| 註冊探針預先算好 `color-mix`、查詢比對 `var(探針)` | spike：規則不生效                                               |
+| 方案                                                                                                                 | 否決理由                                                                                                                |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| relative color 自適應公式                                                                                            | 前一 change 坑 15：部分支援的瀏覽器算錯                                                                                 |
+| `if(style(...))` 在元素自己身上判斷                                                                                  | Firefox 不支援；Chrome 137、Safari 27.3 起才有                                                                          |
+| `@theme inline` 讓 utility 直接帶公式                                                                                | consumer 覆寫 `--color-primary-hover` 失效（前一 change AC-16）                                                         |
+| `* { --color-primary-hover: … }` 無條件重宣告                                                                        | 蓋掉 consumer 覆寫，且仍會提亮子樹品牌色                                                                                |
+| #17 改 `pickForeground()`                                                                                            | 1187 個模式兩種前景都不行                                                                                               |
+| #17 讓樣式表預設往白、由主題改回往黑                                                                                 | 坑 7：舊主題檔與手寫主題會被提亮                                                                                        |
+| #17 輸出明確的 hover 顏色 token                                                                                      | 不跟子樹品牌色；HSL token 無法在未設定時退回 `color-mix`                                                                |
+| 註冊探針預先算好 `color-mix`、查詢比對 `var(探針)`                                                                   | spike：規則不生效                                                                                                       |
+| （rev 3）FIX-1 方案 B：不分層 `:not(:root).dark { --primary-hover-mix: inherit }` 或改 `themeToCSS()` 的 dark 選擇器 | 只認 `.dark` class，子容器 `applyTheme(theme, el)` 仍提亮 violet（4.02）；選擇器版本改變 `themeFileToCSS()` 輸出（3.7） |
+| （rev 3）FIX-1 方案 C：由父元素的 hover 推斷方向                                                                     | 無法分辨 `createTheme()` 的往白與墨色的提亮，破壞 AC-01（3.7）                                                          |
 
 ## 11. Observability 與 rollback
 
