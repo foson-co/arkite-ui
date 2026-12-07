@@ -33,7 +33,7 @@ export const Large: Story = {
 }
 
 export const WithError: Story = {
-  args: { error: true, errorMessage: 'This field is required' },
+  args: { error: true, errorMessage: 'This field is required', 'aria-label': 'Email' },
 }
 
 export const Disabled: Story = {

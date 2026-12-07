@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
@@ -194,6 +195,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
   ) => {
     const locale = useLocale()
     const fieldId = useId()
+    const errorId = `${fieldId}-error`
+    const ariaInvalid = invalidAttr(error)
+    const ariaDescribedBy = mergeDescribedBy(errorMessage && errorId)
     // Composition guard: a stacked label makes this control two lines tall, so
     // in a toolbar its inputs sit below the single-line controls beside them.
     const inToolbar = useContext(FilterToolbarContext)
@@ -766,11 +770,17 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           className={cn('relative inline-block', className)}
           {...props}
         >
+          {/* The trigger is the control the user focuses, so it carries aria-invalid. ARIA 1.2
+              makes it global; aria-query follows the 1.3 draft that limits it by role.
+              Storybook axe is the arbiter here (a11y-semantics D8). */}
+          {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
           <button
             type="button"
             onClick={handleCalendarToggle}
             disabled={disabled}
             data-testid="calendar-trigger"
+            aria-invalid={ariaInvalid}
+            aria-describedby={ariaDescribedBy}
             className={cn(
               'border-input bg-background inline-flex items-center gap-2 rounded-md border',
               triggerSizeStyles[size],
@@ -789,7 +799,11 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
 
           {calendarOpen && renderDualMonthCalendar()}
 
-          {errorMessage && <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>}
+          {errorMessage && (
+            <p id={errorId} className="text-destructive mt-1.5 text-xs">
+              {errorMessage}
+            </p>
+          )}
         </div>
       )
     }
@@ -838,6 +852,8 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               // The visible label only names the input in 'top' mode; the other
               // placements must carry the name themselves.
               aria-label={labelPlacement === 'top' ? undefined : resolvedStartLabel}
+              aria-invalid={ariaInvalid}
+              aria-describedby={ariaDescribedBy}
               disabled={disabled}
               className={cn(
                 'border-input bg-background flex w-full rounded-md border',
@@ -898,6 +914,8 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               placeholder={labelPlacement === 'inside' ? resolvedEndLabel : format.toLowerCase()}
               title={labelPlacement === 'inside' ? format.toLowerCase() : undefined}
               aria-label={labelPlacement === 'top' ? undefined : resolvedEndLabel}
+              aria-invalid={ariaInvalid}
+              aria-describedby={ariaDescribedBy}
               disabled={disabled}
               className={cn(
                 'border-input bg-background flex w-full rounded-md border',
@@ -959,7 +977,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     return (
       <div className="inline-block">
         {inputVariant}
-        <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>
+        <p id={errorId} className="text-destructive mt-1.5 text-xs">
+          {errorMessage}
+        </p>
       </div>
     )
   }

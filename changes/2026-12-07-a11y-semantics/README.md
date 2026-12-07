@@ -2,13 +2,28 @@
 
 ```yaml
 title: 無障礙語意三修（#12 AdminLayout renderLink 巢狀互動元素、#14 錯誤狀態 aria-invalid／aria-describedby、#19 FileUpload 隱藏 file input 拿到 focus）
-status: approved
-revision: 1
+status: verified
+revision: 2
 lifecycle: standard
 owner: arkite-ui
 depends_on: []
 related_issues: ['foson-co/arkite-ui#12', 'foson-co/arkite-ui#14', 'foson-co/arkite-ui#19']
-implementation_commits: []
+implementation_commits:
+  [
+    'c4f7819',
+    '5b48072',
+    '3705949',
+    '86bfa74',
+    '370aa7d',
+    '1dfbcff',
+    '7551e7c',
+    'ba81237',
+    '53670a1',
+    '69640c9',
+    '9c5523d',
+    'f5ef570',
+    'ad4d4fb',
+  ]
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-07：「都照建議」）。D1–D13 全採建議值；Q1 同意 D2（`AdminLayout` 於 classic 與 rail 自動對 `renderLink` 回傳元素加 `aria-current="page"`，consumer 已設者不覆寫）；Q2 同意 D12 分工（drop zone 歸本 change，已轉告 contrast-focus）；Q3 不另開 issue：ImageUpload 遮罩鍵盤可見性由 contrast-focus D5 處理；Q4 consumer workaround 不在本 change 清除，changeset 註明可移除；D7、D8 納入。
@@ -21,14 +36,17 @@ Standard path 理由：三個都是既有缺陷的修正，建議方案**不新�
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態       | 備註                                                                         |
-| -------- | ---------------- | ---------- | ---------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 1 | 現況與落差（含本機 consumer 盤點）、D1 到 D13、AC-01 到 AC-63、待問 Q1 到 Q4 |
-| Design   | `01-design.md`   | revision 1 | 三條契約、元件對照表、不變量 I-1 到 I-10、failure semantics、測試策略        |
-| Plan     | `02-plan.md`     | revision 1 | S1 到 S6 垂直切片、與 B 的重疊、readiness check                              |
+| 階段     | 文件             | 狀態          | 備註                                                                                                                                                                                                           |
+| -------- | ---------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 2    | 現況與落差（含本機 consumer 盤點）、D1 到 D13、AC-01 到 AC-63、待問 Q1 到 Q4                                                                                                                                   |
+| Design   | `01-design.md`   | revision 2    | 三條契約、元件對照表、不變量 I-1 到 I-10、failure semantics、測試策略                                                                                                                                          |
+| Plan     | `02-plan.md`     | revision 2    | S1 到 S6 垂直切片、與 B 的重疊、readiness check                                                                                                                                                                |
+| Build    | `03-build.md`    | built         | 分支 `feat/a11y-semantics`；baseline、偏離（axe `label-title-only`、lint disable）、收斂比對；round-01 FIX 修正（`53670a1`）；round-02 FIX 修正（`69640c9`）；Gate B 建議項（`9c5523d`、`f5ef570`、`ad4d4fb`） |
+| Verify   | `04-verify/`     | round-03 SHIP | round-03 SHIP（a2570b4，驗證 032b917）；orchestrator 複跑 r03-run.sh all 通過；O-1、O-2、O-4 已依使用者同意收進 Build（見 `03-build.md`「Gate B 建議項」），O-3 只記錄                                         |
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響下游 |
-| -------- | ---------- | ---- | ---------- |
-| 1        | 2026-12-07 | 初版 | —          |
+| revision | 日期       | 內容                                                                                            | 受影響下游                               |
+| -------- | ---------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 1        | 2026-12-07 | 初版                                                                                            | —                                        |
+| 2        | 2026-12-07 | rev 2：round-02 後使用者裁決還原 DOM，axe label-title-only 列為已證實誤判（Wilson，2026-12-07） | Proposal AC-36、Design 8、Plan S2、Build |

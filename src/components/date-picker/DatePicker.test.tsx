@@ -221,3 +221,19 @@ describe('DatePicker today', () => {
     expect(classes).not.toContain('hover:underline')
   })
 })
+
+describe('DatePicker error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(<DatePicker aria-label="Due" error errorMessage="Required" />)
+    const control = screen.getByRole('textbox', { name: 'Due' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<DatePicker aria-label="Due" />)
+    const control = screen.getByRole('textbox', { name: 'Due' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})

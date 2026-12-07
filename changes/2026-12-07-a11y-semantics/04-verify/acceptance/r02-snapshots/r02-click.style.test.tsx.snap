@@ -1,0 +1,357 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Checkbox: click the text label (unchanged path) 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "focused": true,
+  "kind": "Checkbox",
+  "scenario": "text-label",
+}
+`;
+
+exports[`Checkbox: controlled with state 1`] = `
+{
+  "afterFirst": true,
+  "afterSecond": false,
+  "change": 2,
+  "kind": "Checkbox",
+  "scenario": "controlled-state",
+}
+`;
+
+exports[`Checkbox: controlled, state not updated 1`] = `
+{
+  "change": 1,
+  "checked": false,
+  "kind": "Checkbox",
+  "scenario": "controlled-fixed",
+}
+`;
+
+exports[`Checkbox: disabled 1`] = `
+{
+  "active": "BODY",
+  "change": 0,
+  "checked": false,
+  "kind": "Checkbox",
+  "scenario": "disabled",
+}
+`;
+
+exports[`Checkbox: double click 1`] = `
+{
+  "change": 2,
+  "checked": false,
+  "kind": "Checkbox",
+  "scenario": "dblclick",
+}
+`;
+
+exports[`Checkbox: form reset 1`] = `
+{
+  "afterClick": true,
+  "afterReset": false,
+  "formData": [
+    "g=v",
+  ],
+  "kind": "Checkbox",
+  "scenario": "form-reset",
+}
+`;
+
+exports[`Checkbox: inside <fieldset disabled> 1`] = `
+{
+  "change": 0,
+  "checked": false,
+  "focused": false,
+  "kind": "Checkbox",
+  "scenario": "fieldset-disabled",
+}
+`;
+
+exports[`Checkbox: keyboard Tab + Space 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "focusVisible": true,
+  "focused": true,
+  "kind": "Checkbox",
+  "scenario": "keyboard",
+}
+`;
+
+exports[`Checkbox: plain click on the decorative target 1`] = `
+{
+  "ancestorClick": 2,
+  "change": 1,
+  "checked": true,
+  "focusVisible": false,
+  "focused": true,
+  "inputClick": 1,
+  "kind": "Checkbox",
+  "scenario": "click",
+}
+`;
+
+exports[`Checkbox: readOnly 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "kind": "Checkbox",
+  "scenario": "readOnly",
+}
+`;
+
+exports[`Checkbox: wrapped in a consumer <label> 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "inputClick": 1,
+  "kind": "Checkbox",
+  "scenario": "wrapped-label",
+}
+`;
+
+exports[`Radio: click circle of the second, then of the already checked one 1`] = `
+{
+  "kind": "Radio",
+  "r1": {
+    "a": false,
+    "b": true,
+    "n": 1,
+  },
+  "r2": {
+    "a": false,
+    "b": true,
+    "n": 1,
+  },
+  "scenario": "group",
+}
+`;
+
+exports[`Radio: click the text label (unchanged path) 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "focused": true,
+  "kind": "Radio",
+  "scenario": "text-label",
+}
+`;
+
+exports[`Radio: controlled with state 1`] = `
+{
+  "afterFirst": true,
+  "afterSecond": true,
+  "change": 1,
+  "kind": "Radio",
+  "scenario": "controlled-state",
+}
+`;
+
+exports[`Radio: controlled, state not updated 1`] = `
+{
+  "change": 1,
+  "checked": false,
+  "kind": "Radio",
+  "scenario": "controlled-fixed",
+}
+`;
+
+exports[`Radio: disabled 1`] = `
+{
+  "active": "BODY",
+  "change": 0,
+  "checked": false,
+  "kind": "Radio",
+  "scenario": "disabled",
+}
+`;
+
+exports[`Radio: double click 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "kind": "Radio",
+  "scenario": "dblclick",
+}
+`;
+
+exports[`Radio: form reset 1`] = `
+{
+  "afterClick": true,
+  "afterReset": false,
+  "formData": [
+    "g=v",
+  ],
+  "kind": "Radio",
+  "scenario": "form-reset",
+}
+`;
+
+exports[`Radio: inside <fieldset disabled> 1`] = `
+{
+  "change": 0,
+  "checked": false,
+  "focused": false,
+  "kind": "Radio",
+  "scenario": "fieldset-disabled",
+}
+`;
+
+exports[`Radio: keyboard Tab + Space 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "focusVisible": true,
+  "focused": true,
+  "kind": "Radio",
+  "scenario": "keyboard",
+}
+`;
+
+exports[`Radio: plain click on the decorative target 1`] = `
+{
+  "ancestorClick": 2,
+  "change": 1,
+  "checked": true,
+  "focusVisible": false,
+  "focused": true,
+  "inputClick": 1,
+  "kind": "Radio",
+  "scenario": "click",
+}
+`;
+
+exports[`Radio: readOnly 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "kind": "Radio",
+  "scenario": "readOnly",
+}
+`;
+
+exports[`Radio: wrapped in a consumer <label> 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "inputClick": 1,
+  "kind": "Radio",
+  "scenario": "wrapped-label",
+}
+`;
+
+exports[`Toggle: click the text label (unchanged path) 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "focused": true,
+  "kind": "Toggle",
+  "scenario": "text-label",
+}
+`;
+
+exports[`Toggle: controlled with state 1`] = `
+{
+  "afterFirst": true,
+  "afterSecond": false,
+  "change": 2,
+  "kind": "Toggle",
+  "scenario": "controlled-state",
+}
+`;
+
+exports[`Toggle: controlled, state not updated 1`] = `
+{
+  "change": 1,
+  "checked": false,
+  "kind": "Toggle",
+  "scenario": "controlled-fixed",
+}
+`;
+
+exports[`Toggle: disabled 1`] = `
+{
+  "active": "BODY",
+  "change": 0,
+  "checked": false,
+  "kind": "Toggle",
+  "scenario": "disabled",
+}
+`;
+
+exports[`Toggle: double click 1`] = `
+{
+  "change": 2,
+  "checked": false,
+  "kind": "Toggle",
+  "scenario": "dblclick",
+}
+`;
+
+exports[`Toggle: form reset 1`] = `
+{
+  "afterClick": true,
+  "afterReset": false,
+  "formData": [
+    "g=v",
+  ],
+  "kind": "Toggle",
+  "scenario": "form-reset",
+}
+`;
+
+exports[`Toggle: inside <fieldset disabled> 1`] = `
+{
+  "change": 0,
+  "checked": false,
+  "focused": false,
+  "kind": "Toggle",
+  "scenario": "fieldset-disabled",
+}
+`;
+
+exports[`Toggle: keyboard Tab + Space 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "focusVisible": true,
+  "focused": true,
+  "kind": "Toggle",
+  "scenario": "keyboard",
+}
+`;
+
+exports[`Toggle: plain click on the decorative target 1`] = `
+{
+  "ancestorClick": 2,
+  "change": 1,
+  "checked": true,
+  "focusVisible": false,
+  "focused": true,
+  "inputClick": 1,
+  "kind": "Toggle",
+  "scenario": "click",
+}
+`;
+
+exports[`Toggle: readOnly 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "kind": "Toggle",
+  "scenario": "readOnly",
+}
+`;
+
+exports[`Toggle: wrapped in a consumer <label> 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "inputClick": 1,
+  "kind": "Toggle",
+  "scenario": "wrapped-label",
+}
+`;

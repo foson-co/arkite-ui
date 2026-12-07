@@ -73,3 +73,19 @@ export const focusGroup = 'group/focus'
  */
 export const focusRingInGroupTight =
   'outline-ring group-focus-visible/focus:outline-ring group-focus-visible/focus:outline-2 group-focus-visible/focus:outline-offset-0'
+
+/**
+ * The visible control follows a hidden native input (`peer sr-only`, out of
+ * the tab order) that only script can focus — a form library calling
+ * `ref.focus()` on a validation error, or the browser's own `required`
+ * check. While that input has focus, the visible control draws the outset
+ * frame, so focus is never on something you cannot see. FileUpload, beside
+ * `focusRing` for the control's own keyboard focus.
+ *
+ * `:focus`, not `:focus-visible`: the input is never focused by a pointer
+ * (clicking the control calls `input.click()`, which does not move focus),
+ * and focus moved by script after a mouse action does not reliably match
+ * `:focus-visible`.
+ */
+export const focusRingPeerFocus =
+  'outline-ring peer-focus:outline-ring peer-focus:outline-2 peer-focus:outline-offset-2'

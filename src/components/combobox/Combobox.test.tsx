@@ -318,3 +318,19 @@ describe('Combobox controlled open', () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false)
   })
 })
+
+describe('Combobox error semantics', () => {
+  it('marks the trigger invalid and describes it by the message', () => {
+    render(<Combobox options={[{ value: 'a', label: 'A' }]} error errorMessage="Required" />)
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveAttribute('aria-invalid', 'true')
+    expect(trigger).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<Combobox options={[{ value: 'a', label: 'A' }]} />)
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).not.toHaveAttribute('aria-invalid')
+    expect(trigger).not.toHaveAttribute('aria-describedby')
+  })
+})

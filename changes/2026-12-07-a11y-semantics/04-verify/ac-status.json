@@ -1,0 +1,226 @@
+{
+  "verified_commit": "032b917",
+  "round": "round-03-ship.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "acceptance/r01-admin-layout.test.tsx「AC-01 [property]」：fast-check 120 組（1–4 群組、0–6 項；icon/badge/disabled/external/permissions/activeMatch/basePath/currentPath/收合/variant 省略或 classic 皆隨機），aside 內每個互動元素的祖先都不是互動元素；突變 M5（改回包 SidebarItem）被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-02」：vi.fn renderLink 呼叫 2 次，href＝basePath+path，active 正確，className/children 存在；項目包裝 div 內恰一個互動元素且無 button；M5 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-03」4 例（active×collapsed）：連結 class 含同狀態 SidebarItem 根元素每個 token；作用中含 bg-primary/5、text-primary；皆含 focus-visible:outline*；M5 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "acceptance/r01-focus.style.test.tsx「AC-04」：五 preset×light/dark 真鍵盤 Tab，連結 outline solid、2px、offset 0、alpha 1、色＝ring；作用中連結 ::before 寬 2px、left 0、solid，非作用中無｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-05」：展開時 icon、文字、badge 可見；收合時 icon 可見、所有文字節點都在 sr-only 內，name＝label（有 badge 的項目也只有 label）；M10 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-06」：單獨 SidebarItem 與無 renderLink 的 AdminLayout 收合時 name＝文字、文字 sr-only；展開時仍是 truncate span；M10 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "acceptance/r01-tab-order.keyboard.test.tsx「AC-07」：jsdom 與 keyboard-browser（Chromium）皆過；含停用、權限過濾、external 與跨群組項目，停點＝[A(link), D(external button), E(link)]，順序同畫面；M8 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-08」：classic 與 rail 的作用中連結 aria-current=page，非作用中沒有，aside 內恰 1 個；轉送 props 的自訂元件也落到 <a>；顯式 undefined 視為未設；M17（rail 不包 withAriaCurrent）被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-09」：consumer 設的 step／false／location 在 classic 與 rail 都保留；Fragment／字串／陣列／null 原樣渲染、無屬性，console.error／warn 0 次；M1 被擋。M6（Fragment 也 clone）在 repo 的 React 18.3.1 下是等價突變，見 round-01 觀察 O-1｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-10」：停用項目不交給 renderLink，改渲染 disabled 按鈕（name＝label），點擊不呼叫 onNavigate，Tab 12 次都不經過；r01-tab-order AC-07 也驗證不停；M8 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "r01-admin-layout「AC-11」：external 項目不呼叫 renderLink，渲染按鈕，點擊 window.open('/app/docs','_blank','noopener,noreferrer')｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "acceptance/r01-ac12.sh：1b6b106 版 AdminLayout.test.tsx、Sidebar.test.tsx（unit）與 current-marker.style.test.tsx（style-browser）原封不動跑在 e12db3b：只有 Sidebar「hides text when sidebar is collapsed」失敗，屬 AC-06 例外，已列於 03-build 偏離 9；其餘 69 個 unit、83 個 style 全過｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "acceptance/r01-fields.test.tsx「AC-20 [property]」：表 T 22 列（含 PasswordInput、Switch、DateRangePicker 兩 variant、ImageUpload 三模式）各 40 組 error×errorMessage×disabled×size：error truthy ⇔ aria-invalid=\"true\"，否則沒有屬性；M7 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom 100 情境（Checkbox／CheckboxCard／Radio／RadioGroup／Toggle，含 FormField、consumer label、錯誤狀態）SSR 與 jsdom 皆過；突變 M4/M5/M6 被擋；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "r01-fields「AC-21 [property]」：有 errorMessage 的 21 列各 40 組；非空時訊息有 id，每個被描述控制項都含該 id；空或省略時沒有 aria-describedby；所有 token 都 getElementById 得到；M12 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom 描述逐例＝預期（error 無訊息、空訊息時無描述；有訊息時＝訊息）；Chromium AX tree 37 個描述差異全為預期新增（evidence-r03/chromium-ax-*.json）；M4/M5/M6 被擋；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "r01-fields「AC-22」：每列同頁兩實例，訊息 id 不同，各控制項只指向自己的訊息｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom「two instances」4 元件＋RadioGroup 兩組，描述各為自己的訊息（E1/E2、P1/P2）；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "r01-fields「AC-23」：每個有 errorMessage 的列 toHaveAccessibleDescription('Required field')｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom 與 Chromium AX tree：Checkbox／Radio／Toggle／CheckboxCard 的 description＝錯誤訊息，名稱與 1b6b106 相同；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "r01-fields「AC-24」：13 個轉送屬性的元件，consumer 的 aria-invalid=false／'grammar' 都勝出｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "r01-fields「AC-25」：13 個轉送屬性的元件，aria-describedby＝['hint-1', 訊息 id]；M2、M16 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom「consumer aria-describedby」4 元件描述＝「Hint Req」（consumer 在前）；Chromium 同；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "r01-fields「AC-26」：radiogroup 與每個 radio aria-invalid=true，radiogroup 的 description＝訊息｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom RadioGroup 4 情境 groupDesc＝訊息；M6 被擋；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "r01-fields「AC-27」：PinInput 6 格皆 aria-invalid=true｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-28",
+      "passes": true,
+      "evidence": "r01-fields「AC-28」：input variant 兩個 input、calendar variant 的 trigger 都 invalid 且 description＝訊息；M12 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-29",
+      "passes": true,
+      "evidence": "r01-fields「AC-29」：已棄用字串 error 時，單張空白、單張有圖（Replace）、多張的選圖按鈕都 invalid 且 description＝字串；隱藏 file input 無 aria-invalid；error=true 加 errorMessage 亦同｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "r01-fields「AC-30」：原生 input／select／textarea 與 Input、PasswordInput、Textarea、Select、Checkbox、CheckboxCard、Radio、Toggle、NumberInput、TagInput、DatePicker、SheetSelect 放在 FormField+FormControl+FormMessage：invalid、describedby 含 FormMessage id、description 含錯誤文字；已棄用的 FormField error 亦同｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom「FormField errorMessage + FormMessage」4 元件 desc＝Bad，名稱＝Group Inner（同 1b6b106）；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "r01-fields「AC-31」：errorMessage 省略或空字串時不注入 aria-invalid／aria-describedby；子元素自己的 error 照常運作；M9 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom「FormField no errorMessage + FormMessage」4 元件無描述；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "r01-fields「AC-32」：FormField 加 Input 自身錯誤時，只有一個 aria-invalid=\"true\"，describedby＝[FormMessage id, 元件訊息 id]｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom「AC-32」4 元件 desc＝「Bad Req」；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-33",
+      "passes": true,
+      "evidence": "r01-fields「AC-33」：子元素的 aria-invalid=false／'grammar' 勝出；子元素的 describedby token 在 FormMessage id 之前；M14 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-34",
+      "passes": true,
+      "evidence": "r01-fields「AC-34」：兩個 FormField 的 FormMessage id 非空且不同；label for＝注入的 id；只有 children 的 FormMessage 也有 id｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：r03-dom AC-35 結構比對中 FormLabel htmlFor／FormControl 注入 id 以一對一映射相同；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-35",
+      "passes": true,
+      "evidence": "round-03：PASS。acceptance/r03-dom.test.tsx「AC-35」：100 情境（r02 的 50 例＋錯誤／FormMessage／consumer label／CheckboxCard／RadioGroup 50 例）renderToString 與 1b6b106 逐節點比對：tag、文字、既有屬性值與順序相同，新增屬性只有 aria-*／id；id 與 id 參照（for、aria-describedby、aria-labelledby、aria-controls、aria-owns）以一對一映射比對（協調者裁定：RadioGroup 新增 useId 造成的 :R1:→:R3: 位移屬「新增 id」範圍）。hydrateRoot 100 例 0 警告、0 recoverable error；M11（server/client id 不同）被 hydration 測試擋下；M1–M3（拿掉 htmlFor）被擋。r02-names 的 AC-35 區塊仍 2 敗（未正規化 for 值，正是上述位移），由 r03 取代｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過｜（前輪）round-02：FAIL（嚴格字義）。acceptance/r02-names.test.tsx「AC-35」：50 個情境的 SSR 輸出去掉 aria-invalid／aria-describedby／id 後，與 1b6b106 仍差在方框／圓圈／軌道 label 的 for 屬性被移除（50/50 敗）；AC 只容許「新增的 aria-*、id」。className 部分：r01-ac35-classname 125 棵 tag＋class＋文字樹仍逐字相同。見 round-02 FIX-3"
+    },
+    {
+      "id": "AC-36",
+      "passes": true,
+      "evidence": "round-02：storybook 414 過 7 敗，失敗清單與 evidence-r01/storybook-fails-1b6b106.txt 相同（evidence-r02/storybook-fails-37e35fe.txt）；所有表單錯誤 story 0 violation。另以 axe-core 4.11.1 掃 50 個名稱組合的 SSR 輸出，違規集合與 1b6b106 相同（evidence-r02/chromium-ax-*.json）｜round-03：storybook 414 過 7 敗，失敗清單與 evidence-r01/storybook-fails-1b6b106.txt 逐字相同（evidence-r03/storybook-fails-032b917.txt）。acceptance/r03-axe-scope.test.ts：全部 story 的 a11y 覆寫＝0.24.0 的 Tokens、CommandPalette，加上 Checkbox#Error、Toggle#WithError 各只關 label-title-only；.storybook 無全域關閉；兩處註解含證據路徑。M7（全域關閉）、M8（擴到 label 規則）被擋，M9（拿掉關閉）被 storybook 與 r03 擋。誤判確認：Chromium AX tree 中 Checkbox Error story 的 input 名稱＝「Accept terms」、Toggle WithError＝「Accept the terms」，同一頁 axe 報 label-title-only（evidence-r03/chromium-ax-032b917.json）。常駐名稱測試在 Checkbox／Radio／Toggle.test.tsx，M1–M3、M10 被擋；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-37",
+      "passes": true,
+      "evidence": "DESIGN.md API conventions「Error display on form controls」逐項比對：aria-invalid、describedby 順序、FormField→FormControl、可達與不可達元件清單都有｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-40",
+      "passes": true,
+      "evidence": "r01-tab-order「AC-40」：jsdom 與 Chromium：空值恰一個停點（div role=button）；3 檔加 showFileList 依序為 drop zone 與 3 個移除鈕；M4 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-41",
+      "passes": true,
+      "evidence": "acceptance/r01-file-upload.test.tsx「AC-41」：隱藏 input tabindex=-1、aria-hidden=true；M4 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-42",
+      "passes": true,
+      "evidence": "r01-focus.style「AC-42」：五 preset×light/dark 真鍵盤 Tab：solid、2px、offset 2px、alpha 1、色＝ring、底色＝background token、對比 ≥3、祖先沒有 overflow 裁切；forced-colors 下 solid、≥2px；滑鼠點擊無外框；M15 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-43",
+      "passes": true,
+      "evidence": "r01-focus.style「AC-43」：ref.current.focus() 後 drop zone 畫 solid 2px、offset 2px、ring 色外框，blur 後回到 none；M3 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-44",
+      "passes": true,
+      "evidence": "r01-file-upload「AC-44」與 r01-tab-order：disabled 時 drop zone aria-disabled=true、tabindex=-1、0 個停點，input disabled；啟用時沒有 aria-disabled、tabindex=0；M11 被擋｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-45",
+      "passes": true,
+      "evidence": "r01-file-upload「AC-45」：Enter、Space、點擊各觸發 input.click() 一次；ref＝隱藏 input；name、id、required 落在 input；選檔與拖放時 onChange 參數正確；maxSize 與 accept 錯誤進 onError；既有 FileUpload.test.tsx 在 unit 全套中通過｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-46",
+      "passes": true,
+      "evidence": "r01-tab-order「AC-46」：只停可見按鈕一次；r01-file-upload：隱藏 input tabindex=-1、aria-hidden；focus-composite 既有案例在 style-browser 全套 526 個中通過（src/theme 與 1b6b106 無差異）｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-47",
+      "passes": true,
+      "evidence": "r01-tab-order「AC-47」：三種模式都不停在 file input（jsdom 與 Chromium）；r01-file-upload：tabindex=-1、aria-hidden，選圖按鈕觸發 input.click()｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-48",
+      "passes": true,
+      "evidence": "focus-source.test.ts 通過；src/theme 與 1b6b106 無差異，三張例外表未動｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-49",
+      "passes": true,
+      "evidence": "DESIGN.md Focus 一節新增「Hidden native inputs」；Exceptions 段加上「The FileUpload drop zone is not one of them」｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-60",
+      "passes": true,
+      "evidence": "DESIGN.md「You are here」改寫為 classic 與 rail 自動加、consumer 已設不動、元素須轉到 <a>、NavbarLink 自己設，不再有「classic 不要設」；MIGRATION v0.24.0 一節加註「0.25.0 起改為…」，另有 0.25.0 一節｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-61",
+      "passes": true,
+      "evidence": "pnpm build（exit 0）後工作樹只多 04-verify/ 新檔：llms.txt、llms-full.txt、api-report.txt 與提交版本一致｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：pnpm build exit 0，llms.txt／llms-full.txt／api-report.txt 與 HEAD 無差異；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-62",
+      "passes": true,
+      "evidence": "api-surface.test.ts 通過；api-report.txt 與 1b6b106 無差異｜round-02 回歸：r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；全套 unit／keyboard-browser／style-browser 全過｜round-03：api-surface.test.ts（pnpm test 內）通過；api-report.txt 與 1b6b106 無差異；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    },
+    {
+      "id": "AC-63",
+      "passes": true,
+      "evidence": "round-02：FIX-1 已修：Checkbox／Radio／Toggle 句改寫，「accessible name 不變」與實測一致——r02-names「FIX-1」50 情境 jsdom 名稱＝1b6b106，Chromium AX tree 名稱 50/50 相同（evidence-r02/chromium-ax-*.json）；但「a click on it still focuses and toggles the input」未提到焦點外框改變，見 FIX-2｜round-03：changeset 與 MIGRATION 第 6 列「DOM 與 0.24.0 相同（只新增 aria-* 與錯誤描述 id）、名稱不變」與 r03-dom／Chromium 實測一致；pnpm verify-changesets（build 後）Failed 0。觀察 O-1：未提醒 consumer 自己跑 axe 會看到 label-title-only；round-03 回歸（032b917）：WITH_FIX1=1 r01-run.sh unit 320 過；r01-run.sh all（unit 315、keyboard-browser 8、style-browser 24）全過；pnpm test 1613 過；keyboard-browser 74、style-browser 526 全過"
+    }
+  ]
+}

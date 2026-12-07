@@ -110,3 +110,26 @@ describe('Select', () => {
     expect(ref).toHaveBeenCalledWith(expect.any(HTMLSelectElement))
   })
 })
+
+describe('Select error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(
+      <Select
+        aria-label="Role"
+        options={[{ value: 'a', label: 'A' }]}
+        error
+        errorMessage="Required"
+      />
+    )
+    const control = screen.getByRole('combobox', { name: 'Role' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<Select aria-label="Role" options={[{ value: 'a', label: 'A' }]} />)
+    const control = screen.getByRole('combobox', { name: 'Role' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})

@@ -39,3 +39,19 @@ describe('CheckboxCard', () => {
     expect(screen.getByText('Simple')).toBeInTheDocument()
   })
 })
+
+describe('CheckboxCard error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(<CheckboxCard label="Agree" error errorMessage="Required" />)
+    const control = screen.getByRole('checkbox')
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<CheckboxCard label="Agree" />)
+    const control = screen.getByRole('checkbox')
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})

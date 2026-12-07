@@ -1,0 +1,209 @@
+{
+  "BASE": {
+    "desc": "unmutated 37e35fe",
+    "checks": {
+      "component-unit": {
+        "failed": false,
+        "summary": "Tests  83 passed (83)"
+      },
+      "r01-unit+fix1": {
+        "failed": false,
+        "summary": "Tests  320 passed (320)"
+      },
+      "r02-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 50 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r02-style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "focus.style": {
+        "failed": false,
+        "summary": "Tests  65 passed (65)"
+      }
+    }
+  },
+  "M1": {
+    "desc": "activatePreviousInput only clicks, no focus()",
+    "caught": true,
+    "checks": {
+      "component-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r01-unit+fix1": {
+        "failed": false,
+        "summary": "Tests  320 passed (320)"
+      },
+      "r02-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 50 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r02-style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "focus.style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+      }
+    }
+  },
+  "M2": {
+    "desc": "activatePreviousInput clicks twice",
+    "caught": true,
+    "checks": {
+      "component-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r01-unit+fix1": {
+        "failed": false,
+        "summary": "Tests  320 passed (320)"
+      },
+      "r02-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 50 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r02-style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "focus.style": {
+        "failed": false,
+        "summary": "Tests  65 passed (65)"
+      }
+    }
+  },
+  "M3": {
+    "desc": "Checkbox: restore aria-labelledby -> text label id",
+    "caught": true,
+    "checks": {
+      "component-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r01-unit+fix1": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r02-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 57 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r02-style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "focus.style": {
+        "failed": false,
+        "summary": "Tests  65 passed (65)"
+      }
+    }
+  },
+  "M4": {
+    "desc": "Checkbox: box label gets htmlFor back (onClick kept)",
+    "caught": true,
+    "checks": {
+      "component-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r01-unit+fix1": {
+        "failed": false,
+        "summary": "Tests  320 passed (320)"
+      },
+      "r02-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 34 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r02-style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "focus.style": {
+        "failed": false,
+        "summary": "Tests  65 passed (65)"
+      }
+    }
+  },
+  "M5": {
+    "desc": "Toggle: track label gets htmlFor back",
+    "caught": true,
+    "checks": {
+      "component-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r01-unit+fix1": {
+        "failed": false,
+        "summary": "Tests  320 passed (320)"
+      },
+      "r02-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 34 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r02-style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "focus.style": {
+        "failed": false,
+        "summary": "Tests  65 passed (65)"
+      }
+    }
+  },
+  "M6": {
+    "desc": "activatePreviousInput looks at nextElementSibling",
+    "caught": true,
+    "checks": {
+      "component-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r01-unit+fix1": {
+        "failed": false,
+        "summary": "Tests  320 passed (320)"
+      },
+      "r02-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 50 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r02-style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "focus.style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+      }
+    }
+  },
+  "P1": {
+    "desc": "(fix probe, not a mutation) focus({ focusVisible: false })",
+    "caught": true,
+    "checks": {
+      "component-unit": {
+        "failed": false,
+        "summary": "Tests  83 passed (83)"
+      },
+      "r01-unit+fix1": {
+        "failed": false,
+        "summary": "Tests  320 passed (320)"
+      },
+      "r02-unit": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯ Failed Tests 50 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "r02-style": {
+        "failed": true,
+        "summary": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯"
+      },
+      "focus.style": {
+        "failed": false,
+        "summary": "Tests  65 passed (65)"
+      }
+    }
+  }
+}

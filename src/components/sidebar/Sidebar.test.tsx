@@ -214,7 +214,8 @@ describe('SidebarItem', () => {
         </SidebarContent>
       </Sidebar>
     )
-    expect(screen.queryByText('Hidden Text')).not.toBeInTheDocument()
+    // Visually hidden, still the button's name (a11y-semantics AC-06).
+    expect(screen.getByText('Hidden Text')).toHaveClass('sr-only')
     expect(screen.getByTestId('icon')).toBeInTheDocument()
   })
 })

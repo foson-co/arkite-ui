@@ -1,6 +1,7 @@
-import { forwardRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { Check, ChevronDown } from 'lucide-react'
 import { Drawer } from '../drawer'
 import { useLocale } from '../../locale'
@@ -95,11 +96,14 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
       size = 'md',
       renderOption,
       classNames,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref
   ) => {
     const locale = useLocale()
+    const errorId = useId()
     const isValueControlled = value !== undefined
     const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue)
     const currentValue = isValueControlled ? value : internalValue
@@ -121,6 +125,10 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
 
     return (
       <>
+        {/* The trigger is the control the user focuses, so it carries aria-invalid. ARIA 1.2
+            makes it global; aria-query follows the 1.3 draft that limits it by role. Storybook
+            axe is the arbiter here (a11y-semantics D8). */}
+        {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
         <button
           ref={ref}
           type="button"
@@ -140,13 +148,19 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
             classNames?.trigger
           )}
           {...props}
+          aria-invalid={invalidAttr(error, ariaInvalid)}
+          aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
         >
           <span className={cn('truncate', !selected && 'text-muted-foreground')}>
             {selected ? selected.label : (placeholder ?? locale.sheetSelect.placeholder)}
           </span>
           <ChevronDown className={cn('text-muted-foreground shrink-0', iconSizeStyles[size])} />
         </button>
-        {errorMessage && <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>}
+        {errorMessage && (
+          <p id={errorId} className="text-destructive mt-1.5 text-xs">
+            {errorMessage}
+          </p>
+        )}
 
         <Drawer
           open={open}

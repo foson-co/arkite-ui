@@ -89,6 +89,33 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 ---
 
+## v0.24.x → v0.25.0
+
+### 無障礙語意（#12、#14、#19）
+
+沒有移除或改名任何 export、prop、型別，程式碼不需要修改就能編譯與執行；改變的是 DOM 屬性與 Tab 順序。
+
+| #   | 改變                                                                                                                                                                                                                                                                      | 影響元件                                                                                                                                                                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | classic 版面的 `renderLink`：每個項目只剩你的連結，`className` 收到完整的項目 class（版面、hover、目前位置標記、focus 外框），`children` 是圖示、文字與 badge；**不再有內層 `SidebarItem` 按鈕**，每項一個 Tab 停點。`disabled` 項目不交給 `renderLink`，改渲染停用的按鈕 | `AdminLayout`                                                                                                                                                                                                                                          |
+| 2   | `AdminLayout`（classic 與 rail）在作用中項目的 `renderLink` 回傳元素上加 `aria-current="page"`；你已設 `aria-current` 則不動；回傳 Fragment、字串、陣列時原樣渲染                                                                                                         | `AdminLayout`                                                                                                                                                                                                                                          |
+| 3   | 收合時項目文字改為 `sr-only` 保留（原本整個移除），只顯示圖示的項目仍有名稱                                                                                                                                                                                               | `SidebarItem`、`AdminLayout`                                                                                                                                                                                                                           |
+| 4   | 有 `error` 時，使用者會聚焦的控制項帶 `aria-invalid="true"`（否則沒有這個屬性）；`errorMessage` 有 id，接在控制項 `aria-describedby` 裡你傳入的 id 之後；你傳的 `aria-invalid` 優先                                                                                       | `Input`、`PasswordInput`、`Textarea`、`Select`、`Checkbox`、`CheckboxCard`、`Radio`、`RadioGroup`、`Toggle`／`Switch`、`NumberInput`、`PinInput`、`TagInput`、`Combobox`、`ColorPicker`、`DatePicker`、`DateRangePicker`、`SheetSelect`、`ImageUpload` |
+| 5   | `FormField` 有 `errorMessage` 時，`FormControl` 對第一個子元素加 `aria-invalid` 與指向 `FormMessage` 的 `aria-describedby`；`FormMessage` 有 id                                                                                                                           | `Form` 系列                                                                                                                                                                                                                                            |
+| 6   | `Checkbox`、`Radio`、`Toggle` 的 DOM 與 0.24.0 相同（只新增 `aria-*` 與錯誤描述 id）：不加 `aria-labelledby`，方框／圓圈／軌道仍是指向 input 的 `<label for>`。accessible name 不變，同一 input 上的 `FormLabel` 或你自己的 `<label htmlFor>` 照樣併入名稱                | `Checkbox`、`Radio`、`Toggle`                                                                                                                                                                                                                          |
+| 7   | 隱藏的 file input 移出 Tab 順序（`tabindex="-1"`、`aria-hidden`）；`FileUpload` 的 drop zone 是唯一停點，鍵盤聚焦時畫元件庫的 2px 外推外框，隱藏 input 被程式聚焦時外框畫在 drop zone；停用時 drop zone 移出 Tab 順序並帶 `aria-disabled`                                 | `FileUpload`、`FileUploadButton`、`ImageUpload`                                                                                                                                                                                                        |
+
+#### 需要你處理或確認的情況
+
+- **classic `renderLink` 要把 `className` 傳到 `<a>`。** 不傳的話項目會失去樣式（之前只給 `'block'`，現在是完整的項目 class）。React Router、Next.js 的 `Link` 照常傳即可。
+- **`renderLink` 的 `aria-current` 不用再自己設**（classic 與 rail 都是）。你的元件必須把 `aria-current` 轉到 `<a>`；自訂元件若丟掉未知 props，就不會有。`NavbarLink` 的 `renderLink` 規則不變：`active` 時自己設。
+- **測試**：用 `getByRole('button')` 找 classic `renderLink` 側欄項目的要改 `getByRole('link')`；數 `FileUpload`／`FileUploadButton`／`ImageUpload` Tab 停點的會少一個；斷言收合時「沒有文字」的會找到 `sr-only` 文字；記錄了屬性的快照要更新。
+- **自己跑 axe（jest-axe、Storybook a11y addon）時，帶 `errorMessage` 的 `Checkbox`、`Radio`、`Toggle` 會新出現 `label-title-only`。** 這是 axe 誤判：axe 只讀第一個 `label[for]`（方框／圓圈／軌道），沒看到文字 label。accessible name 與 0.24.0 相同，可在該測試關掉這條規則。
+- **`FormField` 可能顯示錯誤時要渲染 `FormMessage`**，且不要覆寫它的 `id`，`FormControl` 指向的就是它。`RadioGroup`、`PinInput`、`Combobox`、`ColorPicker`、`DateRangePicker`、`ImageUpload` 拿不到 `FormControl` 注入的屬性，放在 `FormField` 裡時請自己傳 `error`。
+- **為了避開連結包按鈕而寫的 workaround 可以移除**，例如在手機選單改用 `SidebarItem` 按鈕取代 `renderLink`。
+
+---
+
 ## v0.23.x → v0.24.0
 
 這個版本有兩組視覺上的改變：新的預設主題（松煙），以及「互動訊號」——focus 外框、主要按鈕 hover、目前位置、連結與選中的外觀。兩者都不需要改程式碼。
@@ -219,7 +246,7 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 - **覆寫 `--color-primary-hover`。** 仍然有效，在每個主題（含預設主題 light）都勝出，但要寫在 `:root`、不分層、放在 `styles.css` 之後。**寫在 `<body>` 上的覆寫，在預設主題 light 下會被元件庫的提亮蓋掉**；寫在 `<body>` 更下層的元素則仍然勝出。**限制**：只在主色是預設墨色時，覆寫值若算出來就是元件庫預設的加深色（`color-mix(in oklab, var(--color-primary) 88%, black)` 或任何算出同一顏色的值），會與預設值無從區分，不會被偵測為覆寫（仍是提亮）；請改寫成其他值，例如具體顏色或不同比例。
 - **品牌色要設在 `:root`／`html` 層級。** 建議設在 `--primary`（HSL 三個值，例如 `--primary: 221 83% 53%`）或用 `createTheme()` 產生。直接覆寫 Tailwind 的 `--color-primary` 也可以，但只限 `@theme { --color-primary: … }`、`:root`（或 `html`）規則、`@layer base` 裡的 `:root`，或放在 `styles.css` 之前的這幾種寫法；主要按鈕的 hover 和其他主題一樣加深。**把 `--color-primary` 設在 `<body>` 裡的元素上（例如 `#root`、某個區塊）不支援**：填色會變，hover 不會依它重新計算。預設主題 light 下，這些位置的 hover 會被提亮；寫在 `<body>` 的直接子元素（例如 `#root`）上時，提亮的是品牌色本身，`#2563eb` 的白字只剩 3.83:1。之前的版本在這些位置顯示的是預設墨色的加深 hover。寫在 `<body>` 本身時，hover 仍是預設墨色的加深，與之前相同。
 - **`createTheme()` 主題的 focus 對比取決於品牌色。** 品牌主題的 `ring` 等於 `primary`，外框結構相同，但對比就是品牌色對底色的對比；偏亮的品牌色不到 3:1（例如 `#10b981` 對白底 2.59:1）。需要時另外設一個較深的 `--ring`。`createTheme()` 的輸出本身沒有改。
-- **`renderLink` 的 `aria-current` 依版面不同。** 元件庫只能替自己渲染的元素加 `aria-current`。`AdminLayout` 收合導覽列（rail）與 `NavbarLink` 的 `renderLink`：`active` 為 true 時請在你的連結上設 `aria-current="page"`。`AdminLayout` classic 版面的 `renderLink`：**不要**再設，內層 `SidebarItem` 的按鈕已經有。
+- **`renderLink` 的 `aria-current` 依版面不同。** 元件庫只能替自己渲染的元素加 `aria-current`。`AdminLayout` 收合導覽列（rail）與 `NavbarLink` 的 `renderLink`：`active` 為 true 時請在你的連結上設 `aria-current="page"`。`AdminLayout` classic 版面的 `renderLink`：**不要**再設，內層 `SidebarItem` 的按鈕已經有。（0.25.0 起改為：`AdminLayout` 的 classic 與 rail 都會在 `renderLink` 回傳的元素上自動加 `aria-current="page"`，classic 不再有內層按鈕；見 v0.24.x → v0.25.0。）
 - **`NavbarLink` 的 `renderLink` 收到的 `children` 是 `<span>`（第 7 項）。** 直接渲染它即可；若你的 `renderLink` 把 `children` 當字串用（當 `title`、做字串處理），要改成自己另外傳文字。測試裡用 `getByText` 取 Navbar 連結會取到 span，請改用 `getByRole('link')`。
 - **`NavbarContent`／`NavbarItem` 放在直向 flex 容器裡**（例如自製的行動版選單）：兩者在交叉軸上撐滿，會變成撐滿寬度，原本父層 `items-center` 的置中不再生效。需要時傳 `className="self-center"`。
 - **把 `NavbarLink`／`NavbarItem` 放在自己的容器、不在 `NavbarContent` 裡**：標記會畫在項目本身的底部，不貼 Navbar 底緣，點擊範圍也不會撐高。

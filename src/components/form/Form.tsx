@@ -6,6 +6,7 @@ import {
   isValidElement,
   useContext,
   useId,
+  type AriaAttributes,
   type FormHTMLAttributes,
   type HTMLAttributes,
   type LabelHTMLAttributes,
@@ -13,6 +14,7 @@ import {
 } from 'react'
 import { cn } from '../../utils/cn'
 import { warnDeprecated } from '../../utils/deprecate'
+import { mergeDescribedBy } from '../../utils/field-a11y'
 import { Label } from '../label/Label'
 
 // Form Context
@@ -156,20 +158,44 @@ export const FormLabel = forwardRef<HTMLLabelElement, FormLabelProps>(
 
 FormLabel.displayName = 'FormLabel'
 
+/** The id of a field's `FormMessage`, which `FormControl` points `aria-describedby` at. */
+const formMessageId = (fieldId: string) => `${fieldId}-message`
+
 // FormControl component - wrapper for form inputs
 export type FormControlProps = HTMLAttributes<HTMLDivElement>
 
-/** Wrapper for form input elements within a FormField. Injects field id into the first child element. */
+type FormControlChildProps = {
+  id?: string
+  'aria-invalid'?: AriaAttributes['aria-invalid']
+  'aria-describedby'?: string
+}
+
+/**
+ * Wrapper for form input elements within a FormField. Injects field id into the first child
+ * element; while the field has an error message, also marks that child invalid and adds the
+ * `FormMessage` id to its `aria-describedby`.
+ */
 export const FormControl = forwardRef<HTMLDivElement, FormControlProps>(
   ({ className, children, ...props }, ref) => {
     const context = useContext(FormFieldContext)
     const id = context?.id
+    const hasError = typeof context?.errorMessage === 'string' && context.errorMessage !== ''
 
-    // Inject id into the first valid element child so label htmlFor connects properly
+    // Inject id into the first valid element child so label htmlFor connects properly.
+    // Error attributes are injected as if the consumer passed them: a value the child already
+    // has wins (aria-invalid), or is kept first (aria-describedby).
     const enhancedChildren = id
       ? Children.map(children, (child, index) => {
-          if (index === 0 && isValidElement(child)) {
-            return cloneElement(child as React.ReactElement<{ id?: string }>, { id })
+          if (index === 0 && isValidElement<FormControlChildProps>(child)) {
+            if (!hasError) return cloneElement(child, { id })
+            return cloneElement(child, {
+              id,
+              'aria-invalid': child.props['aria-invalid'] ?? true,
+              'aria-describedby': mergeDescribedBy(
+                child.props['aria-describedby'],
+                formMessageId(id)
+              ),
+            })
           }
           return child
         })
@@ -218,7 +244,12 @@ export const FormMessage = forwardRef<HTMLParagraphElement, FormMessageProps>(
     if (!error && !children) return null
 
     return (
-      <p ref={ref} className={cn('text-destructive text-sm', className)} {...props}>
+      <p
+        ref={ref}
+        id={context ? formMessageId(context.id) : undefined}
+        className={cn('text-destructive text-sm', className)}
+        {...props}
+      >
         {error || children}
       </p>
     )

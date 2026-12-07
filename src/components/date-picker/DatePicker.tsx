@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { useGridKeyboard, toDayKey } from '../calendar/use-grid-keyboard'
@@ -127,11 +128,14 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       disabled,
       size = 'md',
       placeholder,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref
   ) => {
     const locale = useLocale()
+    const errorId = useId()
     const isValueControlled = value !== undefined
     const [internalValue, setInternalValue] = useState<Date | null>(defaultValue ?? null)
     const currentValue = isValueControlled ? (value ?? null) : internalValue
@@ -400,6 +404,8 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
               error && 'border-destructive focus-visible:border-destructive'
             )}
             {...props}
+            aria-invalid={invalidAttr(error, ariaInvalid)}
+            aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
           />
           <button
             type="button"
@@ -452,7 +458,11 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
           </button>
         )}
 
-        {errorMessage && <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>}
+        {errorMessage && (
+          <p id={errorId} className="text-destructive mt-1.5 text-xs">
+            {errorMessage}
+          </p>
+        )}
       </div>
     )
   }

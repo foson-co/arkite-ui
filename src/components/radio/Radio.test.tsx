@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
+import { FormControl, FormField, FormLabel } from '../form/Form'
 import { Radio, RadioGroup } from './Radio'
 
 describe('Radio', () => {
@@ -204,5 +205,79 @@ describe('RadioGroup', () => {
     const messages = screen.getAllByText('Pick an option')
     expect(messages).toHaveLength(1)
     expect(messages[0].className).toContain('text-destructive')
+  })
+})
+
+describe('Radio error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(<Radio label="One" error errorMessage="Required" />)
+    const control = screen.getByRole('radio', { name: 'One' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<Radio label="One" />)
+    const control = screen.getByRole('radio', { name: 'One' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})
+
+describe('RadioGroup error semantics', () => {
+  it('marks the group and each radio invalid; the group is described by the message', () => {
+    render(
+      <RadioGroup
+        name="plan"
+        options={[
+          { value: 'a', label: 'A' },
+          { value: 'b', label: 'B' },
+        ]}
+        error
+        errorMessage="Required"
+      />
+    )
+    const group = screen.getByRole('radiogroup')
+    expect(group).toHaveAttribute('aria-invalid', 'true')
+    expect(group).toHaveAccessibleDescription('Required')
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toHaveAttribute('aria-invalid', 'true')
+    }
+  })
+})
+
+describe('Radio name', () => {
+  // The DOM is the 0.24.0 one: the circle and the text label are both <label for>, and the input
+  // has no aria-labelledby, so every label the input has counts toward its name. axe's
+  // label-title-only reads only the first <label for> (the empty circle) and is a proven false
+  // positive (a11y-semantics 04-verify/round-02-fix.md).
+  it('keeps a FormLabel from FormControl in the name', () => {
+    render(
+      <FormField>
+        <FormLabel>Billing</FormLabel>
+        <FormControl>
+          <Radio name="b" label="Monthly" />
+        </FormControl>
+      </FormField>
+    )
+    expect(screen.getByRole('radio')).toHaveAccessibleName('Billing Monthly')
+  })
+
+  it("keeps a consumer's own <label htmlFor> in the name", () => {
+    render(
+      <>
+        <label htmlFor="r-plan">Plan</label>
+        <Radio id="r-plan" name="p" label="Monthly" />
+      </>
+    )
+    expect(screen.getByRole('radio')).toHaveAccessibleName('Plan Monthly')
+  })
+
+  it('labels the input with the circle as well as the text label, and no aria-labelledby', () => {
+    const { container } = render(<Radio label="Monthly" error errorMessage="Required" />)
+    const input = screen.getByRole('radio')
+    expect(container.querySelector('input + label')).toHaveAttribute('for', input.id)
+    expect(input).toHaveAccessibleName('Monthly')
+    expect(input).not.toHaveAttribute('aria-labelledby')
   })
 })
