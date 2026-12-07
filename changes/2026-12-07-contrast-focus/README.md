@@ -2,7 +2,7 @@
 
 ```yaml
 title: 對比與 focus 收尾（選單鍵盤高亮 #10、表單控制項邊界 3:1 #11、其餘可聚焦元素改用元件庫 focus 外框 #15、連結文字 4.5:1 #16）
-status: implementing
+status: built
 revision: 2
 lifecycle: full
 owner: arkite-ui
@@ -15,7 +15,7 @@ related_issues:
     'foson-co/arkite-ui#15',
     'foson-co/arkite-ui#16',
   ]
-implementation_commits: []
+implementation_commits: ['03453be', 'b20aa0a', '2cf16de', 'bf3611d', 'a20384e', 'd4d4a83']
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-07：「都照建議」）。D1–D19 全採建議值；Q1 同意修訂松煙 AC-19（`createTheme()` 輸出於 0.25.0 改變，MIGRATION 寫明重跑 `theme apply`，consumer MR 另行授權）；Q2 #11 `input` 值於 S5 後出截圖再定（限 ≥ 3:1 範圍）；Q3 接受 Combobox／CommandPalette 作用中項滑鼠移過也出框；Q4 ImageUpload 隱藏 input 歸 a11y-semantics；Q5 FileUpload drop zone 歸 a11y-semantics、移除鈕歸本 change；Q6 token 名稱 `link`；Q7 選單底色本 change 不改。跨 change 取代（Proposal 3.3）一併同意。ImageUpload 遮罩鍵盤可見性（D5）歸本 change，不另開 issue。開工條件：hover-signals 先合入。
@@ -33,4 +33,4 @@ rev 2：S0 spike 推翻 D7，閘門 A 回補裁決採退路；固定欄列為已
 | Proposal | `00-proposal.md` | revision 2 | 現況量測、#15 完整清單（附錄 A）、19 個決策點、AC-01 到 AC-44、待問 Q1 到 Q7        |
 | Design   | `01-design.md`   | revision 2 | 依 Proposal revision 2；契約、不變量、會改的檔案與 token、與 hover-signals 的衝突點 |
 | Plan     | `02-plan.md`     | revision 2 | 依 Design revision 2；S0 到 S7 垂直切片、readiness check                            |
-| Build    | `03-build.md`    | 進行中     | S0 完成；spike 推翻 D7，rev 2 裁決後自 S1 繼續                                      |
+| Build    | `03-build.md`    | built      | S0–S7 完成；AC-43 屬閘門 B；AC-07 後半見偏離 #2；Q2 截圖在 `03-build-evidence/`     |

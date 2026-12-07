@@ -10,10 +10,17 @@ based_on_plan_revision: 2
 
 ## 進度
 
-| 切片  | 狀態                  | Commit | 備註                                                                        |
-| ----- | --------------------- | ------ | --------------------------------------------------------------------------- |
-| S0    | 完成（spike 推翻 D7） | 本節   | baseline、重量測、三項 spike；拋棄式產物在 session scratch，未進 repository |
-| S1–S7 | 進行中                | —      | 規格 rev 2（D7 採退路、固定欄限制）後自 S1 繼續                             |
+| 切片  | 狀態                  | Commit               | 備註                                                                                          |
+| ----- | --------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
+| S0    | 完成（spike 推翻 D7） | `51dabf3`            | baseline、重量測、三項 spike；拋棄式產物在 session scratch，未進 repository                   |
+| rev 2 | 完成                  | `5ddd8db`            | 規格升 revision 2（D7 採退路、AC-18 改寫、附錄 A 第 12 列固定欄限制、Design 第 6 節）         |
+| S1    | 完成                  | `03453be`            | `ensureContrast()`、`createTheme()` 的 `ring`                                                 |
+| S2    | 完成                  | `b20aa0a`            | `focus.ts` 新常數、第一批 12 檔、掃描規則 `focusable-without-recipe`（PENDING 列 S3 的 5 檔） |
+| S3    | 完成                  | `2cf16de`            | 第二批（DataTable、Tree、ImageUpload、FileUpload 移除鈕、VirtualList、Table）；PENDING 清空   |
+| S4    | 完成                  | `bf3611d`            | 選單高亮外框；例外表 9 → 3                                                                    |
+| S5    | 完成                  | `a20384e`、`c43402e` | `input` token；Control Borders story 與 Q2 截圖                                               |
+| S6    | 完成                  | `d4d4a83`            | `link` token、`createTheme()` 的 `link`、0.25.0 凍結快照、CLI、api-report                     |
+| S7    | 完成                  | `222855e`            | DESIGN、MIGRATION、ThemeSystem／Accessibility／README、changeset、llms-full；本檔             |
 
 ## 開工前 baseline
 
@@ -95,7 +102,7 @@ Wilson，2026-12-07：D7 採下列選項 1（Radix 高亮即出框，AC-18 改�
 
 ### 當時列出的選項
 
-D7 需要修訂後才能做 S4；其餘切片（S1、S2、S3、S5、S6）技術上與 D7 無關，但依交辦規則一併暫停。可選方向（供 Proposal revision 參考）：
+（S0 後回報時列出的選項，保留作紀錄。）
 
 1. **採 D7 預先寫好的退路「Radix 高亮即出框」**：`DropdownMenu` 四種項目改以 `data-[highlighted]:`（或 `focus:`）套外框，指標與鍵盤一致出框，與 `Combobox`／`CommandPalette`（D7 已定為一律出框）一致；AC-18 改寫為「指標移到的項目也出框」。程式改動量與原 D7 相同。
 2. 維持 `focus-visible:`：出不出框取決於先前點過什麼，AC-18 只在部分情境成立。不建議。
@@ -103,6 +110,114 @@ D7 需要修訂後才能做 S4；其餘切片（S1、S2、S3、S5、S6）技術�
 
 另請一併確認 spike (2) 的固定欄限制是否需要回寫附錄 A。
 
-## 實作決策
+## 實作決策（實作層，未動範圍／合約／AC）
 
-（尚無：S1 起未開工。）
+1. **`ensureContrast()` 的邊界**：明度從 0% 或 100% 起算也能往另一方向走（初版迴圈條件擋掉了 `#fff` 這類起點，單元測試抓到後修正）。`createTheme()` 窮舉 4096 × 2：`ring` 改變 2872 個模式、帶 `link` 的模式 4434 個，與 Proposal 2.4、坑 8 的數字一致。
+2. **`createTheme()` 不繼承 violet dark 的 `link`**：`violetTheme.dark` 現在有 `link`，`createTheme()` 展開它當基底時會帶進品牌主題。`withLink()` 先移除繼承來的 `link`，再依品牌主色重算。這一點有專門的單元測試。
+3. **`focus.ts` 新常數**：`focusRingInset`、`focusRingOnImage`、`focusRingOnAccent`、`activeItemRing`、`menuItemRing`（`data-[highlighted]:`，rev 2）、`selectedItemRing`（`data-[selected=true]:`，給 CommandPalette）。都只追加在檔尾，沒改既有常數。DropdownMenu 選 `data-[highlighted]:` 而不是 `focus:`：它就是 Radix 的「高亮」語意，和 AC-18 rev 2 的條文一致；項目取得 focus 時 Radix 一定同時設 `data-highlighted`。
+4. **掃描器**：`focusable-without-recipe` 寫成 `scanFocusableElements()`，以開頭標籤為單位判斷。會被判定為可聚焦的：原生 `<button>`、帶 `href` 的 `<a>`、非 hidden 且非 `sr-only` 的 `<input>`、`<select>`、`<textarea>`，以及任何（含元件）寫了可能為 0 的 `tabIndex` 的元素（例如 `tabIndex={onRowClick ? 0 : undefined}`）。只要有 focus.ts 的常數名，或 focus／highlight variant 下的 `outline-*` class 即算有作法。允許清單共 8 筆、7 檔，各附理由；`FileUpload` 的 drop zone 歸 a11y-semantics，列在清單內。設計上兩個選項擇一：選了「讓狀態外框也算有外框」，而不是只靠移除 `outline-none`。
+5. **DataTable 未啟用的篩選鈕**（`opacity-50`）：加上 `focus-visible:opacity-100`。理由與 D17（Toast 關閉鈕）相同，半透明會讓外框也只剩一半，AC-02 不成立。
+6. **ImageUpload**：遮罩採 `has-[:focus-visible]:opacity-100 has-[:focus-visible]:transition-none`（Design 3.1 給的兩個選項之一；只對鍵盤 focus 反應、立即出現，滑鼠 hover 仍保留淡入）。多圖模式的移除鈕沒有遮罩，外框外側直接是圖片，所以加了 `focus-visible:shadow-[0_0_0_4px_rgb(0_0_0/0.5)]` 的暗色光暈，滿足 AC-07「外框外側 ≥ 50% 黑」。forced-colors 下光暈消失，outline 仍在。
+7. **Table 捲動外層**：`focusRingTight` 放進 `scrollClass`，兩條路徑（`ScrollFade` 與一般 div）都會帶到。
+8. **0.25.0 凍結快照** `src/theme/__fixtures__/create-theme-0.25.0.ts`：比照 0.23.1 fixture 的作法，是一份實作的凍結複本（內嵌 violet 0.25.0 token 與 contrast 函式），由一次性腳本從當下原始碼產生，不是資料快照，所以 property 測試能對任意輸入比對（AC-15）。0.23.1 fixture 保留，用於 AC-16「只有 `primary-hover-mix`、`ring`、`input`、`link` 不同」的比對。CLI 測試改比對 0.25.0 快照。
+9. **interaction-baseline**：沒有重產 fixture。`selected` 場景裡畫到 `input` 色的 8 個場景（segmented-control、view-toggle、checkbox、radio、switch、checkbox-card、pagination、data-table）列為白名單：fixture 的每一列把 0.24 `input` 的 8-bit 色換成現值後，必須逐字相同；同時斷言替換確實改到東西。`text-link` 在預設主題等於 primary，該 fixture 不受影響。
+10. **Storybook**：新增 `Foundation/Control Borders`（`src/stories/primitives/ControlBorders.stories.tsx`），每個 preset × mode 一個 story，左欄以 `--color-input` 覆寫畫 0.24.0 值，右欄畫現值。Q2 的截圖由它產生。
+11. **既有測試依裁決改寫（不是為了讓它變綠）**：`focus.style` 的「createTheme 的 ring 等於 primary」（互動訊號 D5，由 AC-13 取代）；`focus-composite` 的「Tree 列／排序鈕保留瀏覽器外框」翻轉為元件庫外框；`link-selected` 的 `BELOW_AA` 清單（三個 preset 釘在 4.5 以下）翻轉為十個主題都 ≥ 4.5；`presets.test`、`violet-theme.style`、`default-sync` 的 v0.23.1 凍結改為「`input`、`link` 除外」；`focus-source` 的例外表 9 → 3。
+
+## 與上游的偏離、發現與需要回寫的層
+
+| #   | 內容                                                                                                                                                                                | 處理                                                                                                                                                               | 需要回寫的層                                                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| 1   | S0 spike 推翻 D7                                                                                                                                                                    | rev 2 已回寫（Proposal D7、坑 7、AC-18、附錄 A 第 12 列；Design 2.1、3.1、3.5、第 6 節；Plan S4）                                                                  | 已完成                                                                                                                     |
+| 2   | **Tree 的展開鈕從來不在 Tab 順序裡**（`tabIndex={-1}`，自 `87eff7a` 起），所以 Proposal 坑 4、附錄 A 第 45 列與 AC-07 後半（「Tree 選取列裡的展開鈕被鍵盤聚焦」）描述的情境不會發生 | 仍照 D4(b) 套上 `focusRingOnAccent`／`focusRing`（零成本，日後改 Tab 順序時已備妥）。掃描器因 `tabIndex={-1}` 不檢查它。AC-07 後半在現行鍵盤模型下無法以真鍵盤觸發 | Proposal（建議下一個 revision 註記：坑 4 前提不成立、AC-07 後半改為「若展開鈕在 Tab 順序中」或刪除）；交 orchestrator 決定 |
+| 3   | 附錄 A 第 32 列（多圖移除鈕）沒有遮罩                                                                                                                                               | 改用暗色光暈滿足 AC-07（實作決策 6）                                                                                                                               | 無（在 AC 範圍內）                                                                                                         |
+| 4   | Proposal 2.4 的 `createTheme()` 數字                                                                                                                                                | 窮舉結果一致（2872、4434）                                                                                                                                         | 無                                                                                                                         |
+
+## 延期與未做
+
+- **驗收測試**（AC-01 到 AC-06 的 catalog Tab 走訪與逐列量測、十個主題矩陣、AC-14 的 `create-theme-focus.style.test.tsx`、AC-17 到 AC-20 的完整矩陣、AC-25、AC-28 的全部元素、AC-11／AC-24／AC-32 的 8192 窮舉、突變檢查）屬獨立驗證者。實作者只放了基本回歸測試：`src/theme/contrast.test.ts`、`create-theme.test.ts` 的 ring／link 抽樣與 0.25.0 快照 property、`presets.test.ts` 的 input／link 對比、`apply-theme.test.ts` 的 `--link` 移除、`focus-source.test.ts` 的掃描規則，以及 `src/theme/contrast-focus.style.test.tsx`（每類幾何抽樣、Toast／ImageUpload 可見性、三種選單外框、link 色、控制項邊線）。
+- **AC-43 視覺證據**（`04-verify/evidence/`，基準與候選版 × 7 主題 × 2 模式的完整畫面）屬閘門 B。本 change 只產生 Q2 用的控制項邊線對照圖（`03-build-evidence/`）。
+- **AC-03 的截圖四邊中點**：只在 S0 spike 以純 HTML 驗過 `<tr>` 與捲動容器（Chromium、WebKit），元件層的四邊取樣屬 Verify。
+- **WebKit**：repo 的 vitest browser 只有 Chromium；S0 spike 以快取的 `webkit-2359` 跑過，正式驗證屬 Verify。
+
+## #11 截圖（Q2）
+
+`03-build-evidence/control-borders-<preset>-<mode>.png`，五個 preset × light／dark 共 10 張，每張左欄是 0.24.0 的 `input`、右欄是 0.25.0（Design 3.4 的值）。畫面包含空白 `Input`、`Checkbox`、`Radio`、關閉的 `Switch`、`outline` 按鈕、`SegmentedControl`，分別放在 `background` 與 `card` 上。重拍方式：`pnpm build-storybook -o <dir>` 後執行 `node changes/2026-12-07-contrast-focus/03-build-evidence/shoot-control-borders.mjs <dir>`。若 Q2 改值，只需改 `presets.ts`、`index.css`、`violet.css` 的 `input`（限 ≥ 3:1）、`default-sync.test.ts` 的 SOOT 表、interaction-baseline 白名單（自動跟 `themePresets.default`），並重產 0.25.0 快照（快照內嵌 violet 的 `input`）。
+
+## 收尾檢查（`222855e`）
+
+| 指令                                                                 | 結果                                                                                                                                                                 |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`                                                          | 通過（0 warning）                                                                                                                                                    |
+| `pnpm typecheck`                                                     | 通過                                                                                                                                                                 |
+| `pnpm test`（`unit`，含 `dist/`）                                    | 通過：106 檔、1626 測試                                                                                                                                              |
+| `pnpm vitest run --project style-browser --project keyboard-browser` | 通過：24 檔、628 測試（含 hover-signals 的常駐測試，AC-38）                                                                                                          |
+| `pnpm format:check`                                                  | 通過                                                                                                                                                                 |
+| `pnpm build`                                                         | 通過；`api-report.txt` 只多 `link?: string \| undefined` 一行；`llms-full.txt` 由生成流程重產（ThemeTokens 與 DESIGN.md）；`llms.txt`、`bundle-isolation.txt` 無差異 |
+| `pnpm size`                                                          | 通過：`tailwind-preset.js` 979 B、`tokens.js` 1.29 kB、`theme.js` 4.17 kB（+0.46 kB，上限 10 kB）                                                                    |
+| `pnpm verify:treeshake`                                              | PASS：button-only 10,843、lazy-route 11,573、full 68,126（+616）、motion 13,488                                                                                      |
+| `pnpm verify-changesets`                                             | Passed 6、Warned 3、Failed 0（與 baseline 相同的三個警告）                                                                                                           |
+| `check-changes changes/`                                             | 10 個 lifecycle change，錯誤 0                                                                                                                                       |
+| 突變抽查                                                             | `ensureContrast()` 不調整（直接回傳輸入）時 10 個測試失敗；`>=` 改 `>` 屬等價突變（恰好等於門檻的情況不存在），未被抓到                                              |
+
+## 收斂比對（AC ↔ diff）
+
+「已實作」= 產品碼與文件已涵蓋該 AC 的行為；驗收測試仍由 Verify 撰寫。
+
+| AC    | 狀態                          | 依據（diff）                                                                                                                                              |
+| ----- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01 | 已實作                        | 附錄 A 50 列全部套用 focus.ts 常數（S2 `b20aa0a`、S3 `2cf16de`）；回歸：`contrast-focus.style` 抽樣                                                       |
+| AC-02 | 已實作                        | 幾何依附錄 A；preset `ring` 對比見 S0 重量測；Toast／篩選鈕不透明化；量測屬 Verify                                                                        |
+| AC-03 | 已實作（四邊截圖屬 Verify）   | `focusRingInset`／`focusRingTight`／`focusRing`；固定欄已知限制（rev 2）                                                                                  |
+| AC-04 | 已實作（Tab 走訪屬 Verify）   | 掃描 PENDING 清空；`focus-composite` 翻轉                                                                                                                 |
+| AC-05 | 已實作                        | 全部是 `focus-visible:`；回歸：月曆鈕點擊不出框                                                                                                           |
+| AC-06 | 已實作                        | outline（非 box-shadow），forced-colors 保留                                                                                                              |
+| AC-07 | 部分                          | ImageUpload 三鈕白框、遮罩 `bg-black/50`、多圖光暈：已實作。Tree 選取列展開鈕：已套 `focusRingOnAccent`，但展開鈕不在 Tab 順序中，情境無法觸發（偏離 #2） |
+| AC-08 | 已實作                        | `has-[:focus-visible]:opacity-100`；回歸測試                                                                                                              |
+| AC-09 | 已實作                        | Toast、AnimatedToast 的 `focus-visible:opacity-100`；回歸測試（Toast）                                                                                    |
+| AC-10 | 已實作                        | `scanFocusableElements()`＋允許清單 8 筆（附理由）＋單元測試                                                                                              |
+| AC-11 | 已實作                        | `ringFor()`；抽樣測試；窮舉 2872                                                                                                                          |
+| AC-12 | 已實作                        | `ensureContrast()` 原樣回傳／最小步；單元測試                                                                                                             |
+| AC-13 | 已實作                        | 測試：`#2563eb`／`#4263EB`／`#635bff` ring＝primary、`#10b981` light `160 84% 34%`                                                                        |
+| AC-14 | 已實作（瀏覽器驗收屬 Verify） | `focus.style` 的 createTheme property 仍確認外框色＝主題 ring                                                                                             |
+| AC-15 | 已實作                        | `create-theme-0.25.0.ts`＋property 測試（含 `themeFileToCSS`）＋CLI                                                                                       |
+| AC-16 | 已實作                        | property 測試對 0.23.1 只差四個 key（另含 #17 的 `primary-hover-mix`）                                                                                    |
+| AC-17 | 已實作                        | `menuItemRing`；回歸測試（方向鍵、destructive）                                                                                                           |
+| AC-18 | 已實作（rev 2 條文）          | `data-[highlighted]:`；回歸測試（指標移入也出框、其他項無框）                                                                                             |
+| AC-19 | 已實作                        | `isHighlighted && activeItemRing`；回歸測試                                                                                                               |
+| AC-20 | 已實作                        | `selectedItemRing`；回歸測試                                                                                                                              |
+| AC-21 | 已實作                        | `NO_OUTLINE_BY_DESIGN` 總數 3                                                                                                                             |
+| AC-22 | 已實作                        | 鍵盤邏輯未改；既有 `*.keyboard.test.tsx` 全綠                                                                                                             |
+| AC-23 | 已實作                        | 五個 preset 的 `input`；`presets.test` 對比測試                                                                                                           |
+| AC-24 | 已實作                        | 隨 violet；快照 property                                                                                                                                  |
+| AC-25 | 已實作（矩陣屬 Verify）       | 回歸：預設主題兩模式 Input／Checkbox／Switch 畫出 `--input`                                                                                               |
+| AC-26 | 已實作                        | `default-sync`、`violet-sync` 全綠                                                                                                                        |
+| AC-27 | 已實作                        | `presets.test` link 對比（十個主題）                                                                                                                      |
+| AC-28 | 已實作                        | 10 處改 `text-link`；`link-selected` 翻轉；回歸                                                                                                           |
+| AC-29 | 已實作                        | `presets.test` 精確清單                                                                                                                                   |
+| AC-30 | 已實作                        | `primary`／`primary-foreground` 未動（presets 凍結測試）；interaction-baseline hover 列全綠                                                               |
+| AC-31 | 已實作                        | 圖示、標記、`border-primary` 未改                                                                                                                         |
+| AC-32 | 已實作                        | `withLink()`；抽樣測試；窮舉 4434                                                                                                                         |
+| AC-33 | 已實作                        | `OPTIONAL_TOKENS` 移除；jsdom 測試；`themeToCSS` 只寫有的 key                                                                                             |
+| AC-34 | 已實作                        | `--color-link` 退回；`default-sync` 斷言無 `--link`；瀏覽器回歸（只覆寫 `--primary`）                                                                     |
+| AC-35 | 已實作                        | 附錄 B 元素未改；`focus*.style` 既有測試全綠                                                                                                              |
+| AC-36 | 已實作                        | preset 凍結測試（除 `input`、`link`）；`@container`／`@property` 未動                                                                                     |
+| AC-37 | 已實作                        | 選單底色 class 未改                                                                                                                                       |
+| AC-38 | 已實作                        | hover-signals 常駐測試全綠                                                                                                                                |
+| AC-39 | 已實作                        | `DESIGN.md`（Core 表、Contrast、Focus 三幾何／選單／兩例外色／三例外、Links、Theming）                                                                    |
+| AC-40 | 已實作                        | `MIGRATION.md` 「對比與 focus」(a)–(f)                                                                                                                    |
+| AC-41 | 已實作                        | `api-report.txt`、`llms-full.txt`、`tailwind-preset.ts` `colors.link`                                                                                     |
+| AC-42 | 已實作                        | `.changeset/contrast-focus.md` minor                                                                                                                      |
+| AC-43 | 未實作（屬閘門 B）            | 只有 Q2 對照圖；完整證據由 Verify 產生                                                                                                                    |
+| AC-44 | 已實作                        | 收尾檢查全綠；`theme.js` 4.17 kB                                                                                                                          |
+
+未實作：AC-43（閘門 B 證據，交 Verify）。部分：AC-07 後半（偏離 #2）。
+
+## 給 Verify 的提示與風險
+
+- **Q2 尚未定案**：`input` 的值等使用者看圖決定，改值的影響面見上一節。
+- hover-signals 若有修正需要 rebase：衝突點可能在 `create-theme.ts`、`create-theme.test.ts`、`cli/theme.test.ts`、`apply-theme.ts`、`MIGRATION.md`。**rebase 後要重產 0.25.0 快照**（`create-theme-0.25.0.ts` 內嵌 hover-signals 的 `primaryHoverMix()`；產生腳本是一次性的，在 session scratch，必要時照檔頭說明手動同步）。
+- 選單的高亮外框：滑鼠移過 `DropdownMenu`、`Combobox`、`CommandPalette` 的項目也會出框（rev 2 裁決）。
+- `DropdownMenuContent`、`Combobox` 浮層取得 focus 時沒有 `outline-none`，維持 0.24 的行為（Radix 內容容器，不在附錄 A）。Tab 走訪（AC-04）若在這兩個容器上量到瀏覽器外框，要回報。
+- 已知限制：固定欄蓋住列外框的一邊；Table 捲動外層只有在 consumer 傳 `tabIndex` 時才會聚焦。
+- `full` bundle +616 B gzip、`theme.js` +0.46 kB brotli。
