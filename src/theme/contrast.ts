@@ -156,6 +156,46 @@ export function contrastRatio(lum1: number, lum2: number): number {
 /** WCAG AA threshold for normal-size text. */
 export const WCAG_AA = 4.5
 
+/** WCAG 2.x SC 1.4.11 threshold for non-text contrast (focus frames, control borders). */
+export const WCAG_NON_TEXT = 3
+
+/**
+ * `hsl` itself when it contrasts at least `min` with every one of `surfaces`
+ * (all `"H S% L%"` triplets); otherwise the first color, keeping hue and
+ * saturation, whose lightness — moved one whole percent at a time in
+ * `direction` — does. Used by createTheme() to derive `ring` and `link` from
+ * the brand color (contrast-focus Design 3.2).
+ *
+ * The input comes back untouched (not re-formatted) when it already passes,
+ * so a theme that needs no adjustment keeps `ring` identical to `primary`.
+ * The loop ends: at 0% (or 100%) lightness the color is black (or white),
+ * which clears 3:1 and 4.5:1 against the light (or dark) surfaces of every
+ * theme this is used with; past that it returns the end of the range.
+ */
+export function ensureContrast(
+  hsl: string,
+  surfaces: readonly string[],
+  min: number,
+  direction: 'darker' | 'lighter'
+): string {
+  const surfaceLums = surfaces.map(hslLuminance)
+  const passes = (candidate: string) => {
+    const lum = hslLuminance(candidate)
+    return surfaceLums.every((surface) => contrastRatio(lum, surface) >= min)
+  }
+  if (passes(hsl)) return hsl
+  const [h, s, l] = hsl.trim().split(/\s+/)
+  const step = direction === 'darker' ? -1 : 1
+  let lightness = Math.round(parseFloat(l))
+  let candidate = hsl
+  while (lightness + step >= 0 && lightness + step <= 100) {
+    lightness += step
+    candidate = `${parseFloat(h)} ${parseFloat(s)}% ${lightness}%`
+    if (passes(candidate)) return candidate
+  }
+  return candidate
+}
+
 /**
  * Pick black or white foreground for an `"H S% L%"` background, whichever
  * contrasts more. Because contrast(white, bg) × contrast(black, bg) ≡ 21,

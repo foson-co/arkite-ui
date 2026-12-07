@@ -105,9 +105,18 @@ describe.skipIf(!built)('theme apply CLI (smoke)', () => {
     }
   }
 
-  it('prints the same CSS as 0.23.1 for a committed theme file that needs no lightening', () => {
-    const file = { primary: '#10b981' }
+  it('prints the same CSS as 0.23.1 for a committed theme file 0.25.0 does not adjust', () => {
+    const file = { primary: '#635bff' }
     expect(printFor(file)).toBe(themeFileToCSSBaseline(file, { source: 'arkite.theme.json' }))
+  })
+
+  it('changes only the light --ring for a bright brand color (contrast-focus)', () => {
+    const file = { primary: '#10b981' }
+    const baseline = themeFileToCSSBaseline(file, { source: 'arkite.theme.json' })
+    expect(baseline).toContain('  --ring: 160 84% 39%;\n')
+    expect(printFor(file)).toBe(
+      baseline.replace('  --ring: 160 84% 39%;\n', '  --ring: 160 84% 34%;\n')
+    )
   })
 
   it('adds only --primary-hover-mix, in both blocks, for a theme whose dark hover lightens', () => {

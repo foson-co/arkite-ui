@@ -1,6 +1,12 @@
 import type { ThemeTokens, ThemePreset } from './presets'
 import { violetTheme } from './presets'
-import { HOVER_MIX_WHITE, pickForeground, primaryHoverMix } from './contrast'
+import {
+  ensureContrast,
+  HOVER_MIX_WHITE,
+  pickForeground,
+  primaryHoverMix,
+  WCAG_NON_TEXT,
+} from './contrast'
 
 /**
  * Parse a hex color to HSL components.
@@ -57,6 +63,36 @@ function withPrimaryHoverMix(tokens: ThemeTokens, mix: string): ThemeTokens {
 }
 
 /**
+ * The surfaces a focus frame in `ring` is drawn on (contrast-focus D1): the
+ * page, cards, muted panels, secondary fills and the four soft status fills
+ * (Toast buttons sit on those).
+ */
+const RING_SURFACES = [
+  'background',
+  'card',
+  'muted',
+  'secondary',
+  'success-soft',
+  'warning-soft',
+  'destructive-soft',
+  'info-soft',
+] as const
+
+/**
+ * The focus-ring color for a mode: the primary when it clears 3:1 on every
+ * ring surface, else the primary darkened (light mode) or lightened (dark
+ * mode) by the fewest whole lightness points that does.
+ */
+function ringFor(primary: string, tokens: ThemeTokens, direction: 'darker' | 'lighter'): string {
+  return ensureContrast(
+    primary,
+    RING_SURFACES.map((key) => tokens[key]),
+    WCAG_NON_TEXT,
+    direction
+  )
+}
+
+/**
  * Adjust the lightness of an HSL string.
  */
 function adjustLightness(hsl: string, delta: number): string {
@@ -104,15 +140,16 @@ export function createTheme(options: CreateThemeOptions): ThemePreset {
   // Built on `violetTheme`, deliberately not on `defaultTheme`: a brand theme
   // is something consumers generate once and commit (`arkite-ui theme apply`)
   // or apply at startup. Its neutrals, borders and status colors must not move
-  // when the library's default theme does — same input, same output as
-  // v0.23.1, enforced in create-theme.test.ts.
+  // when the library's default theme does. Same input, same output — pinned by
+  // a snapshot in create-theme.test.ts. 0.25.0 changed the output on purpose
+  // (#17 hover mix; contrast-focus: `ring` kept at 3:1, see ringFor()).
   const light: ThemeTokens = {
     ...violetTheme.light,
     primary: primaryHsl,
     'primary-foreground': pickForeground(primaryHsl),
     accent: accentHsl,
     'accent-foreground': pickForeground(accentHsl),
-    ring: primaryHsl,
+    ring: ringFor(primaryHsl, violetTheme.light, 'darker'),
     radius,
   }
 
@@ -122,7 +159,7 @@ export function createTheme(options: CreateThemeOptions): ThemePreset {
     'primary-foreground': pickForeground(darkPrimaryHsl),
     accent: darkAccentHsl,
     'accent-foreground': pickForeground(darkAccentHsl),
-    ring: darkPrimaryHsl,
+    ring: ringFor(darkPrimaryHsl, violetTheme.dark, 'lighter'),
     radius,
   }
 
