@@ -2,8 +2,8 @@
 
 ```yaml
 title: Hover 訊號（子樹品牌色的 primary hover、createTheme() hover 對比、secondary／outline／ghost hover、gradient variant）
-status: built
-revision: 4
+status: implementing
+revision: 5
 lifecycle: full
 owner: arkite-ui
 depends_on: [2026-12-04-interaction-signals]
@@ -28,7 +28,9 @@ implementation_commits:
   ]
 ```
 
-狀態（rev 4，2026-12-07）：**built — S8（`78d786a`）與追加的 O-1（`633305c`）、O-3（`f020025`）完成，等待 verify round-03**。閘門 A rev 4 已通過（使用者，2026-12-07，照建議）：子樹整套重新解析寫法改為 `--primary-hover-mix: initial` 加帶 `0 0% 0%` fallback 的四行版本，AC-30 (g)、AC-32 (g)、AC-37 字面同步，新增 AC-38；只改文件寫法與 AC、加回歸測試，`src` 程式邏輯與 `createTheme()`／`applyTheme()`／`index.css` 輸出不變。O-1、O-3 為使用者同意的 Gate B 預先裁決，不改 AC。下一步：verify round-03。
+狀態（rev 5，2026-12-07）：**implementing — S9（verify round-03 FIX-4）**。閘門 A rev 5 已通過（使用者，2026-12-07，選「由 applyTheme 自己寫好」）：`applyTheme(theme, el)`／`applyDarkTheme(theme, el)` 套在 `<html>` 以外的元素時，於 inline 寫入 `--color-primary`、`--color-primary-foreground`、`--color-primary-hover-mix` 三個字面值；子樹不再需要 consumer 的 CSS 寫法，rev 4 的四行寫法不保留。改寫 D19、D20、AC-06、AC-17、AC-30 (g)、AC-32 (g)、AC-36–AC-38，新增 AC-39、AC-40；`<html>` 上的行為與公開簽章不變。Design rev 5、Plan rev 5（S9）隨同確認。下一步：S9 Build，之後 verify round-04。
+
+前次狀態（rev 4，2026-12-07）：**built — S8（`78d786a`）與追加的 O-1（`633305c`）、O-3（`f020025`）完成，等待 verify round-03**。閘門 A rev 4 已通過（使用者，2026-12-07，照建議）：子樹整套重新解析寫法改為 `--primary-hover-mix: initial` 加帶 `0 0% 0%` fallback 的四行版本，AC-30 (g)、AC-32 (g)、AC-37 字面同步，新增 AC-38；只改文件寫法與 AC、加回歸測試，`src` 程式邏輯與 `createTheme()`／`applyTheme()`／`index.css` 輸出不變。O-1、O-3 為使用者同意的 Gate B 預先裁決，不改 AC。下一步：verify round-03。
 
 前次狀態（rev 3）：**built — S6（`94c5e87`）、S7（`397a6f5`）完成，等待 verify round-02**。閘門 A 已重新確認（使用者，2026-12-07，照推薦）：D17 = A（混色方向在 `:root` 解析成繼承值 `--color-primary-hover-mix`，宣告在一般 `:root` 區塊、不放 `@theme`、不加進 `ThemeTokens`），D18–D20 照建議，新增 AC-35／36／37 與 rev 3 修訂的 AC 一併通過；Design rev 3、Plan rev 3 隨之確認（approved → designed → planned → implementing → built）。下一步：verify round-02。
 
@@ -42,14 +44,14 @@ Full path 理由：改 shared package 的公開視覺契約與公開型別（`Th
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態         | 備註                                                                                                                       |
-| -------- | ---------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 4   | 四個 issue 的現況與落差、D1–D20、AC-01–AC-38、附錄 A 量測（含 spike 與 rev 3 FIX-1 實驗）                                  |
-| Design   | `01-design.md`   | revision 4   | 契約、不變量 I-1–I-14、CSS 機制（3.7 FIX-1 方案比較、3.8 子樹重新解析寫法）、token、失敗語意、測試策略、與 B 的衝突        |
-| Plan     | `02-plan.md`     | revision 4   | S0 spike、S1–S5 垂直切片、S6（FIX-1）、S7（FIX-2）、S8（FIX-3）、readiness check                                           |
-| Build    | `03-build.md`    | S1–S8 完成   | 分支 `feat/hover-signals`；S0 判定方案 B（restyle 2.03 倍）；S6、S7 修正 round-01 FIX；S8（＋O-1、O-3）修正 round-02 FIX-3 |
-| Verify   | `04-verify/`     | round-02 FIX | `round-01-fix.md`：32／34 PASS（FIX-1、FIX-2）；`round-02-fix.md`：37／37 依文字 PASS，FIX-3 為規格錯誤                    |
-| Release  | —                | 尚未開始     | 0.25.0 整批發版                                                                                                            |
+| 階段     | 文件             | 狀態         | 備註                                                                                                                                                                              |
+| -------- | ---------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 5   | 四個 issue 的現況與落差、D1–D20、AC-01–AC-40、附錄 A 量測（含 spike 與 rev 3 FIX-1 實驗）                                                                                         |
+| Design   | `01-design.md`   | revision 5   | 契約、不變量 I-1–I-15、CSS 機制（3.7 FIX-1 方案比較、3.8 子樹重新解析寫法、3.9 `applyTheme(theme, el)` 寫子樹主色）、token、失敗語意、測試策略、與 B 的衝突                       |
+| Plan     | `02-plan.md`     | revision 5   | S0 spike、S1–S5 垂直切片、S6（FIX-1）、S7（FIX-2）、S8（FIX-3）、S9（FIX-4）、readiness check                                                                                     |
+| Build    | `03-build.md`    | S1–S8 完成   | 分支 `feat/hover-signals`；S0 判定方案 B（restyle 2.03 倍）；S6、S7 修正 round-01 FIX；S8（＋O-1、O-3）修正 round-02 FIX-3                                                        |
+| Verify   | `04-verify/`     | round-03 FIX | `round-01-fix.md`：32／34 PASS（FIX-1、FIX-2）；`round-02-fix.md`：37／37 依文字 PASS，FIX-3 為規格錯誤；`round-03-fix.md`：38／38 依文字 PASS，FIX-4 為子樹寫法依賴 cascade 順序 |
+| Release  | —                | 尚未開始     | 0.25.0 整批發版                                                                                                                                                                   |
 
 ## Revision 歷史
 
@@ -60,3 +62,5 @@ Full path 理由：改 shared package 的公開視覺契約與公開型別（`Th
 - rev 4（2026-12-07）：verify round-02 FIX-3。子樹整套重新解析寫法改為四行版本（`--primary-hover-mix: initial`、`var()` 帶 `0 0% 0%` fallback），新增坑 15、AC-38、Design I-14／3.8、Plan S8；改寫 D19、AC-12、AC-30 (g)、AC-32 (g)、AC-37。
 - rev 4 閘門 A 通過（2026-12-07，使用者照建議）：只改文件寫法與 AC、加回歸測試，`src` 程式邏輯不動；Design rev 4、Plan rev 4 隨同確認。狀態 `built` → `approved` → `implementing`（S8）。
 - rev 4 Build（2026-12-07）：S8（FIX-3）`78d786a`；追加 O-1 `633305c`、O-3 `f020025`（使用者同意的 Gate B 預先裁決）；全套閘門通過；狀態 `implementing` → `built`。
+- rev 5（2026-12-07）：verify round-03 FIX-4。子樹寫法第三次出問題（inline 時 `initial` 被 `applyTheme()` 刪、主題 CSS 排後時 `.dark` 蓋掉 `initial`，violet 3.73），根因是依賴 cascade 順序。新增坑 16；D20 改為 `applyTheme(theme, el)` 在 `<html>` 以外的元素寫三個 `--color-primary*` 字面值；D19 改為用 `applyTheme(theme, el)`、純 CSS 設三個字面值，不保留四行寫法；改寫 AC-06、AC-12、AC-17、AC-30 (g)、AC-32 (g)、AC-36–AC-38，新增 AC-39、AC-40；Design I-8、I-14、新增 I-15、3.9；Plan S9。
+- rev 5 閘門 A 通過（2026-12-07，使用者選「由 applyTheme 自己寫好」）：Design rev 5、Plan rev 5 隨同確認。狀態 `built` → `approved` → `implementing`（S9）。
