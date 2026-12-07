@@ -59,7 +59,9 @@ MUTATIONS = [
      "                        isHighlighted && activeItemRing\n", "",
      [("style", V + "r01-menus.style.test.tsx", "AC-19")]),
     ("M13 createTheme never emits link", "src/theme/create-theme.ts",
-     "  if (link === rest.primary) return rest as ThemeTokens\n", "  if (link) return rest as ThemeTokens\n",
+     # round-02: withLink() was refactored in e5519cc (linkFor/needsLink); same mutation, new site
+     "  const needsLink = lightLink !== lightBase.primary || darkLink !== darkBase.primary\n",
+     "  const needsLink = false\n",
      [("unit", V + "r01-theme.test.ts", "AC-32")]),
     ("M14 ImageUpload multi-remove halo removed", "src/components/file-upload/ImageUpload.tsx",
      "'focus-visible:shadow-[0_0_0_4px_rgb(0_0_0/0.5)]'", "''",

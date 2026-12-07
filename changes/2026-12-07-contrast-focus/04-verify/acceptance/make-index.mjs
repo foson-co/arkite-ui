@@ -1,5 +1,5 @@
-// contrast-focus round-01 verifier: writes 04-verify/evidence/index.html,
-// pairing every base (2a75735) screenshot with its candidate (b97d3b4) twin.
+// contrast-focus verifier: writes 04-verify/evidence/index.html, pairing every
+// base (2a75735) screenshot with its candidate twin (round-02: 0508007).
 //   node changes/2026-12-07-contrast-focus/04-verify/acceptance/make-index.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -26,7 +26,7 @@ const groups = [
   ['image', 'ImageUpload scrim buttons focused (AC-07/AC-08)'],
   [
     'fix1',
-    'FIX-1 — themeFileToCSS() output (committed `arkite-theme.css`) in dark mode: the light `--link` leaks into .dark',
+    'FIX-1 (round-01) re-shot on round-02 — themeFileToCSS() output (committed `arkite-theme.css`) in dark mode: candidate link text must equal the dark primary again (rev 4: link written in both modes)',
   ],
   [
     'tree',
@@ -54,7 +54,7 @@ const rank = (rest) => {
   return i < 0 ? 99 : i
 }
 let html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
-<title>contrast-focus Gate B evidence (round-01)</title>
+<title>contrast-focus Gate B evidence (round-02)</title>
 <style>
 body{font:14px system-ui;margin:24px;color:#222}
 h2{margin-top:40px;border-bottom:1px solid #ccc}
@@ -64,8 +64,8 @@ figcaption{font-size:12px;color:#555;margin-bottom:4px}
 h3{font-size:14px;margin:18px 0 4px}
 nav a{margin-right:12px}
 </style></head><body>
-<h1>contrast-focus — Gate B 視覺證據（round-01，獨立驗證者）</h1>
-<p>左：<b>基準</b> 2a75735（hover-signals HEAD，0.24.x 外觀 + #13/#17/#20/#9）。右：<b>候選</b> b97d3b4（contrast-focus）。Chromium（vitest browser、Playwright）。重拍：<code>04-verify/acceptance/r01-evidence.style.test.tsx</code>（見 round-01 檔的指令）。</p>
+<h1>contrast-focus — Gate B 視覺證據（round-02，獨立驗證者）</h1>
+<p>左：<b>基準</b> 2a75735（hover-signals HEAD，0.24.x 外觀 + #13/#17/#20/#9）。右：<b>候選</b> 0508007（contrast-focus rev 4，疊在 hover-signals rev 5 f48db27 上；基準與 f48db27 的產品碼只差 <code>applyTheme(theme, el)</code> 子樹與 JSDoc，以 &lt;html&gt; 套主題的畫面相同）。Chromium（vitest browser、Playwright）。重拍：<code>04-verify/acceptance/r01-evidence.style.test.tsx</code>（見 round-02 檔的指令）。</p>
 <nav>${groups.map(([g]) => `<a href="#${g}">${g}</a>`).join('')}</nav>
 `
 for (const [g, title] of groups) {
@@ -79,7 +79,7 @@ for (const [g, title] of groups) {
     html += `<h3>${p.rest}</h3><div class="pair">`
     for (const tag of ['base', 'cand']) {
       html += p[tag]
-        ? `<figure><figcaption>${tag === 'base' ? '基準 2a75735' : '候選 b97d3b4'}</figcaption><a href="${p[tag]}"><img loading="lazy" src="${p[tag]}" alt="${p[tag]}"></a></figure>`
+        ? `<figure><figcaption>${tag === 'base' ? '基準 2a75735' : '候選 0508007'}</figcaption><a href="${p[tag]}"><img loading="lazy" src="${p[tag]}" alt="${p[tag]}"></a></figure>`
         : `<figure><figcaption>${tag}: (none)</figcaption></figure>`
     }
     html += `</div>\n`

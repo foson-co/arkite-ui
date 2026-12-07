@@ -14,7 +14,9 @@ shift || true
 trap 'rm -rf "$dest"' EXIT
 rm -rf "$dest"
 mkdir -p "$dest"
-cp "$here"/r01-*.ts "$here"/r01-*.tsx "$dest/" 2>/dev/null || true
+cp "$here"/r0[0-9]-*.ts "$here"/r0[0-9]-*.tsx "$dest/" 2>/dev/null || true
+# round-02: an extra input (the CLI output map for AC-45) copied next to the specs
+if [ -n "${R02_EXTRA:-}" ]; then cp "$R02_EXTRA" "$dest/"; fi
 cd "$repo"
 case "$mode" in
   unit) pnpm exec vitest run --project unit "${@:-src/__verify_r01__}" ;;

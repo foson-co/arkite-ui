@@ -1,6 +1,6 @@
 // contrast-focus round-01 independent verifier — token, createTheme() and
 // source-level acceptance (jsdom `unit` project). Written from Proposal rev 3
-// §4; contrast is recomputed here (float HSL and 8-bit), not taken from
+// §4, round-02: AC-26/29/32/33 rewritten to rev 4 (link written in both modes); contrast is recomputed here (float HSL and 8-bit), not taken from
 // src/theme/contrast.ts. Run with r01-run.sh unit.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -160,14 +160,35 @@ describe('createTheme() — all 4096 three-digit hex × light/dark (8192 modes)'
     expect(bad.length).toBe(0)
   })
 
-  it('AC-32: (link ?? primary) ≥ 4.5 on background/card/muted; link only when primary fails, same H/S, minimal step', () => {
+  it('AC-32 (rev 4): (link ?? primary) ≥ 4.5; link ≠ primary only when primary fails (same H/S, minimal step); link key paired across modes', () => {
     let withLink = 0
+    let withKey = 0
+    let hexNeeding = 0
+    for (const hex of ALL_HEX3) {
+      const theme = createTheme({ primary: hex })
+      const needs = MODES.map((m) =>
+        TEXT_SURFACES.some((k) => cF(theme[m].primary, theme[m][k]) < 4.5)
+      )
+      const anyNeeds = needs.some(Boolean)
+      if (anyNeeds) hexNeeding++
+      for (const [i, mode] of MODES.entries()) {
+        const t = theme[mode]
+        // rev 4 pairing: key present in both modes iff some mode fails.
+        expect('link' in t, `${hex} ${mode} link key presence`).toBe(anyNeeds)
+        if ('link' in t) withKey++
+        // the mode that passes repeats its own primary, verbatim.
+        if (anyNeeds && !needs[i]) expect(t.link, `${hex} ${mode} passing mode`).toBe(t.primary)
+      }
+    }
+    // Proposal 2.4 (rev 4): 4095 hex need a link somewhere; 8190 modes carry the key.
+    expect(hexNeeding).toBe(4095)
+    expect(withKey).toBe(8190)
     for (const { hex, mode, t } of SWEEP) {
       const passes = (c: string) => TEXT_SURFACES.every((k) => cF(c, t[k]) >= 4.5)
       const text = t.link ?? t.primary
       expect(passes(text), `${hex} ${mode} text`).toBe(true)
       if (passes(t.primary)) {
-        expect('link' in t, `${hex} ${mode} has a needless link`).toBe(false)
+        if ('link' in t) expect(t.link, `${hex} ${mode} link ≠ passing primary`).toBe(t.primary)
         continue
       }
       withLink++
@@ -333,13 +354,21 @@ describe('presets', () => {
     }
   )
 
-  it('AC-29: link only in violet dark, ocean light, forest light, with the D10 values', () => {
-    const found: Record<string, string> = {}
+  it('AC-29 (rev 4): link ≠ primary exactly in violet dark, ocean light, forest light (D10); their other mode link === primary; default/neutral no key', () => {
+    const differs: Record<string, string> = {}
+    const keys: string[] = []
     for (const { name, mode } of TEN) {
       const t = themePresets[name][mode]
-      if ('link' in t) found[`${name} ${mode}`] = t.link!
+      if ('link' in t) keys.push(`${name} ${mode}`)
+      if ('link' in t && t.link !== t.primary) differs[`${name} ${mode}`] = t.link!
     }
-    expect(found).toEqual(LINK_D10)
+    expect(differs).toEqual(LINK_D10)
+    expect(keys.sort()).toEqual(
+      ['violet', 'ocean', 'forest'].flatMap((n) => [`${n} dark`, `${n} light`]).sort()
+    )
+    expect(themePresets.violet.light.link).toBe(themePresets.violet.light.primary)
+    expect(themePresets.ocean.dark.link).toBe(themePresets.ocean.dark.primary)
+    expect(themePresets.forest.dark.link).toBe(themePresets.forest.dark.primary)
   })
 
   it.each(TEN)(
@@ -390,7 +419,9 @@ describe('stylesheets', () => {
     expect(decls(block(VIOLET, ':root')).get('--input')).toBe(themePresets.violet.light.input)
     expect(decls(block(VIOLET, '.dark')).get('--input')).toBe(themePresets.violet.dark.input)
     expect(decls(block(VIOLET, '.dark')).get('--link')).toBe(themePresets.violet.dark.link)
-    expect(decls(block(VIOLET, ':root')).has('--link')).toBe(false)
+    // rev 4 (D15/2.6): violet.css :root also declares --link = light primary.
+    expect(decls(block(VIOLET, ':root')).get('--link')).toBe(themePresets.violet.light.link)
+    expect(decls(block(VIOLET, ':root')).get('--link')).toBe(themePresets.violet.light.primary)
   })
 
   it('AC-34: :root and .dark of index.css declare no --link; --color-link falls back to --primary', () => {
@@ -438,12 +469,27 @@ describe('stylesheets', () => {
 // ------------------------------------------------------------ applyTheme & CSS
 describe('AC-33: optional link token is removed and only written when present', () => {
   afterEach(() => document.documentElement.removeAttribute('style'))
-  it('applyDarkTheme(violet) then applyDarkTheme(ocean) removes the inline --link', () => {
+  it('applyDarkTheme(violet) then applyDarkTheme(default | neutral | a createTheme with no link) removes the inline --link', () => {
+    // rev 4: ocean dark now carries link (= its primary), so the "theme without
+    // link" here is default / neutral / the one createTheme() hex needing none.
+    const noLinkHex = ALL_HEX3.find((h) => !('link' in createTheme({ primary: h }).dark))!
+    expect(noLinkHex).toBeDefined()
+    for (const next of [
+      themePresets.default,
+      themePresets.neutral,
+      createTheme({ primary: noLinkHex }),
+    ]) {
+      const el = document.createElement('div')
+      applyDarkTheme(themePresets.violet, el)
+      expect(el.style.getPropertyValue('--link')).toBe('250 100% 76%')
+      applyDarkTheme(next, el)
+      expect(el.style.getPropertyValue('--link')).toBe('')
+    }
+    // and violet → ocean dark replaces it with ocean's dark primary
     const el = document.createElement('div')
     applyDarkTheme(themePresets.violet, el)
-    expect(el.style.getPropertyValue('--link')).toBe('250 100% 76%')
     applyDarkTheme(themePresets.ocean, el)
-    expect(el.style.getPropertyValue('--link')).toBe('')
+    expect(el.style.getPropertyValue('--link')).toBe(themePresets.ocean.dark.primary)
   })
   it('applyTheme(ocean) then applyTheme(default) removes it on <html>', () => {
     applyTheme(themePresets.ocean)
@@ -451,12 +497,22 @@ describe('AC-33: optional link token is removed and only written when present', 
     applyTheme(themePresets.default)
     expect(document.documentElement.style.getPropertyValue('--link')).toBe('')
   })
-  it('themeToCSS writes --link only for the modes that have it', () => {
-    const css = themeToCSS(themePresets.ocean)
-    const [root, dark] = css.split('.dark {')
-    expect(root.match(/--link:/g)?.length).toBe(1)
-    expect(dark).not.toMatch(/--link:/)
-    expect(themeToCSS(themePresets.default)).not.toMatch(/--link:/)
+  it('themeToCSS writes --link only for the modes that have it (rev 4: presets are both-or-neither)', () => {
+    for (const name of PRESET_NAMES) {
+      const p = themePresets[name]
+      const [root, dark] = themeToCSS(p).split('.dark {')
+      expect(root.match(/--link:/g)?.length ?? 0, `${name} :root`).toBe(Number('link' in p.light))
+      expect(dark.match(/--link:/g)?.length ?? 0, `${name} .dark`).toBe(Number('link' in p.dark))
+      expect(Number('link' in p.light), `${name} paired`).toBe(Number('link' in p.dark))
+    }
+    // a hand-built token set with link in one mode only: themeToCSS writes just that one (unchanged)
+    const one = {
+      ...themePresets.default,
+      light: { ...themePresets.default.light, link: '0 0% 0%' },
+    }
+    const [r1, d1] = themeToCSS(one).split('.dark {')
+    expect(r1).toMatch(/--link: 0 0% 0%;/)
+    expect(d1).not.toMatch(/--link:/)
   })
   it('themeFileToCSS writes --link only when createTheme() emits one', () => {
     for (const hex of ['#2563eb', '#10b981', '#000', '#fff', '#888']) {
@@ -464,6 +520,7 @@ describe('AC-33: optional link token is removed and only written when present', 
       const css = themeFileToCSS({ primary: hex })
       const n = (css.match(/--link:/g) ?? []).length
       expect(n).toBe(Number('link' in t.light) + Number('link' in t.dark))
+      expect([0, 2], `${hex}: rev 4 both blocks or neither`).toContain(n)
     }
   })
 })

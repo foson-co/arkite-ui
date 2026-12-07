@@ -1,225 +1,230 @@
 {
-  "verified_commit": "b97d3b4",
+  "verified_commit": "0508007",
   "criteria": [
     {
       "id": "AC-01",
       "passes": true,
-      "evidence": "acceptance/r01-appendix-a.style.test.tsx (53 scenes: 49 rows (row 45 under AC-07) + 4 sub-variants × background/card × ten themes; frame + colour = --ring; Chromium and WebKit) (round-01)"
+      "evidence": "acceptance/r01-appendix-a.style.test.tsx (53 scenes: 49 rows (row 45 under AC-07) + 4 sub-variants × background/card × ten themes; frame + colour = --ring; Chromium and WebKit) (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-02",
       "passes": true,
-      "evidence": "r01-appendix-a.style.test.tsx: outset/tight vs the painted surface behind, inset vs own fill incl. hover and selected (DataTable primary/5, TenantSwitcher secondary), Toast/AnimatedToast × card + four *-soft, element opacity composited; ten themes, Chromium + WebKit (round-01)"
+      "evidence": "r01-appendix-a.style.test.tsx: outset/tight vs the painted surface behind, inset vs own fill incl. hover and selected (DataTable primary/5, TenantSwitcher secondary), Toast/AnimatedToast × card + four *-soft, element opacity composited; ten themes, Chromium + WebKit (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-03",
       "passes": true,
-      "evidence": "r01-appendix-a.style.test.tsx: outline-offset per geometry; four side midpoints read from a real screenshot (r01-lib fourSides), Chromium + WebKit; pinned-column limit not exercised (known limitation, rev 2) (round-01)"
+      "evidence": "r01-appendix-a.style.test.tsx: outline-offset per geometry; four side midpoints read from a real screenshot (r01-lib fourSides), Chromium + WebKit; pinned-column limit not exercised (known limitation, rev 2) (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-04",
       "passes": true,
-      "evidence": "r01-walk.style.test.tsx: Tab walk over all Appendix A + Appendix B components (305 page stops) + every popup (704 stops), ten themes, Chromium + WebKit; no visible browser outline, library frame everywhere except AC-21 and the FileUpload drop zone / hidden file inputs assigned to a11y-semantics by Q4/Q5 (observation O-3) (round-01)"
+      "evidence": "r01-walk.style.test.tsx: Tab walk over all Appendix A + Appendix B components (305 page stops) + every popup (704 stops), ten themes, Chromium + WebKit; no visible browser outline, library frame everywhere except AC-21 and the FileUpload drop zone / hidden file inputs assigned to a11y-semantics by Q4/Q5 (observation O-3) (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-05",
       "passes": true,
-      "evidence": "r01-appendix-a.style.test.tsx 'AC-05' (Chromium; WebKit does not focus buttons on click) (round-01)"
+      "evidence": "r01-appendix-a.style.test.tsx 'AC-05' (Chromium; WebKit does not focus buttons on click) (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-06",
       "passes": true,
-      "evidence": "r01-appendix-a.style.test.tsx forced-colors emulation per row, Chromium + WebKit (round-01)"
+      "evidence": "r01-appendix-a.style.test.tsx forced-colors emulation per row, Chromium + WebKit (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-07",
       "passes": true,
-      "evidence": "r01-components.style.test.tsx 'AC-07': white frame, scrim rgba(0,0,0,.5) opaque, painted pixel outside the frame ≥ 3:1 (single + multi halo); Tree expand button tabIndex -1, class level + computed accent-foreground ≥ 3:1 on accent in ten themes (rev 3) (round-01)"
+      "evidence": "r01-components.style.test.tsx 'AC-07': white frame, scrim rgba(0,0,0,.5) opaque, painted pixel outside the frame ≥ 3:1 (single + multi halo); Tree expand button tabIndex -1, class level + computed accent-foreground ≥ 3:1 on accent in ten themes (rev 3) (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-08",
       "passes": true,
-      "evidence": "r01-components.style.test.tsx 'AC-08' (round-01)"
+      "evidence": "r01-components.style.test.tsx 'AC-08' (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-09",
       "passes": true,
-      "evidence": "r01-components.style.test.tsx 'AC-09' Toast + AnimatedToast (round-01)"
+      "evidence": "r01-components.style.test.tsx 'AC-09' Toast + AnimatedToast (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-10",
       "passes": true,
-      "evidence": "r01-theme.test.ts independent JSX scan agrees with the 8-entry allow list (results/ac10-scan.json); mutations M2, M15 caught (round-01)"
+      "evidence": "r01-theme.test.ts independent JSX scan agrees with the 8-entry allow list (results/ac10-scan.json); mutations M2, M15 caught (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-11",
       "passes": true,
-      "evidence": "r01-theme.test.ts: 4096 × 2 exhaustive + fast-check 3000 runs over 3/6-digit hex, either case (round-01)"
+      "evidence": "r01-theme.test.ts: 4096 × 2 exhaustive + fast-check 3000 runs over 3/6-digit hex, either case (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-12",
       "passes": true,
-      "evidence": "r01-theme.test.ts: ring === primary when passing, else same H/S and first passing whole lightness (2872 modes changed); ensureContrast lattice sweep; mutation M1 caught (round-01)"
+      "evidence": "r01-theme.test.ts: ring === primary when passing, else same H/S and first passing whole lightness (2872 modes changed); ensureContrast lattice sweep; mutation M1 caught (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-13",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-13' (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-13' (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-14",
       "passes": true,
-      "evidence": "r01-components.style.test.tsx 'AC-14': #10b981/#f59e0b/#06b6d4 × applyTheme and themeFileToCSS × light/dark × background/card, Button/Input/Breadcrumb/Toast close/Tree row/DataTable sort, Chromium + WebKit; mutation M6 caught (round-01)"
+      "evidence": "r01-components.style.test.tsx 'AC-14': #10b981/#f59e0b/#06b6d4 × applyTheme and themeFileToCSS × light/dark × background/card, Button/Input/Breadcrumb/Toast close/Tree row/DataTable sort, Chromium + WebKit; mutation M6 caught (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-15",
       "passes": true,
-      "evidence": "r01-theme.test.ts: fast-check 2000 runs deep-equal + themeFileToCSS === 0.25.0 snapshot (default and custom source/selector); snapshot imports nothing live (round-01)"
+      "evidence": "r01-theme.test.ts: fast-check 2000 runs deep-equal + themeFileToCSS === 0.25.0 snapshot (default and custom source/selector); snapshot imports nothing live (round-01); re-run on 0508007: fast-check 2000 vs the regenerated 0.25.0 snapshot green (round-02)"
     },
     {
       "id": "AC-16",
       "passes": true,
-      "evidence": "r01-theme.test.ts: vs the 0.23.1/0.24.0 frozen output only ring/input/link (+ hover-signals primary-hover-mix) differ, 2000 runs with accent (round-01)"
+      "evidence": "r01-theme.test.ts: vs the 0.23.1/0.24.0 frozen output only ring/input/link (+ hover-signals primary-hover-mix) differ, 2000 runs with accent (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-17",
       "passes": true,
-      "evidence": "r01-menus.style.test.tsx 'AC-17': four item kinds + sub-menu, arrow keys, ten themes, ≥ 3:1 on card and fill (incl. destructive/10), single framed item, sides not clipped; Chromium + WebKit (round-01)"
+      "evidence": "r01-menus.style.test.tsx 'AC-17': four item kinds + sub-menu, arrow keys, ten themes, ≥ 3:1 on card and fill (incl. destructive/10), single framed item, sides not clipped; Chromium + WebKit (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-18",
       "passes": true,
-      "evidence": "r01-menus.style.test.tsx 'AC-18' incl. pointer history that makes Radix focus non-focus-visible; mutation M3 caught after strengthening (round-01)"
+      "evidence": "r01-menus.style.test.tsx 'AC-18' incl. pointer history that makes Radix focus non-focus-visible; mutation M3 caught after strengthening (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-19",
       "passes": true,
-      "evidence": "r01-menus.style.test.tsx 'AC-19' arrow keys + pointer, ten themes; mutation M12 caught (round-01)"
+      "evidence": "r01-menus.style.test.tsx 'AC-19' arrow keys + pointer, ten themes; mutation M12 caught (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-20",
       "passes": true,
-      "evidence": "r01-menus.style.test.tsx 'AC-20' (round-01)"
+      "evidence": "r01-menus.style.test.tsx 'AC-20' (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-21",
       "passes": true,
-      "evidence": "grep of outline-none/outline-hidden in src/components: no-frame only Combobox search input, CommandPalette input, Popover content (others are wrapper/content-drawn, appendix C); r01-walk cmd segment (round-01)"
+      "evidence": "grep of outline-none/outline-hidden in src/components: no-frame only Combobox search input, CommandPalette input, Popover content (others are wrapper/content-drawn, appendix C); r01-walk cmd segment (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-22",
       "passes": true,
-      "evidence": "pnpm test + keyboard-browser (7 files, 74 tests) green on b97d3b4; r01-menus 'AC-22' Combobox Enter selects (round-01)"
+      "evidence": "pnpm test + keyboard-browser (7 files, 74 tests) green on b97d3b4; r01-menus 'AC-22' Combobox Enter selects (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-23",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-23' D8 values, float and 8-bit ≥ 3:1; mutation M4 caught (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-23' D8 values, float and 8-bit ≥ 3:1; mutation M4 caught (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-24",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-24' 8192 modes + property (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-24' 8192 modes + property (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-25",
       "passes": true,
-      "evidence": "r01-components.style.test.tsx 'AC-25': 7 bordered controls + Switch track/thumb on background and card, ten themes, Chromium + WebKit (round-01)"
+      "evidence": "r01-components.style.test.tsx 'AC-25': 7 bordered controls + Switch track/thumb on background and card, ten themes, Chromium + WebKit (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-26",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-26' parses index.css / violet.css (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-26' rewritten to rev 4: index.css/violet.css --input == defaultTheme/violetTheme; violet.css .dark --link == violet dark link and :root --link == violet light link == light primary; mutation R3 (violet.css :root loses --link) caught (round-02)"
     },
     {
       "id": "AC-27",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-27' float and 8-bit (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-27' float and 8-bit (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-28",
       "passes": true,
-      "evidence": "r01-components.style.test.tsx 'AC-28' all 10 places, ten themes, Chromium + WebKit; mutations M5, M5b caught (round-01)"
+      "evidence": "r01-components.style.test.tsx 'AC-28' all 10 places, ten themes, Chromium + WebKit; mutations M5, M5b caught (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-29",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-29' (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-29 (rev 4)': link != primary exactly in violet dark / ocean light / forest light with the D10 values; the other mode of those three has link === its primary; default/neutral no key; mutations R2/R2b caught (round-02)"
     },
     {
       "id": "AC-30",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-30' tokens vs base fixture; r01-compare.test.ts primary button rest/hover vs base 2a75735, Chromium + WebKit (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-30' tokens vs base fixture; r01-compare.test.ts primary button rest/hover vs base 2a75735, Chromium + WebKit (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-31",
       "passes": true,
-      "evidence": "r01-components.style.test.tsx 'AC-31' (round-01)"
+      "evidence": "r01-components.style.test.tsx 'AC-31' (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-32",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-32' 8192 modes (4434 with link) + property — token level; see FIX-1 for the CSS delivery path (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-32 (rev 4)': all 4096 hex - key present in both modes iff some mode fails (4095 hex, 8190 modes), passing mode link === primary verbatim, differing link only where primary fails (4434), same H/S, first passing whole lightness; fast-check 3000; r02-ac45 'D16' paints the passing-mode link identical to no --link (3759 cases, Chromium + WebKit); mutations R1/R4/R5/M13 caught (round-02)"
     },
     {
       "id": "AC-33",
-      "passes": false,
-      "evidence": "FIX-1 (round-01): the applyTheme part passes (r01-theme 'AC-33'), but the CSS path the clause prescribes (themeToCSS/themeFileToCSS write --link only for the mode that has it) re-creates 坑 9: a light-only --link stays in effect under .dark. r01-fix1-link-leak.test.ts (2449/4096 hex, #10b981 dark link 160 84% 27% instead of 47%), r01-components 'FIX-1' painted 3.55/3.46/3.59 on dark background (Chromium + WebKit)"
+      "passes": true,
+      "evidence": "applyTheme part: r01-theme 'AC-33' (violet dark then default/neutral/no-link createTheme removes --link; violet then ocean dark replaces it); CSS part: themeToCSS writes --link per mode that has it, presets/createTheme both-or-neither (5 presets + 5 hex), a hand-built one-mode token is still written only there; FIX-1 closed - r01-fix1-link-leak.test.ts 4/4 green (round-01: 4 failing), r01-components 'FIX-1' 3/3 green on both engines; mutations R1/R6/M7 caught (round-02)"
     },
     {
       "id": "AC-34",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-34' + r01-components 'AC-34' (0.24-style brand CSS) (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-34' + r01-components 'AC-34' (0.24-style brand CSS) (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-35",
       "passes": true,
-      "evidence": "r01-compare.test.ts: every Appendix B Tab stop identical to base 2a75735 (style, width, offset, colour) in ten themes, Chromium + WebKit (round-01)"
+      "evidence": "r01-compare.test.ts: every Appendix B Tab stop identical to base 2a75735 (style, width, offset, colour) in ten themes, Chromium + WebKit (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-36",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-36': presets, index.css :root/.dark, violet.css, @container block and both @property probes vs base fixture (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-36': presets, index.css :root/.dark, violet.css, @container block and both @property probes vs base fixture (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-37",
       "passes": true,
-      "evidence": "r01-compare.test.ts hover fills vs base; r01-menus 'AC-18' fill = secondary (round-01)"
+      "evidence": "r01-compare.test.ts hover fills vs base; r01-menus 'AC-18' fill = secondary (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-38",
       "passes": true,
-      "evidence": "repo style-browser 18 files / 575 tests incl. HoverSignals.style and primary-hover*.style green on b97d3b4; hover-signals verifier r01 suite: 3 failures are exactly the promises Proposal 3.3 supersedes (observation O-6) (round-01)"
+      "evidence": "repo style-browser 18 files / 575 tests incl. HoverSignals.style and primary-hover*.style green on b97d3b4; hover-signals verifier r01 suite: 3 failures are exactly the promises Proposal 3.3 supersedes (observation O-6) (round-01); re-run on 0508007: repo style-browser 18 files / 645 tests green; hover-signals verifier unit suite: 12 failures already on f48db27 (stale vs hover-signals rev 5), +2 on the candidate = createTheme vs 0.23.1 (superseded by Proposal 3.3, O-6) (round-02)"
     },
     {
       "id": "AC-39",
       "passes": true,
-      "evidence": "DESIGN.md read against the clause (round-01)"
+      "evidence": "DESIGN.md read against the clause (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-40",
       "passes": true,
-      "evidence": "MIGRATION.md 對比與 focus (a)–(f) read against the clause (round-01)"
+      "evidence": "MIGRATION.md 對比與 focus (a)–(f) read against the clause (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-41",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-41'; pnpm build regenerates no diff (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-41'; pnpm build regenerates no diff (round-01); re-run on 0508007: pnpm build regenerates no diff (round-02)"
     },
     {
       "id": "AC-42",
       "passes": true,
-      "evidence": "r01-theme.test.ts 'AC-42' (round-01)"
+      "evidence": "r01-theme.test.ts 'AC-42' (round-01); re-run green on 0508007 (round-02)"
     },
     {
       "id": "AC-43",
       "passes": true,
-      "evidence": "04-verify/evidence/index.html: 108 base/candidate pairs (14 overviews 1440×900, Appendix A focus gallery, menus, ImageUpload, Tree, FIX-1) from acceptance/r01-evidence.style.test.tsx (round-01)"
+      "evidence": "04-verify/evidence/index.html: 108 base/candidate pairs (14 overviews 1440×900, Appendix A focus gallery, menus, ImageUpload, Tree, FIX-1) from acceptance/r01-evidence.style.test.tsx (round-01); round-02: candidate re-shot on 0508007 (evidence/index.html, 108 pairs); only the two FIX-1 shots changed visibly - the candidate dark link is the dark primary again - plus AnimatedToast row 34 animation drift (round-02)"
     },
     {
       "id": "AC-44",
       "passes": true,
-      "evidence": "lint, typecheck, pnpm test, style-browser, keyboard-browser, format:check, size (theme.js 4.17 kB) green on b97d3b4 (round-01)"
+      "evidence": "lint, typecheck, pnpm test, style-browser, keyboard-browser, format:check, size (theme.js 4.17 kB) green on b97d3b4 (round-01); round-02 on 0508007: lint, typecheck, pnpm test 107/1644, style-browser 18/645, keyboard-browser 7/74, format:check, size (theme.js 4.33 kB <= 10 kB), build no diff, verify-changesets 6/3/0, verify:treeshake PASS (round-02)"
+    },
+    {
+      "id": "AC-45",
+      "passes": true,
+      "evidence": "r02-ac45.style.test.tsx (Chromium + WebKit): themeToCSS x 5 presets, themeFileToCSS x 4096 hex, and the real CLI `arkite-ui theme apply` output x 4096 hex (r02-cli-gen.sh, one project per hex; byte-equal to themeFileToCSS) injected on <html> / <html class=dark> paint --color-link identical to applyTheme/applyDarkTheme and to the token link ?? primary; token contrast >= 4.5 on background/card/muted (floor 4.500; painted 8-bit floor 4.459, observation O-8); #10b981 dark = 160 84% 47%; mutations R1/R2/R4/R5/R6 caught (round-02)"
     }
   ]
 }
