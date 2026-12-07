@@ -1,15 +1,16 @@
 # 01 Design：對比與 focus 收尾
 
-revision: 3
-based_on_proposal_revision: 3
+revision: 4
+based_on_proposal_revision: 4
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                                           | 受影響下游            |
-| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| 1        | 2026-12-07 | 初版，依 Proposal revision 1 的建議（閘門 A 前的假設）                                                                                         | —                     |
-| 2        | 2026-12-07 | 依 Proposal rev 2：S0 spike 結論寫入第 6 節；`DropdownMenu` 改依 Radix 高亮（`data-highlighted`）出框（2.1、3.1、3.5）；固定欄限制             | Plan rev 2（S4）      |
-| 3        | 2026-12-07 | 依 Proposal rev 3：3.1 `focusRingOnAccent` 註明 Tree 展開鈕現況不可聚焦（`tabIndex={-1}`），常數為「若可聚焦」備妥；契約、不變量、檔案清單不變 | Plan rev 3（S3 註記） |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                                            | 受影響下游            |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 1        | 2026-12-07 | 初版，依 Proposal revision 1 的建議（閘門 A 前的假設）                                                                                                                                                                                                                                                                          | —                     |
+| 2        | 2026-12-07 | 依 Proposal rev 2：S0 spike 結論寫入第 6 節；`DropdownMenu` 改依 Radix 高亮（`data-highlighted`）出框（2.1、3.1、3.5）；固定欄限制                                                                                                                                                                                              | Plan rev 2（S4）      |
+| 3        | 2026-12-07 | 依 Proposal rev 3：3.1 `focusRingOnAccent` 註明 Tree 展開鈕現況不可聚焦（`tabIndex={-1}`），常數為「若可聚焦」備妥；契約、不變量、檔案清單不變                                                                                                                                                                                  | Plan rev 3（S3 註記） |
+| 4        | 2026-12-07 | 依 Proposal rev 4（verify round-01 FIX-1、使用者裁決「兩個模式都輸出 `link`」）：I-6 改為 `link` 兩模式成對、新增 I-11（CSS 交付與執行期的連結色相同）；3.2 `createTheme()` 的 `link` 成對輸出；3.3 三個 preset 的另一模式寫 `link: <該模式 primary>`、`violet.css` `:root` 加 `--link`、`themeToCSS()` 不改；3.6、5、8、9 同步 | Plan rev 4（S8）      |
 
 ## 1. 現行架構
 
@@ -26,23 +27,24 @@ based_on_proposal_revision: 3
 - **Focus 指示**：仍是一種外框（2px、實線、不透明），三種幾何（外推、緊貼、**內縮**），顏色為 `ring`，具名例外色兩種（圖片遮罩上的白色、Tree 選取列裡的 `accent-foreground`）。
 - **選單的作用中項目**：與 focus 同一個外框（緊貼、`ring`）。三者都依「作用中」狀態：`DropdownMenu` 依 Radix 的 `data-highlighted`（rev 2），`Combobox` 依 `highlightedIndex`，`CommandPalette` 依 cmdk 的 `data-selected`；鍵盤與指標造成的高亮一律出框。
 - **控制項邊界**：`input` token，對 `background`、`card` ≥ 3:1。
-- **主色文字**：`link` token（選用）。解析規則：`--color-link = hsl(var(--link, var(--primary)))`。
+- **主色文字**：`link` token（選用）。解析規則：`--color-link = hsl(var(--link, var(--primary)))`。preset 與 `createTheme()` 的 `link` 兩個模式成對出現（rev 4）。
 - **品牌主題的衍生色**：`createTheme()` 以單一演算法 `ensureContrast()` 由主色衍生 `ring`（≥ 3:1 對八種底色）與 `link`（≥ 4.5:1 對三種底色）。
 
 ### 2.2 不變量
 
-| ID   | 不變量                                                                                                                        | 驗證                |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| I-1  | 元件庫內每一個可聚焦元素被鍵盤聚焦時呈現元件庫外框（或由宣告的指示元素呈現）；沒有瀏覽器預設外框                              | AC-04、AC-10        |
-| I-2  | focus 外框的顏色是 `ring`，只有兩個具名例外色；`ring` 不用於 focus 以外                                                       | AC-01、AC-07、AC-17 |
-| I-3  | 十個主題：`ring` 對其所在底色 ≥ 3:1；`input` 對 `background`、`card` ≥ 3:1；`link` 色對 `background`、`card`、`muted` ≥ 4.5:1 | AC-02、AC-23、AC-27 |
-| I-4  | 任意 `createTheme()` 主題：`ring` ≥ 3:1（八種底色）、`input` ≥ 3:1（兩種）、link 色 ≥ 4.5:1（三種）                           | AC-11、AC-24、AC-32 |
-| I-5  | `ensureContrast()` 的最小性：已達標的顏色原樣回傳；未達標時只動明度，取方向上第一個達標整數                                   | AC-12、AC-32        |
-| I-6  | `link` 缺席 ⇔ link 色等於 `primary`；preset 與 `createTheme()` 只在不相等時輸出 `link`                                        | AC-29、AC-32、AC-34 |
-| I-7  | 元素上的 `--link` 只來自目前套用的 token：`applyTheme()` 套用不含 `link` 的 token 時移除它                                    | AC-33               |
-| I-8  | 本 change 不改任何 preset 的 `primary`、`primary-foreground`，也不改 hover 機制                                               | AC-30、AC-36、AC-38 |
-| I-9  | 「刻意不畫外框」的例外恰為 3 處                                                                                               | AC-21               |
-| I-10 | `createTheme()` 同一輸入同一輸出；與 0.24.0 只在 `ring`、`input`、`link` 不同                                                 | AC-15、AC-16        |
+| ID   | 不變量                                                                                                                                                                                                                 | 驗證                |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| I-1  | 元件庫內每一個可聚焦元素被鍵盤聚焦時呈現元件庫外框（或由宣告的指示元素呈現）；沒有瀏覽器預設外框                                                                                                                       | AC-04、AC-10        |
+| I-2  | focus 外框的顏色是 `ring`，只有兩個具名例外色；`ring` 不用於 focus 以外                                                                                                                                                | AC-01、AC-07、AC-17 |
+| I-3  | 十個主題：`ring` 對其所在底色 ≥ 3:1；`input` 對 `background`、`card` ≥ 3:1；`link` 色對 `background`、`card`、`muted` ≥ 4.5:1                                                                                          | AC-02、AC-23、AC-27 |
+| I-4  | 任意 `createTheme()` 主題：`ring` ≥ 3:1（八種底色）、`input` ≥ 3:1（兩種）、link 色 ≥ 4.5:1（三種）                                                                                                                    | AC-11、AC-24、AC-32 |
+| I-5  | `ensureContrast()` 的最小性：已達標的顏色原樣回傳；未達標時只動明度，取方向上第一個達標整數                                                                                                                            | AC-12、AC-32        |
+| I-6  | `link` 值不等於 `primary` ⇔ 該模式 `primary` 當文字未達標；preset 與 `createTheme()` 的 `link` key 兩模式成對：任一模式需要時兩模式都有（達標的模式值等於其 `primary`），否則兩模式都沒有（rev 4）                     | AC-29、AC-32、AC-34 |
+| I-7  | 元素上的 `--link` 只來自目前套用的 token：`applyTheme()` 套用不含 `link` 的 token 時移除它                                                                                                                             | AC-33               |
+| I-8  | 本 change 不改任何 preset 的 `primary`、`primary-foreground`，也不改 hover 機制                                                                                                                                        | AC-30、AC-36、AC-38 |
+| I-9  | 「刻意不畫外框」的例外恰為 3 處                                                                                                                                                                                        | AC-21               |
+| I-10 | `createTheme()` 同一輸入同一輸出；與 0.24.0 只在 `ring`、`input`、`link` 不同                                                                                                                                          | AC-15、AC-16        |
+| I-11 | 以 CSS 交付的主題（`themeToCSS()`、`themeFileToCSS()`、`theme apply`）在 light 與 dark 模式畫出的連結色，等於以 `applyTheme()`／`applyDarkTheme()` 套用同一主題時的顏色；light 的 `--link` 不在 dark 模式生效（rev 4） | AC-45               |
 
 ## 3. 契約
 
@@ -77,7 +79,7 @@ ensureContrast(hsl, surfaces: string[], min: number, direction: 'darker' | 'ligh
 - 否則保持 H、S，明度以 1 個百分點往 `direction` 移動，回傳第一個達標的 `"H S% L%"`。明度到 0（或 100）時必達標（對 light 的白底或 dark 的深底），迴圈必終止。
 - `createTheme()`：
   - `ring = ensureContrast(primary, 八種底色值, 3, light ? 'darker' : 'lighter')`（底色取自同一模式的 token 物件，也就是 violet 的中性色與狀態色）。
-  - `link = ensureContrast(primary, [background, card, muted], 4.5, 同上)`；`link !== primary` 時才放進輸出物件。
+  - `link = ensureContrast(primary, [background, card, muted], 4.5, 同上)`，兩個模式各算一次。**rev 4：成對輸出**——任一模式的 `link !== primary` 時，兩個模式的輸出物件都放 `link`（達標的模式值就是該模式的 `primary` 字串）；兩個模式都等於 `primary` 時都不放。從 `violetTheme` 繼承來的 `link` 一律先移除。理由：`themeToCSS()` 的 `.dark` 與 `:root` 落在同一個 `<html>`，只寫在 `:root` 的 `--link` 會在 dark 模式生效（Proposal 坑 13）；與 hover-signals #17 `primary-hover-mix` 的「需要時兩個模式都寫」相同。
   - `input` 不另算：取自新的 `violetTheme`。
 - 輸出 key 的順序：既有 key 順序不變；`link` 放在 `ring` 之後（影響 `themeToCSS()` 的行序，快照鎖定）。
 
@@ -85,10 +87,10 @@ ensureContrast(hsl, surfaces: string[], min: number, direction: 'darker' | 'ligh
 
 - `ThemeTokens` 新增 `link?: string`（JSDoc：主色當文字用的顏色，缺席時等於 `primary`）。
 - `src/styles/index.css` `@theme` 新增 `--color-link: hsl(var(--link, var(--primary)));`。`:root`、`.dark` **不**宣告 `--link`（Proposal 坑 10）。
-- `violet.css` 的 `.dark` 新增 `--link: 250 100% 76%;`，`:root` 不寫。`violet-sync.test.ts` 的比對規則：兩邊都有或都沒有 `link`。`default-sync.test.ts`：`defaultTheme` 沒有 `link`，`index.css` 也沒有。
-- `ocean.light.link = '210 100% 43%'`、`forest.light.link = '152 60% 31%'`、`violet.dark.link = '250 100% 76%'`（D10 的值）。
+- `violet.css` 的 `.dark` 新增 `--link: 250 100% 76%;`；rev 4 起 `:root` 也寫 `--link: 250 100% 65%;`（＝ light `primary`，與 `violetTheme.light.link` 一致）。`violet-sync.test.ts` 的比對規則：兩邊都有或都沒有 `link`。`default-sync.test.ts`：`defaultTheme` 沒有 `link`，`index.css` 也沒有。
+- `ocean.light.link = '210 100% 43%'`、`forest.light.link = '152 60% 31%'`、`violet.dark.link = '250 100% 76%'`（D10 的值）。rev 4：另一模式 `ocean.dark.link = '210 100% 60%'`、`forest.dark.link = '152 60% 48%'`、`violet.light.link = '250 100% 65%'`（各等於該模式 `primary`）；default、neutral 不寫。`link` 一律放在 `ring` 之後。
 - `applyTokens()`：寫入後，若 token 物件沒有 `link`，`element.style.removeProperty('--link')`。只處理 `link` 這一個選用 key（不一般化）。
-- `themeToCSS()`：維持 `Object.entries`，不含 `link` 的物件自然不輸出。
+- `themeToCSS()`：維持 `Object.entries`，不含 `link` 的物件自然不輸出（rev 4 不改；洩漏由 token 成對避免，見 3.2）。自組 `ThemeTokens` 只在一個模式設 `link` 時仍會洩漏，`ThemeTokens.link` 的 JSDoc 註明「以 `themeToCSS()` 輸出時兩個模式都要設」。
 - `src/tailwind-preset.ts`：colors 加 `link: 'hsl(var(--link, var(--primary)))'`。
 - 元件改用 `text-link`：`src/utils/link-text.ts` 的 `linkText`；`Calendar`、`DatePicker`、`DateRangePicker` 今天的日期數字；`SidebarItem` 作用中（`bg-primary/5 text-link`）；`NavbarItem` 作用中；`Steps` 目前步驟（外框維持 `border-primary`）。
 
@@ -118,16 +120,16 @@ ensureContrast(hsl, surfaces: string[], min: number, direction: 'darker' | 'ligh
 
 ### 3.6 公開契約變更
 
-| 項目                                  | 變更                                         | 相容性                      |
-| ------------------------------------- | -------------------------------------------- | --------------------------- |
-| `ThemeTokens`                         | 新增選用 `link?: string`                     | 型別相容                    |
-| `createTheme()` 回傳值                | `input` 改變；`ring` 可能改變；可能多 `link` | 值改變（D1），型別相容      |
-| `themeFileToCSS()`、CLI `theme apply` | 輸出隨上一列改變                             | 已提交的產物需重跑          |
-| `applyTheme()`／`applyDarkTheme()`    | 套用不含 `link` 的 token 時移除 `--link`     | 行為新增                    |
-| 五個 preset 物件                      | `input` 改變；三處多 `link`                  | 值改變                      |
-| CSS：`--color-link`、`text-link` 等   | 新增                                         | 新增                        |
-| `violet.css`                          | `--input` 改變、`.dark` 多 `--link`          | 值改變                      |
-| 元件 DOM                              | 無結構改變；只改 class                       | 快照式測試的 class 字串會變 |
+| 項目                                  | 變更                                                                           | 相容性                      |
+| ------------------------------------- | ------------------------------------------------------------------------------ | --------------------------- |
+| `ThemeTokens`                         | 新增選用 `link?: string`                                                       | 型別相容                    |
+| `createTheme()` 回傳值                | `input` 改變；`ring` 可能改變；可能多 `link`（兩模式成對，rev 4）              | 值改變（D1），型別相容      |
+| `themeFileToCSS()`、CLI `theme apply` | 輸出隨上一列改變                                                               | 已提交的產物需重跑          |
+| `applyTheme()`／`applyDarkTheme()`    | 套用不含 `link` 的 token 時移除 `--link`                                       | 行為新增                    |
+| 五個 preset 物件                      | `input` 改變；violet、ocean、forest 兩模式多 `link`（不等於 `primary` 的三處） | 值改變                      |
+| CSS：`--color-link`、`text-link` 等   | 新增                                                                           | 新增                        |
+| `violet.css`                          | `--input` 改變、`:root` 與 `.dark` 多 `--link`                                 | 值改變                      |
+| 元件 DOM                              | 無結構改變；只改 class                                                         | 快照式測試的 class 字串會變 |
 
 ## 4. 身分、授權、資源邊界
 
@@ -138,7 +140,7 @@ ensureContrast(hsl, surfaces: string[], min: number, direction: 'darker' | 'ligh
 1. **已提交的品牌 CSS**（0.24.0 的 `theme apply` 產物）：沒有 `--link`，`--color-link` 退回其 `--primary`，連結色與 0.24.0 相同；`--input`、`--ring` 是舊值，對比維持 0.24.0 的水準（不會更糟）。重跑 `theme apply` 才拿到修正。
 2. **consumer 只在 `:root` 覆寫 `--primary`**：`--ring` 是預設主題的赭色（不受影響）、`--link` 未定義 → link 色等於其主色，可能不到 4.5:1。文件建議改用 `createTheme()`，或自行設 `--link`。
 3. **consumer 自己用 `text-primary` 畫連結**：不受影響；MIGRATION 建議改用 `text-link`。
-4. **`violet.css` 使用者**：`input` 變深、dark 連結變亮；其餘仍等於 0.23。
+4. **`violet.css` 使用者**：`input` 變深、dark 連結變亮（light 的 `--link` 等於其 `primary`，畫出的顏色不變）；其餘仍等於 0.23。
 5. **快照式測試**：附錄 A 元件與選單項目的 class 字串改變。
 6. **無資料 migration、無 backfill**。
 
@@ -161,17 +163,19 @@ ensureContrast(hsl, surfaces: string[], min: number, direction: 'darker' | 'ligh
 
 ## 8. 被否決的方案
 
-| 方案                                                 | 否決理由                                                                                             |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 雙色外框（`ring` 加 `foreground` 一圈）在 CSS 層保證 | 所有主題的 focus 外觀改變；0.24.0 才剛定案。且 box-shadow 在 forced-colors 下消失，仍需 outline 主體 |
-| CSS relative color／`contrast-color()` 計算對比      | 互動訊號坑 15：部分瀏覽器算錯且發版前無法驗證；`contrast-color()` 支援不足                           |
-| 調整 violet dark 的 `primary` 並改黑字按鈕           | 主要按鈕外觀大改（Proposal 坑 1）                                                                    |
-| 新增 `control-border` token                          | 多一個公開 token；`outline` 按鈕等仍低對比；分界難定                                                 |
-| 加深選單高亮底色                                     | 與 hover-signals 改同一個值；中灰實心列觀感重                                                        |
-| `Combobox`／`CommandPalette` 區分鍵盤與指標來源      | 需新增狀態並改 cmdk 指標選取行為（行為改變）                                                         |
-| `link` 必填                                          | consumer 自組 `ThemeTokens` 型別錯誤                                                                 |
-| `index.css` 的 `:root` 宣告 `--link`                 | 0.24.0 的品牌 CSS 升版後連結變墨色（Proposal 坑 10）                                                 |
-| 只修 issue 點名的 #15 元素                           | 外觀仍不一致；沒有 I-1 的防線                                                                        |
+| 方案                                                              | 否決理由                                                                                             |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 雙色外框（`ring` 加 `foreground` 一圈）在 CSS 層保證              | 所有主題的 focus 外觀改變；0.24.0 才剛定案。且 box-shadow 在 forced-colors 下消失，仍需 outline 主體 |
+| CSS relative color／`contrast-color()` 計算對比                   | 互動訊號坑 15：部分瀏覽器算錯且發版前無法驗證；`contrast-color()` 支援不足                           |
+| 調整 violet dark 的 `primary` 並改黑字按鈕                        | 主要按鈕外觀大改（Proposal 坑 1）                                                                    |
+| 新增 `control-border` token                                       | 多一個公開 token；`outline` 按鈕等仍低對比；分界難定                                                 |
+| 加深選單高亮底色                                                  | 與 hover-signals 改同一個值；中灰實心列觀感重                                                        |
+| `Combobox`／`CommandPalette` 區分鍵盤與指標來源                   | 需新增狀態並改 cmdk 指標選取行為（行為改變）                                                         |
+| `link` 必填                                                       | consumer 自組 `ThemeTokens` 型別錯誤                                                                 |
+| `index.css` 的 `:root` 宣告 `--link`                              | 0.24.0 的品牌 CSS 升版後連結變墨色（Proposal 坑 10）                                                 |
+| `link` 只在需要的模式輸出（rev 1–3）                              | CSS 交付時 light 的 `--link` 在 dark 模式生效（Proposal 坑 13，verify round-01 FIX-1）               |
+| `themeToCSS()` 在 `.dark` 為缺少的選用 token 寫 `--link: initial` | 改 `themeToCSS()` 輸出形式、與 #17 作法不一致；使用者裁決採成對輸出（rev 4）                         |
+| 只修 issue 點名的 #15 元素                                        | 外觀仍不一致；沒有 I-1 的防線                                                                        |
 
 ## 9. 測試策略
 
@@ -182,6 +186,7 @@ ensureContrast(hsl, surfaces: string[], min: number, direction: 'darker' | 'ligh
 - `presets.test.ts`：AC-23（`input` 對比與值）、AC-27（link 色）、AC-29（`link` 出現位置）、AC-30（`primary` 不變）；`violet is the v0.23.1 default theme, token for token` 改寫為「除 `input`、`link` 外 token for token」。
 - `default-sync.test.ts`、`violet-sync.test.ts`：AC-26、AC-34（`:root`／`.dark` 無 `--link`）。
 - `apply-theme` 測試（jsdom）：AC-33。
+- `link-css-delivery.test.ts`（新，rev 4）：AC-45——`themeFileToCSS()` 4096 個三位 hex 窮舉與五個 preset 的 `themeToCSS()`，以 `:root`→`.dark` 的串接模擬 `<html class="dark">`，比對 `applyTheme()`／`applyDarkTheme()` 寫在元素上的值與 4.5:1；`cli/theme.test.ts` 對 `theme apply` 產物補一例。
 - `focus-source.test.ts`／`focus-source-scan.ts`：新增規則 `focusable-without-recipe`（AC-10）與允許清單；例外表 3（AC-21）。
 - `cli/theme.test.ts`：快照更新。
 - `api-surface.test.ts`、`tailwind-preset.test.ts`：AC-41。
@@ -194,7 +199,7 @@ ensureContrast(hsl, surfaces: string[], min: number, direction: 'darker' | 'ligh
 - `focus-composite.style.test.tsx` 的 `elements left on the browser default outline` 改寫為「不再有瀏覽器預設外框」。
 - `menu-keyboard.style.test.tsx`（新）：AC-17 到 AC-20、AC-37（指標停留時底色同基準）。
 - `form-boundary.style.test.tsx`（新）：AC-25。
-- `link-color.style.test.tsx`（新）：AC-28、AC-31、AC-34（只覆寫 `--primary` 的 consumer CSS）。
+- `link-color.style.test.tsx`（新）：AC-28、AC-31、AC-34（只覆寫 `--primary` 的 consumer CSS）。rev 4：AC-45 的真實瀏覽器例（注入 `themeFileToCSS()`／`themeToCSS()` 產物、`<html class="dark">`，量 `Button variant="link"` 的 computed `color`）。
 - `create-theme-focus.style.test.tsx`（新）：AC-14。
 - `interaction-baseline.style.test.tsx`：AC-35、AC-36 的基準改為本 change 開工時的 `main`，排除 `input`、`link` 兩個 token。
 - hover-signals 的常駐測試原樣執行（AC-38）。
@@ -224,7 +229,7 @@ AC-43：沿用互動訊號 `04-verify/evidence/` 的腳本作法（Playwright、
 | 測試／fixture | `src/theme/__fixtures__/focus-source-scan.ts`、新 `focus-catalog.tsx`、新 `create-theme-0.25.0.ts`；`focus-source.test.ts`、`focus-composite.style.test.tsx`、`presets.test.ts`、`create-theme.test.ts`、`default-sync.test.ts`、`violet-sync.test.ts`、`violet-theme.style.test.tsx`、`interaction-baseline.style.test.tsx`、`cli/theme.test.ts`、`api-surface.test.ts` 與快照、`tailwind-preset.test.ts` |
 | 文件          | `DESIGN.md`、`MIGRATION.md`、`.changeset/*.md`；生成的 `llms*.txt`                                                                                                                                                                                                                                                                                                                                         |
 
-Token 改變總表：`input`（十個主題）；新增 `link`（violet dark、ocean light、forest light）；`createTheme()` 的 `ring`（條件式）、`input`、`link`（條件式）。**不改**：`primary`、`primary-foreground`、`secondary`、`accent`、`muted`、`border`、`ring`（preset）、hover 相關。
+Token 改變總表：`input`（十個主題）；新增 `link`（violet dark、ocean light、forest light；rev 4 起這三個 preset 的另一模式寫等於其 `primary` 的 `link`）；`createTheme()` 的 `ring`（條件式）、`input`、`link`（條件式，兩模式成對）。**不改**：`primary`、`primary-foreground`、`secondary`、`accent`、`muted`、`border`、`ring`（preset）、hover 相關。
 
 ### 11.2 與 `2026-12-07-hover-signals`（A，先實作）的衝突點
 
