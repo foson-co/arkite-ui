@@ -143,3 +143,19 @@ describe('NumberInput', () => {
     expect(input).toHaveValue('3.46')
   })
 })
+
+describe('NumberInput error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(<NumberInput aria-label="Qty" error errorMessage="Required" />)
+    const control = screen.getByRole('spinbutton', { name: 'Qty' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<NumberInput aria-label="Qty" />)
+    const control = screen.getByRole('spinbutton', { name: 'Qty' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})

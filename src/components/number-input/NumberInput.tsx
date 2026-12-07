@@ -2,6 +2,7 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type InputHTMLAttributes,
@@ -11,6 +12,7 @@ import {
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { useLocale } from '../../locale'
 
 export type NumberInputSize = 'sm' | 'md' | 'lg'
@@ -103,11 +105,14 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       className,
       onKeyDown,
       onBlur,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref
   ) => {
     const locale = useLocale()
+    const errorId = useId()
     const isControlled = controlledValue !== undefined
     const [internalValue, setInternalValue] = useState<number | null>(defaultValue ?? null)
     const [displayValue, setDisplayValue] = useState<string>(() => {
@@ -272,6 +277,8 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             aria-valuemin={min}
             aria-valuemax={max}
             aria-valuenow={currentValue ?? undefined}
+            aria-invalid={invalidAttr(error, ariaInvalid)}
+            aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
             disabled={disabled}
             placeholder={placeholder}
             value={displayValue}
@@ -347,7 +354,11 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             </div>
           )}
         </div>
-        {errorMessage && <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>}
+        {errorMessage && (
+          <p id={errorId} className="text-destructive mt-1.5 text-xs">
+            {errorMessage}
+          </p>
+        )}
       </div>
     )
   }

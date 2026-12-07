@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { invalidAttr } from '../../utils/field-a11y'
 import { useLocale } from '../../locale'
 
 export type PinInputSize = 'sm' | 'md' | 'lg'
@@ -151,6 +152,7 @@ export const PinInput = forwardRef<HTMLDivElement, PinInputProps>(
             maxLength={1}
             value={value[i] ?? ''}
             aria-label={locale.pinInput.charLabel(i + 1, length)}
+            aria-invalid={invalidAttr(error)}
             disabled={disabled}
             // 這是把元件對外的 `autoFocus` prop 轉給第一格，不是寫死自動聚焦。
             // 要不要自動聚焦由呼叫端決定（OTP 欄位是這個 prop 的主要用途），

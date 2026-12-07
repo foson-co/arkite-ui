@@ -112,3 +112,21 @@ describe('TagInput', () => {
     expect(message.className).toContain('text-destructive')
   })
 })
+
+describe('TagInput error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(
+      <TagInput aria-label="Tags" value={[]} onChange={() => {}} error errorMessage="Required" />
+    )
+    const control = screen.getByRole('textbox', { name: 'Tags' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<TagInput aria-label="Tags" value={[]} onChange={() => {}} />)
+    const control = screen.getByRole('textbox', { name: 'Tags' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})

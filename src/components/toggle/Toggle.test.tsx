@@ -53,3 +53,19 @@ describe('Toggle', () => {
     expect(screen.getByText('Required')).toBeInTheDocument()
   })
 })
+
+describe('Toggle error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(<Toggle label="Notify" error errorMessage="Required" />)
+    const control = screen.getByRole('switch', { name: 'Notify' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<Toggle label="Notify" />)
+    const control = screen.getByRole('switch', { name: 'Notify' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})

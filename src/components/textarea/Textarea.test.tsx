@@ -52,3 +52,19 @@ describe('Textarea', () => {
     expect(textarea.className).toContain('resize-none')
   })
 })
+
+describe('Textarea error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(<Textarea aria-label="Bio" error errorMessage="Required" />)
+    const control = screen.getByRole('textbox', { name: 'Bio' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<Textarea aria-label="Bio" />)
+    const control = screen.getByRole('textbox', { name: 'Bio' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})

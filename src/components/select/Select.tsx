@@ -1,6 +1,7 @@
-import { forwardRef, type SelectHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, type SelectHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
+import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { ChevronDown } from 'lucide-react'
 
 export type SelectSize = 'sm' | 'md' | 'lg'
@@ -54,10 +55,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       fullWidth = false,
       disabled,
       children,
+      'aria-invalid': ariaInvalid,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref
   ) => {
+    const errorId = useId()
     return (
       <div className={cn('relative', fullWidth ? 'w-full' : 'w-fit')}>
         <div className="relative">
@@ -81,6 +85,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               className
             )}
             {...props}
+            aria-invalid={invalidAttr(error, ariaInvalid)}
+            aria-describedby={mergeDescribedBy(ariaDescribedBy, errorMessage && errorId)}
           >
             {placeholder && (
               <option value="" disabled>
@@ -101,7 +107,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             )}
           />
         </div>
-        {errorMessage && <p className="text-destructive mt-1.5 text-xs">{errorMessage}</p>}
+        {errorMessage && (
+          <p id={errorId} className="text-destructive mt-1.5 text-xs">
+            {errorMessage}
+          </p>
+        )}
       </div>
     )
   }

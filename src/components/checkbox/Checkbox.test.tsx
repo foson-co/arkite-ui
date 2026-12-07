@@ -142,3 +142,19 @@ describe('Checkbox', () => {
     expect(message.className).toContain('text-destructive')
   })
 })
+
+describe('Checkbox error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(<Checkbox label="Agree" error errorMessage="Required" />)
+    const control = screen.getByRole('checkbox', { name: 'Agree' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<Checkbox label="Agree" />)
+    const control = screen.getByRole('checkbox', { name: 'Agree' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})

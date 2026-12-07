@@ -206,3 +206,41 @@ describe('RadioGroup', () => {
     expect(messages[0].className).toContain('text-destructive')
   })
 })
+
+describe('Radio error semantics', () => {
+  it('marks the control invalid and describes it by the message', () => {
+    render(<Radio label="One" error errorMessage="Required" />)
+    const control = screen.getByRole('radio', { name: 'One' })
+    expect(control).toHaveAttribute('aria-invalid', 'true')
+    expect(control).toHaveAccessibleDescription('Required')
+  })
+
+  it('has no aria-invalid or describedby without an error', () => {
+    render(<Radio label="One" />)
+    const control = screen.getByRole('radio', { name: 'One' })
+    expect(control).not.toHaveAttribute('aria-invalid')
+    expect(control).not.toHaveAttribute('aria-describedby')
+  })
+})
+
+describe('RadioGroup error semantics', () => {
+  it('marks the group and each radio invalid; the group is described by the message', () => {
+    render(
+      <RadioGroup
+        name="plan"
+        options={[
+          { value: 'a', label: 'A' },
+          { value: 'b', label: 'B' },
+        ]}
+        error
+        errorMessage="Required"
+      />
+    )
+    const group = screen.getByRole('radiogroup')
+    expect(group).toHaveAttribute('aria-invalid', 'true')
+    expect(group).toHaveAccessibleDescription('Required')
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toHaveAttribute('aria-invalid', 'true')
+    }
+  })
+})

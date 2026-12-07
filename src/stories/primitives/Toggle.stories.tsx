@@ -33,6 +33,14 @@ export const Disabled: Story = {
   args: { disabled: true },
 }
 
+export const WithError: Story = {
+  args: {
+    label: 'Accept the terms',
+    error: true,
+    errorMessage: 'You must accept the terms to continue',
+  },
+}
+
 export const AllSizes: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
