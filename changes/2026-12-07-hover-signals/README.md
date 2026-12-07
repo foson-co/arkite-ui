@@ -2,7 +2,7 @@
 
 ```yaml
 title: Hover 訊號（子樹品牌色的 primary hover、createTheme() hover 對比、secondary／outline／ghost hover、gradient variant）
-status: built
+status: verified
 revision: 6
 lifecycle: full
 owner: arkite-ui
@@ -48,14 +48,14 @@ Full path 理由：改 shared package 的公開視覺契約與公開型別（`Th
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態         | 備註                                                                                                                                                                                                                                                              |
-| -------- | ---------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 6   | 四個 issue 的現況與落差、D1–D20、AC-01–AC-41、附錄 A 量測（含 spike 與 rev 3 FIX-1 實驗）                                                                                                                                                                         |
-| Design   | `01-design.md`   | revision 6   | 契約、不變量 I-1–I-15、CSS 機制（3.7 FIX-1 方案比較、3.8 子樹重新解析寫法、3.9 `applyTheme(theme, el)` 寫子樹主色）、token、失敗語意、測試策略、與 B 的衝突                                                                                                       |
-| Plan     | `02-plan.md`     | revision 6   | S0 spike、S1–S5 垂直切片、S6（FIX-1）、S7（FIX-2）、S8（FIX-3）、S9（FIX-4）、S10（FIX-5）、readiness check                                                                                                                                                       |
-| Build    | `03-build.md`    | S1–S10 完成  | 分支 `feat/hover-signals`；S0 判定方案 B（restyle 2.03 倍）；S6、S7 修正 round-01 FIX；S8（＋O-1、O-3）修正 round-02 FIX-3；S9 修正 round-03 FIX-4；S10 修正 round-04 FIX-5                                                                                       |
-| Verify   | `04-verify/`     | round-04 FIX | `round-01-fix.md`：32／34 PASS（FIX-1、FIX-2）；`round-02-fix.md`：37／37 依文字 PASS，FIX-3 為規格錯誤；`round-03-fix.md`：38／38 依文字 PASS，FIX-4 為子樹寫法依賴 cascade 順序；`round-04-fix.md`：40／40 依文字 PASS，FIX-5 為 `<body>` 上填色與 hover 對不上 |
-| Release  | —                | 尚未開始     | 0.25.0 整批發版                                                                                                                                                                                                                                                   |
+| 階段     | 文件             | 狀態          | 備註                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------- | ---------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Proposal | `00-proposal.md` | revision 6    | 四個 issue 的現況與落差、D1–D20、AC-01–AC-41、附錄 A 量測（含 spike 與 rev 3 FIX-1 實驗）                                                                                                                                                                                                                                                                                                        |
+| Design   | `01-design.md`   | revision 6    | 契約、不變量 I-1–I-15、CSS 機制（3.7 FIX-1 方案比較、3.8 子樹重新解析寫法、3.9 `applyTheme(theme, el)` 寫子樹主色）、token、失敗語意、測試策略、與 B 的衝突                                                                                                                                                                                                                                      |
+| Plan     | `02-plan.md`     | revision 6    | S0 spike、S1–S5 垂直切片、S6（FIX-1）、S7（FIX-2）、S8（FIX-3）、S9（FIX-4）、S10（FIX-5）、readiness check                                                                                                                                                                                                                                                                                      |
+| Build    | `03-build.md`    | S1–S10 完成   | 分支 `feat/hover-signals`；S0 判定方案 B（restyle 2.03 倍）；S6、S7 修正 round-01 FIX；S8（＋O-1、O-3）修正 round-02 FIX-3；S9 修正 round-03 FIX-4；S10 修正 round-04 FIX-5                                                                                                                                                                                                                      |
+| Verify   | `04-verify/`     | round-05 SHIP | `round-01-fix.md`：32／34 PASS（FIX-1、FIX-2）；`round-02-fix.md`：37／37 依文字 PASS，FIX-3 為規格錯誤；`round-03-fix.md`：38／38 依文字 PASS，FIX-4 為子樹寫法依賴 cascade 順序；`round-04-fix.md`：40／40 依文字 PASS，FIX-5 為 `<body>` 上填色與 hover 對不上；`round-05-ship.md`（60361ba，驗證 04a91a9）：41／41 PASS；orchestrator 複跑 apply-theme unit 11、primary-hover style 207 全綠 |
+| Release  | —                | 尚未開始      | 0.25.0 整批發版                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ## Revision 歷史
 
