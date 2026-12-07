@@ -1,34 +1,36 @@
 # 02 Plan：Hover 訊號
 
-revision: 5
-based_on_design_revision: 5
+revision: 6
+based_on_design_revision: 6
 
 分支 `feat/a11y-0.25`（base `1b6b106`）。本 change 先於 B（`2026-12-07-contrast-focus`）實作。每個 slice 一個以上的 commit，commit 前跑該 slice 的測試；所有 slice 完成後跑 AC-33 的全套閘門。
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                                                                                                                                    | 受影響下游             |
-| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| 1        | 2026-12-07 | 初版                                                                                                                                                                                                                                    | —                      |
-| 2        | 2026-12-07 | 閘門 A 將 #9 改為 G3：S4 改為棄用 `gradient`（等同 `primary`、型別 `@deprecated`、dev 警告）；S5 加 `dist/index.d.ts` 檢查與 README 元件表；readiness 重跑                                                                              | —                      |
-| 3        | 2026-12-07 | verify round-01 FIX：新增修正切片 S6（FIX-1，混色方向改在 `:root` 解析，Design rev 3 的 3.2／3.7）與 S7（FIX-2，`DefaultDark` story 畫成 light，純實作 bug），各附永久回歸測試；readiness 重跑（AC-35–AC-37、I-13）                     | Build、Verify round-02 |
-| 4        | 2026-12-07 | verify round-02 FIX-3：新增修正切片 S8（只改文件寫法、加永久回歸測試；`src` 程式邏輯不動），順帶處理觀察 O-7（R2 突變的 style 例）與 O-8（`ThemeTokens` JSDoc）；readiness 重跑（AC-38、I-14）                                          | Build、Verify round-03 |
-| 5        | 2026-12-07 | verify round-03 FIX-4（Proposal／Design rev 5，使用者裁決「由 applyTheme 自己寫好」）：新增修正切片 S9（`apply-theme.ts` 元素分支寫三個 `--color-primary*` 字面值；文件改為新建議；永久回歸測試）；readiness 重跑（AC-39、AC-40、I-15） | Build、Verify round-04 |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                       | 受影響下游             |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1        | 2026-12-07 | 初版                                                                                                                                                                                                                                                                                                       | —                      |
+| 2        | 2026-12-07 | 閘門 A 將 #9 改為 G3：S4 改為棄用 `gradient`（等同 `primary`、型別 `@deprecated`、dev 警告）；S5 加 `dist/index.d.ts` 檢查與 README 元件表；readiness 重跑                                                                                                                                                 | —                      |
+| 3        | 2026-12-07 | verify round-01 FIX：新增修正切片 S6（FIX-1，混色方向改在 `:root` 解析，Design rev 3 的 3.2／3.7）與 S7（FIX-2，`DefaultDark` story 畫成 light，純實作 bug），各附永久回歸測試；readiness 重跑（AC-35–AC-37、I-13）                                                                                        | Build、Verify round-02 |
+| 4        | 2026-12-07 | verify round-02 FIX-3：新增修正切片 S8（只改文件寫法、加永久回歸測試；`src` 程式邏輯不動），順帶處理觀察 O-7（R2 突變的 style 例）與 O-8（`ThemeTokens` JSDoc）；readiness 重跑（AC-38、I-14）                                                                                                             | Build、Verify round-03 |
+| 5        | 2026-12-07 | verify round-03 FIX-4（Proposal／Design rev 5，使用者裁決「由 applyTheme 自己寫好」）：新增修正切片 S9（`apply-theme.ts` 元素分支寫三個 `--color-primary*` 字面值；文件改為新建議；永久回歸測試）；readiness 重跑（AC-39、AC-40、I-15）                                                                    | Build、Verify round-04 |
+| 6        | 2026-12-07 | verify round-04 FIX-5（Proposal／Design rev 6，使用者裁決「`<body>` 比照 `<html>`」）：新增修正切片 S10（`apply-theme.ts` 元素分支排除 `<body>`；文件寫明子樹主題套在 `<body>` 內的元素、portal 與其他 token 的範圍；永久回歸測試，含 verify round-04 O-11 的 iframe 情境）；readiness 重跑（AC-41、I-15） | Build、Verify round-05 |
 
 ## 切片總覽
 
-| Slice | 內容                                                                                                                                           | 相依                                                                                        | 可並行                                                        |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| S0    | Spike：逐元素機制經五條建置路徑與效能預算（拋棄式）                                                                                            | 閘門 A                                                                                      | 與 S1、S3 並行                                                |
-| S1    | #17 `primary-hover-mix`：token、`createTheme()`、套用函式、TS 複本、CSS 讀取點、測試、文件段落                                                 | 閘門 A                                                                                      | 與 S0、S3 並行                                                |
-| S2    | #20 逐元素重算（或 D1 退路方案 A）                                                                                                             | S0 結論、S1（加深式含 mix）                                                                 | 否                                                            |
-| S3    | #13 `--color-secondary-hover` 與三個 variant                                                                                                   | 閘門 A                                                                                      | 與 S0、S1 並行（`index.css` `@theme` 同區塊，後合併者解衝突） |
-| S4    | #9 `gradient` 棄用（等同 `primary`）                                                                                                           | S1（`createTheme()` hover 的對比保證）、S3（同檔 `Button.tsx`／`CopyButton.tsx`，避免衝突） | 否                                                            |
-| S5    | 發版面：MIGRATION、對照頁、生成檔、changeset、全套閘門                                                                                         | S1–S4                                                                                       | 否                                                            |
-| S6    | （rev 3）FIX-1：混色方向在 `:root` 解析成 `--color-primary-hover-mix`；測試、文件、生成檔                                                      | 閘門 A 重新確認 D17–D20；S1–S5 已完成（分支 `feat/hover-signals`）                          | 與 S7 並行                                                    |
-| S7    | （rev 3）FIX-2：`DefaultDark` story 在預設 globals 下畫成 dark；回歸測試；重截 AC-34 截圖                                                      | 無（純實作 bug，不依賴閘門 A）；截圖等 S6 合入後再截                                        | 與 S6 並行                                                    |
-| S8    | （rev 4）FIX-3：子樹整套重新解析寫法改為四行版本（文件、changeset、生成檔）；AC-38 回歸測試；O-7、O-8                                          | 閘門 A rev 4（2026-12-07 通過）；S6、S7 已完成                                              | 否                                                            |
-| S9    | （rev 5）FIX-4：`applyTheme(theme, el)` 在 `<html>` 以外的元素寫三個 `--color-primary*` 字面值；文件、changeset、生成檔；AC-17／36–40 回歸測試 | 閘門 A rev 5（2026-12-07 通過）；S8 已完成                                                  | 否                                                            |
+| Slice | 內容                                                                                                                                                                  | 相依                                                                                        | 可並行                                                        |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| S0    | Spike：逐元素機制經五條建置路徑與效能預算（拋棄式）                                                                                                                   | 閘門 A                                                                                      | 與 S1、S3 並行                                                |
+| S1    | #17 `primary-hover-mix`：token、`createTheme()`、套用函式、TS 複本、CSS 讀取點、測試、文件段落                                                                        | 閘門 A                                                                                      | 與 S0、S3 並行                                                |
+| S2    | #20 逐元素重算（或 D1 退路方案 A）                                                                                                                                    | S0 結論、S1（加深式含 mix）                                                                 | 否                                                            |
+| S3    | #13 `--color-secondary-hover` 與三個 variant                                                                                                                          | 閘門 A                                                                                      | 與 S0、S1 並行（`index.css` `@theme` 同區塊，後合併者解衝突） |
+| S4    | #9 `gradient` 棄用（等同 `primary`）                                                                                                                                  | S1（`createTheme()` hover 的對比保證）、S3（同檔 `Button.tsx`／`CopyButton.tsx`，避免衝突） | 否                                                            |
+| S5    | 發版面：MIGRATION、對照頁、生成檔、changeset、全套閘門                                                                                                                | S1–S4                                                                                       | 否                                                            |
+| S6    | （rev 3）FIX-1：混色方向在 `:root` 解析成 `--color-primary-hover-mix`；測試、文件、生成檔                                                                             | 閘門 A 重新確認 D17–D20；S1–S5 已完成（分支 `feat/hover-signals`）                          | 與 S7 並行                                                    |
+| S7    | （rev 3）FIX-2：`DefaultDark` story 在預設 globals 下畫成 dark；回歸測試；重截 AC-34 截圖                                                                             | 無（純實作 bug，不依賴閘門 A）；截圖等 S6 合入後再截                                        | 與 S6 並行                                                    |
+| S8    | （rev 4）FIX-3：子樹整套重新解析寫法改為四行版本（文件、changeset、生成檔）；AC-38 回歸測試；O-7、O-8                                                                 | 閘門 A rev 4（2026-12-07 通過）；S6、S7 已完成                                              | 否                                                            |
+| S9    | （rev 5）FIX-4：`applyTheme(theme, el)` 在 `<html>` 以外的元素寫三個 `--color-primary*` 字面值；文件、changeset、生成檔；AC-17／36–40 回歸測試                        | 閘門 A rev 5（2026-12-07 通過）；S8 已完成                                                  | 否                                                            |
+| S10   | （rev 6）FIX-5：`applyTheme(theme, document.body)` 不寫 `--color-*`（`<body>` 比照 `<html>`）；文件、changeset、JSDoc、生成檔；AC-17／AC-41 回歸測試、iframe 單元測試 | 閘門 A rev 6（2026-12-07 通過）；S9 已完成                                                  | 否                                                            |
 
 每個 slice 都從資料（token／主題）一路做到呈現（元件、文件段落）與測試，不把前後端分層切。
 
@@ -164,6 +166,24 @@ based_on_design_revision: 5
 - Consumer impact：`applyTheme(theme, el)` 套在子容器時，子樹的主要按鈕改畫該主題的主色（相對 0.24.0 的可見改變；MIGRATION 第 7 項、changeset）。`<html>` 不變。
 - Rollback：還原本 slice 的 commit（子樹主題回到 rev 4 的「需自行寫 CSS」，FIX-4 重現）。
 
+## S10：FIX-5 `<body>` 比照 `<html>`（rev 6）
+
+- 依據：verify round-04 FIX-5、O-11、O-12；contrast-focus verify round-02 O-7（文件範圍說明）；Proposal rev 6 坑 17、D20、AC-17、AC-30 (g)、AC-32 (g)、AC-41；Design rev 6 的 3.9、I-8、I-15。
+- 檔案與 symbol：
+  - `src/theme/apply-theme.ts` `applyTokens()`：元素分支的條件改為 `element !== ownerDocument.documentElement && element !== ownerDocument.body`（`ownerDocument` 取自 element，iframe 正確）；`applyTheme()`／`applyDarkTheme()` 與 `applySubtreePrimary()` 的 JSDoc 改寫（`<html>`、`<body>` 不寫；子樹主題套在 `<body>` 內的元素；portal 不在子樹內；只換三個 primary 值）。簽章與 export 不變。
+  - `src/theme/presets.ts` `ThemeTokens['primary-hover-mix']`：JSDoc 的「another element」改為 `<body>` 內的元素（若有提及）。
+  - **不改**：`src/styles/index.css`、`create-theme.ts`、`theme-file.ts`、`contrast.ts`、`themeToCSS()`。
+  - 測試（永久回歸；先在 `3b883ab` 的實作上跑出失敗並記錄，再實作）：
+    - `src/theme/apply-theme.test.ts`（unit）：rev 5 的「also on `<body>`」改為「`<body>` 不寫任何 `--color-*`、主題 token 照寫」；iframe 情境：iframe 的 `<html>`、`<body>` 不寫，iframe 內的 `<div>` 照寫（verify round-04 O-11）。
+    - `src/theme/primary-hover.style.test.tsx`（style-browser）：AC-41 三個頁面 × 五個 preset 與兩個 `createTheme()` 主題 × 兩模式，同頁先讀不呼叫的 `#root` 按鈕常態、真指標 hover、`bg-primary-hover`，再以 `applyTheme`／`applyDarkTheme(T, document.body)` 套用後重讀，逐字相同；`<body>` inline 無 `--color-*`；前景對 hover ≥ 4.5。
+    - 定向突變自查（Build 自己跑一次再還原）：拿掉 `<body>` 的排除 → unit 與 AC-41 紅；判斷改用全域 `document` → iframe 單元測試紅。
+  - 文件：`DESIGN.md` Hover 的「A whole theme on a subtree」一點與 Theming 段、`src/stories/docs/ThemeSystem.mdx` 子樹段落、`MIGRATION.md` v0.24.x → v0.25.0 第 7 項與處理清單、`.changeset/hover-signals.md`：寫明套在 `<html>` 或 `<body>` 時不寫、與 0.24.0 相同、子樹主題套在 `<body>` 內的元素；portal 不在 el 子樹內；子樹只換三個 primary 值，`ring`、`input`、背景、邊框等其他 token 沿用頁面。`llms-full.txt` 只以 `pnpm build` 重產。
+  - `api-report.txt`：簽章不變，預期無差異。
+- 不可修改：`create-theme-0.23.1.ts`、`baseline-0.23.1.json`、`interaction-baseline.json`、0.24.0 凍結 fixture；驗證者的 `04-verify/acceptance/*`（若 `r04-apply.test.ts` 等斷言 `<body>` 會寫，屬預期失敗，由 Verify round-05 依 rev 6 改寫）。
+- 完成定義：AC-41 與 AC-17（`<body>`、iframe）的測試通過且在 `3b883ab` 實作下失敗；AC-17 元素版、AC-36–AC-40 既有測試仍綠；AC-30 (g)、AC-32 (g) 的文件字面就位；AC-33 全套閘門通過（另跑 `verify:treeshake`、`size`、`check-changes`）。
+- Consumer impact：無（0.25.0 未發佈）；相對 rev 5 實作，`applyTheme(theme, document.body)` 不再換子樹主色，與 0.24.0 相同。
+- Rollback：還原本 slice 的 commit（FIX-5 重現）。
+
 ## Readiness check（2026-12-07）
 
 ### AC → Slice 對照
@@ -187,28 +207,29 @@ based_on_design_revision: 5
 |       |                          |       |        | AC-38 | S8（rev 4）、S9（rev 5） |
 |       |                          |       |        | AC-39 | S9（rev 5）              |
 |       |                          |       |        | AC-40 | S9（rev 5）              |
+|       |                          |       |        | AC-41 | S10（rev 6）             |
 
 34 條 AC 都對應到至少一個 slice；S1 到 S5 的完成定義都引用 AC ID（S0 為 spike，只產出判定）。（rev 3）新增的 AC-35 到 AC-37 由 S6 承接；rev 3 改寫的 AC-02、AC-08、AC-11、AC-12、AC-15、AC-30、AC-32 由 S6（測試、文件）與 Verify round-02（AC-11、AC-12 的建置路徑與 WebKit）承接；AC-34 的交付物缺陷由 S7 修正。共 37 條 AC。
 
 ### Design 不變量 → 測試策略
 
-| 不變量 | 測試                                                                      |
-| ------ | ------------------------------------------------------------------------- |
-| I-1    | `primary-hover.style.test.tsx` 子樹情境（S2）；WebKit 由 Verify 腳本      |
-| I-2    | AC-07 測試（S2）                                                          |
-| I-3    | 對 0.24.0 凍結基準逐字比對（S2）                                          |
-| I-4    | AC-08 原始碼斷言（S2）                                                    |
-| I-5    | 原始碼斷言（S1）                                                          |
-| I-6    | 4096 窮舉（S1）                                                           |
-| I-7    | 對 `create-theme-0.23.1.ts` 比對（S1）                                    |
-| I-8    | AC-17 瀏覽器與單元測試（S1）                                              |
-| I-9    | `gradient` 與 `primary` 逐項比對、`console.warn` spy（S4）                |
-| I-10   | `secondary-hover.style.test.tsx`（S3）                                    |
-| I-11   | AC-16 亮度比對（S1、S2）                                                  |
-| I-12   | AC-24、AC-27、AC-28、AC-29（S3、S4、S5）                                  |
-| I-13   | AC-35 窮舉、AC-36、AC-37（S6）；I-1、I-5 的 rev 3 改寫同在 S6             |
-| I-14   | AC-38 (a)(b)(c) 與反例（S8）；rev 5 改寫後 AC-38–AC-40（S9）              |
-| I-15   | AC-17 單元測試（`<html>` 不寫 `--color-*`）與 `<html>` 路徑既有測試（S9） |
+| 不變量 | 測試                                                                                                                         |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| I-1    | `primary-hover.style.test.tsx` 子樹情境（S2）；WebKit 由 Verify 腳本                                                         |
+| I-2    | AC-07 測試（S2）                                                                                                             |
+| I-3    | 對 0.24.0 凍結基準逐字比對（S2）                                                                                             |
+| I-4    | AC-08 原始碼斷言（S2）                                                                                                       |
+| I-5    | 原始碼斷言（S1）                                                                                                             |
+| I-6    | 4096 窮舉（S1）                                                                                                              |
+| I-7    | 對 `create-theme-0.23.1.ts` 比對（S1）                                                                                       |
+| I-8    | AC-17 瀏覽器與單元測試（S1）                                                                                                 |
+| I-9    | `gradient` 與 `primary` 逐項比對、`console.warn` spy（S4）                                                                   |
+| I-10   | `secondary-hover.style.test.tsx`（S3）                                                                                       |
+| I-11   | AC-16 亮度比對（S1、S2）                                                                                                     |
+| I-12   | AC-24、AC-27、AC-28、AC-29（S3、S4、S5）                                                                                     |
+| I-13   | AC-35 窮舉、AC-36、AC-37（S6）；I-1、I-5 的 rev 3 改寫同在 S6                                                                |
+| I-14   | AC-38 (a)(b)(c) 與反例（S8）；rev 5 改寫後 AC-38–AC-40（S9）                                                                 |
+| I-15   | AC-17 單元測試（`<html>` 不寫 `--color-*`）與 `<html>` 路徑既有測試（S9）；（rev 6）`<body>`、iframe 單元測試與 AC-41（S10） |
 
 ### 與 producer 規範的衝突檢查
 
@@ -218,6 +239,10 @@ based_on_design_revision: 5
 - 棄用政策（rev 2）：`gradient` 沿用元件庫既有的棄用慣例（union 成員 `@deprecated`、`warnDeprecated()` dev-only 一次、1.0 移除，與 Alert `'error'` 相同），0.x minor 內不破壞編譯，與 producer 的相容性規則一致。
 - 生成檔：`llms-full.txt`、`api-report.txt` 只經生成流程更新（arkite-ui 共享記憶的規則）。
 - 凍結 fixture：`create-theme-0.23.1.ts`、`baseline-0.23.1.json`、`interaction-baseline.json` 不修改；新增的 0.24.0 基準 fixture 只在 base commit 產生一次。
+
+### 結論（rev 6 重跑，2026-12-07）
+
+**就緒（閘門 A rev 6 已通過，使用者 2026-12-07 選「`<body>` 比照 `<html>`」）。** 41 條 AC 各自對應到至少一個 slice；rev 6 新增的 AC-41 與改寫的 AC-12、AC-17、AC-30 (g)、AC-32 (g) 由 S10 承接（AC-12 的 WebKit 由 Verify），S10 的完成定義引用 AC ID 並附永久回歸測試；I-1 到 I-15 都有測試策略。與 producer 規範：無資安觸發；公開簽章不變；`applyTheme(theme, document.body)` 回到 0.24.0 行為，相對 0.24.0 的可見改變只剩 `<body>` 內子容器的情形（D20、MIGRATION 第 7 項）；`createTheme()`、`themeToCSS()`、`index.css` 輸出不變，凍結 fixture 不動。
 
 ### 結論（rev 5 重跑，2026-12-07）
 
