@@ -1,13 +1,14 @@
 # 01 Design：對比與 focus 收尾
 
-revision: 1
-based_on_proposal_revision: 1
+revision: 2
+based_on_proposal_revision: 2
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                   | 受影響下游 |
-| -------- | ---------- | ------------------------------------------------------ | ---------- |
-| 1        | 2026-12-07 | 初版，依 Proposal revision 1 的建議（閘門 A 前的假設） | —          |
+| revision | 日期       | 內容                                                                                                                               | 受影響下游       |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| 1        | 2026-12-07 | 初版，依 Proposal revision 1 的建議（閘門 A 前的假設）                                                                             | —                |
+| 2        | 2026-12-07 | 依 Proposal rev 2：S0 spike 結論寫入第 6 節；`DropdownMenu` 改依 Radix 高亮（`data-highlighted`）出框（2.1、3.1、3.5）；固定欄限制 | Plan rev 2（S4） |
 
 ## 1. 現行架構
 
@@ -22,7 +23,7 @@ based_on_proposal_revision: 1
 ### 2.1 模型
 
 - **Focus 指示**：仍是一種外框（2px、實線、不透明），三種幾何（外推、緊貼、**內縮**），顏色為 `ring`，具名例外色兩種（圖片遮罩上的白色、Tree 選取列裡的 `accent-foreground`）。
-- **選單的作用中項目**：與 focus 同一個外框（緊貼、`ring`）。`DropdownMenu` 依 `:focus-visible`；`Combobox`／`CommandPalette` 依「作用中」狀態。
+- **選單的作用中項目**：與 focus 同一個外框（緊貼、`ring`）。三者都依「作用中」狀態：`DropdownMenu` 依 Radix 的 `data-highlighted`（rev 2），`Combobox` 依 `highlightedIndex`，`CommandPalette` 依 cmdk 的 `data-selected`；鍵盤與指標造成的高亮一律出框。
 - **控制項邊界**：`input` token，對 `background`、`card` ≥ 3:1。
 - **主色文字**：`link` token（選用）。解析規則：`--color-link = hsl(var(--link, var(--primary)))`。
 - **品牌主題的衍生色**：`createTheme()` 以單一演算法 `ensureContrast()` 由主色衍生 `ring`（≥ 3:1 對八種底色）與 `link`（≥ 4.5:1 對三種底色）。
@@ -48,13 +49,13 @@ based_on_proposal_revision: 1
 
 新增常數（命名為建議，Build 可調整但須維持語意）：
 
-| 常數                | 內容                                                                                                                    | 用途                                                            |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `focusRingInset`    | `outline-ring focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2`                       | 附錄 A 標「內縮」的列                                           |
-| `focusRingOnImage`  | 同 `focusRingTight` 但顏色為 `outline-white`                                                                            | `ImageUpload` 遮罩上的三個按鈕（例外色 a）                      |
-| `focusRingOnAccent` | 同 `focusRing`，但在選取列內（由 Tree 以條件 class 套用）顏色為 `outline-accent-foreground`                             | Tree 選取列的展開鈕（例外色 b）                                 |
-| `activeItemRing`    | `outline-ring outline-2 outline-offset-0`（不帶 focus variant，由狀態控制何時套用）                                     | `Combobox` 作用中選項、`CommandPalette` `data-[selected=true]:` |
-| `menuItemRing`      | `outline-ring focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-0`（即 `focusRingTight`） | `DropdownMenu` 四種項目                                         |
+| 常數                | 內容                                                                                                                                                | 用途                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `focusRingInset`    | `outline-ring focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2`                                                   | 附錄 A 標「內縮」的列                                           |
+| `focusRingOnImage`  | 同 `focusRingTight` 但顏色為 `outline-white`                                                                                                        | `ImageUpload` 遮罩上的三個按鈕（例外色 a）                      |
+| `focusRingOnAccent` | 同 `focusRing`，但在選取列內（由 Tree 以條件 class 套用）顏色為 `outline-accent-foreground`                                                         | Tree 選取列的展開鈕（例外色 b）                                 |
+| `activeItemRing`    | `outline-ring outline-2 outline-offset-0`（不帶 focus variant，由狀態控制何時套用）                                                                 | `Combobox` 作用中選項、`CommandPalette` `data-[selected=true]:` |
+| `menuItemRing`      | `outline-ring data-[highlighted]:outline-ring data-[highlighted]:outline-2 data-[highlighted]:outline-offset-0`（rev 2；rev 1 為 `focusRingTight`） | `DropdownMenu` 四種項目                                         |
 
 規則：
 
@@ -109,7 +110,7 @@ ensureContrast(hsl, surfaces: string[], min: number, direction: 'darker' | 'ligh
 
 ### 3.5 選單
 
-- `DropdownMenu.tsx`：四種項目加 `focusRingTight`、移除 `outline-none`；`focus:bg-*` 底色不動（hover-signals 若改了 hover 底色，以其結果為準）。`DropdownMenuContent`／`SubContent` 的 `overflow-hidden` 與 `p-1` 保留（緊貼外框落在 4px 內距內）。
+- `DropdownMenu.tsx`：四種項目加 `menuItemRing`（`data-[highlighted]:` 外框，rev 2）、移除 `outline-none`；`focus:bg-*` 底色不動（hover-signals 若改了 hover 底色，以其結果為準）。`DropdownMenuContent`／`SubContent` 的 `overflow-hidden` 與 `p-1` 保留（緊貼外框落在 4px 內距內）。
 - `Combobox.tsx`：`isHighlighted && activeItemRing`；鍵盤與指標的行為不變。
 - `CommandPalette.tsx`：`CommandItem` 加 `data-[selected=true]:` 前綴的 `activeItemRing` class；不設 `disablePointerSelection`。
 - `focus-source.test.ts`：`NO_OUTLINE_BY_DESIGN` 改為 `Combobox` 1、`CommandPalette` 1、`Popover` 1，總數斷言 3。掃描器需辨識 `data-[selected=true]:outline-2` 與無 variant 的 `outline-2` 為「有外框」（`drawsFocusOutline` 只認 focus variant，需擴充一條「狀態驅動外框」規則，或讓這兩處不再出現 `outline-none` 即可不觸發 `outline-removed`，Build 擇一）。
@@ -142,14 +143,15 @@ ensureContrast(hsl, surfaces: string[], min: number, direction: 'darker' | 'ligh
 
 ## 6. 失敗語意
 
-| 情況                                                                | 結果                                                                                                  |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 瀏覽器不支援 `:focus-visible`                                       | 全部支援的目標瀏覽器都有；不支援時外框不出現（與 0.24.0 的元件庫外框相同的退化）                      |
-| 瀏覽器對 Radix 程式移入的 focus 判定為 focus-visible（坑 7 不成立） | 指標移入也出框；S0 spike 決定是否改走 D7 的退路                                                       |
-| `outline` 畫在 `<tr>` 上不顯示                                      | `DataTable` 可點擊列沒有外框；S0 spike 驗證，不成立時改由列內第一個儲存格以 `has-` 畫框（回到附錄 A） |
-| consumer 自設 `--ring` 為淺色                                       | 不保證；consumer 的責任，文件寫明                                                                     |
-| `applyTheme(theme, 子容器)`                                         | 子容器的 `--link`／`--ring` 不影響已在 `:root` 解析的 `--color-*`（既有限制，不處理）                 |
-| `ensureContrast()` 收到不合法 HSL                                   | `createTheme()` 的 hex 已由 `hexToHsl()` 正規化；函式為內部，不對外承諾                               |
+| 情況                                                                | 結果                                                                                                                                                                                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 瀏覽器不支援 `:focus-visible`                                       | 全部支援的目標瀏覽器都有；不支援時外框不出現（與 0.24.0 的元件庫外框相同的退化）                                                                                                                                    |
+| 瀏覽器對 Radix 程式移入的 focus 判定為 focus-visible（坑 7 不成立） | **S0 spike 證實會發生**（Chromium 多數情境、WebKit 一律）。rev 2 改依 `data-highlighted`，不依賴 `:focus-visible`，指標與鍵盤一致出框                                                                               |
+| `outline` 畫在 `<tr>` 上不顯示                                      | **S0 spike：不會發生**——Chromium、WebKit 的 `<tr>` 內縮外框四邊都畫出（列在捲動外層內、未超出寬度時）。已知限制：固定欄（`pinned`）的 `sticky` 儲存格自帶底色，蓋住外框靠固定欄的那一邊（Proposal 附錄 A 第 12 列） |
+| 捲動容器（`VirtualList`、`Table` 外層）的緊貼外框被裁               | S0 spike：容器本身的外框四邊都畫出；只有 consumer 把它放進 `overflow: hidden` 且無內距的父層才會被裁（與既有 `focusRingTight` 相同）                                                                                |
+| consumer 自設 `--ring` 為淺色                                       | 不保證；consumer 的責任，文件寫明                                                                                                                                                                                   |
+| `applyTheme(theme, 子容器)`                                         | 子容器的 `--link`／`--ring` 不影響已在 `:root` 解析的 `--color-*`（既有限制，不處理）                                                                                                                               |
+| `ensureContrast()` 收到不合法 HSL                                   | `createTheme()` 的 hex 已由 `hexToHsl()` 正規化；函式為內部，不對外承諾                                                                                                                                             |
 
 ## 7. 觀測與回退
 

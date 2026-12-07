@@ -1,15 +1,16 @@
 # 02 Plan：對比與 focus 收尾
 
-revision: 1
-based_on_design_revision: 1
+revision: 2
+based_on_design_revision: 2
 
 全部切片在 repository `arkite-ui`，分支 `feat/a11y-0.25`。**開工條件**：閘門 A 通過，且 `2026-12-07-hover-signals` 已合入本分支（Design 11.2）。每個切片從 token 或元件一路做到可驗證的呈現（unit／`style-browser` 測試、Storybook 可見），不水平切。
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響 |
-| -------- | ---------- | ---- | ------ |
-| 1        | 2026-12-07 | 初版 | —      |
+| revision | 日期       | 內容                                                                                                                                | 受影響 |
+| -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1        | 2026-12-07 | 初版                                                                                                                                | —      |
+| 2        | 2026-12-07 | 依 Design rev 2：S0 spike 已完成（結論見 `03-build.md`）；S4 的 `DropdownMenu` 改用 `data-[highlighted]:` 外框，AC-18 依 rev 2 條文 | S4     |
 
 ## 切片總覽
 
@@ -64,7 +65,7 @@ S1 → S5 → S6 必須序列（同改 `create-theme.ts`、`presets.ts`、`creat
 
 ## S4 #10 選單的鍵盤外框
 
-- `DropdownMenu.tsx`：四種項目加 `focusRingTight`、移除 `outline-none`（D7 依 S0 spike 的結論）。
+- `DropdownMenu.tsx`：四種項目加 `menuItemRing`（`data-[highlighted]:` 外框；rev 2，D7 退路）、移除 `outline-none`。掃描器需辨識 `data-[highlighted]:outline-2` 為「有外框」。
 - `Combobox.tsx`：作用中選項加 `activeItemRing`、選項移除 `outline-none`。
 - `CommandPalette.tsx`：`CommandItem` 加 `data-[selected=true]:` 外框、移除 `outline-none`。
 - `focus-source.test.ts`：例外表改為 3（AC-21）。
@@ -160,5 +161,5 @@ S1 → S5 → S6 必須序列（同改 `create-theme.ts`、`presets.ts`、`creat
 ### 尚未解決的項目
 
 1. 閘門 A：D1 到 D19、Q1 到 Q7（Q5 已由協調者劃分，待確認）。
-2. S0 spike 的三項結論可能修訂 D7、附錄 A 第 12、48、49 列。
+2. ~~S0 spike 的三項結論可能修訂 D7、附錄 A 第 12、48、49 列。~~ rev 2 已處理：D7 採退路；第 12 列加固定欄限制；第 48、49 列不變。
 3. hover-signals 合入後的重量測可能修訂 `input`／`link` 建議值。

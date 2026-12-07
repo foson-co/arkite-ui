@@ -1,8 +1,8 @@
 # 03 Build：對比與 focus 收尾
 
-based_on_proposal_revision: 1
-based_on_design_revision: 1
-based_on_plan_revision: 1
+based_on_proposal_revision: 2
+based_on_design_revision: 2
+based_on_plan_revision: 2
 
 - Repository：`arkite-ui`，分支 `feat/contrast-focus`（自 `feat/hover-signals` HEAD `2425b90` 開出；hover-signals 仍在獨立驗證，之後若有修正本分支要 rebase）
 - 工作樹：獨立 git worktree（agent 專屬），未 push
@@ -10,10 +10,10 @@ based_on_plan_revision: 1
 
 ## 進度
 
-| 切片  | 狀態                  | Commit | 備註                                                                               |
-| ----- | --------------------- | ------ | ---------------------------------------------------------------------------------- |
-| S0    | 完成（spike 推翻 D7） | 本節   | baseline、重量測、三項 spike；拋棄式產物在 session scratch，未進 repository        |
-| S1–S7 | **暫停，待 D7 裁決**  | —      | 依交辦規則「S0 spike 推翻 D7 或附錄 A 時停下回報」；見下方「S0 spike」與「下一步」 |
+| 切片  | 狀態                  | Commit | 備註                                                                        |
+| ----- | --------------------- | ------ | --------------------------------------------------------------------------- |
+| S0    | 完成（spike 推翻 D7） | 本節   | baseline、重量測、三項 spike；拋棄式產物在 session scratch，未進 repository |
+| S1–S7 | 進行中                | —      | 規格 rev 2（D7 採退路、固定欄限制）後自 S1 繼續                             |
 
 ## 開工前 baseline
 
@@ -89,7 +89,11 @@ vitest（Chromium）交叉驗證：
 
 `overflow: auto` 的捲動容器（`VirtualList` 的結構）以 `outline-offset: 0` 聚焦，外側 1px 取樣四邊都是外框色（Chromium、WebKit）。外框畫在容器外側 2px，只有在 consumer 把它放進 `overflow: hidden` 且無內距的父層時才會被裁，與既有 `focusRingTight` 的限制相同。
 
-## 下一步（待 orchestrator／使用者裁決）
+## S0 後的裁決（rev 2）
+
+Wilson，2026-12-07：D7 採下列選項 1（Radix 高亮即出框，AC-18 改寫）；固定欄限制列為已知限制，寫入附錄 A 第 12 列與 `DESIGN.md`。規格升 revision 2。
+
+### 當時列出的選項
 
 D7 需要修訂後才能做 S4；其餘切片（S1、S2、S3、S5、S6）技術上與 D7 無關，但依交辦規則一併暫停。可選方向（供 Proposal revision 參考）：
 
