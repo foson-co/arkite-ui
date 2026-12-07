@@ -94,7 +94,33 @@ skipped 的是 `src/cli/theme.test.ts` 的 `describe.skipIf(!built)`：baseline 
 - AC-05／AC-06 的文字涵蓋度需 Verify 人工比對（Design I-5）。
 - Proposal R2（混合接法）未處理，屬 non-goal。
 
+## Verify 後的修正與 Gate B 建議項（2026-12-07）
+
+| Commit    | 來源                          | 內容                                                                                                                                                                     |
+| --------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `46ee10f` | round-01 F-1（orchestrator）  | `README.md` JS preset 段落：preset 也不會產生部分元件 utility；固定值（shadows、durations）不是變數。round-02 以此 commit 驗證並 SHIP。先前漏記，於此補上                |
+| `3afba80` | round-02 O-4（Gate B 建議項） | 同段落的例子拿掉 `animate-shimmer`（沒有元件使用），只留元件真正用到、且只在 `styles.css` 產生的 `hover:bg-primary-hover`（`Button`）與 `shadow-sticky-right`（`Table`） |
+
+`3afba80` 的查證與範圍：
+
+- 以 Tailwind `compile()` 分別編譯「`@import 'tailwindcss'` + `@config` preset」與「`styles.css`」（暫時探針，未提交）：`hover:bg-primary-hover`、`shadow-sticky-right`、`animate-shimmer` 都只在 `styles.css` 產生；對照組 `shadow-sticky-left`、`rounded-lg` 兩邊都有。`Button.tsx` 與 `Table.tsx` 分別使用前兩者；`src/` 沒有任何元件使用 `animate-shimmer`。
+- 這段「does not generate every utility」只在 `README.md`；`DESIGN.md` 與 `src/stories/docs/ThemeSystem.mdx` 沒有這句、也沒有 `animate-shimmer`，不需改。`src/tailwind-preset*.test.ts` 沒有斷言這段文字（`compile.test.ts` 檔頭只提到三份文件描述 radius 差異）。README 不進 `llms*.txt`。
+- 驗證者的 `04-verify/acceptance/r02-readme.mjs` 與 `ac05-06-docs.mjs` 在 `3afba80` 重跑 ALL PASS（段落點名的兩個 utility 皆 preset-alone=false、styles.css=true）。
+
+收尾檢查（`3afba80`）：
+
+| 指令                                               | 結果                                                                               |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`、`pnpm format:check` | 通過                                                                               |
+| `pnpm test`                                        | 105 檔、1564 過（與 `2310b23` 相同）                                               |
+| `vitest run --project style-browser`               | 16 檔、526 過                                                                      |
+| `vitest run --project keyboard-browser`            | 7 檔、74 過                                                                        |
+| `pnpm build`                                       | 通過；`llms.txt`、`llms-full.txt`、`api-report.txt`、`bundle-isolation.txt` 無差異 |
+| `check-changes changes/`                           | 錯誤 0                                                                             |
+
+狀態改為 `verified`：round-02 已 SHIP（`04-verify/round-02-ship.md`，`verdict: SHIP`），依 lifecycle「`verified` 表示 Gate B 已 SHIP，等待合併、tag 或 release 紀錄」。`3afba80` 在被驗證的 `46ee10f` 之後，只改 README 一個例子、經上述腳本重跑確認，不另開驗證輪。
+
 ## 下一步
 
-- 獨立驗證（`04-verify/round-01-*.md`）。
+- 合併（隨 0.25 整批 release）。
 - 合併後依 D5 以 commit 關閉 issue #8，留言說明採方案 B、隨 0.25 出貨。
