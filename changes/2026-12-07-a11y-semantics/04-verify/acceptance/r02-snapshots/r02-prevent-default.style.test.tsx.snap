@@ -1,0 +1,55 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Checkbox: ancestor onClickCapture preventDefault 1`] = `
+{
+  "change": 0,
+  "checked": false,
+  "kind": "Checkbox",
+  "scenario": "ancestor-preventDefault",
+}
+`;
+
+exports[`Checkbox: native capture listener preventDefault on the target only 1`] = `
+{
+  "change": 1,
+  "checked": true,
+  "kind": "Checkbox",
+  "scenario": "target-preventDefault",
+}
+`;
+
+exports[`Radio: ancestor onClickCapture preventDefault 1`] = `
+{
+  "change": 0,
+  "checked": false,
+  "kind": "Radio",
+  "scenario": "ancestor-preventDefault",
+}
+`;
+
+exports[`Radio: native capture listener preventDefault on the target only 1`] = `
+{
+  "change": 0,
+  "checked": false,
+  "kind": "Radio",
+  "scenario": "target-preventDefault",
+}
+`;
+
+exports[`Toggle: ancestor onClickCapture preventDefault 1`] = `
+{
+  "change": 0,
+  "checked": false,
+  "kind": "Toggle",
+  "scenario": "ancestor-preventDefault",
+}
+`;
+
+exports[`Toggle: native capture listener preventDefault on the target only 1`] = `
+{
+  "change": 0,
+  "checked": false,
+  "kind": "Toggle",
+  "scenario": "target-preventDefault",
+}
+`;
