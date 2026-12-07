@@ -232,7 +232,7 @@
 
   /* Border & Input */
   --border: 35 10% 87%;
-  --input: 35 10% 80%;
+  --input: 35 10% 53%;
   --ring: 30 70% 40%;
 
   /* Chart */
@@ -298,7 +298,7 @@
   --card-foreground: 0 0% 95%;
 
   --border: 24 7% 20%;
-  --input: 24 7% 25%;
+  --input: 24 7% 44%;
   --ring: 32 75% 55%;
 
   --chart-1: 28 65% 48%;

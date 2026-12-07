@@ -43,7 +43,8 @@ const SOOT: Record<string, { light: string; dark?: string }> = {
   card: { light: '0 0% 100%', dark: '24 7% 11%' },
   'card-foreground': { light: '24 10% 12%', dark: '0 0% 95%' },
   border: { light: '35 10% 87%', dark: '24 7% 20%' },
-  input: { light: '35 10% 80%', dark: '24 7% 25%' },
+  // contrast-focus #11 (0.25.0): control borders at 3:1 on background and card.
+  input: { light: '35 10% 53%', dark: '24 7% 44%' },
   ring: { light: '30 70% 40%', dark: '32 75% 55%' },
   radius: { light: '0.125rem' },
   'chart-1': { light: '30 70% 42%', dark: '28 65% 48%' },

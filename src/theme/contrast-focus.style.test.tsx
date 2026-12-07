@@ -16,6 +16,12 @@ import {
 import { Combobox } from '../components/combobox/Combobox'
 import { Command, CommandItem, CommandList } from '../components/command-palette/CommandPalette'
 import { userEvent } from 'vitest/browser'
+import { Input } from '../components/input/Input'
+import { Checkbox } from '../components/checkbox/Checkbox'
+import { Toggle } from '../components/toggle/Toggle'
+import { resolveColor } from './__fixtures__/browser-color'
+import { setTheme } from './__fixtures__/theme-matrix'
+import { themePresets } from './presets'
 import { channelDistance, tokenColor } from './__fixtures__/browser-color'
 import { clickAndPark, parkPointer, readOutline, tabTo } from './__fixtures__/interaction'
 import { PRESET_CASES, SurfaceBlock, resetTheme } from './__fixtures__/theme-matrix'
@@ -212,4 +218,34 @@ describe('the highlighted menu item draws the tight frame (contrast-focus #10)',
     frameOf(first)
     expect(readOutline(second).style).toBe('none')
   })
+})
+
+describe('control borders paint the input token (contrast-focus #11)', () => {
+  it.each(['light', 'dark'] as const)(
+    'default %s: Input border, Checkbox box, Switch track',
+    (mode) => {
+      setTheme({ theme: themePresets.default, mode })
+      const { container } = render(
+        <SurfaceBlock surface="background">
+          <Input aria-label="Name" />
+          <Checkbox label="Agree" />
+          <Toggle aria-label="On" />
+        </SurfaceBlock>
+      )
+      const input = tokenColor(themePresets.default[mode].input)
+      const painted = (color: string) => resolveColor(color).rgb
+      const textbox = screen.getByRole('textbox')
+      expect(
+        channelDistance(painted(getComputedStyle(textbox).borderTopColor), input)
+      ).toBeLessThanOrEqual(1)
+      const box = container.querySelector('.border-input:not(input)')!
+      expect(
+        channelDistance(painted(getComputedStyle(box).borderTopColor), input)
+      ).toBeLessThanOrEqual(1)
+      const track = container.querySelector('.bg-input')!
+      expect(
+        channelDistance(painted(getComputedStyle(track).backgroundColor), input)
+      ).toBeLessThanOrEqual(1)
+    }
+  )
 })

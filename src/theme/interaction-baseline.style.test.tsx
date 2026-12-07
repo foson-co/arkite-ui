@@ -7,6 +7,7 @@ import {
   paintedBackground,
   resolveColor,
   rgbString,
+  tokenColor,
 } from './__fixtures__/browser-color'
 import baseline from './__fixtures__/interaction-baseline.json'
 import { whileHovered } from './__fixtures__/interaction'
@@ -70,6 +71,32 @@ const HOVER_REDEFINED_BY_D8 = ['default light']
  */
 const HOVER_REDEFINED_BY_17 = ['#2563eb dark', '#4263EB dark']
 
+/**
+ * contrast-focus #11 (0.25.0) darkens the control border token `input` in
+ * every theme. In these scenes a value painted in the 0.24 `input` color is
+ * expected in the new one instead; every other value of every row must still
+ * equal the fixture. Listed scene by scene — the fixture is never regenerated
+ * on a change branch.
+ */
+const INPUT_REDEFINED_BY_11 = [
+  'segmented-control',
+  'view-toggle',
+  'checkbox',
+  'radio',
+  'switch',
+  'checkbox-card',
+  'pagination',
+  'data-table',
+]
+const INPUT_024 = { light: '35 10% 80%', dark: '24 7% 25%' }
+
+/** A fixture row with the 0.24 `input` color swapped for the current one. */
+function withCurrentInput(row: string, mode: 'light' | 'dark'): string {
+  const before = rgbString(tokenColor(INPUT_024[mode]))
+  const after = rgbString(tokenColor(themePresets.default[mode].input))
+  return row.split(before).join(after)
+}
+
 afterEach(() => {
   resetTheme()
 })
@@ -132,6 +159,16 @@ describe('selected states that must not change', () => {
     captured.selected[id] = { ...captured.selected[id], [mode]: record }
 
     if (updating) return
-    expect(record).toEqual(frozen.selected[id]?.[mode])
+    const expected = frozen.selected[id]?.[mode]
+    expect(expected, `no baseline for ${id} (${mode})`).toBeDefined()
+    if (!INPUT_REDEFINED_BY_11.includes(id)) {
+      expect(record).toEqual(expected)
+      return
+    }
+    const swapped = Object.fromEntries(
+      Object.entries(expected!).map(([key, row]) => [key, withCurrentInput(row, mode)])
+    )
+    expect(record).toEqual(swapped)
+    expect(swapped, 'the scene paints the 0.24 input color somewhere').not.toEqual(expected)
   })
 })

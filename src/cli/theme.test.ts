@@ -105,16 +105,24 @@ describe.skipIf(!built)('theme apply CLI (smoke)', () => {
     }
   }
 
-  it('prints the same CSS as 0.23.1 for a committed theme file 0.25.0 does not adjust', () => {
+  /** contrast-focus #11: every brand theme's control border moved with violet's. */
+  const withInput023 = (css: string) =>
+    css
+      .replace('  --input: 220 13% 57%;\n', '  --input: 220 13% 91%;\n')
+      .replace('  --input: 220 15% 48%;\n', '  --input: 220 15% 22%;\n')
+
+  it('prints the same CSS as 0.23.1, apart from --input, for a theme file 0.25.0 does not adjust', () => {
     const file = { primary: '#635bff' }
-    expect(printFor(file)).toBe(themeFileToCSSBaseline(file, { source: 'arkite.theme.json' }))
+    expect(withInput023(printFor(file))).toBe(
+      themeFileToCSSBaseline(file, { source: 'arkite.theme.json' })
+    )
   })
 
   it('changes only the light --ring for a bright brand color (contrast-focus)', () => {
     const file = { primary: '#10b981' }
     const baseline = themeFileToCSSBaseline(file, { source: 'arkite.theme.json' })
     expect(baseline).toContain('  --ring: 160 84% 39%;\n')
-    expect(printFor(file)).toBe(
+    expect(withInput023(printFor(file))).toBe(
       baseline.replace('  --ring: 160 84% 39%;\n', '  --ring: 160 84% 34%;\n')
     )
   })
@@ -125,7 +133,7 @@ describe.skipIf(!built)('theme apply CLI (smoke)', () => {
     const [light, dark] = printed.split('.dark {')
     expect(light).toContain('  --primary-hover-mix: 0 0% 0%;\n')
     expect(dark).toContain('  --primary-hover-mix: 0 0% 100%;\n')
-    const withoutMix = printed
+    const withoutMix = withInput023(printed)
       .split('\n')
       .filter((line) => !line.includes('--primary-hover-mix'))
       .join('\n')

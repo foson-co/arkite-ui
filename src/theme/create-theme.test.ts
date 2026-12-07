@@ -5,6 +5,10 @@ import { contrastRatio, hoverLuminance, hslLuminance, WCAG_AA, WCAG_NON_TEXT } f
 import { defaultTheme, violetTheme, type ThemePreset, type ThemeTokens } from './presets'
 import { themeFileToCSS } from './theme-file'
 import { createThemeBaseline, themeFileToCSSBaseline } from './__fixtures__/create-theme-0.23.1'
+import baseline023 from './__fixtures__/baseline-0.23.1.json'
+
+/** The v0.23.1 default (= violet) tokens createTheme() was built on then. */
+const violetTheme023 = baseline023.presets.default
 
 describe('createTheme', () => {
   it('creates a theme from a primary color', () => {
@@ -176,8 +180,8 @@ describe('createTheme is stable across the default-theme change (vs v0.23.1, nar
     { requiredKeys: ['primary'] }
   )
 
-  /** Keys 0.25.0 may change or add: #17's hover mix, contrast-focus's ring. */
-  const CHANGED_IN_0_25 = ['primary-hover-mix', 'ring'] as const
+  /** Keys 0.25.0 may change or add: #17's hover mix, contrast-focus's ring and input. */
+  const CHANGED_IN_0_25 = ['primary-hover-mix', 'ring', 'input'] as const
   const withoutChanged = (theme: ThemePreset) => {
     const strip = (tokens: ThemeTokens) => {
       const rest: Partial<ThemeTokens> = { ...tokens }
@@ -188,6 +192,7 @@ describe('createTheme is stable across the default-theme change (vs v0.23.1, nar
   }
   /** Whether 0.25.0's output for this input differs from 0.23.1's at all. */
   const changedIn025 = (theme: ThemePreset) =>
+    theme.light.input !== violetTheme023.light.input ||
     'primary-hover-mix' in theme.light ||
     theme.light.ring !== theme.light.primary ||
     theme.dark.ring !== theme.dark.primary

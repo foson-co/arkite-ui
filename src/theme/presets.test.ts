@@ -224,15 +224,44 @@ describe('theme presets (public shape and frozen values)', () => {
   // `violet` is the look every consumer had through v0.23, kept so they can
   // stay on it. It is only worth keeping if it is exactly that look — and
   // createTheme() builds every brand theme on top of it.
-  it('violet is the v0.23.1 default theme, token for token', () => {
+  // contrast-focus (0.25.0) moves exactly these, for accessibility: the
+  // control border (#11, every theme). Everything else stays v0.23.1.
+  const CHANGED_IN_0_25 = ['input'] as const
+  const without = (tokens: object) => {
+    const rest: Record<string, string> = { ...(tokens as Record<string, string>) }
+    for (const key of CHANGED_IN_0_25) delete rest[key]
+    return rest
+  }
+
+  it('violet is the v0.23.1 default theme, token for token apart from input', () => {
     expect(themePresets.violet).toBe(violetTheme)
-    expect(violetTheme.light).toEqual(baseline.presets.default.light)
-    expect(violetTheme.dark).toEqual(baseline.presets.default.dark)
+    expect(without(violetTheme.light)).toEqual(without(baseline.presets.default.light))
+    expect(without(violetTheme.dark)).toEqual(without(baseline.presets.default.dark))
   })
 
-  it.each(['neutral', 'ocean', 'forest'] as const)('%s is unchanged since v0.23.1', (name) => {
-    expect(themePresets[name]).toEqual(baseline.presets[name])
-  })
+  it.each(['neutral', 'ocean', 'forest'] as const)(
+    '%s is unchanged since v0.23.1 apart from input',
+    (name) => {
+      const preset = themePresets[name]
+      const frozen = baseline.presets[name]
+      expect(preset.name).toBe(frozen.name)
+      expect(without(preset.light)).toEqual(without(frozen.light))
+      expect(without(preset.dark)).toEqual(without(frozen.dark))
+    }
+  )
+
+  it.each(Object.keys(themePresets) as Array<keyof typeof themePresets>)(
+    '%s: input is a 3:1 control border on background and card (#11)',
+    (name) => {
+      for (const mode of ['light', 'dark'] as const) {
+        const tokens = themePresets[name][mode]
+        for (const surface of ['background', 'card'] as const) {
+          const ratio = contrastRatio(hslLuminance(tokens.input), hslLuminance(tokens[surface]))
+          expect(ratio, `${name} ${mode} input on ${surface}`).toBeGreaterThanOrEqual(WCAG_NON_TEXT)
+        }
+      }
+    }
+  )
 
   describe('switching presets at runtime', () => {
     afterEach(() => {

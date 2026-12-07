@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { Button } from '../components/button'
 import baseline from './__fixtures__/baseline-0.23.1.json'
+import { violetTheme } from './presets'
 // The main stylesheet is already on the page (test-setup.style.ts); this lands
 // after it, which is the order a consumer is told to use. It stays inside this
 // file: each spec file runs in its own iframe, and
@@ -17,22 +18,27 @@ const token = (element: Element, name: string) =>
 
 const CHART = ['--chart-1', '--chart-3'] as const
 
+/** Tokens contrast-focus (0.25.0) moved away from v0.23.1 on purpose: #11. */
+const CHANGED_IN_0_25 = new Set(['input'])
+const expectedToken = (mode: 'light' | 'dark', key: string, value: string) =>
+  CHANGED_IN_0_25.has(key) ? violetTheme[mode][key as 'input'] : value
+
 describe('violet theme in the browser', () => {
-  it('resolves every v0.23.1 light token on :root', () => {
+  it('resolves every v0.23.1 light token on :root, input as of 0.25.0', () => {
     const root = document.documentElement
     for (const [key, value] of Object.entries(baseline.presets.default.light)) {
-      expect(token(root, `--${key}`), `--${key}`).toBe(value)
+      expect(token(root, `--${key}`), `--${key}`).toBe(expectedToken('light', key, value))
     }
     for (const name of CHART) {
       expect(token(root, name), name).toBe(baseline.css.root[name])
     }
   })
 
-  it('resolves every v0.23.1 dark token under .dark', () => {
+  it('resolves every v0.23.1 dark token under .dark, input as of 0.25.0', () => {
     render(<div className="dark" data-testid="dark" />)
     const dark = screen.getByTestId('dark')
     for (const [key, value] of Object.entries(baseline.presets.default.dark)) {
-      expect(token(dark, `--${key}`), `--${key}`).toBe(value)
+      expect(token(dark, `--${key}`), `--${key}`).toBe(expectedToken('dark', key, value))
     }
     for (const name of CHART) {
       expect(token(dark, name), name).toBe(baseline.css.dark[name])
