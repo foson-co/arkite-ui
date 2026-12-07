@@ -144,7 +144,7 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
   }
   ```
 
-- **子樹整套換主題用 `applyTheme(theme, el)`／`applyDarkTheme(theme, el)`，不必自己寫 CSS**（第 7 項）：套在 `<body>` 內的元素（`#root`、租戶區塊等）時，它們會在 `el` 的 inline style 寫入 `--color-primary: hsl(<primary>)`、`--color-primary-foreground: hsl(<primary-foreground>)`、`--color-primary-hover-mix: hsl(<primary-hover-mix>)`（主題沒有 `primary-hover-mix` 時為 `hsl(0 0% 0%)`）。寫的是字面色，所以頁面的主題、主題檔的 `.dark` 規則、`el` 自己帶的 `dark` class 與樣式表的先後順序都改變不了子樹的 hover；墨色主題照常提亮。對同一個 `el` 再套另一個主題會覆蓋這三個值；要拿掉子樹主題，移除這三個 inline 屬性（或整個 `style` 屬性）。只換這三個值：其他 token（`ring`、`input`、背景、邊框、`secondary` 等）仍沿用頁面；掛在 `<body>` 下的 portal（Modal、Popover、Toast 等）不在 `el` 的子樹內，維持頁面的主色與 hover。套在 `<html>` 或 `<body>` 本身時只寫主題 token、不寫這三個值，與 0.24.0 相同：整頁主題套在 `<html>`，子樹主題套在 `<body>` 內的元素。
+- **子樹整套換主題用 `applyTheme(theme, el)`／`applyDarkTheme(theme, el)`，不必自己寫 CSS**（第 7 項）：套在 `<body>` 內的元素（`#root`、租戶區塊等）時，它們會在 `el` 的 inline style 寫入 `--color-primary: hsl(<primary>)`、`--color-primary-foreground: hsl(<primary-foreground>)`、`--color-primary-hover-mix: hsl(<primary-hover-mix>)`（主題沒有 `primary-hover-mix` 時為 `hsl(0 0% 0%)`）。寫的是字面色，所以頁面的主題、主題檔的 `.dark` 規則、`el` 自己帶的 `dark` class 與樣式表的先後順序都改變不了子樹的 hover；墨色主題照常提亮。對同一個 `el` 再套另一個主題會覆蓋這三個值；要拿掉子樹主題，移除這三個 inline 屬性（或整個 `style` 屬性）。只換這三個值：其他 token（`ring`、`input`、`link`、背景、邊框、`secondary` 等）仍沿用頁面，`el` 內的連結與導覽的目前項目（`text-link`）仍是頁面的連結色；掛在 `<body>` 下的 portal（Modal、Popover、Toast 等）不在 `el` 的子樹內，維持頁面的主色與 hover。套在 `<html>` 或 `<body>` 本身時只寫主題 token、不寫這三個值，與 0.24.0 相同：整頁主題套在 `<html>`，子樹主題套在 `<body>` 內的元素。
 
   不用 JavaScript（伺服器端輸出的 CSS）時，在子樹的規則裡直接寫這三個字面色，不要寫 `hsl(var(--primary))`：
 

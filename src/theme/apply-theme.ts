@@ -10,8 +10,8 @@ import type { ThemePreset, ThemeTokens } from './presets'
  * `--color-primary-hover-mix` — as literal colors in the element's inline
  * style, so the subtree's primary buttons take the theme without any CSS of
  * their own. Applying another theme to the same element replaces all three.
- * Only these three change: the other tokens (`ring`, `input`, background,
- * borders, secondary …) keep the page's values, and portals mounted on
+ * Only these three change: the other tokens (`ring`, `input`, `link`,
+ * background, borders, secondary …) keep the page's values, and portals mounted on
  * `<body>` (Modal, Popover, Toast) are outside the subtree.
  *
  * On `<html>` and on `<body>` it writes the theme tokens only, as in 0.24.0:

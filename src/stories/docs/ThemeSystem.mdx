@@ -260,7 +260,8 @@ own direction (black unless the theme has `primary-hover-mix`; the default ink s
 whatever the page's theme, a theme file's `.dark` rules or `el`'s own classes say. No CSS of your own
 is needed. Applying another theme to `el` replaces all three; remove those inline properties (or the
 `style` attribute) to take the theme off. Only these three change: every other token (`ring`,
-`input`, background, borders, `secondary` …) keeps the page's value, and portals mounted on `<body>`
+`input`, `link`, background, borders, `secondary` …) keeps the page's value — links and the current
+navigation item (`text-link`) inside keep the page's link color — and portals mounted on `<body>`
 (Modal, Popover, Toast) are outside the subtree and keep the page's primary and hover. On `<html>`
 and on `<body>` itself it writes the theme's tokens only, as in v0.24: apply a whole-page theme to
 `<html>` and a subtree theme to an element inside `<body>`. Without JavaScript, write the same three
