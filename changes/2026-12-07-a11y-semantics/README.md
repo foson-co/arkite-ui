@@ -2,7 +2,7 @@
 
 ```yaml
 title: 無障礙語意三修（#12 AdminLayout renderLink 巢狀互動元素、#14 錯誤狀態 aria-invalid／aria-describedby、#19 FileUpload 隱藏 file input 拿到 focus）
-status: verified
+status: complete
 revision: 2
 lifecycle: standard
 owner: arkite-ui

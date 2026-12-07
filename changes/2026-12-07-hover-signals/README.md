@@ -2,7 +2,7 @@
 
 ```yaml
 title: Hover 訊號（子樹品牌色的 primary hover、createTheme() hover 對比、secondary／outline／ghost hover、gradient variant）
-status: verified
+status: complete
 revision: 6
 lifecycle: full
 owner: arkite-ui

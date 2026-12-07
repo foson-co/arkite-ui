@@ -2,7 +2,7 @@
 
 ```yaml
 title: 對比與 focus 收尾（選單鍵盤高亮 #10、表單控制項邊界 3:1 #11、其餘可聚焦元素改用元件庫 focus 外框 #15、連結文字 4.5:1 #16）
-status: verified
+status: complete
 revision: 4
 lifecycle: full
 owner: arkite-ui
