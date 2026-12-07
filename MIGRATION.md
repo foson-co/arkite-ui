@@ -120,15 +120,18 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
   }
   ```
 
-  在子樹上整套重新解析主題（`applyTheme(theme, el)` 或 `applyDarkTheme(theme, el)`，再讓 `el` 的 `--color-*` 讀它自己的 token）時，三個值一起寫：
+  在子樹上整套重新解析主題（`applyTheme(theme, el)` 或 `applyDarkTheme(theme, el)`，再讓 `el` 的 `--color-*` 讀它自己的 token）時，寫這四行：
 
   ```css
   .tenant {
+    --primary-hover-mix: initial;
     --color-primary: hsl(var(--primary));
     --color-primary-foreground: hsl(var(--primary-foreground));
-    --color-primary-hover-mix: hsl(var(--primary-hover-mix));
+    --color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%));
   }
   ```
+
+  `--primary-hover-mix: initial` 是必要的：主題沒有 `primary-hover-mix`（五個 preset、多數 `createTheme()` 主題）時，`applyTheme()` 會從 `el` 移除這個 key，`el` 便繼承頁面的方向（頁面是提亮模式時，preset 的白字會掉到 AA 以下）；`initial` 擋住繼承，`0 0% 0%` 的 fallback 讓它照常往黑加深（少了 fallback，hover 會變透明）。主題有這個 key 時，`applyTheme()` 寫在 `el` 上的 inline 值優先於 `initial`。
 
 - **在 `<body>` 上覆寫 hover 的專案**（第 2 項）：覆寫現在會生效；若你原本依賴它「在預設主題 light 下不生效」，請改寫在需要的範圍。
 - **次要按鈕外觀改變**（第 5 項）：想還原舊的 hover，用 `className` 覆寫，例如 `secondary` 傳 `className="hover:bg-secondary/80"`，`outline`／`ghost` 傳 `className="hover:bg-secondary"`。要整站調整則在 `:root` 覆寫 `--color-secondary-hover`。

@@ -242,8 +242,22 @@ resolves on `:root`); write `--primary: …; --color-primary: hsl(var(--primary)
 hover direction works the same way: `--primary-hover-mix` on a subtree has no effect, and a nested
 `.dark` keeps the page's direction. To give a subtree another direction, set
 `--color-primary-hover-mix` on it (for example `black` for a white-text brand under a `createTheme()`
-dark mode that lightens); a subtree that re-resolves a whole theme writes
-`--color-primary-hover-mix: hsl(var(--primary-hover-mix))` next to its other `--color-*`.
+dark mode that lightens). A subtree that re-resolves a whole theme with `applyTheme(theme, el)` or
+`applyDarkTheme(theme, el)` writes these four lines on `el`:
+
+```css
+.tenant {
+  --primary-hover-mix: initial;
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-hover-mix: hsl(var(--primary-hover-mix, 0 0% 0%));
+}
+```
+
+`initial` stops `el` from inheriting the page's direction when the theme has no
+`primary-hover-mix` (the presets and most `createTheme()` themes; `applyTheme()` then removes the
+key from `el`), and the `0 0% 0%` fallback makes such a theme darken. A theme that has the key
+writes it inline on `el`, which wins over `initial`.
 
 ## Interaction Signals
 
