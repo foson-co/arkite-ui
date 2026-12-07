@@ -1,7 +1,7 @@
 # 02 Plan：Hover 訊號
 
-revision: 3
-based_on_design_revision: 3
+revision: 4
+based_on_design_revision: 4
 
 分支 `feat/a11y-0.25`（base `1b6b106`）。本 change 先於 B（`2026-12-07-contrast-focus`）實作。每個 slice 一個以上的 commit，commit 前跑該 slice 的測試；所有 slice 完成後跑 AC-33 的全套閘門。
 
@@ -12,19 +12,21 @@ based_on_design_revision: 3
 | 1        | 2026-12-07 | 初版                                                                                                                                                                                                                | —                      |
 | 2        | 2026-12-07 | 閘門 A 將 #9 改為 G3：S4 改為棄用 `gradient`（等同 `primary`、型別 `@deprecated`、dev 警告）；S5 加 `dist/index.d.ts` 檢查與 README 元件表；readiness 重跑                                                          | —                      |
 | 3        | 2026-12-07 | verify round-01 FIX：新增修正切片 S6（FIX-1，混色方向改在 `:root` 解析，Design rev 3 的 3.2／3.7）與 S7（FIX-2，`DefaultDark` story 畫成 light，純實作 bug），各附永久回歸測試；readiness 重跑（AC-35–AC-37、I-13） | Build、Verify round-02 |
+| 4        | 2026-12-07 | verify round-02 FIX-3：新增修正切片 S8（只改文件寫法、加永久回歸測試；`src` 程式邏輯不動），順帶處理觀察 O-7（R2 突變的 style 例）與 O-8（`ThemeTokens` JSDoc）；readiness 重跑（AC-38、I-14）                      | Build、Verify round-03 |
 
 ## 切片總覽
 
-| Slice | 內容                                                                                           | 相依                                                                                        | 可並行                                                        |
-| ----- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| S0    | Spike：逐元素機制經五條建置路徑與效能預算（拋棄式）                                            | 閘門 A                                                                                      | 與 S1、S3 並行                                                |
-| S1    | #17 `primary-hover-mix`：token、`createTheme()`、套用函式、TS 複本、CSS 讀取點、測試、文件段落 | 閘門 A                                                                                      | 與 S0、S3 並行                                                |
-| S2    | #20 逐元素重算（或 D1 退路方案 A）                                                             | S0 結論、S1（加深式含 mix）                                                                 | 否                                                            |
-| S3    | #13 `--color-secondary-hover` 與三個 variant                                                   | 閘門 A                                                                                      | 與 S0、S1 並行（`index.css` `@theme` 同區塊，後合併者解衝突） |
-| S4    | #9 `gradient` 棄用（等同 `primary`）                                                           | S1（`createTheme()` hover 的對比保證）、S3（同檔 `Button.tsx`／`CopyButton.tsx`，避免衝突） | 否                                                            |
-| S5    | 發版面：MIGRATION、對照頁、生成檔、changeset、全套閘門                                         | S1–S4                                                                                       | 否                                                            |
-| S6    | （rev 3）FIX-1：混色方向在 `:root` 解析成 `--color-primary-hover-mix`；測試、文件、生成檔      | 閘門 A 重新確認 D17–D20；S1–S5 已完成（分支 `feat/hover-signals`）                          | 與 S7 並行                                                    |
-| S7    | （rev 3）FIX-2：`DefaultDark` story 在預設 globals 下畫成 dark；回歸測試；重截 AC-34 截圖      | 無（純實作 bug，不依賴閘門 A）；截圖等 S6 合入後再截                                        | 與 S6 並行                                                    |
+| Slice | 內容                                                                                                  | 相依                                                                                        | 可並行                                                        |
+| ----- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| S0    | Spike：逐元素機制經五條建置路徑與效能預算（拋棄式）                                                   | 閘門 A                                                                                      | 與 S1、S3 並行                                                |
+| S1    | #17 `primary-hover-mix`：token、`createTheme()`、套用函式、TS 複本、CSS 讀取點、測試、文件段落        | 閘門 A                                                                                      | 與 S0、S3 並行                                                |
+| S2    | #20 逐元素重算（或 D1 退路方案 A）                                                                    | S0 結論、S1（加深式含 mix）                                                                 | 否                                                            |
+| S3    | #13 `--color-secondary-hover` 與三個 variant                                                          | 閘門 A                                                                                      | 與 S0、S1 並行（`index.css` `@theme` 同區塊，後合併者解衝突） |
+| S4    | #9 `gradient` 棄用（等同 `primary`）                                                                  | S1（`createTheme()` hover 的對比保證）、S3（同檔 `Button.tsx`／`CopyButton.tsx`，避免衝突） | 否                                                            |
+| S5    | 發版面：MIGRATION、對照頁、生成檔、changeset、全套閘門                                                | S1–S4                                                                                       | 否                                                            |
+| S6    | （rev 3）FIX-1：混色方向在 `:root` 解析成 `--color-primary-hover-mix`；測試、文件、生成檔             | 閘門 A 重新確認 D17–D20；S1–S5 已完成（分支 `feat/hover-signals`）                          | 與 S7 並行                                                    |
+| S7    | （rev 3）FIX-2：`DefaultDark` story 在預設 globals 下畫成 dark；回歸測試；重截 AC-34 截圖             | 無（純實作 bug，不依賴閘門 A）；截圖等 S6 合入後再截                                        | 與 S6 並行                                                    |
+| S8    | （rev 4）FIX-3：子樹整套重新解析寫法改為四行版本（文件、changeset、生成檔）；AC-38 回歸測試；O-7、O-8 | 閘門 A rev 4（2026-12-07 通過）；S6、S7 已完成                                              | 否                                                            |
 
 每個 slice 都從資料（token／主題）一路做到呈現（元件、文件段落）與測試，不把前後端分層切。
 
@@ -124,26 +126,44 @@ based_on_design_revision: 3
 - 完成定義：上述測試通過；AC-34 截圖備妥；`pnpm lint`、`pnpm typecheck` 通過。
 - Rollback：還原 story 與測試。
 
+## S8：FIX-3 子樹整套重新解析的寫法（rev 4）
+
+- 依據：verify round-02 FIX-3、O-7、O-8；Proposal rev 4 坑 15、D19、AC-30 (g)、AC-32 (g)、AC-37、AC-38；Design rev 4 的 3.8、I-14。
+- 檔案與 symbol：
+  - 文件：`DESIGN.md` Interaction signals → Hover 的「A subtree that needs another direction…」一點與 Theming 段、`src/stories/docs/ThemeSystem.mdx` 的子樹段落、`MIGRATION.md` v0.24.x → v0.25.0 的第二段 CSS、`.changeset/hover-signals.md`：寫法改為四行版本，並簡短說明 `--primary-hover-mix: initial` 的用途（擋住祖先的方向；主題有 key 時 inline 值仍勝出）。`llms-full.txt` 只以 `pnpm build` 重產。
+  - `src/theme/presets.ts` `ThemeTokens['primary-hover-mix']`：只改 JSDoc（O-8）——只在 `:root`／`html` 有效，子樹整套換主題時用上述寫法；`api-report.txt` 若因註解變動，以 build／測試流程重產並記錄。
+  - **不改**：`src/styles/index.css`、`create-theme.ts`、`apply-theme.ts`、`theme-file.ts`、`contrast.ts` 的程式邏輯（使用者裁決，2026-12-07）。
+  - 測試（永久回歸）：`src/theme/primary-hover.style.test.tsx`
+    - 新 describe（Design 8.2 rev 4）：AC-38 (a)(b)(c)，寫法以單一常數表示；反例以 rev 3 寫法與「只加 fallback」寫法記錄現象。
+    - AC-37 (b) 的既有測試改用四行寫法（AC-37 字面同步）。
+    - O-7：品牌色設在巢狀 `.dark` 之內、主題以 CSS 規則套用（light）的例子；Build 自查以 R2 突變（兩條 `@container` 查詢的加深式改讀原始 token）確認轉紅，跑完即還原。
+    - 修正前失敗的證據：把寫法常數暫時換成 rev 3 寫法跑一次，記錄 (a)(b) 的失敗輸出，再換回。
+- 不可修改：`create-theme-0.23.1.ts`、`baseline-0.23.1.json`、`interaction-baseline.json`、0.24.0 凍結 fixture。
+- 完成定義：AC-38 的測試通過且在 rev 3 寫法下失敗；AC-37 (b) 以新寫法通過；AC-30 (g)、AC-32 (g) 的文件字面就位；O-7 例在 R2 突變下轉紅；`git diff -- src/styles src/theme/*.ts`（測試除外）只有 `presets.ts` 的註解；AC-33 全套閘門通過。
+- Consumer impact：無（0.25.0 未發佈；只改推薦寫法）。
+- Rollback：還原本 slice 的 commit（文件回到 rev 3 寫法，FIX-3 重現）。
+
 ## Readiness check（2026-12-07）
 
 ### AC → Slice 對照
 
-| AC    | Slice                    | AC    | Slice  | AC    | Slice              |
-| ----- | ------------------------ | ----- | ------ | ----- | ------------------ |
-| AC-01 | S2                       | AC-13 | S1     | AC-25 | S4                 |
-| AC-02 | S2（依賴 S1 的 mix）     | AC-14 | S1     | AC-26 | S4                 |
-| AC-03 | S2                       | AC-15 | S1     | AC-27 | S4                 |
-| AC-04 | S2                       | AC-16 | S1、S2 | AC-28 | S3、S4             |
-| AC-05 | S1（回歸）、S2           | AC-17 | S1     | AC-29 | S4、S5             |
-| AC-06 | S2                       | AC-18 | S1     | AC-30 | S1、S2、S3、S4、S5 |
-| AC-07 | S2                       | AC-19 | S1     | AC-31 | S2                 |
-| AC-08 | S2                       | AC-20 | S3     | AC-32 | S5                 |
-| AC-09 | S2                       | AC-21 | S3     | AC-33 | S5                 |
-| AC-10 | S0（可行性）、S2、Verify | AC-22 | S3     | AC-34 | S5                 |
-| AC-11 | S0（可行性）、S2、Verify | AC-23 | S3     |       |                    |
-| AC-12 | S2、S6、Verify           | AC-24 | S3     | AC-35 | S6（rev 3）        |
-|       |                          |       |        | AC-36 | S6（rev 3）        |
-|       |                          |       |        | AC-37 | S6（rev 3）        |
+| AC    | Slice                    | AC    | Slice  | AC    | Slice                    |
+| ----- | ------------------------ | ----- | ------ | ----- | ------------------------ |
+| AC-01 | S2                       | AC-13 | S1     | AC-25 | S4                       |
+| AC-02 | S2（依賴 S1 的 mix）     | AC-14 | S1     | AC-26 | S4                       |
+| AC-03 | S2                       | AC-15 | S1     | AC-27 | S4                       |
+| AC-04 | S2                       | AC-16 | S1、S2 | AC-28 | S3、S4                   |
+| AC-05 | S1（回歸）、S2           | AC-17 | S1     | AC-29 | S4、S5                   |
+| AC-06 | S2                       | AC-18 | S1     | AC-30 | S1、S2、S3、S4、S5       |
+| AC-07 | S2                       | AC-19 | S1     | AC-31 | S2                       |
+| AC-08 | S2                       | AC-20 | S3     | AC-32 | S5                       |
+| AC-09 | S2                       | AC-21 | S3     | AC-33 | S5                       |
+| AC-10 | S0（可行性）、S2、Verify | AC-22 | S3     | AC-34 | S5                       |
+| AC-11 | S0（可行性）、S2、Verify | AC-23 | S3     |       |                          |
+| AC-12 | S2、S6、Verify           | AC-24 | S3     | AC-35 | S6（rev 3）              |
+|       |                          |       |        | AC-36 | S6（rev 3）              |
+|       |                          |       |        | AC-37 | S6（rev 3）、S8（rev 4） |
+|       |                          |       |        | AC-38 | S8（rev 4）              |
 
 34 條 AC 都對應到至少一個 slice；S1 到 S5 的完成定義都引用 AC ID（S0 為 spike，只產出判定）。（rev 3）新增的 AC-35 到 AC-37 由 S6 承接；rev 3 改寫的 AC-02、AC-08、AC-11、AC-12、AC-15、AC-30、AC-32 由 S6（測試、文件）與 Verify round-02（AC-11、AC-12 的建置路徑與 WebKit）承接；AC-34 的交付物缺陷由 S7 修正。共 37 條 AC。
 
@@ -164,6 +184,7 @@ based_on_design_revision: 3
 | I-11   | AC-16 亮度比對（S1、S2）                                             |
 | I-12   | AC-24、AC-27、AC-28、AC-29（S3、S4、S5）                             |
 | I-13   | AC-35 窮舉、AC-36、AC-37（S6）；I-1、I-5 的 rev 3 改寫同在 S6        |
+| I-14   | AC-38 (a)(b)(c) 與反例（S8）                                         |
 
 ### 與 producer 規範的衝突檢查
 
@@ -173,6 +194,10 @@ based_on_design_revision: 3
 - 棄用政策（rev 2）：`gradient` 沿用元件庫既有的棄用慣例（union 成員 `@deprecated`、`warnDeprecated()` dev-only 一次、1.0 移除，與 Alert `'error'` 相同），0.x minor 內不破壞編譯，與 producer 的相容性規則一致。
 - 生成檔：`llms-full.txt`、`api-report.txt` 只經生成流程更新（arkite-ui 共享記憶的規則）。
 - 凍結 fixture：`create-theme-0.23.1.ts`、`baseline-0.23.1.json`、`interaction-baseline.json` 不修改；新增的 0.24.0 基準 fixture 只在 base commit 產生一次。
+
+### 結論（rev 4 重跑，2026-12-07）
+
+**就緒（閘門 A rev 4 已通過，使用者 2026-12-07 照建議）。** 38 條 AC 各自對應到至少一個 slice；新增的 AC-38 與 rev 4 改寫的 AC-12、AC-30 (g)、AC-32 (g)、AC-37 由 S8 承接（AC-12 的 WebKit 由 Verify），S8 的完成定義引用 AC ID 並附永久回歸測試；I-1 到 I-14 都有測試策略。與 producer 規範：無資安觸發；公開面不變（只改推薦寫法與 JSDoc），`createTheme()`／`applyTheme()`／`index.css` 輸出不變，凍結 fixture 不動。
 
 ### 結論（rev 3 重跑，2026-12-07）
 

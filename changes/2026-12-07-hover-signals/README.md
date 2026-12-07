@@ -2,8 +2,8 @@
 
 ```yaml
 title: Hover 訊號（子樹品牌色的 primary hover、createTheme() hover 對比、secondary／outline／ghost hover、gradient variant）
-status: built
-revision: 3
+status: implementing
+revision: 4
 lifecycle: full
 owner: arkite-ui
 depends_on: [2026-12-04-interaction-signals]
@@ -17,7 +17,9 @@ related_issues:
 implementation_commits: ['9a06c06', '4467c92', 'bc81c48', 'a5b1fca', '94c5e87', '397a6f5']
 ```
 
-狀態（rev 3，2026-12-07）：**built — S6（`94c5e87`）、S7（`397a6f5`）完成，等待 verify round-02**。閘門 A 已重新確認（使用者，2026-12-07，照推薦）：D17 = A（混色方向在 `:root` 解析成繼承值 `--color-primary-hover-mix`，宣告在一般 `:root` 區塊、不放 `@theme`、不加進 `ThemeTokens`），D18–D20 照建議，新增 AC-35／36／37 與 rev 3 修訂的 AC 一併通過；Design rev 3、Plan rev 3 隨之確認（approved → designed → planned → implementing → built）。下一步：verify round-02。
+狀態（rev 4，2026-12-07）：**implementing — S8（FIX-3）進行中**。Verify round-02 判 FIX（`04-verify/round-02-fix.md`）：FIX-3 是規格錯誤（rev 3 的子樹整套重新解析寫法 `--color-primary-hover-mix: hsl(var(--primary-hover-mix))` 配沒有 `primary-hover-mix` 的主題時 hover 透明或被提亮），依回退規則回到閘門 A。閘門 A rev 4 已通過（使用者，2026-12-07，照建議）：寫法改為 `--primary-hover-mix: initial` 加帶 `0 0% 0%` fallback 的四行版本，AC-30 (g)、AC-32 (g)、AC-37 字面同步，新增 AC-38；只改文件寫法與 AC、加回歸測試，`src` 程式邏輯與 `createTheme()`／`applyTheme()`／`index.css` 輸出不變。Design rev 4、Plan rev 4（S8）隨之確認（built → approved → designed → planned → implementing）。下一步：S8，之後 verify round-03。
+
+前次狀態（rev 3）：**built — S6（`94c5e87`）、S7（`397a6f5`）完成，等待 verify round-02**。閘門 A 已重新確認（使用者，2026-12-07，照推薦）：D17 = A（混色方向在 `:root` 解析成繼承值 `--color-primary-hover-mix`，宣告在一般 `:root` 區塊、不放 `@theme`、不加進 `ThemeTokens`），D18–D20 照建議，新增 AC-35／36／37 與 rev 3 修訂的 AC 一併通過；Design rev 3、Plan rev 3 隨之確認（approved → designed → planned → implementing → built）。下一步：verify round-02。
 
 以下為閘門 A 前的紀錄：Verify round-01 判 FIX（`04-verify/round-01-fix.md`）：FIX-1 是契約錯誤（逐元素重算時混色方向在元素自己身上解析，light 頁面巢狀 `.dark` 內的主要按鈕 hover 掉到 AA 以下，`#2563eb` 4.08:1），依回退規則「架構或契約錯誤」回到 Design，並因新增 AC 與決策回到閘門 A：只需確認 Proposal rev 3 的 D17–D20（建議 D17 = A：方向在 `:root` 解析成繼承值 `--color-primary-hover-mix`）與新增／改寫的 AC；其餘 rev 2 決策維持。FIX-2（`DefaultDark` story 畫成 light）是純實作 bug，Plan S7 可不等閘門 A 先做。通過後依序 approved → designed → planned → implementing（S6、S7）→ verify round-02。
 
@@ -29,14 +31,14 @@ Full path 理由：改 shared package 的公開視覺契約與公開型別（`Th
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態         | 備註                                                                                          |
-| -------- | ---------------- | ------------ | --------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 3   | 四個 issue 的現況與落差、D1–D20、AC-01–AC-37、附錄 A 量測（含 spike 與 rev 3 FIX-1 實驗）     |
-| Design   | `01-design.md`   | revision 3   | 契約、不變量 I-1–I-13、CSS 機制（3.7 FIX-1 方案比較）、token、失敗語意、測試策略、與 B 的衝突 |
-| Plan     | `02-plan.md`     | revision 3   | S0 spike、S1–S5 垂直切片、S6（FIX-1）、S7（FIX-2）、readiness check                           |
-| Build    | `03-build.md`    | S1–S7 完成   | 分支 `feat/hover-signals`；S0 判定方案 B（restyle 2.03 倍）；S6、S7 修正 verify round-01 FIX  |
-| Verify   | `04-verify/`     | round-01 FIX | `round-01-fix.md`：32／34 PASS，AC-15 FAIL（FIX-1）、AC-34 未達（FIX-2）                      |
-| Release  | —                | 尚未開始     | 0.25.0 整批發版                                                                               |
+| 階段     | 文件             | 狀態         | 備註                                                                                                                |
+| -------- | ---------------- | ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 4   | 四個 issue 的現況與落差、D1–D20、AC-01–AC-38、附錄 A 量測（含 spike 與 rev 3 FIX-1 實驗）                           |
+| Design   | `01-design.md`   | revision 4   | 契約、不變量 I-1–I-14、CSS 機制（3.7 FIX-1 方案比較、3.8 子樹重新解析寫法）、token、失敗語意、測試策略、與 B 的衝突 |
+| Plan     | `02-plan.md`     | revision 4   | S0 spike、S1–S5 垂直切片、S6（FIX-1）、S7（FIX-2）、S8（FIX-3）、readiness check                                    |
+| Build    | `03-build.md`    | S1–S7 完成   | 分支 `feat/hover-signals`；S0 判定方案 B（restyle 2.03 倍）；S6、S7 修正 verify round-01 FIX                        |
+| Verify   | `04-verify/`     | round-02 FIX | `round-01-fix.md`：32／34 PASS（FIX-1、FIX-2）；`round-02-fix.md`：37／37 依文字 PASS，FIX-3 為規格錯誤             |
+| Release  | —                | 尚未開始     | 0.25.0 整批發版                                                                                                     |
 
 ## Revision 歷史
 
@@ -44,3 +46,5 @@ Full path 理由：改 shared package 的公開視覺契約與公開型別（`Th
 - rev 3（2026-12-07）：verify round-01 FIX-1。混色方向改在 `:root` 解析（D17–D20），新增 AC-35–AC-37、改寫 AC-02／08／11／12／15／30／32；Plan 加 S6（FIX-1）、S7（FIX-2）；狀態由 `built` 回退為 `proposed`（待閘門 A 重新確認）。
 - rev 3 閘門 A 通過（2026-12-07，使用者照推薦）：D17 = A、D18–D20 採建議值，AC-35–AC-37 與 rev 3 修訂的 AC 確認；Design rev 3、Plan rev 3 隨同確認。狀態 `proposed` → `approved` → `implementing`（S6、S7）。
 - rev 3 Build（2026-12-07）：S6（FIX-1）`94c5e87`、S7（FIX-2）`397a6f5`，全套閘門通過；狀態 `implementing` → `built`。
+- rev 4（2026-12-07）：verify round-02 FIX-3。子樹整套重新解析寫法改為四行版本（`--primary-hover-mix: initial`、`var()` 帶 `0 0% 0%` fallback），新增坑 15、AC-38、Design I-14／3.8、Plan S8；改寫 D19、AC-12、AC-30 (g)、AC-32 (g)、AC-37。
+- rev 4 閘門 A 通過（2026-12-07，使用者照建議）：只改文件寫法與 AC、加回歸測試，`src` 程式邏輯不動；Design rev 4、Plan rev 4 隨同確認。狀態 `built` → `approved` → `implementing`（S8）。
