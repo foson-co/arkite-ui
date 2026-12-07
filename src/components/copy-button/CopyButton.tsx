@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import { warnDeprecated } from '../../utils/deprecate'
 import { focusRing } from '../../utils/focus'
 import { linkText } from '../../utils/link-text'
 import type { ButtonVariant, ButtonSize } from '../button/Button'
@@ -19,14 +20,17 @@ import { useLocale } from '../../locale'
 /*  Style Records (reused from Button / Input)                                */
 /* -------------------------------------------------------------------------- */
 
+const buttonPrimaryStyles = 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm'
+
 const buttonVariantStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm',
+  primary: buttonPrimaryStyles,
   secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
   outline:
     'border border-input bg-background hover:bg-secondary-hover hover:text-secondary-foreground',
   ghost: 'hover:bg-secondary-hover hover:text-secondary-foreground',
   destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover shadow-sm',
-  gradient: 'gradient-primary text-white hover:opacity-90 shadow-sm',
+  // Deprecated (#9), as in Button: exactly the primary button.
+  gradient: buttonPrimaryStyles,
   link: linkText,
 }
 
@@ -126,6 +130,9 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     },
     ref
   ) => {
+    if (variant === 'gradient') {
+      warnDeprecated('CopyButton', 'variant="gradient"', 'variant="primary"')
+    }
     const locale = useLocale()
     const { copied, copy } = useCopyToClipboard(value, feedbackDuration, onCopyProp)
 

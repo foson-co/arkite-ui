@@ -157,6 +157,19 @@ describe('primary hover in styles/index.css', () => {
     expect(css.match(/--color-secondary-hover\s*:/g)).toHaveLength(1)
   })
 
+  it('keeps the three brand-fixed gradient utilities as they were (#9 deprecates the variant only)', () => {
+    const utility = (name: string) => oneLine(blockAt(css, css.indexOf(`@utility ${name} {`)))
+    expect(utility('gradient-primary')).toBe(
+      'background: linear-gradient(135deg, #635bff 0%, #7b73ff 100%);'
+    )
+    expect(utility('gradient-accent')).toBe(
+      'background: linear-gradient(135deg, #00d4aa 0%, #00bfff 100%);'
+    )
+    expect(utility('gradient-mesh')).toBe(
+      'background: radial-gradient(at 40% 20%, rgba(99, 91, 255, 0.2) 0px, transparent 50%), radial-gradient(at 80% 0%, rgba(0, 212, 170, 0.13) 0px, transparent 50%), radial-gradient(at 0% 50%, rgba(245, 166, 35, 0.13) 0px, transparent 50%);'
+    )
+  })
+
   it('never sets --primary-hover-mix itself: unset means darken (#17)', () => {
     expect(css).not.toMatch(/--primary-hover-mix\s*:/)
   })

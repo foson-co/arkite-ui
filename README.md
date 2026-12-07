@@ -162,20 +162,20 @@ import { AdminLayout, DataTable, Button, Badge } from '@arkite-ui/core'
 
 ### UI Primitives
 
-| Component                                  | Description                                                                            |
-| ------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `Button`                                   | 7 variants (primary, secondary, outline, ghost, destructive, gradient, link), sm/md/lg |
-| `Input`                                    | Text input with addons, error state, sm/md/lg                                          |
-| `Textarea`                                 | Multi-line input with autoResize, sm/md/lg                                             |
-| `Badge`                                    | Status badges with sm/md sizes (default, success, warning, destructive, info)          |
-| `Select`                                   | Native select dropdown with icon and error state                                       |
-| `Checkbox` / `Radio` / `Toggle` / `Switch` | Selection controls                                                                     |
-| `Label`                                    | Form labels with required/optional indicators                                          |
-| `Avatar`                                   | Profile images with StatusDot integration and AvatarGroup                              |
-| `StatusDot`                                | Presence indicator (online/offline/busy/away) with pulse animation                     |
-| `Spinner`                                  | Loading indicator (sm/md/lg)                                                           |
-| `Kbd`                                      | Keyboard shortcut display (sm/md)                                                      |
-| `ViewToggle`                               | Table/card view mode switcher (sm/md)                                                  |
+| Component                                  | Description                                                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`                                   | 6 variants (primary, secondary, outline, ghost, destructive, link) plus deprecated `gradient` (= primary, removed in v1.0), sm/md/lg |
+| `Input`                                    | Text input with addons, error state, sm/md/lg                                                                                        |
+| `Textarea`                                 | Multi-line input with autoResize, sm/md/lg                                                                                           |
+| `Badge`                                    | Status badges with sm/md sizes (default, success, warning, destructive, info)                                                        |
+| `Select`                                   | Native select dropdown with icon and error state                                                                                     |
+| `Checkbox` / `Radio` / `Toggle` / `Switch` | Selection controls                                                                                                                   |
+| `Label`                                    | Form labels with required/optional indicators                                                                                        |
+| `Avatar`                                   | Profile images with StatusDot integration and AvatarGroup                                                                            |
+| `StatusDot`                                | Presence indicator (online/offline/busy/away) with pulse animation                                                                   |
+| `Spinner`                                  | Loading indicator (sm/md/lg)                                                                                                         |
+| `Kbd`                                      | Keyboard shortcut display (sm/md)                                                                                                    |
+| `ViewToggle`                               | Table/card view mode switcher (sm/md)                                                                                                |
 
 ### Layout
 

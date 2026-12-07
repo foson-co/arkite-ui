@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { __resetWarnings } from '../../utils/deprecate'
 import { Button } from '../button'
 import { CopyButton, CopyInput } from './CopyButton'
 
@@ -54,6 +55,8 @@ describe('CopyButton', () => {
   it.each(['primary', 'secondary', 'outline', 'ghost', 'destructive', 'gradient', 'link'] as const)(
     'variant="%s" carries exactly the classes Button carries',
     (variant) => {
+      // variant="gradient" warns (deprecated); that is tested on its own.
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       render(
         <>
           <Button variant={variant}>Reference</Button>
@@ -63,8 +66,27 @@ describe('CopyButton', () => {
       const button = screen.getByRole('button', { name: 'Reference' })
       const copy = screen.getByRole('button', { name: 'Copy to clipboard' })
       expect(copy.className.split(' ').sort()).toEqual(button.className.split(' ').sort())
+      warn.mockRestore()
     }
   )
+
+  it('variant="gradient" warns once in development, as CopyButton, and never in production', () => {
+    __resetWarnings()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { rerender } = render(<CopyButton value="a" variant="gradient" />)
+    rerender(<CopyButton value="b" variant="gradient" />)
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0][0]).toMatch(
+      /^\[arkite-ui\] CopyButton: .*variant="gradient".*variant="primary"/
+    )
+    __resetWarnings()
+    warn.mockClear()
+    vi.stubEnv('NODE_ENV', 'production')
+    render(<CopyButton value="c" variant="gradient" />)
+    expect(warn).not.toHaveBeenCalled()
+    vi.unstubAllEnvs()
+    warn.mockRestore()
+  })
 
   it('clears the feedback timer on unmount', async () => {
     const clear = vi.spyOn(globalThis, 'clearTimeout')
