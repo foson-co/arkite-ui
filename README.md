@@ -146,11 +146,13 @@ With Tailwind CSS v4, import the preset in your CSS:
 @source '../node_modules/@arkite-ui/core/dist';
 ```
 
-Or use the JS preset for Tailwind v4 config:
+The JS preset is **deprecated** — use `styles.css` as above. It is kept only for configs that still go through `@config`:
 
-```ts
-import arkitePreset from '@arkite-ui/core/tailwind'
+```css
+@config '@arkite-ui/core/tailwind';
 ```
+
+The preset maps utilities to theme values — most of them CSS variables (`rounded-lg` → `var(--radius)`, `bg-primary` → `hsl(var(--primary))`, …), a few fixed values such as shadows and durations. It does not define the variables: without `styles.css` you have to declare `--radius`, the colors and every other token yourself. It also does not generate every utility the components use — for example `hover:bg-primary-hover` (`Button`) and `shadow-sticky-right` (`Table`) exist only with `styles.css`, so on the preset alone primary buttons do not change color on hover. And on the preset alone, overriding `--radius` on a nested element changes `rounded-lg` / `md` / `sm` inside it, while with `styles.css` it does not (see Radius in [DESIGN.md](./DESIGN.md#spacing-radius-elevation)).
 
 ### 3. Use Components
 
