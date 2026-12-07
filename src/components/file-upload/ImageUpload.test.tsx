@@ -203,3 +203,14 @@ describe('ImageUpload error semantics', () => {
     expect(upload).not.toHaveAttribute('aria-describedby')
   })
 })
+
+describe('ImageUpload tab order', () => {
+  it('keeps the hidden file input out of the tab order', async () => {
+    render(<ImageUpload max={1} />)
+    const input = screen.getByTestId('image-upload-input')
+    expect(input).toHaveAttribute('tabindex', '-1')
+    expect(input).toHaveAttribute('aria-hidden', 'true')
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: /Upload image/ })).toHaveFocus()
+  })
+})

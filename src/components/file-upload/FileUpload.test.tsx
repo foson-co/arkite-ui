@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
-import { FileUpload } from './FileUpload'
+import { FileUpload, FileUploadButton } from './FileUpload'
 
 function createFile(name: string, size: number, type: string): File {
   const content = new Array(size).fill('a').join('')
@@ -148,5 +148,34 @@ describe('FileUpload', () => {
   it('displays accepted file types text', () => {
     render(<FileUpload accept=".pdf,.doc" />)
     expect(screen.getByText('Accepted: .pdf,.doc')).toBeInTheDocument()
+  })
+})
+
+describe('FileUpload tab order', () => {
+  it('keeps the hidden input out of the tab order; the dropzone is the one stop', async () => {
+    const { container } = render(<FileUpload />)
+    const input = container.querySelector('input[type="file"]')!
+    expect(input).toHaveAttribute('tabindex', '-1')
+    expect(input).toHaveAttribute('aria-hidden', 'true')
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: /upload files/i })).toHaveFocus()
+    await userEvent.tab()
+    expect(document.body).toHaveFocus()
+  })
+
+  it('takes a disabled dropzone out of the tab order and marks it aria-disabled', () => {
+    render(<FileUpload disabled />)
+    const zone = screen.getByRole('button', { name: /upload files/i })
+    expect(zone).toHaveAttribute('tabindex', '-1')
+    expect(zone).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('FileUploadButton: only the visible button is a tab stop', async () => {
+    const { container } = render(<FileUploadButton />)
+    const input = container.querySelector('input[type="file"]')!
+    expect(input).toHaveAttribute('tabindex', '-1')
+    expect(input).toHaveAttribute('aria-hidden', 'true')
+    await userEvent.tab()
+    expect(screen.getByRole('button')).toHaveFocus()
   })
 })

@@ -139,6 +139,9 @@ export const ImageUpload = forwardRef<HTMLInputElement, ImageUploadProps>(
         multiple={!isSingle}
         disabled={disabled}
         className="sr-only"
+        // Out of the tab order: the visible pick button is the control.
+        tabIndex={-1}
+        aria-hidden="true"
         aria-label={locale.fileUpload.uploadImage}
         onChange={(e) => handleFiles(e.target.files)}
         data-testid="image-upload-input"
