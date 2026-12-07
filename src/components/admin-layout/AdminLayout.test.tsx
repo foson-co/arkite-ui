@@ -456,3 +456,75 @@ describe('AdminLayout current location', () => {
     expect(screen.getByRole('button', { name: 'Users' })).not.toHaveAttribute('aria-current')
   })
 })
+
+describe('AdminLayout classic renderLink', () => {
+  const linkTo: NonNullable<AdminLayoutProps['renderLink']> = ({ href, children, className }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  )
+
+  it('renders each item as one link with no button inside', () => {
+    renderLayout({ renderLink: linkTo })
+    const links = screen.getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/dashboard', '/users'])
+    for (const link of links) expect(link.querySelector('button')).toBeNull()
+  })
+
+  it('gives the link the classes a SidebarItem has in the same state', () => {
+    renderLayout({ renderLink: linkTo })
+    const link = screen.getByRole('link', { name: 'Dashboard' })
+    expect(link.className).toContain('bg-primary/5')
+    expect(link.className).toContain('before:border-primary')
+    expect(link.className).toContain('focus-visible:outline-2')
+  })
+
+  it('puts aria-current on the active link only, and keeps a consumer value', () => {
+    const { unmount } = renderLayout({ renderLink: linkTo })
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Users' })).not.toHaveAttribute('aria-current')
+    unmount()
+    renderLayout({
+      renderLink: ({ href, children }) => (
+        <a href={href} aria-current="step">
+          {children}
+        </a>
+      ),
+    })
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'step')
+  })
+
+  it('renders a disabled item as a disabled button, without renderLink', () => {
+    const renderLink = vi.fn(linkTo)
+    renderLayout({
+      renderLink,
+      navigation: [
+        {
+          label: 'Main',
+          items: [
+            { path: '/dashboard', label: 'Dashboard' },
+            { path: '/off', label: 'Off', disabled: true },
+          ],
+        },
+      ],
+    })
+    expect(screen.getByRole('button', { name: 'Off' })).toBeDisabled()
+    expect(renderLink).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the label as the link name when collapsed', async () => {
+    renderLayout({ renderLink: linkTo })
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument()
+  })
+
+  it('adds aria-current to the rail renderLink element', () => {
+    renderLayout({
+      sidebarVariant: 'rail',
+      currentPath: '/market',
+      navigation: [{ label: 'Market', path: '/market', items: [{ path: '/m', label: 'M' }] }],
+      renderLink: linkTo,
+    })
+    expect(screen.getByRole('link', { name: /Market/ })).toHaveAttribute('aria-current', 'page')
+  })
+})
