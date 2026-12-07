@@ -20,6 +20,9 @@ implementation_commits:
     'ba81237',
     '53670a1',
     '69640c9',
+    '9c5523d',
+    'f5ef570',
+    'ad4d4fb',
   ]
 ```
 
@@ -33,13 +36,13 @@ Standard path 理由：三個都是既有缺陷的修正，建議方案**不新�
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態          | 備註                                                                                                                                                         |
-| -------- | ---------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Proposal | `00-proposal.md` | revision 2    | 現況與落差（含本機 consumer 盤點）、D1 到 D13、AC-01 到 AC-63、待問 Q1 到 Q4                                                                                 |
-| Design   | `01-design.md`   | revision 2    | 三條契約、元件對照表、不變量 I-1 到 I-10、failure semantics、測試策略                                                                                        |
-| Plan     | `02-plan.md`     | revision 2    | S1 到 S6 垂直切片、與 B 的重疊、readiness check                                                                                                              |
-| Build    | `03-build.md`    | built         | 分支 `feat/a11y-semantics`；baseline、偏離（axe `label-title-only`、lint disable）、收斂比對；round-01 FIX 修正（`53670a1`）；round-02 FIX 修正（`69640c9`） |
-| Verify   | `04-verify/`     | round-03 SHIP | round-03 SHIP（a2570b4，驗證 032b917）；orchestrator 複跑 r03-run.sh all 通過；觀察 O-1–O-4 待 Gate B                                                        |
+| 階段     | 文件             | 狀態          | 備註                                                                                                                                                                                                           |
+| -------- | ---------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 2    | 現況與落差（含本機 consumer 盤點）、D1 到 D13、AC-01 到 AC-63、待問 Q1 到 Q4                                                                                                                                   |
+| Design   | `01-design.md`   | revision 2    | 三條契約、元件對照表、不變量 I-1 到 I-10、failure semantics、測試策略                                                                                                                                          |
+| Plan     | `02-plan.md`     | revision 2    | S1 到 S6 垂直切片、與 B 的重疊、readiness check                                                                                                                                                                |
+| Build    | `03-build.md`    | built         | 分支 `feat/a11y-semantics`；baseline、偏離（axe `label-title-only`、lint disable）、收斂比對；round-01 FIX 修正（`53670a1`）；round-02 FIX 修正（`69640c9`）；Gate B 建議項（`9c5523d`、`f5ef570`、`ad4d4fb`） |
+| Verify   | `04-verify/`     | round-03 SHIP | round-03 SHIP（a2570b4，驗證 032b917）；orchestrator 複跑 r03-run.sh all 通過；O-1、O-2、O-4 已依使用者同意收進 Build（見 `03-build.md`「Gate B 建議項」），O-3 只記錄                                         |
 
 ## 修訂紀錄
 

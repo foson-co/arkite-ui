@@ -188,6 +188,43 @@ Verify round-02（`04-verify/round-02-fix.md`）裁決 FIX：FIX-2（`activatePr
 - **ARIA 1.3 的 `aria-invalid` role 限縮（R3）**：lint 已依草案報錯，本次以 disable 註解放行；若日後 axe 也跟進，`Radio` 與三種按鈕型控制項要退為只設 `aria-describedby`（D8 的退路）。
 - **repo 的 pre-commit（lint-staged）會用 `git stash` 備份**：stash 堆疊與其他 worktree 共用；每次 commit 都正常還原，沒有殘留。
 
+## Gate B 建議項（2026-12-07）
+
+Wilson 2026-12-07 預先同意 round-03 SHIP 的觀察 O-1、O-2、O-4 收進本 change；都是文件與守門測試，不改 AC、產品程式碼與 `api-report.txt`。O-3（錯誤訊息念兩次）只是紀錄，不處理。
+
+| 觀察 | Commit    | 內容                                                                                                                                                                                                                                         |
+| ---- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O-1  | `9c5523d` | changeset 與 `MIGRATION.md`（v0.24.x → v0.25.0 無障礙語意「需要你處理或確認的情況」）各加一句：帶 `errorMessage` 的 `Checkbox`／`Radio`／`Toggle` 在 consumer 自己的 axe 會報 `label-title-only`，是誤判、名稱與 0.24.0 相同、可在該測試關掉 |
+| O-2  | `f5ef570` | changeset 加一句：`RadioGroup` 內 `useId` 自動 id 值改變，DOM／SSR snapshot 會變，對應關係不變                                                                                                                                               |
+| O-4  | `ad4d4fb` | 常駐測試 `src/stories/a11y-overrides.test.ts`（unit project），由驗證者的 `04-verify/acceptance/r03-axe-scope.test.ts` 改寫                                                                                                                  |
+
+O-4 實作決策：
+
+- 位置 `src/stories/`，與被檢查的 story 同處；跑在 `unit`（jsdom），與 `src/registry.test.ts` 等讀檔型測試同一 project。路徑以 `resolve(__dirname, …)` 取得，比照 `registry.test.ts`。
+- 驗證者原版用 `import.meta.glob`；repo 的 `tsc` 沒有 `vite/client` 型別，typecheck 報 `TS2339`。不在 src 加全域 `/// <reference types="vite/client" />`（會讓整個程式看到 Vite 的 `ImportMeta` 與資源模組宣告），改用 `readdirSync(…, { recursive: true })` 列出 `*.stories.tsx`，在 `beforeAll` 逐一 `import()`；另斷言載入的模組數等於列出的檔案數。
+- 斷言內容與原版相同：所有 story 與 meta 的 `parameters.a11y` 逐字等於 Tokens（`color-contrast`）、CommandPalette（`aria-required-children`）、`Checkbox#Error` 與 `Toggle#WithError`（各只關 `label-title-only`）；`.storybook/` 每個檔案不含 `label-title-only`、`enabled: false`、`rules:`，`preview.ts` 的 `a11y` 只有 `test: 'error-based'`；兩處關閉前 400 字內有 `False positive` 與 `04-verify/round-02-fix.md`。
+
+失敗證明（突變後跑 `pnpm vitest run --project unit src/stories/a11y-overrides.test.ts`，記錄後以 `git checkout --` 還原，還原後 3 過）：
+
+| 突變                                                                                                               | 結果                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.storybook/preview.ts` 的 `a11y` 加 `config: { rules: [{ id: 'label-title-only', enabled: false }] }`（全域關閉） | 1 敗：「.storybook does not disable any axe rule globally」——`preview.ts: expected … not to match /label-title-only\|enabled:\s*false\|rules\s*:/`       |
+| `Checkbox` `Error` 的規則改成 `{ id: 'label', enabled: false }`                                                    | 2 敗：覆寫表 `toEqual` 差異 `- "id": "label-title-only"`／`+ "id": "label"`；說明註解測試 `form/Checkbox.stories.tsx: expected -1 to be greater than -1` |
+
+收尾檢查（`ad4d4fb`）：
+
+| 命令                                               | 結果                                                                                                                        |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`、`pnpm format:check` | 通過                                                                                                                        |
+| `pnpm test`                                        | 105 檔過、1 skipped；1616 過、10 skipped（baseline `7311de4`：104 檔、1613 過，多出的是本測試 3 例）                        |
+| `vitest run --project style-browser`               | 16 檔、526 過                                                                                                               |
+| `vitest run --project keyboard-browser`            | 7 檔、74 過                                                                                                                 |
+| `vitest run --project storybook`                   | 414 過、7 敗；失敗清單與 `evidence-r01/storybook-fails-1b6b106.txt` 相同（DataTable 2、Table 1、WideTable 3、ScrollFade 1） |
+| `pnpm build`                                       | 通過；`llms.txt`、`llms-full.txt`、`api-report.txt`、`bundle-isolation.txt` 無差異                                          |
+| `check-changes changes/`                           | 錯誤 0                                                                                                                      |
+
+這三個 commit 在 round-03 驗證的 `032b917` 之後；只動文件與新增測試，沒有重新送 Verify，狀態維持 `verified`。
+
 ## 下一步
 
-Verify round-03：重跑 `r01-run.sh all`、`WITH_FIX1=1 r01-run.sh unit`、`r02-run.sh all`（`r02-names` 的 FIX-1 區塊要求「第一個 `label[for]`」者已不適用，名稱與描述比對仍適用）、單獨執行 `focus.style` 的 pointer-click 測試、storybook 失敗清單比對；判斷「round-02 FIX 修正」的 `RadioGroup` `useId` 值位移是否在 AC-35 允許範圍。
+合併前：交 orchestrator 決定是否需要針對 Gate B 建議項 commit 再做一次 Verify 抽查（建議不必，見上一節）。round-03 已 SHIP（`a2570b4`）。
