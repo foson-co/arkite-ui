@@ -5,6 +5,9 @@
 // but <body> is never re-declared by the stylesheet's hover mechanism, so the
 // hover stays the page's. Controls: the same theme on #root, and <body> with
 // the three literals removed again (= what rev 4 / 0.24.0 left on <body>).
+// round-05 (rev 6, AC-41): <body> is treated like <html>, so the four
+// `..., body)` rows must now equal the page without the call ("no call" row):
+// each line ends with `= page: yes|NO` and the run exits 1 on any NO.
 //   node r04-body.mjs --work <dir> --engine chromium|webkit [--shots <dir>]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -27,6 +30,7 @@ const PAGES = {
   },
 }
 const CASES = [
+  ['no call (page)', ''],
   ['applyDarkTheme(createTheme #2563eb, body)', `A.applyDarkTheme(T('b-2563eb'), document.body)`],
   ['applyDarkTheme(violet, body)', `A.applyDarkTheme(T('violet'), document.body)`],
   ['applyTheme(defaultTheme, body)', `A.applyTheme(A.defaultTheme, document.body)`],
@@ -43,7 +47,9 @@ const CASES = [
 const browser = await launch(engine)
 const ctx = await browser.newContext({ viewport: { width: 900, height: 900 } })
 const page = await ctx.newPage()
-for (const [pn, p] of Object.entries(PAGES))
+let bad = 0
+for (const [pn, p] of Object.entries(PAGES)) {
+  let pageRow = null
   for (const [cn, setup] of CASES) {
     await page.goto(url, { waitUntil: 'commit' })
     for (let i = 0; i < 100 && !(await page.evaluate(() => !!window.__ready)); i++)
@@ -78,13 +84,20 @@ for (const [pn, p] of Object.entries(PAGES))
       (cs) => cs.map((c) => window.__v.rgba(c)),
       [rest, hover, fg]
     )
-    const line = `${engine} | ${pn} | ${cn} | rest ${JSON.stringify(r8.slice(0, 3))} hover ${JSON.stringify(h8.slice(0, 3))} fg ${JSON.stringify(f8.slice(0, 3))} | fg/rest ${contrast(f8, r8).toFixed(2)} fg/hover ${contrast(f8, h8).toFixed(2)}`
+    const row = JSON.stringify([rest, hover, fg])
+    if (cn === 'no call (page)') pageRow = row
+    const bodyCall = /, body\)$/.test(cn)
+    const same = bodyCall ? (row === pageRow ? ' | = page: yes' : ' | = page: NO') : ''
+    if (bodyCall && row !== pageRow) bad++
+    const line = `${engine} | ${pn} | ${cn} | rest ${JSON.stringify(r8.slice(0, 3))} hover ${JSON.stringify(h8.slice(0, 3))} fg ${JSON.stringify(f8.slice(0, 3))} | fg/rest ${contrast(f8, r8).toFixed(2)} fg/hover ${contrast(f8, h8).toFixed(2)}${same}`
     console.log(line)
     if (shots && engine === 'chromium' && /violet, body\)$|#2563eb, body/.test(cn)) {
-      const f = `r04-fix5-${p.dark ? 'lightening' : 'default'}-${cn.includes('violet') ? 'violet' : 'b2563eb'}-body-hover.png`
+      const f = `r05-body-${p.dark ? 'lightening' : 'default'}-${cn.includes('violet') ? 'violet' : 'b2563eb'}-body-hover.png`
       await page.locator(sel).screenshot({ path: path.join(shots, f) })
     }
     await page.mouse.move(890, 890)
   }
+}
 await browser.close()
 server.close()
+process.exitCode = bad ? 1 : 0

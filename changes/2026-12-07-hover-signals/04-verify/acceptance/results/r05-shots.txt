@@ -1,0 +1,8 @@
+PASS story default-light {"htmlClass":"","computedPrimary":"24 10% 13%","frameBg":"rgb(255, 255, 255)"} #20 row contrast {"rest":5.17,"painted":6.83,"hover":6.83} pointer-hover==painted:true hover=oklab(0.480594 -0.0234554 -0.187913) fg=rgb(255, 255, 255)
+PASS story default-dark {"htmlClass":"dark","computedPrimary":"40 15% 94%","frameBg":"rgb(22, 20, 19)"} #20 row contrast {"rest":5.17,"painted":6.83,"hover":6.83} pointer-hover==painted:true hover=oklab(0.480594 -0.0234554 -0.187913) fg=rgb(255, 255, 255)
+PASS story violet {"htmlClass":"","computedPrimary":"250 100% 65%","frameBg":"rgb(255, 255, 255)"} #20 row contrast {"rest":5.17,"painted":6.83,"hover":6.83} pointer-hover==painted:true hover=oklab(0.480594 -0.0234554 -0.187913) fg=rgb(255, 255, 255)
+PASS story brand-dark {"htmlClass":"dark","computedPrimary":"221 83% 61%","frameBg":"rgb(20, 24, 31)"} #20 row contrast {"rest":5.17,"painted":6.83,"hover":6.83} pointer-hover==painted:true hover=oklab(0.480594 -0.0234554 -0.187913) fg=rgb(255, 255, 255)
+shot ac38-applytheme-violet-no-recipe: rest=rgb(106, 77, 255) hover=oklab(0.495396 0.0474097 -0.213945) fg=rgb(255, 255, 255) contrast=6.76
+shot ac41-body-2563eb-dark-default-page: rest=rgb(36, 32, 30) hover=oklab(0.339176 0.00387501 0.00572875) fg=rgb(249, 248, 246) contrast=11.1
+shot ac41-body-violet-dark-lightening-page: rest=rgb(73, 125, 238) hover=oklab(0.659694 -0.0181619 -0.156502) fg=rgb(0, 0, 0) contrast=6.63
+shot ac41-root-violet-dark-lightening-page: rest=rgb(115, 87, 255) hover=oklab(0.513722 0.0501144 -0.202412) fg=rgb(255, 255, 255) contrast=6.17

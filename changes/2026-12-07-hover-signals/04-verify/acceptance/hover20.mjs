@@ -1,6 +1,7 @@
 // hover-signals round-01: #20 / #17 browser scenarios (AC-01..09, 15, 16, 17).
 // round-02 (rev 3): AC-02's m is <html>'s --primary-hover-mix; adds AC-35,
 // AC-36, AC-37 and the second .dark subtree (dk0..dk3, btnDk2).
+// round-05 (rev 6): <body> like <html> — AC-41 added, ADV39 el=<body> re-expected.
 // round-04 (rev 5): applyTheme(theme, el) on a non-<html> element writes the
 // subtree's --color-primary / -foreground / -hover-mix literals (D20). AC-06
 // loses its sub-container case, AC-17 gains the element version, AC-36 / 37 (b)
@@ -949,31 +950,67 @@ for (const [pg, mode, page, n1, m1, n2, m2] of [
 }
 
 // ---- round-04 verifier's adversarial cases (ADV39) -------------------------
-// (1) el = <body>: everything on the page, portals included, takes the theme
-for (const [pg, mode, page] of [
+// (1) el = <body>. round-04 expected "everything takes the theme" (rev 5 D20);
+// round-05 (rev 6, AC-41): <body> is treated like <html> — no --color-* on
+// <body>, and every measured position (portals included) equals the same page
+// without the call.
+const ADV39_BODY_PAGES = [
   ['default page', 'light', ''],
   ['lightening dark page', 'dark', PAGE_B],
   ['themeToCSS page rules', 'dark', PAGE_RULES],
-])
+]
+for (const [pg, mode, page] of ADV39_BODY_PAGES) {
+  add({ id: `ADV39 el=<body> ref ${pg}`, ac: 'ADV39-ref', mode, setup: page })
   for (const [n, m] of [
     ['violet', 'dark'],
     ['b-2563eb', 'dark'],
     ['default', 'light'],
-  ]) {
-    const w = want38(n, m)
+  ])
     add({
       id: `ADV39 el=<body> ${pg} / ${n} ${m}`,
       ac: 'ADV39',
       mode,
       setup: `${page} ${call40(n, m, 'document.body')}`,
-      expect: exp(ALL, w.hover),
-      inline3: { sel: 'body', want: w.inline },
+      sameAs: `ADV39 el=<body> ref ${pg}`,
+      sameRaw: true,
+      expect: {}, // empty: turns on the contrast check below
+      bodyNoColor: true,
+      bodyTokens: themeOf(n)[m],
       htmlNoColor: true,
-      alpha1: ALL,
-      contrastOn: 'btnPortal',
+      contrastOn: 'btn',
       minContrast: 4.5,
     })
-  }
+}
+
+// ---- AC-41 (rev 6): applyTheme(T, document.body) is the same as no call -----
+// 3 pages x (5 presets + createTheme #2563eb / #4263EB) x light / dark = 42.
+// Every raw key (rest fill, rest colour, real-pointer hover, hover colour and
+// every bg-primary-hover position) must equal the same page without the call.
+const PAGES41 = [
+  ['default page', 'light', ''],
+  ['applyTheme(violet) page', 'light', `A.applyTheme(T('violet'));`],
+  ['lightening dark page', 'dark', PAGE_B],
+]
+for (const [pg, mode, page] of PAGES41) {
+  add({ id: `AC-41 ref ${pg}`, ac: 'AC-41-ref', mode, setup: page })
+  for (const n of ['default', 'violet', 'neutral', 'ocean', 'forest', 'b-2563eb', 'b-4263EB'])
+    for (const m of ['light', 'dark'])
+      add({
+        id: `AC-41 ${pg} / ${m === 'dark' ? 'applyDarkTheme' : 'applyTheme'}(${n}, body)`,
+        ac: 'AC-41',
+        mode,
+        setup: `${page} ${call40(n, m, 'document.body')}`,
+        sameAs: `AC-41 ref ${pg}`,
+        sameRaw: true,
+        expect: {}, // empty: turns on the contrast check below
+        bodyNoColor: true,
+        bodyTokens: themeOf(n)[m],
+        htmlNoColor: true,
+        contrastOn: 'btn',
+        minContrast: 4.5,
+      })
+}
+
 // (1b) el = #root (a <body> direct child): works like any deeper element
 for (const [pg, mode, page] of [
   ['default page', 'light', ''],
@@ -1117,7 +1154,10 @@ for (const s of selected) {
       const { q } = window.__v
       const out = {}
       for (const m of SPANS) out[m] = getComputedStyle(q(m)).backgroundColor
-      for (const m of BTNS) out[m + ':rest'] = getComputedStyle(q(m)).backgroundColor
+      for (const m of BTNS) {
+        out[m + ':rest'] = getComputedStyle(q(m)).backgroundColor
+        out[m + ':restfg'] = getComputedStyle(q(m)).color
+      }
       return out
     },
     { SPANS, BTNS }
@@ -1256,6 +1296,23 @@ for (const s of selected) {
     )
     r.checks.push({ pos: 'html inline --color-*', want: [], got: props, pass: props.length === 0 })
   }
+  if (s.bodyNoColor) {
+    const props = await page.evaluate(() =>
+      Array.from(document.body.style).filter((p) => p.startsWith('--color-'))
+    )
+    r.checks.push({ pos: 'body inline --color-*', want: [], got: props, pass: props.length === 0 })
+  }
+  if (s.bodyTokens) {
+    const got = await page.evaluate(
+      (keys) =>
+        Object.fromEntries(
+          keys.map((k) => [k, document.body.style.getPropertyValue('--' + k).trim()])
+        ),
+      Object.keys(s.bodyTokens)
+    )
+    for (const [k, w] of Object.entries(s.bodyTokens))
+      r.checks.push({ pos: `body token --${k}`, want: w, got: got[k], pass: got[k] === w })
+  }
   r.pass = r.checks.every((c) => c.pass)
   results.push(r)
 }
@@ -1264,7 +1321,12 @@ for (const r of results) {
   const s = S.find((x) => x.id === r.id)
   if (!s.sameAs) continue
   const ref = results.find((x) => x.id === s.sameAs)
-  for (const m of s.sameAll ? [...SPANS, ...BTNS] : ['btn', 'btnDark', 'deep']) {
+  const keys = s.sameRaw
+    ? Object.keys(r.raw)
+    : s.sameAll
+      ? [...SPANS, ...BTNS]
+      : ['btn', 'btnDark', 'deep']
+  for (const m of keys) {
     const pass = ref && ref.raw[m] === r.raw[m]
     r.checks.push({ pos: `${m} same as ${s.sameAs}`, want: ref?.raw[m], got: r.raw[m], pass })
   }
