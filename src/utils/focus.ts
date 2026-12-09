@@ -59,6 +59,16 @@ export const focusRingWithinTight =
   'outline-ring has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-0'
 
 /**
+ * As `focusRingWithin`, set off only by a Card's primary action
+ * (`.arkite-card-link`, rendered by `CardLink`): the Card draws the frame,
+ * outset, around the whole surface a pointer can click, and the link inside
+ * draws none. A Card's other buttons and links draw their own frames, so one
+ * focused element still shows one frame (0.27-structure D4).
+ */
+export const focusRingCardLink =
+  'outline-ring has-[.arkite-card-link:focus-visible]:outline-ring has-[.arkite-card-link:focus-visible]:outline-2 has-[.arkite-card-link:focus-visible]:outline-offset-2'
+
+/**
  * Marks the focusable element whose frame a descendant draws, for
  * `focusRingInGroupTight`. A named group, so an unrelated `group` around it
  * cannot set the frame off.

@@ -19,7 +19,7 @@
 // Keyboard handlers do not use this: they keep the stricter
 // `e.target !== e.currentTarget` check (Proposal D9).
 
-/** Elements that take their own clicks. Exported for tests only. */
+/** Elements that take their own clicks. Exported for tests and the Card dev check. */
 export const INTERACTIVE_SELECTOR = [
   'a[href]',
   'button',
