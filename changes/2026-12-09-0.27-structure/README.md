@@ -2,7 +2,7 @@
 
 ```yaml
 title: 0.27 結構性無障礙修正（Card 巢狀互動改為主要動作連結、Tree 依 WAI-ARIA APG Tree View 改鍵盤與勾選語意、TabsTrigger badge；路由 tabs 評估）
-status: verifying
+status: verified
 revision: 2
 lifecycle: full
 owner: arkite-ui
