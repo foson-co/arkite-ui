@@ -85,3 +85,23 @@ describe('LocaleProvider', () => {
     compareShapes(enUS, zhTW, 'locale')
   })
 })
+
+describe('steps namespace', () => {
+  it('has the three status strings in en and zh-TW', () => {
+    for (const locale of [enUS, zhTW]) {
+      for (const key of ['complete', 'warning', 'destructive'] as const) {
+        expect(locale.steps[key].length).toBeGreaterThan(0)
+      }
+    }
+    expect(zhTW.steps).toEqual({ complete: '已完成', warning: '警告', destructive: '錯誤' })
+  })
+
+  it('accepts a partial override of one steps key', () => {
+    render(
+      <LocaleProvider locale={{ steps: { complete: 'Done' } }}>
+        <ShowString pick={(l) => `${l.steps.complete}|${l.steps.warning}`} />
+      </LocaleProvider>
+    )
+    expect(screen.getByText('Done|Warning')).toBeInTheDocument()
+  })
+})

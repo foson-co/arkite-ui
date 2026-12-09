@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { Timeline } from './Timeline'
@@ -77,5 +78,40 @@ describe('Timeline', () => {
     const { container } = render(<Timeline items={[{ title: 'Only item' }]} />)
     const connectors = container.querySelectorAll('.bg-border')
     expect(connectors).toHaveLength(0)
+  })
+})
+
+describe('Timeline — clickable items', () => {
+  it('leaves items without href or onClick non-interactive', () => {
+    render(<Timeline items={[{ title: 'Event', date: '2024-01-01' }]} />)
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('makes the title a link described by date and description', () => {
+    render(
+      <Timeline
+        items={[{ title: 'Order paid', date: '2024-01-01', description: 'By card', href: '/o/1' }]}
+      />
+    )
+    const link = screen.getByRole('link', { name: 'Order paid' })
+    expect(link).toHaveAttribute('href', '/o/1')
+    expect(link).toHaveAccessibleDescription('2024-01-01 By card')
+  })
+
+  it('makes the title a button for onClick', () => {
+    const onClick = vi.fn()
+    render(<Timeline items={[{ title: 'Order paid', onClick }]} />)
+    screen.getByRole('button', { name: 'Order paid' }).click()
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('calls renderLink without active and never sets aria-current', () => {
+    const renderLink = vi.fn(({ href, children }: { href: string; children: ReactNode }) => (
+      <a href={href}>{children}</a>
+    ))
+    render(<Timeline items={[{ title: 'Order paid', href: '/o/1' }]} renderLink={renderLink} />)
+    expect(renderLink.mock.calls[0][0]).not.toHaveProperty('active')
+    expect(screen.getByRole('link')).not.toHaveAttribute('aria-current')
   })
 })
