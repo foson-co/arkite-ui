@@ -2,7 +2,7 @@
 
 ```yaml
 title: AdminLayout 版面契約（#23 PageHeader sticky 與 main 捲動容器／間距；#24 sidebarHeader slot 與導覽項 description；附帶受控收合、BulkActionBar 避開側欄與 bottomNav、表格黏在頁首下方）
-status: verifying
+status: verified
 revision: 4
 lifecycle: full
 owner: arkite-ui
@@ -29,6 +29,8 @@ Full path 的理由：新增公開 props、型別與 hook（`useAdminLayout`、`
 - D15：`Table`／`DataTable` 新增 `stickyHeader="page"`（議題外，與 change B 同改 `DataTable.tsx`）。
 
 **Release**：本目錄不建 `05-release.md`。發版與其他 change 合併成一次 release，由另外的 release 紀錄處理；本 change 只交付 `minor` changeset（AC-75）。
+
+閘門 B：**SHIP**（Wilson，2026-12-09：「照建議 SHIP」）。round-02 SHIP（驗證 `50ab60f`，紀錄 `1923a56`）；與 A、B、D 一起發 0.26.0；開 MR 前須通過跨 change 最終檢查（Chromium `getAXName` 名稱、keyboard＋style-browser 合跑、Vite 依賴預先最佳化、treeshake）。
 
 ## 階段文件
 
