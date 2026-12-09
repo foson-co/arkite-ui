@@ -86,6 +86,31 @@ describe('DataTable', () => {
     expect(onRowClick).toHaveBeenCalledWith(data[1], expect.any(Number))
   })
 
+  it('ignores row clicks that land on an interactive element in a cell', async () => {
+    const onRowClick = vi.fn()
+    const onButtonClick = vi.fn()
+    const cols: Column<TestRow>[] = [
+      { key: 'name', header: 'Name' },
+      {
+        key: 'action',
+        header: 'Action',
+        cell: (row) => (
+          <button type="button" onClick={onButtonClick}>
+            <span>Edit {row.name}</span>
+          </button>
+        ),
+      },
+    ]
+    render(<DataTable columns={cols} data={data} getRowKey={(r) => r.id} onRowClick={onRowClick} />)
+    await userEvent.click(screen.getByText('Edit Bob'))
+    expect(onButtonClick).toHaveBeenCalledTimes(1)
+    expect(onRowClick).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByText('Bob'))
+    expect(onRowClick).toHaveBeenCalledTimes(1)
+    expect(onRowClick).toHaveBeenCalledWith(data[1], 1)
+  })
+
   it('hides hidden columns', () => {
     const cols: Column<TestRow>[] = [
       { key: 'name', header: 'Name' },
@@ -291,6 +316,33 @@ describe('DataTable', () => {
     expect(screen.getByText('Details for Alice')).toBeInTheDocument()
     // The button should now say "Collapse row"
     expect(screen.getByLabelText('Collapse row')).toBeInTheDocument()
+  })
+
+  it('exposes the expanded state and points the button at the expanded row', async () => {
+    const user = userEvent.setup()
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        renderExpandedRow={(row) => <div>Details for {row.name}</div>}
+        pagination={false}
+      />
+    )
+
+    const button = screen.getAllByRole('button', { name: 'Expand row' })[0]
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).not.toHaveAttribute('aria-controls')
+
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    const controlled = document.getElementById(button.getAttribute('aria-controls')!)
+    expect(controlled?.tagName).toBe('TR')
+    expect(controlled).toHaveTextContent('Details for Alice')
+
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).not.toHaveAttribute('aria-controls')
   })
 
   it('collapses an expanded row when clicked again', async () => {

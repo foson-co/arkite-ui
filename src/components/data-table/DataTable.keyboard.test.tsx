@@ -163,6 +163,19 @@ describe('DataTable keyboard interaction', () => {
     expect(onRowClick).toHaveBeenCalledWith(data[0], 0)
   })
 
+  it('keeps a clickable row free of a role attribute', () => {
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        onRowClick={vi.fn()}
+        pagination={false}
+      />
+    )
+    expect(screen.getAllByRole('row')[1]).not.toHaveAttribute('role')
+  })
+
   it('expands and collapses a row via its keyboard-reachable button', async () => {
     const user = userEvent.setup()
     render(
