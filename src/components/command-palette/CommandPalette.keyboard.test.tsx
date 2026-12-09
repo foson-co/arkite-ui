@@ -139,4 +139,35 @@ describe('CommandPalette keyboard interaction (APG combobox/listbox)', () => {
     expect(options[0]).toHaveAttribute('aria-selected', 'true')
     expect(options[2]).toHaveAttribute('aria-selected', 'false')
   })
+
+  it('the dialog is aria-modal and Tab / Shift+Tab stay on the only focusable element', async () => {
+    const user = userEvent.setup()
+    renderPalette()
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true')
+    const input = screen.getByPlaceholderText('Search...')
+    expect(input).toHaveFocus()
+
+    await user.keyboard('{Tab}')
+    expect(input).toHaveFocus()
+    await user.keyboard('{Shift>}{Tab}{/Shift}')
+    expect(input).toHaveFocus()
+  })
+
+  it('Tab and Shift+Tab wrap between the first and last focusable elements', async () => {
+    const user = userEvent.setup()
+    render(
+      <CommandDialog open onClose={vi.fn()}>
+        <CommandInput placeholder="Search..." />
+        <button type="button">First action</button>
+        <button type="button">Last action</button>
+      </CommandDialog>
+    )
+    const input = screen.getByPlaceholderText('Search...')
+    const last = screen.getByRole('button', { name: 'Last action' })
+
+    await user.keyboard('{Shift>}{Tab}{/Shift}')
+    expect(last).toHaveFocus()
+    await user.keyboard('{Tab}')
+    expect(input).toHaveFocus()
+  })
 })
