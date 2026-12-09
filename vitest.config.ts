@@ -88,7 +88,25 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({}),
-            instances: [{ browser: 'chromium' }],
+            instances: [
+              {
+                browser: 'chromium',
+                exclude: [...configDefaults.exclude, 'src/**/*.scrollbar.style.test.tsx'],
+              },
+              // Playwright launches headless Chromium with `--hide-scrollbars`:
+              // no scrollbar takes space, which hides any measurement that
+              // forgets one (layout-sticky-sidebar Design 3.4, R14). These
+              // files get a browser launched without the flag; everything
+              // else keeps it, so their widths do not depend on the platform.
+              {
+                browser: 'chromium',
+                name: 'style-browser (chromium, scrollbars)',
+                include: ['src/**/*.scrollbar.style.test.tsx'],
+                provider: playwright({
+                  launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
+                }),
+              },
+            ],
             // `forced-colors` can only be switched from outside the page.
             commands: { emulateMedia, getAXName },
           },
