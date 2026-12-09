@@ -1,7 +1,7 @@
 # 02 Plan：AdminLayout 版面契約
 
-revision: 2
-based_on_design_revision: 2
+revision: 3
+based_on_design_revision: 3
 
 所有路徑相對於 repo 根目錄。不引用行號，以 symbol 定位。測試檔命名沿用 repo 慣例：`*.test.tsx`（`unit`）、`*.keyboard.test.tsx`（`keyboard-browser`）、`*.style.test.tsx`（`style-browser`，唯一載入真實 stylesheet 的 project，所有版面 AC 放這裡）。
 
@@ -40,7 +40,7 @@ based_on_design_revision: 2
 ### S3 — `PageHeader` sticky
 
 - **檔案與 symbol**
-  - `src/components/page-header/PageHeader.tsx`：`PageHeaderProps.sticky`；sticky class（Design 3.5）；`useContext(AdminLayoutStateContext)`、註冊與 `ResizeObserver`、合併 ref；`warnUsage('PageHeader', 'multiple-sticky', …)` 由 `AdminLayout` 端發出（S1 的註冊表），此處不另發。
+  - `src/components/page-header/PageHeader.tsx`：`PageHeaderProps.sticky`；sticky class（Design 3.5；revision 3：`top` 為 `calc(-1 * var(--arkite-main-padding-top, 0px))`，不是 `top-0`，AC-41、AC-45、AC-47 依此驗收）；`useContext(AdminLayoutStateContext)`、註冊與 `ResizeObserver`、合併 ref；`warnUsage('PageHeader', 'multiple-sticky', …)` 由 `AdminLayout` 端發出（S1 的註冊表），此處不另發。
   - 測試：`PageHeader.test.tsx` 新增（AC-40、AC-49、AC-50、AC-51）；新 `PageHeader.style.test.tsx`（AC-41 到 AC-48）；新 `PageHeader.keyboard.test.tsx`（AC-46 的 Shift+Tab）。
   - Story：`src/stories/layout/PageHeader.stories.tsx` 新增 `Sticky`（獨立頁面捲動，示範 `AdminLayout` 外的行為）。
 - **相依**：從 S1 的契約 commit 開分支（需要 `admin-layout-context.ts`）。AC-41 到 AC-47、AC-49 需要 S1 的變數寫入與註冊表：**開發可並行，完成定義在 rebase 到 S1 合併後驗收**。
@@ -61,7 +61,7 @@ based_on_design_revision: 2
 ### S5 — `Table`／`DataTable` 的 `stickyHeader="page"`
 
 - **檔案與 symbol**
-  - `src/components/table/Table.tsx`：`TableProps.stickyHeader` 型別與 JSDoc；`Table` 的 `'page'` 分支（wrapper 不設 overflow、不走 ScrollFade、不套 `maxHeight`／`h-full`）、`data-sticky-header` 值、兩個新警告、`sticky-without-height` 只檢查 `true`；`TableHeader` 的 `[table[data-sticky-header=page]_&]:top-[var(--arkite-sticky-top,0px)]`（Design 3.9）。
+  - `src/components/table/Table.tsx`：`TableProps.stickyHeader` 型別與 JSDoc；`Table` 的 `'page'` 分支（wrapper 不設 overflow、不走 ScrollFade、不套 `maxHeight`／`h-full`）、`data-sticky-header` 值、兩個新警告、`sticky-without-height` 只檢查 `true`；`TableHeader` 的 `[table[data-sticky-header][data-sticky-header=page]_&]:top-[calc(var(--arkite-sticky-top,0px)-var(--arkite-main-padding-top,0px))]`（Design 3.9 revision 3；C-S5 @`d9e28bc` 的 `top-[var(--arkite-sticky-top,0px)]` 需改成此公式，AC-60、AC-62 才成立）。
   - `src/components/data-table/DataTable.tsx`：**只改** `DataTableProps.stickyHeader` 的型別與 JSDoc；`<Table …>` 呼叫不動（值原樣傳下）。
   - 測試：`Table.test.tsx` 新增（AC-60 的屬性與 class、AC-64 到 AC-67、AC-69 的屬性丟棄與警告）；新 `src/components/table/Table.style.test.tsx`（AC-60 computed、AC-62）；`DataTable.test.tsx` 新增（AC-63 的 testid 與傳遞）；`DataTable.style.test.tsx` 新增（AC-63 幾何）；新 `src/components/table/table.types.test.ts`（AC-68；不與 S1 的型別測試共用檔案，避免跨 slice 重疊）。
 - **相依**：AC-60、AC-62 到 AC-69 可在 base 上完成（在 `AdminLayout` 內的 AC-62 需要 main 是捲動容器，base 已是）；AC-61 需要 S1＋S3：**在 S1、S3 合併後驗收**。
@@ -160,3 +160,4 @@ S5 ──(AC-61 待 S1、S3)─────────────────�
 | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | 1        | 2026-12-09 | 初版                                                                                                                                        | —          |
 | 2        | 2026-12-09 | 閘門 A 通過；依 Design revision 2 把 AC-69 併入 S5；base 改為整合分支 `feat/0.26`，記錄跨 change 合併順序（A → storybook 清理 → D → C → B） | —          |
+| 3        | 2026-12-09 | 依 Design revision 3：S3 頁首 `top`、S5 thead `top` 公式與選擇器；切片、相依、AC 對應不變                                                   | —          |

@@ -3,7 +3,7 @@
 ```yaml
 title: AdminLayout 版面契約（#23 PageHeader sticky 與 main 捲動容器／間距；#24 sidebarHeader slot 與導覽項 description；附帶受控收合、BulkActionBar 避開側欄與 bottomNav、表格黏在頁首下方）
 status: implementing
-revision: 2
+revision: 3
 lifecycle: full
 owner: arkite-ui
 depends_on: ['2026-12-09-a11y-naming-click']
@@ -34,13 +34,14 @@ Full path 的理由：新增公開 props、型別與 hook（`useAdminLayout`、`
 
 | 階段     | 文件             | 狀態       | 備註                                                                                                                                     |
 | -------- | ---------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 2 | 現況與落差（含本機 consumer 盤點）、naive 坑、D1 到 D20、AC-01 到 AC-78（共 76 條，含 revision 2 新增的 AC-69）、待問 Q1 到 Q7（已裁決） |
-| Design   | `01-design.md`   | revision 2 | 內部 context 契約、CSS 變數契約、量測與寫入、提示 popup 狀態機、不變量 I-1 到 I-10、測試策略                                             |
-| Plan     | `02-plan.md`     | revision 2 | S1 到 S6 垂直切片、平行 worktree 順序、檔案重疊（含 change B／D）、readiness check                                                       |
+| Proposal | `00-proposal.md` | revision 3 | 現況與落差（含本機 consumer 盤點）、naive 坑、D1 到 D20、AC-01 到 AC-78（共 76 條，含 revision 2 新增的 AC-69）、待問 Q1 到 Q7（已裁決） |
+| Design   | `01-design.md`   | revision 3 | 內部 context 契約、CSS 變數契約、量測與寫入、提示 popup 狀態機、不變量 I-1 到 I-10、測試策略                                             |
+| Plan     | `02-plan.md`     | revision 3 | S1 到 S6 垂直切片、平行 worktree 順序、檔案重疊（含 change B／D）、readiness check                                                       |
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                                       | 受影響下游               |
-| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
-| 1        | 2026-12-09 | 初版                                                                                                                                       | —                        |
-| 2        | 2026-12-09 | 閘門 A 通過（全採建議值）；新增 AC-69（change B D30 要求的 `wrapperProps` 焦點屬性警告）；Build base 改為 `feat/0.26` 與跨 change 合併順序 | Design rev 2、Plan rev 2 |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                | 受影響下游               |
+| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                                                                                | —                        |
+| 2        | 2026-12-09 | 閘門 A 通過（全採建議值）；新增 AC-69（change B D30 要求的 `wrapperProps` 焦點屬性警告）；Build base 改為 `feat/0.26` 與跨 change 合併順序                                                                                                                                                          | Design rev 2、Plan rev 2 |
+| 3        | 2026-12-09 | 契約修正（需求與產品行為不變）：Build C-S5 實測 sticky 範圍以捲動容器 padding 內縮；頁首 `top` 改為 `calc(-1 * var(--arkite-main-padding-top, 0px))`，頁首下方元素（含 `stickyHeader="page"` 的 thead）改為 `calc(var(--arkite-sticky-top, 0px) - var(--arkite-main-padding-top, 0px))`；AC ID 不變 | Design rev 3、Plan rev 3 |
