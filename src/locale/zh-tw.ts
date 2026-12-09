@@ -40,6 +40,11 @@ export const zhTW: ArkiteLocale = {
   sheetSelect: {
     placeholder: '請選擇…',
   },
+  steps: {
+    complete: '已完成',
+    warning: '警告',
+    destructive: '錯誤',
+  },
   pagination: {
     label: '分頁',
     rowsPerPage: '每頁筆數：',
