@@ -23,12 +23,21 @@ const rows: Row[] = [
   { id: 3, name: 'Carol' },
 ]
 
+// Property runs are slow under CI load; keep the run count modest, and stop
+// fast-check well before the test timeout so an interrupted run can never
+// leave DOM behind for the next test (each run also cleans up in `finally`).
+const PROPERTY_TIMEOUT = 60_000
+const PROPERTY_BUDGET = { interruptAfterTimeLimit: 40_000, markInterruptAsFailure: true }
+
+/** Container of the table rendered by the last `table()` call. */
+let tableContainer: HTMLElement
+
 function table(cell: (row: Row) => ReactNode, onRowClick = vi.fn(), extra = {}) {
   const columns: Column<Row>[] = [
     { key: 'name', header: 'Name' },
     { key: 'x', header: 'X', cell },
   ]
-  render(
+  ;({ container: tableContainer } = render(
     <DataTable
       columns={columns}
       data={rows}
@@ -37,7 +46,7 @@ function table(cell: (row: Row) => ReactNode, onRowClick = vi.fn(), extra = {}) 
       pagination={false}
       {...extra}
     />
-  )
+  ))
   return onRowClick
 }
 
@@ -126,44 +135,48 @@ const kinds: Record<string, Kind> = {
 const voidKinds = new Set(['input[type=checkbox]', 'input[type=text]', 'select', 'textarea'])
 
 describe('DataTable onRowClick filtering (AC-20..AC-22)', () => {
-  it('AC-20 [property]: clicks on E (or a descendant of E) skip onRowClick and reach E once', async () => {
-    await fc.assert(
-      fc.asyncProperty(
-        fc.constantFrom(...Object.keys(kinds)),
-        fc.constantFrom('self', 'span', 'svg'),
-        fc.integer({ min: 0, max: rows.length - 1 }),
-        async (kind, depth, rowIndex) => {
-          const user = userEvent.setup()
-          const own = vi.fn()
-          const inner =
-            depth === 'span' ? (
-              <span data-inner>in</span>
-            ) : depth === 'svg' ? (
-              <svg data-inner>
-                <path d="M0 0" />
-              </svg>
-            ) : (
-              'E'
-            )
-          try {
-            const onRowClick = table(() => kinds[kind](own, inner))
-            const tr = screen.getAllByRole('row')[rowIndex + 1]
-            const e = tr.querySelector('[data-e]')!
-            const target =
-              depth === 'self' || voidKinds.has(kind)
-                ? e
-                : (e.querySelector('[data-inner]') as Element)
-            await user.click(target)
-            expect(onRowClick).not.toHaveBeenCalled()
-            expect(own).toHaveBeenCalledTimes(1)
-          } finally {
-            cleanup()
+  it(
+    'AC-20 [property]: clicks on E (or a descendant of E) skip onRowClick and reach E once',
+    async () => {
+      await fc.assert(
+        fc.asyncProperty(
+          fc.constantFrom(...Object.keys(kinds)),
+          fc.constantFrom('self', 'span', 'svg'),
+          fc.integer({ min: 0, max: rows.length - 1 }),
+          async (kind, depth, rowIndex) => {
+            const user = userEvent.setup()
+            const own = vi.fn()
+            const inner =
+              depth === 'span' ? (
+                <span data-inner>in</span>
+              ) : depth === 'svg' ? (
+                <svg data-inner>
+                  <path d="M0 0" />
+                </svg>
+              ) : (
+                'E'
+              )
+            try {
+              const onRowClick = table(() => kinds[kind](own, inner))
+              const tr = within(tableContainer).getAllByRole('row')[rowIndex + 1]
+              const e = tr.querySelector('[data-e]')!
+              const target =
+                depth === 'self' || voidKinds.has(kind)
+                  ? e
+                  : (e.querySelector('[data-inner]') as Element)
+              await user.click(target)
+              expect(onRowClick).not.toHaveBeenCalled()
+              expect(own).toHaveBeenCalledTimes(1)
+            } finally {
+              cleanup()
+            }
           }
-        }
-      ),
-      { numRuns: 60 }
-    )
-  })
+        ),
+        { numRuns: 25, ...PROPERTY_BUDGET }
+      )
+    },
+    PROPERTY_TIMEOUT
+  )
 
   it('AC-20: label wrapping a checkbox (second synthetic click) does not trigger onRowClick', async () => {
     const onRowClick = table(() => (
@@ -171,9 +184,10 @@ describe('DataTable onRowClick filtering (AC-20..AC-22)', () => {
         <input type="checkbox" /> pick
       </label>
     ))
-    await userEvent.click(screen.getAllByText('pick')[1])
+    const tr = within(tableContainer).getAllByRole('row')[2]
+    await userEvent.click(within(tr).getByText('pick'))
     expect(onRowClick).not.toHaveBeenCalled()
-    expect(screen.getAllByRole('checkbox')[1]).toBeChecked()
+    expect(within(tr).getByRole('checkbox')).toBeChecked()
   })
 
   it.each([

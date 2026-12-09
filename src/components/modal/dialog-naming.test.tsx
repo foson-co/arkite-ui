@@ -53,6 +53,12 @@ const family = [
   ['AnimatedDrawer', AnimatedDrawer],
 ] as unknown as [string, ComponentType<DialogProps>][]
 
+// Property runs are slow under CI load; keep the run count modest, and stop
+// fast-check well before the test timeout so an interrupted run can never
+// leave DOM behind for the next test (each run also cleans up in `finally`).
+const PROPERTY_TIMEOUT = 60_000
+const PROPERTY_BUDGET = { interruptAfterTimeLimit: 40_000, markInterruptAsFailure: true }
+
 const SEMANTIC = ['aria-label', 'aria-labelledby', 'aria-describedby', 'role'] as const
 
 /** The element with aria-modal="true" — the dialog element in Proposal 4 terms. */
@@ -137,44 +143,48 @@ describe('ConfirmDialog naming (AC-01..AC-05)', () => {
     expect(dialog).toHaveAccessibleDescription(locale.confirmDialog.deleteDescription)
   })
 
-  it('AC-04 [property]: every variant/icon/description/loading/size is a named alertdialog with resolving IDREFs', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom('default', 'destructive', 'warning' as const),
-        fc.boolean(),
-        fc.option(fc.string({ minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== '')),
-        fc.boolean(),
-        fc.constantFrom('sm', 'md', 'lg', 'xl', 'full' as const),
-        fc.string({ minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== ''),
-        (variant, withIcon, description, loading, size, title) => {
-          try {
-            render(
-              <ConfirmDialog
-                open
-                onClose={() => {}}
-                onConfirm={() => {}}
-                variant={variant as 'default' | 'destructive' | 'warning'}
-                icon={withIcon ? <span>i</span> : undefined}
-                description={description ?? undefined}
-                loading={loading}
-                size={size as 'sm' | 'md' | 'lg' | 'xl' | 'full'}
-                title={title}
-              />
-            )
-            const dialog = dialogElement()
-            expect(dialog).toHaveAttribute('role', 'alertdialog')
-            // accname collapses whitespace
-            expect(dialog).toHaveAccessibleName(title.replace(/\s+/g, ' ').trim())
-            expectAllIdrefsResolve(dialog)
-            if (description == null) expect(dialog).not.toHaveAttribute('aria-describedby')
-          } finally {
-            cleanup()
+  it(
+    'AC-04 [property]: every variant/icon/description/loading/size is a named alertdialog with resolving IDREFs',
+    () => {
+      fc.assert(
+        fc.property(
+          fc.constantFrom('default', 'destructive', 'warning' as const),
+          fc.boolean(),
+          fc.option(fc.string({ minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== '')),
+          fc.boolean(),
+          fc.constantFrom('sm', 'md', 'lg', 'xl', 'full' as const),
+          fc.string({ minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== ''),
+          (variant, withIcon, description, loading, size, title) => {
+            try {
+              render(
+                <ConfirmDialog
+                  open
+                  onClose={() => {}}
+                  onConfirm={() => {}}
+                  variant={variant as 'default' | 'destructive' | 'warning'}
+                  icon={withIcon ? <span>i</span> : undefined}
+                  description={description ?? undefined}
+                  loading={loading}
+                  size={size as 'sm' | 'md' | 'lg' | 'xl' | 'full'}
+                  title={title}
+                />
+              )
+              const dialog = dialogElement()
+              expect(dialog).toHaveAttribute('role', 'alertdialog')
+              // accname collapses whitespace
+              expect(dialog).toHaveAccessibleName(title.replace(/\s+/g, ' ').trim())
+              expectAllIdrefsResolve(dialog)
+              if (description == null) expect(dialog).not.toHaveAttribute('aria-describedby')
+            } finally {
+              cleanup()
+            }
           }
-        }
-      ),
-      { numRuns: 120 }
-    )
-  })
+        ),
+        { numRuns: 40, ...PROPERTY_BUDGET }
+      )
+    },
+    PROPERTY_TIMEOUT
+  )
 
   it('AC-05 (unchanged): initial focus on cancel, className/ref on the panel', () => {
     const ref = createRef<HTMLDivElement>()
@@ -324,61 +334,65 @@ describe.each(family)('%s consumer naming attributes (AC-06..AC-13)', (_, Dialog
     expect(dialogElement()).toHaveAttribute('role', 'dialog')
   })
 
-  it('AC-11 [property]: IDREFs resolve, panel carries none of the four, named when a name source exists', () => {
-    fc.assert(
-      fc.property(
-        fc.record({
-          title: fc.boolean(),
-          description: fc.boolean(),
-          showCloseButton: fc.boolean(),
-          ariaLabel: fc.boolean(),
-          ariaLabelledBy: fc.boolean(),
-          ariaDescribedBy: fc.boolean(),
-          role: fc.option(fc.constantFrom('dialog', 'alertdialog')),
-        }),
-        (c) => {
-          const ref = createRef<HTMLDivElement>()
-          try {
-            render(
-              <>
-                <span id="ext-name">外部名稱</span>
-                <span id="ext-hint">外部提示</span>
-                <Dialog
-                  ref={ref}
-                  open
-                  onClose={() => {}}
-                  title={c.title ? '標題' : undefined}
-                  description={c.description ? '說明' : undefined}
-                  showCloseButton={c.showCloseButton}
-                  aria-label={c.ariaLabel ? '設定' : undefined}
-                  aria-labelledby={c.ariaLabelledBy ? 'ext-name' : undefined}
-                  aria-describedby={c.ariaDescribedBy ? 'ext-hint' : undefined}
-                  role={c.role ?? undefined}
-                >
-                  body
-                </Dialog>
-              </>
-            )
-            const dialog = dialogElement()
-            // (1)
-            expectAllIdrefsResolve(dialog)
-            // (2)
-            for (const attr of SEMANTIC) expect(ref.current).not.toHaveAttribute(attr)
-            // (3)
-            if (c.title || c.ariaLabel || c.ariaLabelledBy) {
-              expect(dialog).toHaveAccessibleName(/\S/)
+  it(
+    'AC-11 [property]: IDREFs resolve, panel carries none of the four, named when a name source exists',
+    () => {
+      fc.assert(
+        fc.property(
+          fc.record({
+            title: fc.boolean(),
+            description: fc.boolean(),
+            showCloseButton: fc.boolean(),
+            ariaLabel: fc.boolean(),
+            ariaLabelledBy: fc.boolean(),
+            ariaDescribedBy: fc.boolean(),
+            role: fc.option(fc.constantFrom('dialog', 'alertdialog')),
+          }),
+          (c) => {
+            const ref = createRef<HTMLDivElement>()
+            try {
+              render(
+                <>
+                  <span id="ext-name">外部名稱</span>
+                  <span id="ext-hint">外部提示</span>
+                  <Dialog
+                    ref={ref}
+                    open
+                    onClose={() => {}}
+                    title={c.title ? '標題' : undefined}
+                    description={c.description ? '說明' : undefined}
+                    showCloseButton={c.showCloseButton}
+                    aria-label={c.ariaLabel ? '設定' : undefined}
+                    aria-labelledby={c.ariaLabelledBy ? 'ext-name' : undefined}
+                    aria-describedby={c.ariaDescribedBy ? 'ext-hint' : undefined}
+                    role={c.role ?? undefined}
+                  >
+                    body
+                  </Dialog>
+                </>
+              )
+              const dialog = dialogElement()
+              // (1)
+              expectAllIdrefsResolve(dialog)
+              // (2)
+              for (const attr of SEMANTIC) expect(ref.current).not.toHaveAttribute(attr)
+              // (3)
+              if (c.title || c.ariaLabel || c.ariaLabelledBy) {
+                expect(dialog).toHaveAccessibleName(/\S/)
+              }
+              expect(dialog).toHaveAttribute('role', c.role ?? 'dialog')
+              // description rendered => it is part of the description
+              if (c.description) expect(dialog).toHaveAccessibleDescription(/說明/)
+            } finally {
+              cleanup()
             }
-            expect(dialog).toHaveAttribute('role', c.role ?? 'dialog')
-            // description rendered => it is part of the description
-            if (c.description) expect(dialog).toHaveAccessibleDescription(/說明/)
-          } finally {
-            cleanup()
           }
-        }
-      ),
-      { numRuns: 150 }
-    )
-  })
+        ),
+        { numRuns: 40, ...PROPERTY_BUDGET }
+      )
+    },
+    PROPERTY_TIMEOUT
+  )
 
   it('AC-12: description only, no title, no close button -> visible in header and the description', () => {
     render(

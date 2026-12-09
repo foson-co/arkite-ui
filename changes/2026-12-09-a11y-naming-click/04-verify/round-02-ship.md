@@ -66,3 +66,23 @@ verdict: SHIP
 ## 裁決
 
 **SHIP**，可進閘門 B。
+
+## 附錄：property 測試穩定性（測試強化，不改變裁決）
+
+協調者回報：機器負載約 50–90 時，`pnpm test` 有 5 個失敗。其中 AC-04、AC-20、兩個 AC-11 的 property 測試超過 20 秒逾時。另一個是連帶失敗：AC-20 的 property 測試逾時後，非同步的 fast-check 還在跑，留下的 DOM 讓下一條「AC-20: label wrapping a checkbox」的全域 `getAllByText('pick')[1]` 抓錯元素。
+
+修正（只改驗證者測試，AC 與 property 的內容都不變）：
+
+| 測試                                         | numRuns（前 → 後） | 負載約 50–65 時的耗時（前 → 後） | per-test timeout |
+| -------------------------------------------- | ------------------ | -------------------------------- | ---------------- |
+| AC-04 `[property]`（dialog-naming）          | 120 → 40           | 8.5s → 0.4–0.8s                  | 60s              |
+| AC-11 `[property]` × 4 元件（dialog-naming） | 150 → 40           | 10–17s → 0.3–2.2s                | 60s              |
+| AC-20 `[property]`（DataTable.acceptance）   | 60 → 25            | 13.1s → 0.95–1.9s                | 60s              |
+| AC-27 `[property]`（interactive-target）     | 500（不變）        | 0.06–0.36s                       | 預設             |
+
+- fast-check 加上 `interruptAfterTimeLimit: 40_000` 與 `markInterruptAsFailure: true`，在 60 秒的 vitest timeout 之前先停下並判為失敗，不會在逾時後繼續渲染。每次 run 仍在 `finally` 呼叫 `cleanup()`。
+- `DataTable.acceptance.test.tsx` 的查詢改成限定在 `table()` 渲染出來的 container 與該列之內，不再用全域的 `getAllByText`／`getAllByRole` 加索引。
+- numRuns 調低後，各維度的覆蓋仍足夠：AC-11 只有「僅有說明」這個組合會觸發懸空參照，抽中機率每次 1/8，40 次抽中至少一次的機率約 99.5%。另外 AC-12 有逐元件的例舉測試抓同一個缺陷。
+- 重跑突變（只跑驗證者新增的測試）：M1（拿掉 `container.contains`）、M3（拿掉 `label`）、M6、M7、M8、M18 全部仍被抓到。M1 由 AC-27 property 抓到，M3、M18 由 AC-20 property 抓到，M6、M7 由 AC-11 property 抓到，M8 由 AC-04 property 抓到。
+- `pnpm test` 在負載約 47–49 下連跑兩次，都是 122 檔、1957 通過。
+- 註：機器在負載 < 40 時無法量測（其他 agent 持續在跑測試），上表的耗時是在負載 50–65 下量的。
