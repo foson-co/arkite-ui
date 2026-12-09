@@ -2,7 +2,7 @@
 
 ```yaml
 title: 無障礙其餘缺陷（Alert／Toast live region、Toast 關閉鈕在地化、CommandDialog modal、TenantSwitcher 假 listbox、日期選擇器彈出層命名、LoadingOverlay／FilterBarGroup 標籤、Popover 命名文件；只修缺陷，不新增功能 API）
-status: implementing
+status: verifying
 revision: 2
 lifecycle: standard
 owner: arkite-ui

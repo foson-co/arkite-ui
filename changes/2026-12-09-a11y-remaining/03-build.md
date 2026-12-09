@@ -91,3 +91,8 @@ S5 只改文件與產生檔，沒有動產品程式碼與 story；`keyboard-brow
 ## 下一步
 
 交 orchestrator：處理範圍外發現 1；README 狀態維持 `implementing`，由 orchestrator 推進到 Verify。
+
+## 整合時的修正（orchestrator，2026-12-09）
+
+- 「範圍外發現 1」已處理：`smoke/treeshake/src/cjs-shared-state.cjs` 改用 `[role="alert"], [role="status"]` 找 toast（`f5a3a57`），`pnpm verify:treeshake` 的 AC-30 恢復 PASS。S1 漏掉這個 repo 內的 consumer。
+- i18n 守門測試略過註解（`ee64ae4`）：S4 的 Popover JSDoc 範例 `aria-label="Quick actions"` 在 S1＋S4 於 `feat/0.26` 會合時被誤報；附自我測試與突變確認。
