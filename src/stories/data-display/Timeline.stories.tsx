@@ -65,3 +65,26 @@ const simpleItems: TimelineItem[] = [
 ]
 
 export const Simple: StoryFn = () => <Timeline items={simpleItems} />
+
+/** Items with `href` (or `onClick`) render their title as a link (or button). */
+export const ClickableItems: StoryFn = () => (
+  <Timeline
+    items={[
+      {
+        date: '2024-01-15 14:32',
+        title: 'User logged in',
+        description: 'wilson@example.com from 192.168.1.1',
+        variant: 'primary',
+        href: '#audit-1',
+      },
+      {
+        date: '2024-01-15 14:40',
+        title: 'API key created',
+        description: 'sk-prod-***',
+        variant: 'success',
+        onClick: () => {},
+      },
+      { date: '2024-01-15 15:00', title: 'Failed login attempt', variant: 'destructive' },
+    ]}
+  />
+)
