@@ -1,4 +1,4 @@
-import { forwardRef, type ReactNode } from 'react'
+import { forwardRef, useId, type ReactNode } from 'react'
 import { Modal, type ModalSize } from '../modal/Modal'
 import { Button } from '../button/Button'
 import { cn } from '../../utils/cn'
@@ -55,7 +55,12 @@ function WarningIcon({ className }: { className?: string }) {
   )
 }
 
-/** Modal dialog prompting the user to confirm or cancel an action. */
+/**
+ * Modal dialog prompting the user to confirm or cancel an action.
+ *
+ * Renders as `role="alertdialog"`, named by `title` and described by
+ * `description`.
+ */
 export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(
   (
     {
@@ -77,6 +82,8 @@ export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(
     ref
   ) => {
     const locale = useLocale()
+    const titleId = useId()
+    const descriptionId = useId()
     const isDestructive = variant === 'destructive'
     const isWarning = variant === 'warning'
     const hasIcon = variant !== 'default'
@@ -87,6 +94,9 @@ export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(
     return (
       <Modal
         ref={ref}
+        role="alertdialog"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
         open={open}
         onClose={onClose}
         className={className}
@@ -109,8 +119,14 @@ export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(
             </div>
           )}
           <div className="space-y-2">
-            <h3 className="text-lg leading-none font-semibold">{title}</h3>
-            {description && <p className="text-muted-foreground text-sm">{description}</p>}
+            <h3 id={titleId} className="text-lg leading-none font-semibold">
+              {title}
+            </h3>
+            {description && (
+              <p id={descriptionId} className="text-muted-foreground text-sm">
+                {description}
+              </p>
+            )}
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-2">
