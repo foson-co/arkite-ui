@@ -1,396 +1,396 @@
 {
-  "verified_commit": "a35a03e",
-  "round": "round-01-fix.md",
+  "verified_commit": "5cab0bf",
+  "round": "round-02-ship.md",
   "criteria": [
     {
       "id": "AC-01",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-01」；突變 M01 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-01」；突變 M01 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-02",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-02」三條（新 Set、prop 未改、畫面維持、連點兩次仍以 prop 為準、consumer 更新後跟隨）；突變 M01、M02 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-02」三條（新 Set、prop 未改、畫面維持、連點兩次仍以 prop 為準、consumer 更新後跟隨）；突變 M01、M02 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-03",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-03」（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-03」（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-04",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-04」（初始、切換、完整集合、defaultExpandedRows 後改不影響）（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-04」（初始、切換、完整集合、defaultExpandedRows 後改不影響）（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-05",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-05 [property]」非受控 60 runs（跨頁對稱差參考模型）＋受控 100 runs（S 含幽靈 key 與他頁 key）；突變 M01、M02 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-05 [property]」非受控 60 runs（跨頁對稱差參考模型）＋受控 100 runs（S 含幽靈 key 與他頁 key）；突變 M01、M02 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-06",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-06」；既有 DataTable.test/keyboard/style 相對 93908c5 只增不改且通過；I-5 outerHTML 比對（93908c5 副本，暫時 harness）DataTable 兩組設定相同（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-06」；既有 DataTable.test/keyboard/style 相對 93908c5 只增不改且通過；I-5 outerHTML 比對（93908c5 副本，暫時 harness）DataTable 兩組設定相同（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-07",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-07」（儲存格文字、td 空白、tr）（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-07」（儲存格文字、td 空白、tr）（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-08",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-08」兩條（列內按鈕、chevron 恰一次、勾選框、portal 內按鈕與文字）；突變 M04 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-08」兩條（列內按鈕、chevron 恰一次、勾選框、portal 內按鈕與文字）；突變 M04 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-09",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-09」＋src/components/data-table/expansion.acceptance.keyboard.test.tsx「AC-09」真實鍵盤（Enter/Space、Space 不捲動、列內按鈕不切換）；突變 M05 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-09」＋src/components/data-table/expansion.acceptance.keyboard.test.tsx「AC-09」真實鍵盤（Enter/Space、Space 不捲動、列內按鈕不切換）；突變 M05 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-10",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-10」（順序 expand→row、globalIndex 跨頁）＋src/components/data-table/expansion.acceptance.keyboard.test.tsx；突變 M06 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-10」（順序 expand→row、globalIndex 跨頁）＋src/components/data-table/expansion.acceptance.keyboard.test.tsx；突變 M06 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-11",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-11」三條（無 renderer、expandable=false、production 不警告）；突變 M11 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-11」三條（無 renderer、expandable=false、production 不警告）；突變 M11 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-12",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-12」兩條（每列 renderer、hidden、aria-controls 可解析、輸入保留同一節點、他頁不渲染）；src/components/data-table/expansion.acceptance.style.test.tsx computed display none；突變 M07、M08 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-12」兩條（每列 renderer、hidden、aria-controls 可解析、輸入保留同一節點、他頁不渲染）；src/components/data-table/expansion.acceptance.style.test.tsx computed display none；突變 M07、M08 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-13",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-13 [property]」80 runs（兩表、keepMounted 有無、隨機切換）；突變 M07、M08 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-13 [property]」80 runs（兩表、keepMounted 有無、隨機切換）；突變 M07、M08 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-14",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-14」×2（無 minWidth／ScrollFade）：四屬性、region 名稱、Tab 聚焦、maxHeight 與 style 合併（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-14」×2（無 minWidth／ScrollFade）：四屬性、region 名稱、Tab 聚焦、maxHeight 與 style 合併（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-15",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-15」×2（stickyHeader true／page）；突變 M09 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-15」×2（stickyHeader true／page）；突變 M09 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-16",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.style.test.tsx「AC-16」（style-browser：keyboard-browser 不載 CSS，overflow-x-auto 無效，故在有樣式表的真實 Chromium 量測）Tab 聚焦後 ArrowRight 使 scrollLeft 增加（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.style.test.tsx「AC-16」（style-browser：keyboard-browser 不載 CSS，overflow-x-auto 無效，故在有樣式表的真實 Chromium 量測）Tab 聚焦後 ArrowRight 使 scrollLeft 增加（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-17",
       "passes": true,
-      "evidence": "storybook project 全跑 0 失敗；WideTable 三個 story 綠；a11y-overrides.test.ts 相對 93908c5 未改（round-01）"
+      "evidence": "storybook project 全跑 0 失敗；WideTable 三個 story 綠；a11y-overrides.test.ts 相對 93908c5 未改（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-18",
       "passes": true,
-      "evidence": "storybook project 全跑 0 失敗；DataTable ControlledExpansion、ExpandOnRowClick play 通過（round-01）"
+      "evidence": "storybook project 全跑 0 失敗；DataTable ControlledExpansion、ExpandOnRowClick play 通過（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-19",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-19」讀 DataTable.tsx JSDoc（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-19」讀 DataTable.tsx JSDoc（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-96",
       "passes": true,
-      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-96」三條（page 模式略過四鍵、保留 data-x 與 testid、警告一次、production 不警告、true 時照轉）；突變 M10 轉紅（round-01）"
+      "evidence": "src/components/data-table/expansion.acceptance.test.tsx「AC-96」三條（page 模式略過四鍵、保留 data-x 與 testid、警告一次、production 不警告、true 時照轉）；突變 M10 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-20",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-20」×4（n=1/3/6、vertical、ref 為 <ol>）（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-20」×4（n=1/3/6、vertical、ref 為 <ol>）（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-21",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-21」；既有 Steps.test.tsx 只改 import 行且通過（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-21」；既有 Steps.test.tsx 只改 import 行且通過（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-22",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-22」；突變 M12 轉紅（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-22」；突變 M12 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-23",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-23」（三種 svg 互異、icon 優先、muted 只在 upcoming）（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-23」（三種 svg 互異、icon 優先、muted 只在 upcoming）（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-24",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-24 [property]」150 runs（eff 參考實作、互動種類隨機）；突變 M13、M14、M15 轉紅（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-24 [property]」150 runs（eff 參考實作、互動種類隨機）；突變 M13、M14、M15 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-25",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-25」兩條（a／button／li、多個 current 警告一次、production 靜默）；突變 M15 轉紅（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-25」兩條（a／button／li、多個 current 警告一次、production 靜默）；突變 M15 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-26",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-26」en/zh-TW/覆寫＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium getAXName：「價格 已完成」「圖片 警告」「審核 錯誤」；突變 M16 轉紅（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-26」en/zh-TW/覆寫＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium getAXName：「價格 已完成」「圖片 警告」「審核 錯誤」；突變 M16 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-27",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-27」＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium description「定價 請確認幣別」（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-27」＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium description「定價 請確認幣別」（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-28",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-28」三條（<a> class、renderLink 參數與 clone、Fragment/字串/陣列/consumer aria-current 原樣）；突變 M17 轉紅（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-28」三條（<a> class、renderLink 參數與 clone、Fragment/字串/陣列/consumer aria-current 原樣）；突變 M17 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-29",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-29」兩條＋src/components/steps/steps.acceptance.keyboard.test.tsx 真實 Enter/Space 各一次（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-29」兩條＋src/components/steps/steps.acceptance.keyboard.test.tsx 真實 Enter/Space 各一次（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-30",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-30」＋src/components/steps/steps.acceptance.keyboard.test.tsx Tab 只停互動步驟（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-30」＋src/components/steps/steps.acceptance.keyboard.test.tsx Tab 只停互動步驟（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-31",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-31」@ts-expect-error error/pending、expectTypeOf ref；pnpm typecheck 通過（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-31」@ts-expect-error error/pending、expectTypeOf ref；pnpm typecheck 通過（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-32",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-32」三條＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium name「Paid」description「2026-12-02 NT$100」、真實 Enter（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-32」三條＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium name「Paid」description「2026-12-02 NT$100」、真實 Enter（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-33",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-33」；既有 Timeline.test.tsx 只增；I-5 outerHTML 與 93908c5 相同（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-33」；既有 Timeline.test.tsx 只增；I-5 outerHTML 與 93908c5 相同（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-34",
       "passes": true,
-      "evidence": "storybook project 全跑 0 失敗；PerStepStatus、ClickableSteps、ClickableItems（round-01）"
+      "evidence": "storybook project 全跑 0 失敗；PerStepStatus、ClickableSteps、ClickableItems（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-35",
       "passes": true,
-      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-35」；src/locale/locale.test.tsx 通過（round-01）"
+      "evidence": "src/components/steps/steps.acceptance.test.tsx「AC-35」；src/locale/locale.test.tsx 通過（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-40",
       "passes": true,
-      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-40」＋src/components/steps/steps.acceptance.keyboard.test.tsx 真實 Tab 跳過收合內容；src/components/data-table/expansion.acceptance.style.test.tsx display none；突變 M18 轉紅（round-01）"
+      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-40」＋src/components/steps/steps.acceptance.keyboard.test.tsx 真實 Tab 跳過收合內容；src/components/data-table/expansion.acceptance.style.test.tsx display none；突變 M18 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-41",
       "passes": true,
-      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-41」；既有 CollapsibleSection.test.tsx 只增（round-01）"
+      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-41」；既有 CollapsibleSection.test.tsx 只增（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-42",
       "passes": true,
-      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-42」×6（h2..h6、無 headingLevel）＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium heading 名稱；突變 M19 轉紅（round-01）"
+      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-42」×6（h2..h6、無 headingLevel）＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium heading 名稱；突變 M19 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-43",
       "passes": true,
-      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-43」＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium name「進階設定」description「只有管理員能改」（R12 成立）；突變 M20 轉紅（round-01）"
+      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-43」＋src/components/steps/steps.acceptance.keyboard.test.tsx Chromium name「進階設定」description「只有管理員能改」（R12 成立）；突變 M20 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-44",
       "passes": true,
-      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-44」×4 元件（hidden、portal 至 body、無捲動鎖、Escape 不呼叫、ref 指向面板）；突變 M21、M22、M23 轉紅（round-01）"
+      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-44」×4 元件（hidden、portal 至 body、無捲動鎖、Escape 不呼叫、ref 指向面板）；突變 M21、M22、M23 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-45",
       "passes": true,
-      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-45」×4 元件（不隱藏、初始焦點、focus trap、Escape、遮罩、捲動鎖、焦點還原、輸入保留同一節點）（round-01）"
+      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-45」×4 元件（不隱藏、初始焦點、focus trap、Escape、遮罩、捲動鎖、焦點還原、輸入保留同一節點）（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-46",
       "passes": true,
-      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-46 [property]」×6 元件，每元件 12 runs asyncProperty（mount 1、unmount 0、hidden 與 Tab 不可達）；突變 M18、M21–M23、M25 轉紅（round-01）"
+      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-46 [property]」×6 元件，每元件 12 runs asyncProperty（mount 1、unmount 0、hidden 與 Tab 不可達）；突變 M18、M21–M23、M25 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-47",
       "passes": true,
-      "evidence": "src/components/modal/keep-mounted.ssr.acceptance.test.tsx（// @vitest-environment node，4 元件無 DOM、不丟錯、無內容、無 console.error）＋src/components/modal/keep-mounted.hydration.acceptance.test.tsx（hydrateRoot 無 console.error／onRecoverableError，mount 後才出現 hidden 對話框）；突變 M24 轉紅（round-01）"
+      "evidence": "src/components/modal/keep-mounted.ssr.acceptance.test.tsx（// @vitest-environment node，4 元件無 DOM、不丟錯、無內容、無 console.error）＋src/components/modal/keep-mounted.hydration.acceptance.test.tsx（hydrateRoot 無 console.error／onRecoverableError，mount 後才出現 hidden 對話框）；突變 M24 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）；round-02 F2：Combobox SSR 無 console.error，突變 M43 轉紅"
     },
     {
       "id": "AC-48",
       "passes": true,
-      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-48」×4；既有 Modal/Modal.keyboard/Drawer/Motion/dialog-routing 測試只增且通過；I-5 outerHTML 4 元件與 93908c5 相同（round-01）"
+      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-48」×4；既有 Modal/Modal.keyboard/Drawer/Motion/dialog-routing 測試只增且通過；I-5 outerHTML 4 元件與 93908c5 相同（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-49",
       "passes": true,
-      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-49」四條＋src/components/data-table/expansion.acceptance.keyboard.test.tsx 真實鍵盤；突變 M25、M26 轉紅（round-01）"
+      "evidence": "src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-49」四條＋src/components/data-table/expansion.acceptance.keyboard.test.tsx 真實鍵盤；突變 M25、M26 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-50",
       "passes": true,
-      "evidence": "storybook project 全跑 0 失敗；CollapsibleSection KeepMounted、Drawer KeepMounted（round-01）"
+      "evidence": "storybook project 全跑 0 失敗；CollapsibleSection KeepMounted、Drawer KeepMounted（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-60",
       "passes": true,
-      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-60」×9；突變 M27 轉紅（round-01）"
+      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-60」×9；突變 M27 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-61",
       "passes": true,
-      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-61」×6；突變 M28 轉紅（round-01）"
+      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-61」×6；突變 M28 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-62",
       "passes": true,
-      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-62」×2（ConfirmDialog、DeleteConfirmDialog）；突變 M29 轉紅（round-01）"
+      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-62」×2（ConfirmDialog、DeleteConfirmDialog）；突變 M29 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-64",
       "passes": true,
-      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-64」×4；突變 M31 轉紅（round-01）"
+      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-64」×4；突變 M31 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-65",
       "passes": true,
-      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-65」×5；突變 M30 轉紅（round-01）"
+      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-65」×5；突變 M30 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-66",
       "passes": true,
-      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-65/AC-66」原始碼檢查＋src/components/i18n-literals.test.ts 通過、ALLOWED 為 []（round-01）"
+      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-65/AC-66」原始碼檢查＋src/components/i18n-literals.test.ts 通過、ALLOWED 為 []（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-63",
       "passes": true,
-      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-63」＋src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-63 (CollapsibleSection)」@ts-expect-error 1/7；pnpm typecheck 通過（round-01）"
+      "evidence": "src/components/empty-state/heading-level.acceptance.test.tsx「AC-63」＋src/components/collapsible-section/keep-mounted.acceptance.test.tsx「AC-63 (CollapsibleSection)」@ts-expect-error 1/7；pnpm typecheck 通過（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-70",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-70」＋src/components/combobox/naming.acceptance.keyboard.test.tsx Chromium「國家 台灣」（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-70」＋src/components/combobox/naming.acceptance.keyboard.test.tsx Chromium「國家 台灣」（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）；round-02 F1 修正：src/components/date-picker/trigger-naming.round02.acceptance.keyboard.test.tsx（CDP）、trigger-naming.hydration／ssr.acceptance.test.tsx；突變 M41、M42、M44、M45 轉紅"
     },
     {
       "id": "AC-71",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-71」＋src/components/combobox/naming.acceptance.keyboard.test.tsx；突變 M34 轉紅（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-71」＋src/components/combobox/naming.acceptance.keyboard.test.tsx；突變 M34 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-72",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-72」＋src/components/combobox/naming.acceptance.keyboard.test.tsx（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-72」＋src/components/combobox/naming.acceptance.keyboard.test.tsx（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-73",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-73」；既有 Combobox.test/keyboard 只增；I-5 outerHTML 只多設計規定的 trigger id（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-73」；既有 Combobox.test/keyboard 只增；I-5 outerHTML 只多設計規定的 trigger id（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-74",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-74」＋src/components/combobox/naming.acceptance.keyboard.test.tsx FormField Chromium name/description（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-74」＋src/components/combobox/naming.acceptance.keyboard.test.tsx FormField Chromium name/description（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）；round-02 F1 修正：src/components/date-picker/trigger-naming.round02.acceptance.keyboard.test.tsx（CDP）、trigger-naming.hydration／ssr.acceptance.test.tsx；突變 M41、M42、M44、M45 轉紅"
     },
     {
       "id": "AC-75",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-75」兩條；突變 M35、M40 轉紅（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-75」兩條；突變 M35、M40 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-76",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-76 [property]」120 runs（id/aria-label/aria-labelledby/星號/值/multiple/placeholder/searchPlaceholder/locale）＋開啟時讀取；突變 M32j、M33、M39 轉紅（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-76 [property]」120 runs（id/aria-label/aria-labelledby/星號/值/multiple/placeholder/searchPlaceholder/locale）＋開啟時讀取；突變 M32j、M33、M39 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）；round-02 F1 修正：src/components/date-picker/trigger-naming.round02.acceptance.keyboard.test.tsx（CDP）、trigger-naming.hydration／ssr.acceptance.test.tsx；突變 M41、M42、M44、M45 轉紅"
     },
     {
       "id": "AC-77",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-77」兩條；突變 M38 轉紅（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.test.tsx「AC-77」兩條；突變 M38 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-78",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.keyboard.test.tsx（getAXName CDP，skipIf jsdom）trigger 三分支「國家 台灣」、popup 四分支「國家」×3／「Select...」且不含值；突變 M32（popup→trigger id）、M33b（星號）轉紅（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.keyboard.test.tsx（getAXName CDP，skipIf jsdom）trigger 三分支「國家 台灣」、popup 四分支「國家」×3／「Select...」且不含值；突變 M32（popup→trigger id）、M33b（星號）轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-79",
       "passes": true,
-      "evidence": "storybook project 全跑 0 失敗；Combobox WithLabel、Open（round-01）"
+      "evidence": "storybook project 全跑 0 失敗；Combobox WithLabel、Open（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-97",
       "passes": true,
-      "evidence": "src/components/combobox/naming.acceptance.keyboard.test.tsx「AC-97」對照組得「台灣」、role/name/description、找不到回 null；既有 src/test-commands.ax.keyboard.test.tsx 通過（round-01）"
+      "evidence": "src/components/combobox/naming.acceptance.keyboard.test.tsx「AC-97」對照組得「台灣」、role/name/description、找不到回 null；既有 src/test-commands.ax.keyboard.test.tsx 通過（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-90",
       "passes": true,
-      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-90」＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx Chromium「統計期間 2026-12-01 ~ 2026-12-09」（round-01）"
+      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-90」＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx Chromium「統計期間 2026-12-01 ~ 2026-12-09」（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）；round-02 F1 修正：src/components/date-picker/trigger-naming.round02.acceptance.keyboard.test.tsx（CDP）、trigger-naming.hydration／ssr.acceptance.test.tsx；突變 M41、M42、M44、M45 轉紅"
     },
     {
       "id": "AC-91",
       "passes": true,
-      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-91」兩條＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx；突變 M37 轉紅（round-01）"
+      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-91」兩條＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx；突變 M37 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-92",
       "passes": true,
-      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-92」兩條＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx Chromium「切換租戶 Acme」「租戶 Acme」；突變 M36 轉紅（round-01）"
+      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-92」兩條＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx Chromium「切換租戶 Acme」「租戶 Acme」；突變 M36 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）；round-02 F1 修正：src/components/date-picker/trigger-naming.round02.acceptance.keyboard.test.tsx（CDP）、trigger-naming.hydration／ssr.acceptance.test.tsx；突變 M41、M42、M44、M45 轉紅"
     },
     {
       "id": "AC-93",
       "passes": true,
-      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-93」兩條＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx；既有 DateRangePicker/TenantSwitcher 測試只增（round-01）"
+      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-93」兩條＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx；既有 DateRangePicker/TenantSwitcher 測試只增（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）；round-02 F1 修正：src/components/date-picker/trigger-naming.round02.acceptance.keyboard.test.tsx（CDP）、trigger-naming.hydration／ssr.acceptance.test.tsx；突變 M41、M42、M44、M45 轉紅"
     },
     {
       "id": "AC-94",
       "passes": true,
-      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-94」＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx Chromium（round-01）"
+      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-94」＋src/components/date-picker/trigger-naming.acceptance.keyboard.test.tsx Chromium（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）；round-02 F1 修正：src/components/date-picker/trigger-naming.round02.acceptance.keyboard.test.tsx（CDP）、trigger-naming.hydration／ssr.acceptance.test.tsx；突變 M41、M42、M44、M45 轉紅"
     },
     {
       "id": "AC-95",
       "passes": true,
-      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-95 [property]」150 runs（兩元件×五屬性×值×errorMessage）；突變 M36、M37 轉紅（round-01）"
+      "evidence": "src/components/date-picker/trigger-naming.acceptance.test.tsx「AC-95 [property]」150 runs（兩元件×五屬性×值×errorMessage）；突變 M36、M37 轉紅（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）；round-02 F1 修正：src/components/date-picker/trigger-naming.round02.acceptance.keyboard.test.tsx（CDP）、trigger-naming.hydration／ssr.acceptance.test.tsx；突變 M41、M42、M44、M45 轉紅"
     },
     {
       "id": "AC-80",
       "passes": true,
-      "evidence": "api-surface.test.ts 通過；git diff 93908c5..a35a03e api-report.txt 逐項對照 AC-80（另有 EmptyStatePresetProps/ErrorStateProps 繼承的 headingLevel 與 value DataTable 解構清單，見觀察）（round-01）"
+      "evidence": "api-surface.test.ts 通過；git diff 93908c5..a35a03e api-report.txt 逐項對照 AC-80（另有 EmptyStatePresetProps/ErrorStateProps 繼承的 headingLevel 與 value DataTable 解構清單，見觀察）（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-81",
       "passes": true,
-      "evidence": "pnpm verify:treeshake（含 pnpm build）後 git status 對 llms.txt、llms-full.txt、bundle-isolation.txt 無差異（round-01）"
+      "evidence": "pnpm verify:treeshake（含 pnpm build）後 git status 對 llms.txt、llms-full.txt、bundle-isolation.txt 無差異（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-82",
       "passes": true,
-      "evidence": ".changeset/api-extensions.md minor，逐項對照 AC-82 清單；pnpm verify-changesets 通過（round-01）"
+      "evidence": ".changeset/api-extensions.md minor，逐項對照 AC-82 清單；pnpm verify-changesets 通過（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-83",
       "passes": true,
-      "evidence": "DESIGN.md：Card interactive 0 次；keepMounted、headingLevel、FormControl 清單、值域例外、Selected Steps 條目皆在（round-01）"
+      "evidence": "DESIGN.md：Card interactive 0 次；keepMounted、headingLevel、FormControl 清單、值域例外、Selected Steps 條目皆在（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-84",
       "passes": true,
-      "evidence": "MIGRATION.md v0.25.x → v0.26.0 下「公開 API 擴充」小節 17 列＋改寫範例，與 changeset 一致（round-01）"
+      "evidence": "MIGRATION.md v0.25.x → v0.26.0 下「公開 API 擴充」小節 17 列＋改寫範例，與 changeset 一致（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-85",
       "passes": true,
-      "evidence": "src/theme/focus-source.test.ts 通過且相對 93908c5 未改（round-01）"
+      "evidence": "src/theme/focus-source.test.ts 通過且相對 93908c5 未改（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     },
     {
       "id": "AC-86",
       "passes": true,
-      "evidence": "src/stories/a11y-overrides.test.ts 相對 93908c5 未改且通過；storybook project 全跑 0 失敗（round-01）"
+      "evidence": "src/stories/a11y-overrides.test.ts 相對 93908c5 未改且通過；storybook project 全跑 0 失敗（round-01；round-02 於 5cab0bf 重跑全部測試與突變仍通過）"
     }
   ]
 }
