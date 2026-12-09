@@ -138,5 +138,12 @@ it('AC-05/AC-13/AC-16/AC-56: tag and className tree identical to 0.25.0', () => 
     out['DataTable.expanded'] = structure(container.querySelector('table')!)
     cleanup()
   }
-  expect(out).toEqual(baseline)
+  // api-extensions D16/AC-43 (0.26.0) deliberately turns the CollapsibleSection
+  // label wrapper into a `span.block` so the button can sit inside a heading;
+  // the fixture stays the 0.25.0 capture and this is the one sanctioned delta.
+  const expected: Record<string, string> = { ...baseline }
+  for (const key of ['CollapsibleSection.open', 'CollapsibleSection.closed']) {
+    expected[key] = expected[key].replace('div.min-w-0 flex-1[', 'span.block min-w-0 flex-1[')
+  }
+  expect(out).toEqual(expected)
 })

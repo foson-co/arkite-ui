@@ -150,3 +150,83 @@ describe('CollapsibleSection', () => {
     expect(button).not.toHaveAttribute('aria-controls')
   })
 })
+
+describe('CollapsibleSection keepMounted', () => {
+  it('renders hidden content from the start and keeps aria-controls valid', async () => {
+    const user = userEvent.setup()
+    render(
+      <CollapsibleSection title="Settings" defaultOpen={false} keepMounted>
+        <input aria-label="Name" />
+      </CollapsibleSection>
+    )
+    const button = screen.getByRole('button', { name: 'Settings' })
+    const content = document.getElementById(button.getAttribute('aria-controls')!)
+    expect(content).toHaveAttribute('hidden')
+
+    await user.click(button)
+    expect(content).not.toHaveAttribute('hidden')
+    expect(button).toHaveAttribute('aria-controls', content!.id)
+    await user.type(screen.getByLabelText('Name'), 'Ada')
+
+    await user.click(button)
+    expect(content).toHaveAttribute('hidden')
+    expect(button).toHaveAttribute('aria-controls', content!.id)
+
+    await user.click(button)
+    expect(screen.getByLabelText('Name')).toHaveValue('Ada')
+  })
+})
+
+describe('CollapsibleSection headingLevel and description', () => {
+  it('wraps only the toggle button in the heading', () => {
+    render(
+      <CollapsibleSection title="Settings" headingLevel={3} rightSlot={<span>3 items</span>}>
+        Body
+      </CollapsibleSection>
+    )
+    const heading = screen.getByRole('heading', { level: 3, name: 'Settings' })
+    expect(heading.tagName).toBe('H3')
+    expect(heading.children).toHaveLength(1)
+    expect(heading.firstElementChild).toBe(screen.getByRole('button'))
+    expect(heading).not.toHaveTextContent('3 items')
+  })
+
+  it('renders no heading without headingLevel', () => {
+    render(<CollapsibleSection title="Settings">Body</CollapsibleSection>)
+    expect(screen.queryByRole('heading')).toBeNull()
+  })
+
+  it('names the button by the title and describes it by the description', () => {
+    render(
+      <CollapsibleSection title="Settings" description="Advanced options">
+        Body
+      </CollapsibleSection>
+    )
+    const button = screen.getByRole('button')
+    expect(button).toHaveAccessibleName('Settings')
+    expect(button).toHaveAccessibleDescription('Advanced options')
+    expect(button).toHaveTextContent('Advanced options')
+    expect(button.querySelector('div, p')).toBeNull()
+  })
+
+  it('accepts heading levels 2 to 6 only', () => {
+    const ok = [2, 3, 4, 5, 6].map((level) => (
+      <CollapsibleSection key={level} title="t" headingLevel={level as 2 | 3 | 4 | 5 | 6}>
+        x
+      </CollapsibleSection>
+    ))
+    const tooLow = (
+      // @ts-expect-error 1 is not an allowed heading level
+      <CollapsibleSection title="t" headingLevel={1}>
+        x
+      </CollapsibleSection>
+    )
+    const tooHigh = (
+      // @ts-expect-error 7 is not an allowed heading level
+      <CollapsibleSection title="t" headingLevel={7}>
+        x
+      </CollapsibleSection>
+    )
+    expect([ok, tooLow, tooHigh]).toHaveLength(3)
+  })
+})
