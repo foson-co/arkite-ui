@@ -2,16 +2,16 @@
 
 ```yaml
 title: Storybook axe 既有失敗清理（DataTable／Table／WideTable／ScrollFade story 的 color-contrast 與 scrollable-region-focusable）
-status: verifying
+status: complete
 revision: 1
 lifecycle: fast
 owner: arkite-ui
 depends_on: []
 related_issues: []
-implementation_commits: []
+implementation_commits: ['580cdf5', 'e32d208']
 ```
 
-狀態：**實作與驗證完成，待閘門 B**。7 個失敗修 5 個；WideTable 2 個 scrollable-region-focusable 依 Wilson 2026-12-09 裁決延到第二批（`DataTable` 新增 `wrapperProps`），見 Plan「延後項」。base：main `54af28f`（0.25.0），分支 `fix/storybook-axe-baseline`。
+狀態：**complete**（閘門 B 通過，Wilson，2026-12-09：「依照你的建議處理」；與 `2026-12-09-a11y-naming-click` 一起合回 main）。Release：N/A（隨下一個版本發佈）。7 個失敗修 5 個；WideTable 2 個 scrollable-region-focusable 依 Wilson 2026-12-09 裁決延到第二批（`DataTable` 新增 `wrapperProps`），見 Plan「延後項」。base：main `54af28f`（0.25.0），分支 `fix/storybook-axe-baseline`。
 
 Fast path 理由：只改 story 示範程式碼，不動元件、型別、生成檔與 a11y override。可以一句話描述：「把 5 個 story 的示範改成符合 AA 對比與可鍵盤捲動的寫法」。
 
