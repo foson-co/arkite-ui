@@ -11,10 +11,11 @@
 // SSR nothing is written at all, not even a `0px` placeholder: consumers read
 // the variables with a `var(--x, 0px)` fallback (Design I-2).
 
-import { useEffect, useLayoutEffect, type RefObject } from 'react'
+import { type RefObject } from 'react'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 
-/** `useLayoutEffect` in the browser (measure before first paint), `useEffect` on the server (no warning). */
-export const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+// Re-exported for the modules that already import it from here.
+export { useIsomorphicLayoutEffect }
 
 const PADDING_SIDES = ['top', 'right', 'bottom', 'left'] as const
 const PADDING_PROPERTIES = {

@@ -1,6 +1,5 @@
 import {
   forwardRef,
-  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -9,6 +8,7 @@ import {
   type ThHTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
@@ -453,7 +453,7 @@ TableCaption.displayName = 'TableCaption'
 function useAutoColSpan(explicit?: number) {
   const ref = useRef<HTMLTableCellElement>(null)
   const [measured, setMeasured] = useState(1)
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (explicit != null) return
     const table = ref.current?.closest('table')
     const headerRow = table?.querySelector('thead tr')

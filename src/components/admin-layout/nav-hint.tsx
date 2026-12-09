@@ -22,7 +22,6 @@
 //   any ──scroll (window, capture), resize, collapse, anchor unmount──▶ idle
 
 import {
-  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -31,6 +30,7 @@ import {
   type PointerEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 
 /** Hover delay before a hint opens (ms). */
 export const NAV_HINT_OPEN_DELAY = 300
@@ -264,7 +264,7 @@ function NavHintBubble({
 
   // Positioned before paint, straight on the DOM: reading the popup's own size
   // needs it rendered, and a state round-trip would flash it at 0,0.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const popup = ref.current
     if (!popup) return
     const rect = anchor.getBoundingClientRect()
