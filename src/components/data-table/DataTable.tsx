@@ -15,7 +15,15 @@ import { focusRing, focusRingInset, focusRingTight } from '../../utils/focus'
 import { warnDeprecated, warnUsage } from '../../utils/deprecate'
 import { isInteractiveTarget } from '../../utils/interactive-target'
 import { useLocale } from '../../locale'
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../table/Table'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  type TableProps,
+} from '../table/Table'
 import { Button } from '../button/Button'
 import { CardSurfaceContext } from '../card/Card'
 import {
@@ -151,6 +159,48 @@ export interface DataTableProps<T> {
   expandable?: boolean | ((row: T, index: number) => ReactNode)
   /** Expanded row content renderer (enables expandable rows unless `expandable` is `false`) */
   renderExpandedRow?: (row: T, index: number) => ReactNode
+  /**
+   * Expanded rows (controlled) — keys as returned by `getRowKey`. Keys that
+   * aren't on the current page (or in `data` at all) render nothing but are
+   * kept in the set passed to `onExpandChange`.
+   */
+  expandedRows?: Set<string | number>
+  /** Initially expanded rows (uncontrolled). Later changes to this prop are ignored. */
+  defaultExpandedRows?: Set<string | number>
+  /**
+   * On expansion change — receives the complete next set (always a new `Set`;
+   * the one you passed in is never mutated). This is what issue #22 called
+   * `onExpandedChange`; the name matches `Tree`'s `onExpandChange`.
+   */
+  onExpandChange?: (expanded: Set<string | number>) => void
+  /**
+   * Toggle a row's expansion by clicking the row itself (not only the chevron).
+   * Clicks on controls inside the row (buttons, links, inputs, the selection
+   * checkbox) and clicks bubbling in from portals opened from the row don't
+   * count. Rows become keyboard-focusable: Enter / Space on the focused row
+   * toggles it. With `onRowClick` also set, a row click toggles first and then
+   * calls `onRowClick`. Needs an expandable table (`renderExpandedRow`).
+   */
+  expandOnRowClick?: boolean
+  /**
+   * Keep collapsed rows' expanded content mounted (hidden with the `hidden`
+   * attribute) so its state — e.g. uncontrolled form inputs — survives
+   * collapsing. Eager: `renderExpandedRow` runs for **every row on the current
+   * page** on every render, expanded or not, so keep the renderer cheap. Rows
+   * on other pages are not rendered.
+   */
+  keepMounted?: boolean
+  /**
+   * Props for the scroll wrapper, same as `TableProps.wrapperProps`. For a wide
+   * table (`minWidth`) pass the a11y trio that makes the scroll region
+   * keyboard-reachable: `tabIndex: 0`, `role: 'region'`, `aria-label`.
+   *
+   * As with `Table`, a `className` here replaces the wrapper's own scroll
+   * classes. With `stickyHeader="page"` the wrapper doesn't scroll, so
+   * `tabIndex`, `role`, `aria-label` and `aria-labelledby` are dropped (with a
+   * dev warning); other keys pass through.
+   */
+  wrapperProps?: TableProps['wrapperProps']
   /** Show column visibility toggle */
   columnToggle?: boolean
   /**
@@ -304,6 +354,12 @@ export function DataTable<T>({
   onSelectionChange,
   expandable,
   renderExpandedRow,
+  expandedRows,
+  defaultExpandedRows,
+  onExpandChange,
+  expandOnRowClick = false,
+  keepMounted = false,
+  wrapperProps,
   columnToggle = false,
   stickyHeader = false,
   maxHeight,
@@ -362,11 +418,49 @@ export function DataTable<T>({
   // Prefix for expanded-row ids, so each expand button can point at its row
   // with `aria-controls`. Unique per table, stable across SSR and hydration.
   const tableId = useId()
+  const expandsOnRowClick = expandOnRowClick && isExpandable
+  if (expandOnRowClick && !isExpandable) {
+    warnUsage(
+      'DataTable',
+      'expand-on-row-click-without-expandable',
+      '`expandOnRowClick` has no effect without expandable rows — pass `renderExpandedRow` (and leave `expandable` unset or `true`).'
+    )
+  }
+  const rowActivatable = onRowClick != null || expandsOnRowClick
+
+  // In page mode the wrapper doesn't scroll, so a focus stop or a named region
+  // on it would mislead. Dropped here (rather than left to Table) so the
+  // warning names DataTable and fires once.
+  let forwardedWrapperProps = wrapperProps
+  if (stickyHeader === 'page' && wrapperProps) {
+    const {
+      tabIndex,
+      role,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      ...rest
+    } = wrapperProps
+    if (
+      tabIndex !== undefined ||
+      role !== undefined ||
+      ariaLabel !== undefined ||
+      ariaLabelledBy !== undefined
+    ) {
+      warnUsage(
+        'DataTable',
+        'wrapper-focus-without-scroll',
+        '`stickyHeader="page"` drops `tabIndex`, `role`, `aria-label` and `aria-labelledby` from `wrapperProps` — the wrapper does not scroll in page mode, so making it a focusable named region would mislead keyboard and screen-reader users.'
+      )
+    }
+    forwardedWrapperProps = rest
+  }
+  const tableWrapperProps = stickyHeader
+    ? { 'data-testid': 'sticky-scroll-container', ...forwardedWrapperProps }
+    : forwardedWrapperProps
 
   const isSortControlled = controlledSortState !== undefined
   const [uncontrolledSortState, setUncontrolledSortState] = useState<SortState | null>(null)
   const sortState = isSortControlled ? controlledSortState : uncontrolledSortState
-  const [expandedRows, setExpandedRows] = useState<Set<string | number>>(new Set())
   const [hiddenColumnKeys, setHiddenColumnKeys] = useState<Set<string>>(new Set())
   const [columnToggleOpen, setColumnToggleOpen] = useState(false)
   const columnToggleRef = useRef<HTMLDivElement>(null)
@@ -652,17 +746,34 @@ export function DataTable<T>({
   )
 
   // ─── Expand helpers ───
-  const toggleExpand = useCallback((key: string | number) => {
-    setExpandedRows((prev) => {
-      const next = new Set(prev)
+  const isExpandControlled = expandedRows !== undefined
+  const [uncontrolledExpandedRows, setUncontrolledExpandedRows] = useState<Set<string | number>>(
+    () => new Set(defaultExpandedRows)
+  )
+  const expandedSet = isExpandControlled ? expandedRows : uncontrolledExpandedRows
+
+  const updateExpanded = useCallback(
+    (next: Set<string | number>) => {
+      if (!isExpandControlled) setUncontrolledExpandedRows(next)
+      onExpandChange?.(next)
+    },
+    [isExpandControlled, onExpandChange]
+  )
+
+  // Reads the render-time set (like `toggleRow`) instead of a functional
+  // updater: in controlled mode the set lives in the consumer's state.
+  const toggleExpand = useCallback(
+    (key: string | number) => {
+      const next = new Set(expandedSet)
       if (next.has(key)) {
         next.delete(key)
       } else {
         next.add(key)
       }
-      return next
-    })
-  }, [])
+      updateExpanded(next)
+    },
+    [expandedSet, updateExpanded]
+  )
 
   // ─── Column toggle helpers ───
   const toggleColumnVisibility = useCallback((key: string) => {
@@ -777,7 +888,7 @@ export function DataTable<T>({
           minWidth={minWidth}
           maxHeight={fillHeight ? undefined : maxHeight}
           scrollFade={scrollFade}
-          wrapperProps={stickyHeader ? { 'data-testid': 'sticky-scroll-container' } : undefined}
+          wrapperProps={tableWrapperProps}
         >
           <TableHeader>
             <TableRow>
@@ -959,40 +1070,46 @@ export function DataTable<T>({
                   : pageLocalIndex
                 const rowKey = getRowKey(row, globalIndex)
                 const isSelected = selectable && selection.has(rowKey)
-                const isExpanded = isExpandable && expandedRows.has(rowKey)
+                const isExpanded = isExpandable && expandedSet.has(rowKey)
                 // Index, not rowKey: a key may hold characters unfit for an id.
                 // The button's aria-controls is recomputed with it every render.
                 const expandedRowId = `${tableId}-expanded-${globalIndex}`
+                // Expand first, then onRowClick — each once per activation.
+                const activateRow = () => {
+                  if (expandsOnRowClick) toggleExpand(rowKey)
+                  onRowClick?.(row, globalIndex)
+                }
+                const renderExpanded = isExpanded || (isExpandable && keepMounted)
                 return (
                   <Fragment key={rowKey}>
                     <TableRow
                       onClick={
-                        onRowClick
+                        rowActivatable
                           ? (e) => {
                               // Clicks meant for a control inside the row, or that
                               // bubbled in from a portal opened from it, are not
                               // row clicks.
                               if (isInteractiveTarget(e.target, e.currentTarget)) return
-                              onRowClick(row, globalIndex)
+                              activateRow()
                             }
                           : undefined
                       }
-                      tabIndex={onRowClick ? 0 : undefined}
+                      tabIndex={rowActivatable ? 0 : undefined}
                       onKeyDown={
-                        onRowClick
+                        rowActivatable
                           ? (e) => {
                               // Only when the row itself is focused — Enter/Space on
                               // inner buttons must not double as row activation.
                               if (e.target !== e.currentTarget) return
                               if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault()
-                                onRowClick(row, globalIndex)
+                                activateRow()
                               }
                             }
                           : undefined
                       }
                       className={cn(
-                        onRowClick && cn('cursor-pointer', focusRingInset),
+                        rowActivatable && cn('cursor-pointer', focusRingInset),
                         isSelected && 'bg-primary/5',
                         typeof rowClassName === 'function'
                           ? rowClassName(row, globalIndex)
@@ -1016,7 +1133,7 @@ export function DataTable<T>({
                               isExpanded ? locale.dataTable.collapseRow : locale.dataTable.expandRow
                             }
                             aria-expanded={isExpanded}
-                            aria-controls={isExpanded ? expandedRowId : undefined}
+                            aria-controls={renderExpanded ? expandedRowId : undefined}
                           >
                             <ChevronDown
                               className={cn(
@@ -1060,8 +1177,8 @@ export function DataTable<T>({
                         </TableCell>
                       ))}
                     </TableRow>
-                    {isExpanded && (
-                      <TableRow id={expandedRowId}>
+                    {renderExpanded && (
+                      <TableRow id={expandedRowId} hidden={isExpanded ? undefined : true}>
                         <TableCell colSpan={totalColSpan} className="bg-muted/30 p-4">
                           {expandedRowRenderer?.(row, globalIndex)}
                         </TableCell>
