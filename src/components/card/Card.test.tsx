@@ -23,7 +23,12 @@ describe('Card', () => {
     const { container } = render(<Card>Content</Card>)
     // No resting shadow utility at all — `hover:shadow-md` would not match
     // here either, since the card is neither hoverable nor clickable.
-    expect((container.firstChild as HTMLElement).className).not.toMatch(/shadow-/)
+    // Classes under `has-[.arkite-card-link]` are set aside: they apply only
+    // while a CardLink is inside (0.27-structure Design 3.1, AC-08, AC-15).
+    const classes = (container.firstChild as HTMLElement).className
+      .split(/\s+/)
+      .filter((token) => !token.startsWith('has-[.arkite-card-link'))
+    expect(classes.join(' ')).not.toMatch(/shadow-/)
   })
 
   it('matches the default when shadow="none" is passed', () => {
