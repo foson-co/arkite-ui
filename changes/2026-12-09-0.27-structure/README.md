@@ -3,7 +3,7 @@
 ```yaml
 title: 0.27 結構性無障礙修正（Card 巢狀互動改為主要動作連結、Tree 依 WAI-ARIA APG Tree View 改鍵盤與勾選語意、TabsTrigger badge；路由 tabs 評估）
 status: planned
-revision: 1
+revision: 2
 lifecycle: full
 owner: arkite-ui
 depends_on: ['2026-12-09-a11y-naming-click', '2026-12-09-api-extensions']
@@ -26,11 +26,12 @@ Full path 的理由：本 change 在 shared package `@arkite-ui/core` 新增公�
 | 階段     | 文件             | 狀態       | 備註                                                                                                                                                                                             |
 | -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Proposal | `00-proposal.md` | revision 1 | 現況與落差（含 fleet consumer AST 盤點、Chromium CDP spike、gzip 邊際成本實測）、D1 到 D23、AC-01 到 AC-66（共 52 條，編號依 slice 分段：S1 01–16、S2 20–41、S3 50–56、S4 60–66）、待問 Q1 到 Q9 |
-| Design   | `01-design.md`   | revision 1 | `CardLink` 與 Card 代理點擊契約、`Tree` roving 與按鍵狀態機、勾選與選取語意、`TabsTrigger` 描述契約、不變量 I-1 到 I-10、failure semantics、被否決方案、測試策略與預算方法                       |
-| Plan     | `02-plan.md`     | revision 1 | S1（Card）、S2（Tree）、S3（Tabs badge）可平行 worktree，S4（文件、生成檔、changeset、預算總結）最後；檔案重疊表、每 slice gzip 上限、readiness check                                            |
+| Design   | `01-design.md`   | revision 2 | `CardLink` 與 Card 代理點擊契約、`Tree` roving 與按鍵狀態機、勾選與選取語意、`TabsTrigger` 描述契約、不變量 I-1 到 I-10、failure semantics、被否決方案、測試策略與預算方法                       |
+| Plan     | `02-plan.md`     | revision 2 | S1（Card）、S2（Tree）、S3（Tabs badge）可平行 worktree，S4（文件、生成檔、changeset、預算總結）最後；檔案重疊表、每 slice gzip 上限、readiness check                                            |
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響下游 |
-| -------- | ---------- | ---- | ---------- |
-| 1        | 2026-12-09 | 初版 | —          |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 受影響下游                                           |
+| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | —                                                    |
+| 2        | 2026-12-09 | Design／Plan revision 2，使用者 2026-12-09 核准三項調整：(1) AC-15 例外——`Card.test.tsx`「has no shadow by default」收窄為略過 `has-[.arkite-card-link…]` class（`b9193c1`），因「既有斷言不改」與 Design 3.1 恆加的 hover 陰影 class 互相矛盾，原意由 style 測試守住；(2) S2 改寫清單補列 `link-selected.style.test.tsx`（Tab 到停點後以真實 `ArrowDown` 移到非選取列，bar／陰影／邊框斷言不變）；(3) Design 8 修正：`getAXName` 的 `properties` 改為 opt-in（`{ properties: true }`），原「擴充回傳不影響既有呼叫端」假設不成立 | Plan revision 2；Build S1、S2 已照此實作，無程式變更 |

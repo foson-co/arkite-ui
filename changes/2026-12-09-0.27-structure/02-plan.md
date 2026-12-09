@@ -1,7 +1,7 @@
 # 02 Plan：0.27 結構性無障礙修正
 
-revision: 1
-based_on_design_revision: 1
+revision: 2
+based_on_design_revision: 2
 
 所有路徑相對於 repo 根目錄。不引用行號，以 symbol 定位。
 
@@ -28,7 +28,7 @@ based_on_design_revision: 1
   - Story：`src/stories/layout/Card.stories.tsx` 新增 `LinkCard`（AC-09）；既有 `Interactive` 不改。
 - **相依**：無。
 - **預算上限**：`full` 邊際 ≤ 400 gzip bytes（估 +323）。
-- **完成定義**：AC-01 到 AC-16 綠；`card/click-filtering.acceptance.test.tsx` 的 Card 區塊與 `tree/click-filtering.acceptance.keyboard.test.tsx` 的 AC-32 不改即通過；`api-report.txt` 以 `pnpm build` 重產後只多 `CardLink`、`CardLinkProps`；`verify:treeshake` 通過且邊際值寫入 `03-build.md`。
+- **完成定義**：AC-01 到 AC-16 綠；`card/click-filtering.acceptance.test.tsx` 的 Card 區塊與 `tree/click-filtering.acceptance.keyboard.test.tsx` 的 AC-32 不改即通過；`api-report.txt` 以 `pnpm build` 重產後只多 `CardLink`、`CardLinkProps`；`verify:treeshake` 通過且邊際值寫入 `03-build.md`。revision 2（使用者 2026-12-09 核准）：`Card.test.tsx`「has no shadow by default」依 Design 3.1 的 AC-15 例外收窄為略過 `has-[.arkite-card-link…]` class（獨立 commit `b9193c1`），不算違反「既有斷言不改」。
 - **Rollout／rollback**：隨 0.27.0；revert 本 slice commits 即回到 v0.26.0 的 Card（`CardLink` 匯出消失，僅影響已採用的 consumer）。
 - **可並行**：與 S2、S3 並行。與 S2 都會碰 `focus-source.test.ts` 與 `focus-source-scan.ts`（見檔案重疊）。
 
@@ -36,7 +36,7 @@ based_on_design_revision: 1
 
 順序固定為三個 commit：
 
-1. **量測工具**：`src/test-commands.ax.ts` 的 `getAXName` 回傳加 `properties`（Design 8）；`src/test-commands.ax.keyboard.test.tsx` 追加一條：靜態 `treeitem` 的 `level`／`checked`／`expanded` 讀得到（重現 Proposal 2.6 的 spike）。
+1. **量測工具**：`src/test-commands.ax.ts` 的 `getAXName` 回傳加 `properties`（Design 8；revision 2 起為 opt-in `{ properties: true }`）；`src/test-commands.ax.keyboard.test.tsx` 追加一條：靜態 `treeitem` 的 `level`／`checked`／`expanded` 讀得到（重現 Proposal 2.6 的 spike）。
 2. **結構與鍵盤**：`src/components/tree/Tree.tsx`——`renderNodes` 改兩段（`rows`）、`activeKey` state 與 `tabStopKey` 推導、`TreeNodeRow` 的 `tabIndex`／`aria-level`／`aria-setsize`／`aria-posinset`／`aria-selected`／`aria-checked`、`onFocus`、`onKeyDown` 狀態機（Design 3.2 表）；`TreeCheckbox` 改 `aria-hidden` 的 `span`；展開鈕改 `aria-hidden` 的 `span`；移除 `TreeNodeRow` 內的 `useLocale`。
 3. **清理與文件內嵌**：`src/utils/focus.ts` 移除 `focusRingOnAccent`；`src/theme/__fixtures__/focus-source-scan.ts` 名單移除它；`src/locale/types.ts` 的 `tree` 欄位 JSDoc（AC-41）。
 
@@ -49,7 +49,7 @@ based_on_design_revision: 1
   | `src/components/card/click-filtering.acceptance.test.tsx`（Tree 區塊） | AC-33（0.26.0）兩條改為對 `treeitem` 的 Enter（選取）／Space（勾選）；AC-35（0.26.0）中「item Space selects」在勾選模式改為勾選、`getByRole('checkbox'／'button')` 改點視覺元素                                                                                                                                                                   | 0.26.0 AC-34 整條；Card 與 FileUpload 區塊          |
   | `src/components/tree/click-filtering.acceptance.keyboard.test.tsx`     | 檔內 Tree 勾選框案例（以 `role="checkbox"` 聚焦者）改為 `treeitem`                                                                                                                                                                                                                                                                                | AC-34（label 內按鈕 Enter）、AC-23、AC-32、AC-36    |
   | `src/theme/focus-composite.style.test.tsx`                             | 「Tree checkbox」改為勾選模式 `treeitem` 的外框；「a pointer click on a Tree checkbox draws no frame」改為點勾選框視覺元素後 `treeitem` 沒有 `:focus-visible` 外框                                                                                                                                                                                | 「Tree row and DataTable sort button」              |
-  | `src/theme/link-selected.style.test.tsx`（Tree 區塊）                  | 只在斷言 `aria-selected="false"` 處改為「沒有 `aria-selected`」                                                                                                                                                                                                                                                                                   | 選取列 bar、對比量測                                |
+  | `src/theme/link-selected.style.test.tsx`（Tree 區塊）                  | 只在斷言 `aria-selected="false"` 處改為「沒有 `aria-selected`」；revision 2（使用者 2026-12-09 核准）：「have no bar — at rest, hovered, or focused」的焦點取得改為先 `tabTo` 停點、再以真實 `{ArrowDown}` 移到非選取列（AC-20 後 Tab 到不了非停點列），bar／陰影／邊框斷言不變                                                                   | 選取列 bar、對比量測                                |
 
 - **新測試**：`src/components/tree/Tree.apg.test.tsx`（`unit`，AC-20、AC-22 到 AC-33、AC-35 到 AC-38、AC-41，含 AC-21／AC-30 的 fast-check 大 `numRuns`）；`src/components/tree/Tree.apg.keyboard.test.tsx`（`keyboard-browser`，真實輸入的焦點落點、AC-21 小 `numRuns`、AC-34、AC-36，Chromium `level`／`checked`／名稱）；`Tree` 外框 AC-40 放在 `focus-composite.style.test.tsx`。
 - **Story**：`src/stories/data-display/Tree.stories.tsx` 新增 `KeyboardNavigation`（AC-39）；既有四個 story 不改程式。
@@ -153,6 +153,7 @@ feat/0.27-structure (e58f2fc)
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 |
-| -------- | ---------- | ---- |
-| 1        | 2026-12-09 | 初版 |
+| revision | 日期       | 內容                                                                                                                                                                                                      |
+| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                      |
+| 2        | 2026-12-09 | 隨 Design revision 2（使用者 2026-12-09 核准）：S1 完成定義加註 AC-15 例外（`b9193c1`）；S2 改寫清單 `link-selected.style.test.tsx` 補列焦點取得方式；S2 commit 1 的 `getAXName` `properties` 改為 opt-in |

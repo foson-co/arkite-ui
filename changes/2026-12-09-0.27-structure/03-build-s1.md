@@ -1,8 +1,10 @@
 # 03 Build（S1）：`Card` 的 `CardLink` 與代理點擊
 
 based_on_proposal_revision: 1
-based_on_design_revision: 1
-based_on_plan_revision: 1
+based_on_design_revision: 2
+based_on_plan_revision: 2
+
+> 2026-12-09 S4 重新確認：Design／Plan 升為 revision 2（使用者 2026-12-09 核准）；revision 2 的 (1) AC-15 例外即本切片偏離 1 的處理（`b9193c1`），內容不需變更。
 
 - 切片：S1（AC-01 到 AC-16）。S2 Tree、S3 Tabs 由其他 builder 平行實作，本切片沒有修改它們的檔案。
 - 分支：`build/structure-s1`，起點 `717a747`（`feat/0.27` 整合分支，閘門 A 已通過）。Plan 原寫 `feat/0.27-s1`，依 orchestrator 指示改用這個名稱。

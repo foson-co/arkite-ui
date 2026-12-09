@@ -1,8 +1,10 @@
 # 03 Build（S3）：`TabsTrigger` badge
 
 based_on_proposal_revision: 1
-based_on_design_revision: 1
-based_on_plan_revision: 1
+based_on_design_revision: 2
+based_on_plan_revision: 2
+
+> 2026-12-09 S4 重新確認：Design／Plan 升為 revision 2（使用者 2026-12-09 核准）；revision 2 的三項不涉及 S3，內容不需變更。
 
 - Repository：`arkite-ui`；分支 `build/structure-s3`，起點 `717a747`（`feat/0.27`，閘門 A 通過）
 - 獨立 git worktree 開發；未 push、未 merge

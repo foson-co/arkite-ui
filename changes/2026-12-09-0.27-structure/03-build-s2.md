@@ -1,8 +1,10 @@
 # 03 Build — S2：`Tree` APG Tree View
 
 based_on_proposal_revision: 1
-based_on_design_revision: 1
-based_on_plan_revision: 1
+based_on_design_revision: 2
+based_on_plan_revision: 2
+
+> 2026-12-09 S4 重新確認：Design／Plan 升為 revision 2（使用者 2026-12-09 核准）；revision 2 的 (2)、(3) 即本切片偏離 1 與實作決策 1 的處理，內容不需變更。
 
 - 分支：`build/structure-s2`，起點 `717a747`（`feat/0.27`，閘門 A 已通過）；獨立 git worktree；未 push、未 merge
 - 分支名依 orchestrator 指示，不是 Plan 寫的 `feat/0.27-s2`

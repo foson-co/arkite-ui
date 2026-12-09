@@ -1,6 +1,6 @@
 # 01 Design：0.27 結構性無障礙修正
 
-revision: 1
+revision: 2
 based_on_proposal_revision: 1
 
 所有路徑相對於 repo 根目錄，以 symbol 定位、不引用行號。
@@ -74,6 +74,7 @@ consumer 傳的 `onClick` 不存在時，consumer 也可能透過 `...props` 傳
   - `has-[.arkite-card-link]:cursor-pointer`
   - `has-[.arkite-card-link]:transition-shadow has-[.arkite-card-link]:hover:shadow-md`（與 `onClick` 卡片的 hover 陰影相同）
   - 外框：新 recipe `focusRingCardLink`（`src/utils/focus.ts`）＝ `'outline-ring has-[.arkite-card-link:focus-visible]:outline-ring has-[.arkite-card-link:focus-visible]:outline-2 has-[.arkite-card-link:focus-visible]:outline-offset-2'`，與 `focusRingWithinTight` 同型（outset 幾何，Card 屬於「buttons, cards…」）。
+  - **revision 2（使用者 2026-12-09 核准）：AC-15 的例外**。「每個 Card 根元素恆加 `has-[.arkite-card-link]:hover:shadow-md`」與 AC-15「`Card.test.tsx` 既有斷言不改即通過」互相矛盾——`Card.test.tsx`「has no shadow by default」斷言根元素 `className` 不含任何 `shadow-` 子字串。處理：該斷言收窄為略過以 `has-[.arkite-card-link` 開頭的 class token（commit `b9193c1`），其他 token 仍不得含 `shadow-`；原意（一般卡片沒有靜止陰影）由 `Card.style.test.tsx` 的 computed 陰影斷言與 AC-08 守住。AC-15「既有斷言不改」不含這一條，其餘照舊。
   - 有 `onClick` 時 `focusRing` 照舊，兩組並存沒有衝突（`onClick` 路徑沒有 `.arkite-card-link` 的外框需求；D7 的組合會同時出現兩個外框條件，屬於被警告的錯誤用法）。
 - `focus-source.test.ts`：`OUTLINE_ON_WRAPPER` 新增 `'card/Card.tsx': { count: 1, why: 'CardLink inside a Card: the Card draws the frame around the whole clickable surface' }`；`focus-source-scan` 的 helper 名單加 `focusRingCardLink`。
 
@@ -218,14 +219,16 @@ descId   = hasBadge ? (badgeLabel ? `${badgeId}-label` : badgeId) : undefined
 
 ## 8. 測試策略
 
-**量測工具（S2 第一個 commit）**：`src/test-commands.ax.ts` 的 `getAXName` 擴充回傳值為 `{ role, name, description, properties }`，`properties` 是 CDP `AXNode.properties` 的 `name → value` 物件（例如 `level`、`checked`、`expanded`、`selected`、`focusable`）。只擴充回傳欄位，既有呼叫端不受影響；`declare module 'vitest/browser'` 的型別同步。2.6 的 spike 證實 `checked`／`level`／`expanded`／`selected` 可讀；`setsize`／`posinset` 不在 CDP 屬性名稱列舉，以 DOM 屬性斷言（AC-30 的 Chromium 部分只驗 `level`）。
+**量測工具（S2 第一個 commit）**：`src/test-commands.ax.ts` 的 `getAXName` 擴充回傳值為 `{ role, name, description, properties }`，`properties` 是 CDP `AXNode.properties` 的 `name → value` 物件（例如 `level`、`checked`、`expanded`、`selected`、`focusable`）。只擴充回傳欄位，既有呼叫端不受影響；`declare module 'vitest/browser'` 的型別同步。
+
+**revision 2（使用者 2026-12-09 核准）**：上段「只擴充回傳欄位，既有呼叫端不受影響」的假設不成立——十幾個既有測試以 `toEqual({ role, name, description })` 比對整個回傳值，多一個鍵就全部失敗。改為 opt-in：`getAXName(selector, { properties: true })` 才回傳 `properties`，不帶選項時回傳形狀與 v0.26.0 相同（`{ role, name, description }`）。目的（讀 `level`／`checked`／`expanded`／`selected`）不變，實作見 S2 commit `f739392`。2.6 的 spike 證實 `checked`／`level`／`expanded`／`selected` 可讀；`setsize`／`posinset` 不在 CDP 屬性名稱列舉，以 DOM 屬性斷言（AC-30 的 Chromium 部分只驗 `level`）。
 
 | 層                                   | 內容                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `unit`（jsdom）                      | Card：AC-01 到 AC-05、AC-10 到 AC-15（`fireEvent.click` 帶修飾鍵、以 `window.getSelection` 製造選取、portal 點擊）；Tree：AC-20、AC-22 到 AC-33、AC-35 到 AC-38、AC-41 的 DOM 斷言；Tabs：AC-50 到 AC-55 的 DOM 部分                                                                                       |
 | `[property]`（fast-check）           | AC-21：隨機樹＋隨機操作序列，對參考模型（可見清單、停點、展開集合）逐步比對 I-3、I-5；AC-30：隨機樹＋隨機展開集合，三個屬性對參考模型。在 `keyboard-browser` 跑一份較小的 `numRuns`（真實焦點），`unit` 跑較大的 `numRuns`（`fireEvent.keyDown`＋`element.focus()`）                                       |
 | `keyboard-browser`（真實輸入、序列） | Card AC-06（Tab 順序、Enter）；Tree AC-22 到 AC-28、AC-34、AC-36 的焦點落點（`vitest/browser` `userEvent`，不用 `@testing-library/user-event`——後者不在 capture／bubble 之間跑 microtask）；Chromium 名稱／狀態：Card AC-01、Tree AC-30（`level`）、AC-32（`checked`）、AC-33（名稱）；Tabs AC-50 到 AC-52 |
-| `style-browser`                      | Card AC-07、AC-08（computed `outline-*`、`cursor`、hover 陰影）；Tree AC-40（`treeitem` 外框、被選取列）                                                                                                                                                                                                   |
+| `style-browser`                      | Card AC-07、AC-08（computed `outline-*`、`cursor`、hover 陰影）；Tree AC-40（`treeitem` 外框、被選取列）。revision 2：`link-selected.style.test.tsx` 的非選取列改為 Tab 到停點後以真實 `ArrowDown` 取得焦點（roving 後 Tab 到不了非停點列），bar／陰影／邊框斷言不變                                       |
 | `storybook`（axe）                   | AC-09、AC-39、AC-56；`EXPECTED` 不改                                                                                                                                                                                                                                                                       |
 | SSR                                  | AC-16：`renderToString`＋`hydrateRoot`，監聽 `console.error`                                                                                                                                                                                                                                               |
 | 預算                                 | 每個 slice 完成時跑 `pnpm verify:treeshake`，記錄 `full` 與相對 `e58f2fc` 的差值（AC-65、Plan 上限）                                                                                                                                                                                                       |
@@ -239,6 +242,7 @@ descId   = hasBadge ? (badgeLabel ? `${badgeId}-label` : badgeId) : undefined
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響下游 |
-| -------- | ---------- | ---- | ---------- |
-| 1        | 2026-12-09 | 初版 | —          |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                                                           | 受影響下游                                                           |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                                                                                                                           | —                                                                    |
+| 2        | 2026-12-09 | 使用者 2026-12-09 核准三項調整：(1) 3.1 新增 AC-15 例外——`Card.test.tsx`「has no shadow by default」收窄為略過 `has-[.arkite-card-link…]` class（`b9193c1`）；(2) 8 的 `style-browser` 層補記 `link-selected.style.test.tsx` 的焦點取得方式改為停點＋真實 `ArrowDown`；(3) 8 的 `getAXName` `properties` 改為 opt-in（`{ properties: true }`） | Plan revision 2（S1 完成定義、S2 改寫清單）；Build S1、S2 已照此實作 |
