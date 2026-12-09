@@ -11,10 +11,11 @@
 // SSR nothing is written at all, not even a `0px` placeholder: consumers read
 // the variables with a `var(--x, 0px)` fallback (Design I-2).
 
-import { useEffect, useLayoutEffect, type RefObject } from 'react'
+import { type RefObject } from 'react'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 
-/** `useLayoutEffect` in the browser (measure before first paint), `useEffect` on the server (no warning). */
-export const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+// Re-exported for the modules that already import it from here.
+export { useIsomorphicLayoutEffect }
 
 const PADDING_SIDES = ['top', 'right', 'bottom', 'left'] as const
 const PADDING_PROPERTIES = {
@@ -51,12 +52,17 @@ export function useLayoutMetrics(
         const px = parseFloat(computed[PADDING_PROPERTIES[side]]) || 0
         writeLayoutVariable(main, `--arkite-main-padding-${side}`, px)
       }
-      const rect = main.getBoundingClientRect()
-      writeLayoutVariable(root, '--arkite-layout-inset-left', rect.left)
+      // Main's visible area (Design 3.4, revision 4): `clientLeft` covers the
+      // left border (and an RTL scrollbar), `clientWidth` leaves out a
+      // space-taking vertical scrollbar. `rect.right` would count that
+      // scrollbar and push the centre of what sits on these insets
+      // (`BulkActionBar`) off by half its width.
+      const visibleLeft = main.getBoundingClientRect().left + main.clientLeft
+      writeLayoutVariable(root, '--arkite-layout-inset-left', visibleLeft)
       writeLayoutVariable(
         root,
         '--arkite-layout-inset-right',
-        document.documentElement.clientWidth - rect.right
+        document.documentElement.clientWidth - (visibleLeft + main.clientWidth)
       )
       // `display: none` (above `md`) measures 0.
       writeLayoutVariable(
@@ -69,7 +75,8 @@ export function useLayoutMetrics(
     measure()
     // A padding change resizes main's content box, so watching main also
     // catches `classNames.main` breakpoints; the sidebar's width transition
-    // resizes main too.
+    // resizes main too. The default (content) box also catches a vertical
+    // scrollbar appearing or going, which leaves the border box alone.
     const observer = new ResizeObserver(measure)
     observer.observe(main)
     if (bottomNav) observer.observe(bottomNav)

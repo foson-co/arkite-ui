@@ -415,12 +415,12 @@ Warnings are dev-only (stripped in production), fire once per rule, and read Rea
 
 `AdminLayout` measures its own geometry and publishes it as CSS custom properties, so page content can line up with the layout without hard-coding its padding or querying its DOM. `<main>` is the layout's only scroll container; in a component, get it from `useAdminLayout()?.mainRef`, never `closest('main')`.
 
-| Variable                                                     | Written by                                     | On          | Value (px)                                                                                       |
-| ------------------------------------------------------------ | ---------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
-| `--arkite-main-padding-top` / `-right` / `-bottom` / `-left` | `AdminLayout`                                  | `<main>`    | main's computed padding on that side — right whatever `classNames.main` sets                     |
-| `--arkite-sticky-top`                                        | `AdminLayout`, reported by `PageHeader sticky` | `<main>`    | the sticky header's border-box height; unset while there is no sticky header                     |
-| `--arkite-layout-inset-left` / `-right`                      | `AdminLayout`                                  | layout root | distance from main's left / right edge to the viewport's                                         |
-| `--arkite-layout-inset-bottom`                               | `AdminLayout`                                  | layout root | height of the visible `bottomNav`, safe-area padding included; `0px` when it is absent or hidden |
+| Variable                                                     | Written by                                     | On          | Value (px)                                                                                                       |
+| ------------------------------------------------------------ | ---------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--arkite-main-padding-top` / `-right` / `-bottom` / `-left` | `AdminLayout`                                  | `<main>`    | main's computed padding on that side — right whatever `classNames.main` sets                                     |
+| `--arkite-sticky-top`                                        | `AdminLayout`, reported by `PageHeader sticky` | `<main>`    | the sticky header's border-box height; unset while there is no sticky header                                     |
+| `--arkite-layout-inset-left` / `-right`                      | `AdminLayout`                                  | layout root | distance from the left / right edge of main's visible area (a space-taking scrollbar left out) to the viewport's |
+| `--arkite-layout-inset-bottom`                               | `AdminLayout`                                  | layout root | height of the visible `bottomNav`, safe-area padding included; `0px` when it is absent or hidden                 |
 
 - **Read-only.** Setting one moves nothing but the components that read it, and the next measurement overwrites it.
 - **Always read with a fallback, `var(--x, 0px)`.** The variables are unset outside `AdminLayout`, during SSR and until hydration, and where `ResizeObserver` is missing — never written as a placeholder `0px`.

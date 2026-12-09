@@ -2,14 +2,13 @@ import {
   forwardRef,
   useCallback,
   useContext,
-  useEffect,
-  useLayoutEffect,
   useRef,
   type ForwardedRef,
   type HTMLAttributes,
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 import { focusRing } from '../../utils/focus'
 import { useLocale } from '../../locale'
 // Only the context file: importing `AdminLayout` would pull the sidebar,
@@ -85,8 +84,6 @@ const stickyStyles = cn(
   '-ml-[var(--arkite-main-padding-left,0px)] pl-[var(--arkite-main-padding-left,0px)]',
   '-mr-[var(--arkite-main-padding-right,0px)] pr-[var(--arkite-main-padding-right,0px)]'
 )
-
-const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 /** Merges the internal root ref with a forwarded ref. */
 function useMergedRef(

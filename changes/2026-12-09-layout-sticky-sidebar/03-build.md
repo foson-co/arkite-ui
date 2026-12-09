@@ -1,8 +1,8 @@
 # 03 Build：AdminLayout 版面契約
 
-based_on_proposal_revision: 3
-based_on_design_revision: 3
-based_on_plan_revision: 3
+based_on_proposal_revision: 4
+based_on_design_revision: 4
+based_on_plan_revision: 4
 
 - Repository：`arkite-ui`，整合分支 `feat/0.26`（已含 change A、storybook 清理與 change D）
 - 每個 slice 在獨立 git worktree 開發，以 `--no-ff` 合併回整合分支；未 push
@@ -99,3 +99,75 @@ S6：
 ## 下一步
 
 交 orchestrator 合併 `feat/c-s6` 到 `feat/0.26`；README 狀態維持 `implementing`，由 orchestrator 推進到 Verify。
+
+## round-01 FIX 修正
+
+依 `04-verify/round-01-fix.md`（FIX-1、FIX-2、O-3、O-6）與 Design／Plan revision 4。分支 `fix/c-round01`，起點 `d024126`（`feat/0.26`，含驗證者的驗收與證據測試），中途合併 `feat/0.26`（`905070d`，Design rev 4）；未 push。frontmatter 的 `based_on_*_revision` 已更新為 4。
+
+| Commit    | 內容                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `2ef0899` | FIX-1：收合按壓改在發出請求的同一個 `onClick` 記錄；`AdminLayout.keyboard.test.tsx` 加真實輸入版本；保留驗證者證據檔      |
+| `b7223d8` | 合併 `feat/0.26`（Design rev 4）                                                                                          |
+| `4d08ffb` | FIX-2：inset 改量 main 可視區；`style-browser` 加不隱藏捲軸的 Chromium instance 與 `AdminLayout.scrollbar.style.test.tsx` |
+| `c8b2091` | O-3：classic 收合時預設登出項目的 label 提示                                                                              |
+| `e1552cc` | SSR：`Table`、`nav-hint` 改用 `useIsomorphicLayoutEffect`（移到 `src/utils`）；node 環境 `renderToString` 測試            |
+| `37581cf` | O-6 與文件：`navbarStart` → `navbarLeft`（changeset、MIGRATION）；DESIGN 的 inset 定義；changeset 提到登出提示            |
+| `bb73cec` | 依 DESIGN 重產 `llms-full.txt`                                                                                            |
+
+### Baseline（`d024126`）
+
+`pnpm lint`、`pnpm typecheck` 通過；`pnpm test` 138 檔通過、5 skip（2326 通過、48 skipped）；`keyboard-browser` 的 `src/components/admin-layout/`（含複製進來的證據檔）7 失敗：證據檔 3 條、`layout-contract.acceptance.keyboard.test.tsx` 4 條（FIX-1）。
+
+### 實作決策
+
+1. **FIX-1**：`SidebarBrand` 不再以 `onClickCapture` 記錄按壓，改傳 `onClick` 給 `SidebarToggle`（取代它內部只做 `setCollapsed(!collapsed)` 的 handler），在同一個 handler 內 `recordPress` 後 `setCollapsed(true)`。按壓計數 state 與收合請求因此在同一次 commit；受控拒絕時仍由計數 bump 觸發 commit，「每次 commit」的拒絕清除 effect 照舊把待移交焦點清掉（AC-10 語意不變）。收合狀態的展開鈕本來就在同一個 `onClick` 內完成兩件事，不用改。`SidebarToggle` 本身（`Sidebar.tsx`）沒有焦點移交邏輯，不受影響。
+2. **AC-54 真實輸入守門**：`AdminLayout.keyboard.test.tsx` 新增 `describe.skipIf(jsdom)`「with real input」：Enter、Space 各往返一次、真實滑鼠點擊往返、受控接受、受控拒絕（真實 Enter 與點擊後以 prop 翻轉，焦點不動），全部用 `vitest/browser` 的 `userEvent`。驗證者證據檔複製為 `src/components/admin-layout/focus-handoff-real-keys.keyboard.test.tsx`，內容未改，作為永久回歸測試。
+3. **FIX-2**：`use-layout-metrics.ts` 依 Design 3.4 rev 4：left = `rect.left + main.clientLeft`，right = `document.documentElement.clientWidth − (rect.left + main.clientLeft + main.clientWidth)`；公式只在這一處。`ResizeObserver` 原本就觀察 main 的 content box（捲軸出現時會變），註解補上。
+4. **捲軸守門的位置（Plan S1 rev 4）**：試過兩種「在原本 `style-browser` 內」的作法都無效——只加 `::-webkit-scrollbar{width:15px}`，在 Playwright 的 `--hide-scrollbars` 下捲軸寬仍為 0；CDP `Emulation.setScrollbarsHidden(false)` 也蓋不過啟動參數。因此在 `vitest.config.ts` 的 `style-browser` project 加第二個 Chromium instance `style-browser (chromium, scrollbars)`：`ignoreDefaultArgs: ['--hide-scrollbars']`，只跑 `src/**/*.scrollbar.style.test.tsx`；原 instance 排除這些檔案，其他版面測試的寬度不受平台捲軸影響。`--project style-browser` 會一起跑兩個 instance，所以 CI 現有指令（`pnpm vitest run --project keyboard-browser --project style-browser`）不用改就會執行。測試檔再以 `main::-webkit-scrollbar{width:15px}` 讓 macOS（overlay 捲軸）也有佔寬捲軸，並斷言前提「捲軸寬 = 15」。
+5. **O-3**：新內部元件 `ClassicLogoutItem`（沒有 `sidebarFooter`、有 `onLogout` 時的預設登出），收合時掛 `hint.triggerProps(token, { label: locale.adminLayout.logout })`，與 `ClassicNavItem` 相同的 release 時機；展開時不掛（沒有 description）。consumer 的 `sidebarFooter` 不掛。rail 的登出鈕文字本來就可見，AC-33 只限 classic，未動。
+6. **SSR**：`useIsomorphicLayoutEffect` 移到 `src/utils/use-isomorphic-layout-effect.ts`（內部，不從 entry 匯出）。`Table` 不能 import `admin-layout/`（Design I-8），所以不從 `use-layout-metrics.ts` 匯入；`use-layout-metrics.ts` 改為 re-export（`DatePicker` 既有 import 不用動），`PageHeader` 原本自帶的一份也改用 utils。
+
+### 證據（修正前／後與突變）
+
+| 項目                                                                         | 修正前                                  | 修正後             |
+| ---------------------------------------------------------------------------- | --------------------------------------- | ------------------ |
+| 證據檔 `focus-handoff-real-keys.keyboard.test.tsx`                           | 3 失敗                                  | 3 通過             |
+| `layout-contract.acceptance.keyboard.test.tsx`                               | 4 失敗                                  | 全過               |
+| `AdminLayout.keyboard.test.tsx`（新真實輸入區塊，以舊 `AdminLayout.tsx` 跑） | 4 失敗（Enter、Space、點擊、受控接受）  | 14 全過            |
+| 突變 M5（刪拒絕清除 effect）對新真實輸入區塊                                 | —                                       | 受控拒絕 1 條失敗  |
+| CDP `-t AC-53`                                                               | 失敗（偏 7.49px）                       | 通過；CDP 全部 7/7 |
+| `AdminLayout.scrollbar.style.test.tsx`（以舊 `rect.right` 公式跑）           | 4 失敗（right `0px` ≠ `15px`）          | 4 通過             |
+| O-3 突變（登出項目不掛 trigger）                                             | —                                       | 新測試失敗         |
+| `src/components/table/ssr.test.tsx`（以舊 `Table.tsx` 跑）                   | 2 失敗（console.error）                 | 通過               |
+| `src/components/admin-layout/ssr.test.tsx`                                   | 通過（popup 在 server 本來就不 render） | 通過，僅防回歸     |
+
+### 收尾檢查（`bb73cec`）
+
+| 指令                                                                             | 結果                                                                                                                         |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`、`pnpm format:check`                               | 通過                                                                                                                         |
+| `pnpm test`（`unit`）                                                            | 140 檔通過、5 skip；2335 通過、53 skipped                                                                                    |
+| `pnpm vitest run --project keyboard-browser --project style-browser`（同一指令） | 43 檔、950 通過（含 scrollbars instance 4 條）                                                                               |
+| `storybook`（`AdminLayout`、`PageHeader` stories）                               | 2 檔、18 通過                                                                                                                |
+| `pnpm vitest run --config changes/…/04-verify/cdp/vitest.cdp.config.ts`          | 7 通過                                                                                                                       |
+| `pnpm verify:treeshake`                                                          | PASS。full 75,515 B（上限 77,000，98.1%；`d024126` 同機量測 75,538 B）；button-only 10,908；lazy-route 11,636；motion 13,950 |
+| `pnpm verify-changesets`                                                         | 通過（3 個環境警告）                                                                                                         |
+
+### 收斂比對（round-01）
+
+| 項目                  | 狀態   | 說明                                                                   |
+| --------------------- | ------ | ---------------------------------------------------------------------- |
+| FIX-1（AC-10、AC-38） | 已實作 | 真實 Enter／Space／點擊、受控接受與拒絕全過                            |
+| FIX-2（AC-16、AC-53） | 已實作 | rev 4 公式；佔寬捲軸測試在正式 `style-browser` 執行                    |
+| O-3（AC-33 rev 4）    | 已實作 | 預設登出收合提示；consumer `sidebarFooter` 不掛                        |
+| O-6                   | 已實作 | changeset、MIGRATION 改 `navbarLeft`                                   |
+| SSR 衛生              | 已實作 | `Table`、`nav-hint` 改用 isomorphic helper；node `renderToString` 測試 |
+
+### 範圍外／交 orchestrator
+
+- bundle full 剩 1,485 B headroom（98.1%），主要來自其他 change 合併；本輪 −23 B。
+- `vitest.config.ts` 的新 instance 屬測試設施變更，CI 指令不用改。驗證者的 CDP project 可保留作 accname 檢查；AC-53 的捲軸情境已有正式守門。
+
+### 下一步
+
+交 orchestrator 合併 `fix/c-round01` 到 `feat/0.26`，進入 Verify round-02。
