@@ -207,7 +207,7 @@ Two gates run on every merge request.
 | --------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Entry imports only `Button`                         | ≤ 15,000, and no Radix / floating-ui / cmdk / TanStack / framer-motion / zustand module |
 | Same entry plus a `React.lazy` route using overlays | ≤ 16,000, with the route's Radix outside the entry                                      |
-| The whole library                                   | ≤ 77,000                                                                                |
+| The whole library                                   | ≤ 87,000                                                                                |
 | `@arkite-ui/core/motion`                            | ≤ 16,600                                                                                |
 
 It also records which optional peer each export pulls in, in `bundle-isolation.txt`. If your change makes an export depend on an optional peer on purpose (a new component built on `Popover`, say), the gate fails until you regenerate the snapshot and commit the diff — never edit the file by hand:
@@ -241,6 +241,21 @@ If your changes exceed a budget, consider:
 - Keeping optional-peer imports inside the component that needs them, not in shared utilities
 - Lazy-loading heavy components
 - Moving optional features behind peer dependencies
+
+### What the whole-library budget is for
+
+The whole-library scenario (`full`, `export * from '@arkite-ui/core'`, everything but `clsx` and `tailwind-merge` external) bundles every export at once. It protects two things:
+
+- **The cost when tree-shaking fails** — a consumer whose bundler cannot drop unused modules (or who really uses everything) pays this number. It is the worst case the README promises.
+- **The library's growth trend** — it moves with every component and feature added, so it shows how fast the library is getting heavier across releases.
+
+It is **not** what catches one component getting heavier: an export growing by a few kilobytes barely moves the total while there is headroom. That is the job of the per-export snapshot (`bundle-sizes.txt`, described above), whatever the remaining headroom.
+
+The limit is re-set by a rule, not when a feature hits it:
+
+- Before each release, compare the gate's `full` measurement with the limit. If it is above 90% of the limit, the next minor's planning opens a dedicated change that sets the new limit to `ceil(measured × 1.15 / 1000) × 1000` gzip bytes (for example, 75,619 → 87,000).
+- A feature merge request never changes `LIMITS` in `scripts/verify-tree-shaking.mjs`. If it does not fit, slim it down or wait for the dedicated change.
+- The same rule applies to `motion` (`@arkite-ui/core/motion`). It does not apply to the `Button`-only and lazy-route budgets: those are what a consumer's entry costs, and must not grow with the number of components.
 
 ## License
 

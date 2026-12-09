@@ -33,7 +33,7 @@
  *                    placement, index.js is re-exports only, no deep imports
  *   button-only      `import { Button }` pulls in no heavy peer, ≤ 15,000 B
  *   lazy-route       a React.lazy route keeps its Radix out of the entry
- *   full             the whole library, ≤ 77,000 B
+ *   full             the whole library, ≤ 87,000 B
  *   motion           the whole ./motion entry, ≤ 16,600 B
  *   isolation        every runtime export × every optional peer, compared
  *                    with the committed snapshot (bundle-isolation.txt);
@@ -82,10 +82,13 @@ const SIZE_SNAPSHOT = path.join(REPO, 'bundle-sizes.txt')
 const PACKAGE_NAME = '@arkite-ui/core'
 
 // gzip bytes. Changing any of these is a scope decision, not a tuning knob.
+// `full` and `motion` are re-set only by a dedicated change, by the rule in
+// CONTRIBUTING.md (Bundle Size Budget); never in a feature MR. `full` was last
+// re-set in changes/2026-12-09-bundle-budget.
 const LIMITS = {
   buttonOnly: 15_000,
   lazyRoute: 16_000,
-  full: 77_000,
+  full: 87_000,
   motion: 16_600,
 }
 
