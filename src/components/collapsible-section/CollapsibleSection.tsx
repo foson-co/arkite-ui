@@ -1,4 +1,11 @@
-import { forwardRef, useCallback, useState, type HTMLAttributes, type ReactNode } from 'react'
+import {
+  forwardRef,
+  useCallback,
+  useId,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '../../utils/cn'
 import { focusRingInset } from '../../utils/focus'
@@ -47,6 +54,9 @@ export const CollapsibleSection = forwardRef<HTMLDivElement, CollapsibleSectionP
     const isControlled = controlledOpen !== undefined
     const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
     const isOpen = isControlled ? controlledOpen : uncontrolledOpen
+    // The content unmounts when closed, so `aria-controls` is only set while
+    // it is rendered: a reference to a missing element helps no one.
+    const contentId = useId()
 
     const handleToggle = useCallback(() => {
       if (disabled) return
@@ -77,6 +87,7 @@ export const CollapsibleSection = forwardRef<HTMLDivElement, CollapsibleSectionP
           <button
             type="button"
             aria-expanded={isOpen}
+            aria-controls={isOpen ? contentId : undefined}
             disabled={disabled}
             onClick={handleToggle}
             className={cn(
@@ -99,7 +110,11 @@ export const CollapsibleSection = forwardRef<HTMLDivElement, CollapsibleSectionP
           </button>
           {rightSlot && <div className="shrink-0 pr-4">{rightSlot}</div>}
         </div>
-        {isOpen && <div className="p-4">{children}</div>}
+        {isOpen && (
+          <div id={contentId} className="p-4">
+            {children}
+          </div>
+        )}
       </div>
     )
   }

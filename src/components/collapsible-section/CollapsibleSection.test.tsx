@@ -137,4 +137,16 @@ describe('CollapsibleSection', () => {
     const svg = container.querySelector('svg')
     expect(svg).toHaveClass('rotate-90')
   })
+
+  it('points aria-controls at the content only while it is rendered', async () => {
+    const user = userEvent.setup()
+    render(<CollapsibleSection title="Settings">Body</CollapsibleSection>)
+    const button = screen.getByRole('button')
+    const contentId = button.getAttribute('aria-controls')
+    expect(contentId).toBeTruthy()
+    expect(document.getElementById(contentId!)).toHaveTextContent('Body')
+
+    await user.click(button)
+    expect(button).not.toHaveAttribute('aria-controls')
+  })
 })

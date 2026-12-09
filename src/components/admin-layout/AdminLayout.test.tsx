@@ -415,6 +415,34 @@ describe('AdminLayout', () => {
   })
 })
 
+describe('AdminLayout classic collapse controls', () => {
+  it('names the collapsed brand button by its action', async () => {
+    const user = userEvent.setup()
+    renderLayout()
+    const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })
+    const sidebarId = toggle.getAttribute('aria-controls')
+    expect(sidebarId).toBeTruthy()
+
+    await user.click(toggle)
+    const expand = screen.getByRole('button', { name: 'Expand menu' })
+    expect(expand).toHaveAttribute('aria-expanded', 'false')
+    expect(expand).toHaveAttribute('aria-controls', sidebarId)
+    expect(expand).toHaveAttribute('title', 'Expand menu')
+  })
+
+  it('moves focus to the button that replaces the one pressed', async () => {
+    const user = userEvent.setup()
+    renderLayout()
+    screen.getByRole('button', { name: 'Toggle sidebar' }).focus()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: 'Expand menu' })).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toHaveFocus()
+  })
+})
+
 describe('AdminLayout current location', () => {
   const railNavigation = [
     { label: 'Market', path: '/market', items: [{ path: '/market/tw', label: 'TW Stocks' }] },
