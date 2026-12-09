@@ -11,6 +11,7 @@ import { cn } from '../../utils/cn'
 import { selectedMarkerStart } from '../../utils/current-marker'
 import { focusRing, focusRingOnAccent, focusRingTight } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
+import { isInteractiveTarget } from '../../utils/interactive-target'
 import { useLocale } from '../../locale'
 
 /* ─── Types ─── */
@@ -193,11 +194,19 @@ function TreeNodeRow({
         showLines && 'border-border border-l'
       )}
       style={{ paddingLeft: level * 24 + 8 }}
-      onClick={() => {
+      onClick={(e) => {
+        // A link or button inside `label` (or a portal opened from one) takes
+        // its own click; it does not select the node.
+        if (isInteractiveTarget(e.target, e.currentTarget)) return
         if (node.disabled) return
         onSelect?.(node.key, node)
       }}
       onKeyDown={(e) => {
+        // Only when the tree item itself is focused. Enter/Space on the
+        // checkbox (a Tab stop inside the item) or on a link in `label` must
+        // reach that control: preventDefault here would cancel its native
+        // click, so the check comes first.
+        if (e.target !== e.currentTarget) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           if (node.disabled) return

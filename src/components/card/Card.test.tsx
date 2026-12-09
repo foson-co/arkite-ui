@@ -223,8 +223,9 @@ describe('Card interactive', () => {
     screen.getByRole('button', { name: 'Inner' }).focus()
     await user.keyboard('{Enter}')
     expect(onInnerClick).toHaveBeenCalled()
-    // Click bubbling from the inner button is the consumer's stopPropagation
-    // call to make; Enter must not synthesize an extra card activation
+    // The inner button's own click (synthesized by Enter) is filtered out by
+    // the card's click handler (a11y-naming-click D10); Enter must not
+    // synthesize an extra card activation either
     expect(onCardClick).not.toHaveBeenCalledWith(expect.objectContaining({ key: 'Enter' }))
   })
 
@@ -332,5 +333,36 @@ describe('Card interactive', () => {
     await user.keyboard('{Enter}')
     expect(onInner).toHaveBeenCalledTimes(1)
     expect(onCard).not.toHaveBeenCalled()
+  })
+})
+
+describe('Card click filtering (a11y-naming-click D10)', () => {
+  it('a click on an inner button does not reach the card onClick', async () => {
+    const user = userEvent.setup()
+    const onCard = vi.fn()
+    const onInner = vi.fn()
+    render(
+      <Card onClick={onCard} aria-label="Item card">
+        <button type="button" onClick={onInner}>
+          Inner
+        </button>
+      </Card>
+    )
+    await user.click(screen.getByRole('button', { name: 'Inner' }))
+    expect(onInner).toHaveBeenCalledTimes(1)
+    expect(onCard).not.toHaveBeenCalled()
+  })
+
+  it('a click on non-interactive content still passes the click event through', async () => {
+    const user = userEvent.setup()
+    const onCard = vi.fn()
+    render(
+      <Card onClick={onCard}>
+        <span>Body text</span>
+      </Card>
+    )
+    await user.click(screen.getByText('Body text'))
+    expect(onCard).toHaveBeenCalledTimes(1)
+    expect(onCard.mock.calls[0][0]).toHaveProperty('type', 'click')
   })
 })

@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRing, focusRingPeerFocus } from '../../utils/focus'
+import { isInteractiveTarget } from '../../utils/interactive-target'
 import { Upload, X, File, Image, FileText, FileArchive } from 'lucide-react'
 import { useLocale } from '../../locale'
 
@@ -33,7 +34,12 @@ export interface FileUploadProps extends Omit<
   disabled?: boolean
   /** Show file list */
   showFileList?: boolean
-  /** Custom dropzone content */
+  /**
+   * Custom dropzone content. Presentational: clicks and Enter/Space on an
+   * interactive element placed here (a button, a link) go to that element and
+   * do not open the file picker. To offer a "Browse" button, let the drop zone
+   * itself be the control, or use `FileUploadButton`.
+   */
   children?: React.ReactNode
   /** Dropzone class name */
   dropzoneClassName?: string
@@ -195,8 +201,16 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
           aria-label={locale.fileUpload.uploadFiles}
           tabIndex={disabled ? -1 : 0}
           aria-disabled={disabled || undefined}
-          onClick={handleClick}
+          onClick={(e) => {
+            // `children` are presentational: a button or link placed there
+            // handles its own click and does not open the file picker.
+            if (isInteractiveTarget(e.target, e.currentTarget)) return
+            handleClick()
+          }}
           onKeyDown={(e) => {
+            // Only when the drop zone itself is focused — preventDefault on a
+            // focused inner button's Enter/Space would cancel its own click.
+            if (e.target !== e.currentTarget) return
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault()
               handleClick()
