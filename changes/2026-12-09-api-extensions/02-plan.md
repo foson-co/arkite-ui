@@ -1,7 +1,7 @@
 # 02 Plan：第二批公開 API 擴充
 
-revision: 3
-based_on_design_revision: 3
+revision: 4
+based_on_design_revision: 4
 
 所有路徑相對於 repo 根目錄。不引用行號，以 symbol 定位。
 
@@ -21,7 +21,7 @@ based_on_design_revision: 3
 
 - **檔案與 symbol**
   - `src/components/data-table/DataTable.tsx`：`DataTableProps`（六個新 props 與 JSDoc，AC-19）；`DataTable` 內「Expand helpers」（`isExpandControlled`、`uncontrolledExpandedRows`、`updateExpanded`、`toggleExpand`）、body `TableRow` 的 `onClick`／`onKeyDown`／`tabIndex`／`className`（`rowActivatable`、`activateRow`）、展開鈕 `aria-controls`、展開列的渲染條件與 `hidden`、`<Table wrapperProps>` 合併與 `'page'` 分支（Design 3.1、D30）。
-  - 測試：`DataTable.test.tsx`（AC-01 到 AC-15、AC-96；新 `describe` 區塊）、`DataTable.keyboard.test.tsx`（AC-09、AC-10、AC-16）。
+  - 測試：`DataTable.test.tsx`（AC-01 到 AC-15、AC-96；新 `describe` 區塊）、`DataTable.keyboard.test.tsx`（AC-09、AC-10）；AC-16 放在 `style-browser` 可跑的檔案（rev 4）。
   - Story：`src/stories/data-display/WideTable.stories.tsx`（只加兩個 story 的 `wrapperProps` 與註解，`money()` 不動，AC-17）；`src/stories/data-display/DataTable.stories.tsx`（`ControlledExpansion`、`ExpandOnRowClick`，AC-18）。
 - **相依**：change C 的 S5（`stickyHeader` 型別含 `'page'`）先合併（D30）。C 未就緒時可先在 `335d9b8` 上完成 AC-96 以外的部分，最後一個 commit 在 rebase 到 C S5 之後補 `'page'` 分支與 AC-96。
 - **完成定義**：AC-01 到 AC-19、AC-96 綠；`DataTable.style.test.tsx` 既有斷言不改即通過；`api-report.txt` 已以 `-u` 重產並只含 `DataTableProps` 的差異。
@@ -207,3 +207,4 @@ revision 3：spike 已完成（Design 3.6.1），S5 在分支 `feat/b-s5` 依 re
 | 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                     |
 | 2        | 2026-12-09 | 閘門 A 通過；base 改為 `feat/0.26` 與整合順序；S1 的 `WideTable` 只加 `wrapperProps`；S4b 不改 D 的測試期望值、改為移除 D 的待處理例外；與 storybook 清理的檔案重疊                                                                      |
 | 3        | 2026-12-09 | S5 spike 結果回寫：S5 改為三個 commit（`getAXName` CDP 量測工具 → `label-text` 搬家＋`trigger-naming` helper → `Combobox`），在 `feat/b-s5` 繼續；S7 依賴第 2 個 commit；檔案重疊表加測試工具與 `label-text`；readiness 重做（78 條 AC） |
+| 4        | 2026-12-09 | 隨 Design revision 4：S1 的 AC-16 測試改列 `style-browser`；S5／S7 的 `trigger-naming` 含 `hasLabel`（已於 `a20b544` 實作），切片與相依不變                                                                                              |

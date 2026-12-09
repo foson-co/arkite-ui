@@ -1,8 +1,8 @@
 # 03 Build：第二批公開 API 擴充
 
-based_on_proposal_revision: 3
-based_on_design_revision: 3
-based_on_plan_revision: 3
+based_on_proposal_revision: 4
+based_on_design_revision: 4
+based_on_plan_revision: 4
 
 - Repository：`arkite-ui`，整合分支 `feat/0.26`（已含 change A、storybook 清理、change D、change C）
 - 每個 slice 在獨立 git worktree 開發，以 `--no-ff` 合併回整合分支；未 push
