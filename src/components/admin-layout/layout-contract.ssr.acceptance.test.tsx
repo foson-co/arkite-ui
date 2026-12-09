@@ -4,6 +4,8 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AdminLayout, type AdminLayoutProps } from './AdminLayout'
 import { PageHeader } from '../page-header/PageHeader'
+import { Table, TableBody, TableEmpty, TableHead, TableHeader, TableRow } from '../table/Table'
+import { DataTable } from '../data-table/DataTable'
 
 // layout-sticky-sidebar AC-18 / AC-51, written by the verifier. Real Node SSR
 // (no `window`), so the isomorphic layout effect takes the server branch.
@@ -106,6 +108,34 @@ describe('SSR (node)', () => {
         <PageHeader title="Orders" sticky />
       </AdminLayout>
     )
+    expect(error).not.toHaveBeenCalled()
+  })
+
+  it('AC-51 (round-02): a page with sticky header, stickyHeader="page" Table/DataTable and an empty row server-renders with no console.error', () => {
+    const error = vi.spyOn(console, 'error')
+    const html = renderToString(
+      <AdminLayout {...props}>
+        <PageHeader title="Orders" sticky />
+        <Table stickyHeader="page">
+          <TableHeader>
+            <TableRow>
+              <TableHead>A</TableHead>
+              <TableHead>B</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableEmpty />
+          </TableBody>
+        </Table>
+        <DataTable
+          columns={[{ key: 'name', header: 'Name' }]}
+          data={[]}
+          getRowKey={(r: { id: number }) => r.id}
+          stickyHeader="page"
+        />
+      </AdminLayout>
+    )
+    expect(html).toContain('<table')
     expect(error).not.toHaveBeenCalled()
   })
 })
