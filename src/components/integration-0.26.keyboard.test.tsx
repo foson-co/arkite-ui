@@ -341,7 +341,7 @@ describe.skipIf(!realBrowser)('cross-change integration on the 0.26.0 tip', () =
     })
     const popName = await ax(pop)
     expect(popName!.role).toBe('dialog')
-    expect(popName!.name).toBe('Select date range')
+    expect(popName!.name).toBe('統計期間 Select date range')
     // the Chromium trap B's spike hit: a popup must not be named by the value
     expect(popName!.name).not.toContain('2026-12-01')
   })

@@ -11,8 +11,10 @@ import {
 import { cn } from '../../utils/cn'
 import { focusRing, focusRingTight } from '../../utils/focus'
 import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
-import { resolveTriggerNaming } from '../../utils/trigger-naming'
+import { labelText } from '../../utils/label-text'
+import { resolveTriggerNaming, type PopupNaming } from '../../utils/trigger-naming'
 import { useHasLabel } from '../../utils/use-has-label'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
@@ -277,6 +279,21 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     const [calendarSelectionPhase, setCalendarSelectionPhase] = useState<'start' | 'end'>('start')
     const [calendarPendingStart, setCalendarPendingStart] = useState<Date | null>(null)
     const [calendarHoverDate, setCalendarHoverDate] = useState<Date | null>(null)
+
+    // Calendar variant popup name (popup-name-portal-ssr Design 3.1): the
+    // trigger's <label> text, read when the popup opens, before paint, as
+    // Combobox does. Empty on the server and during hydration, so both render
+    // the same DOM; the isomorphic helper keeps SSR free of the useLayoutEffect
+    // warning. Hooks run for both variants; only the calendar trigger sets the
+    // ref, and labelText(null) is ''.
+    const calendarAriaLabel = props['aria-label']
+    const calendarAriaLabelledBy = props['aria-labelledby']
+    const [calendarLabelText, setCalendarLabelText] = useState('')
+    useIsomorphicLayoutEffect(() => {
+      if (variant !== 'calendar' || !calendarOpen) return
+      if (calendarAriaLabelledBy?.trim() || calendarAriaLabel?.trim()) return
+      setCalendarLabelText(labelText(calendarTriggerRef.current))
+    }, [variant, calendarOpen, calendarAriaLabelledBy, calendarAriaLabel])
 
     // Sync start input value with the current value
     useEffect(() => {
@@ -604,7 +621,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       }
     }
 
-    const renderDualMonthCalendar = () => {
+    const renderDualMonthCalendar = (popupNaming: PopupNaming) => {
       const leftYear = calendarViewDate.getFullYear()
       const leftMonth = calendarViewDate.getMonth()
       const rightDate = new Date(leftYear, leftMonth + 1, 1)
@@ -708,14 +725,38 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
         )
       }
 
+      // Named "<field name> <selectRange>" (popup-name-portal-ssr Design 3.1).
+      // The field name is the consumer's aria-labelledby as given, else a
+      // hidden title span with their aria-label or the trigger's <label> text.
+      // Never the trigger or its value span: Chromium would name the popup
+      // after the current range (accname 2E). With no field name the popup
+      // keeps its 0.26.0 DOM: aria-label only, no extra children.
+      const { nameSpan } = popupNaming
+      const fieldNameRef = nameSpan
+        ? nameSpan.title.trim()
+          ? nameSpan.id
+          : undefined
+        : popupNaming.popup['aria-labelledby']
+      const selectRangeId = `${fieldId}-range-name`
+      const popupName = fieldNameRef
+        ? { 'aria-labelledby': `${fieldNameRef} ${selectRangeId}` }
+        : { 'aria-label': locale.dateRangePicker.selectRange }
+
       return (
         <div
           role="dialog"
           id={popoverId}
-          aria-label={locale.dateRangePicker.selectRange}
+          {...popupName}
           className="bg-card absolute top-full left-0 z-50 mt-1 min-w-[540px] rounded-lg border shadow-lg"
           data-testid="calendar-popover"
         >
+          {/* Names carried by title (accname step 2I), not text: text would
+              make getByText/getByLabelText on the field's label match a
+              second element while the popup is open. */}
+          {fieldNameRef && nameSpan && <span id={nameSpan.id} hidden title={nameSpan.title} />}
+          {fieldNameRef && (
+            <span id={selectRangeId} hidden title={locale.dateRangePicker.selectRange} />
+          )}
           {/* Navigation header */}
           <div className="flex items-center justify-between px-3 pt-3">
             <button
@@ -805,6 +846,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
         valueId,
         errorId: errorMessage ? errorId : undefined,
         error,
+        // Popup name only; the trigger attributes do not depend on these.
+        labelText: calendarLabelText,
+        fallbackName: '',
       })
       // Without a label source the name is the range text, as before; keep
       // the trigger's DOM as it was then (no generated id, no aria-labelledby).
@@ -864,7 +908,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             <span id={valueId}>{triggerText}</span>
           </button>
 
-          {calendarOpen && renderDualMonthCalendar()}
+          {calendarOpen && renderDualMonthCalendar(naming)}
 
           {errorMessage && (
             <p id={errorId} className="text-destructive mt-1.5 text-xs">

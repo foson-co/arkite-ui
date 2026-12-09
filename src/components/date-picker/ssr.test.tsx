@@ -44,6 +44,18 @@ const cases: [string, ReactElement][] = [
     <TenantSwitcher key="tsi" id="ts" tenants={[{ id: '1', name: 'Acme' }]} />,
   ],
   ['DateRangePicker calendar, id', <DateRangePicker key="drpi" variant="calendar" id="p" />],
+  // popup-name-portal-ssr AC-07: the open calendar popup's name on the server.
+  [
+    'DateRangePicker calendar, aria-label, open',
+    <DateRangePicker key="drpao" variant="calendar" aria-label="住宿" defaultOpen />,
+  ],
+  [
+    'DateRangePicker calendar, <label for>, open',
+    <div key="drplo">
+      <label htmlFor="p">統計期間</label>
+      <DateRangePicker variant="calendar" id="p" defaultOpen />
+    </div>,
+  ],
   ['Combobox', <Combobox key="cb" options={[{ value: 'tw', label: '台灣' }]} value="tw" />],
   [
     'Combobox, id, open',
