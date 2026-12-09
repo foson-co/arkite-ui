@@ -1,0 +1,126 @@
+{
+  "verified_commit": "895b939",
+  "round": "round-01-ship.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "range-popup-naming.acceptance.keyboard.test.tsx「AC-01」getAXName：彈出層「統計期間 Select date range」不含值，trigger 名稱不變（round-01）"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "同檔「AC-02」FormField required，名稱無「*」（round-01）"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "同檔 AC-03 (1)–(4) Chromium 六例＋range-popup-naming.acceptance.test.tsx jsdom 對照（round-01）"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "同檔 AC-04 zh-TW／selectRange 覆寫／無來源覆寫，Chromium＋jsdom（round-01）"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "range-popup-naming.acceptance.test.tsx「AC-05 [property]」fast-check 120 runs、同頁雙實例；Chromium 抽樣 8 組；突變 M10–M15、M18 轉紅（round-01）"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "range-popup-naming.acceptance.test.tsx「AC-06」；突變 M16 轉紅（round-01）"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "ssr.test.tsx 兩例（node）＋range-popup-naming.hydration.acceptance.test.tsx 4 例無 console.error／onRecoverableError；突變 M17 轉紅（round-01）"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "與 src/__fixtures__/popup-name-portal-ssr-e58f2fc.json（e58f2fc 擷取）逐字相同：DOM 15 例、trigger 12 例、行為軌跡 2 條；Chromium trigger 名稱開關一致；突變 M12、M18 轉紅（round-01）"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "git diff e58f2fc 925d483 只改 integration-0.26 一行與 CalendarRange play；其餘列名測試未改且全套通過（round-01）"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "storybook 全套 90 檔 454 通過；a11y-overrides.test.ts 未改且通過（round-01）"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "portal.ssr.acceptance.test.tsx（node）fast-check 300 runs＋28 例列舉；突變 M1、M4、M5 轉紅（round-01）"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "portal.hydration.acceptance.test.tsx「AC-21 [property]」120 runs；React 19 單獨重跑通過（round-01）"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "portal.hydration.acceptance.test.tsx AC-22 四元件（jsdom）＋portal.hydration.acceptance.keyboard.test.tsx 真實鍵盤四元件；突變 M3a/b/c 各轉紅（round-01）"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "portal.hydration.acceptance.test.tsx AC-23 探針六元件（Drawer 維持晚一個 commit）；突變 M2 轉紅 5 例（round-01）"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "portal.hydration.acceptance.test.tsx AC-24：9 組 DOM 與 e58f2fc 常數相同、keepMounted 時序、ref；列名既有測試未改且通過（round-01）"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "portal-ssr.guard.test.ts（含 verifier 新增「SSR 測試檔存在且為 node 環境」）；突變 M7、M8、M9 各轉紅（round-01）"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "useIsClient 恆 true→AC-20 20 紅；改 useHasMounted→AC-23 5 紅；拿掉焦點相依→AC-22 紅（三元件各別）（round-01）"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "pnpm ci:react19 @895b939：typecheck ✓、keyboard 57 檔 1090 ✓；test 兩次唯一失敗為無關的 Tree.apg property 逾時（load 約 30），在同一 React 19 worktree 單獨跑 Tree＋本 change 5 檔共 135 測試全過（round-01）"
+    },
+    {
+      "id": "AC-40",
+      "passes": true,
+      "evidence": "api-surface.test.ts 通過；api-report.txt 對 e58f2fc 差異僅 0.27-structure 的 CardLink／badge（round-01）"
+    },
+    {
+      "id": "AC-41",
+      "passes": true,
+      "evidence": "pnpm verify:treeshake PASS；bundle-isolation.txt 對 e58f2fc 無差異（round-01）"
+    },
+    {
+      "id": "AC-42",
+      "passes": true,
+      "evidence": ".changeset/popup-name-portal-ssr.md minor；verify-changesets 通過（round-01）"
+    },
+    {
+      "id": "AC-43",
+      "passes": true,
+      "evidence": "MIGRATION.md、DESIGN.md、Accessibility.mdx 已更新；mdx 因 MDX 限制改用等義敘述（觀察）（round-01）"
+    },
+    {
+      "id": "AC-44",
+      "passes": true,
+      "evidence": "focus-source／a11y-overrides／i18n-literals 全套通過，本 change 未改（round-01）"
+    },
+    {
+      "id": "AC-45",
+      "passes": true,
+      "evidence": "verifier 重量：DateRangePicker +262 B gz、Modal +33、AnimatedModal＋AnimatedDrawer +48（round-01）"
+    }
+  ]
+}
