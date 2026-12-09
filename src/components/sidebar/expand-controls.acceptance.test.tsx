@@ -217,3 +217,33 @@ describe('Unchanged behaviour (AC-56)', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
   })
 })
+
+// round-02: round-01 observation 2 — an empty consumer id must not produce
+// aria-controls="" or <aside id="">.
+describe('SidebarToggle with empty id (AC-50, round-02)', () => {
+  it('AC-50: id="" falls back to a generated, unique id that aria-controls points at', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <Sidebar id="">
+          <SidebarToggle />
+        </Sidebar>
+        <Sidebar id="">
+          <SidebarToggle />
+        </Sidebar>
+      </>
+    )
+    const asides = screen.getAllByRole('complementary')
+    const toggles = screen.getAllByRole('button')
+    expect(asides[0].id).not.toBe('')
+    expect(asides[1].id).not.toBe('')
+    expect(asides[0].id).not.toBe(asides[1].id)
+    for (const [i, toggle] of toggles.entries()) {
+      expect(toggle.getAttribute('aria-controls')).toBe(asides[i].id)
+      expect(document.getElementById(toggle.getAttribute('aria-controls')!)).toBe(asides[i])
+    }
+    await user.click(toggles[0])
+    expect(toggles[0].getAttribute('aria-controls')).toBe(asides[0].id)
+    expect(asides[0].id).not.toBe('')
+  })
+})
