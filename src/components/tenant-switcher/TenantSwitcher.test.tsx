@@ -134,3 +134,49 @@ describe('TenantSwitcher', () => {
     })
   })
 })
+
+describe('TenantSwitcher disclosure semantics', () => {
+  it('trigger has no aria-haspopup and aria-controls only while open', async () => {
+    render(<TenantSwitcher tenants={tenants} />)
+    const trigger = getTrigger()
+    expect(trigger).not.toHaveAttribute('aria-haspopup')
+    expect(trigger).not.toHaveAttribute('aria-controls')
+    await userEvent.click(trigger)
+    const panelId = trigger.getAttribute('aria-controls')
+    expect(panelId).toBeTruthy()
+    expect(document.getElementById(panelId!)).toContainElement(
+      screen.getByRole('textbox', { name: 'Search tenants...' })
+    )
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(screen.queryByRole('option')).toBeNull()
+  })
+
+  it('names the search input after the shown placeholder', async () => {
+    render(<TenantSwitcher tenants={tenants} searchPlaceholder="Find org" />)
+    await userEvent.click(getTrigger())
+    expect(screen.getByRole('textbox', { name: 'Find org' })).toHaveAttribute(
+      'placeholder',
+      'Find org'
+    )
+  })
+
+  it('marks only the selected option with aria-current', async () => {
+    render(<TenantSwitcher tenants={tenants} value={tenants[1]} />)
+    await userEvent.click(getTrigger())
+    const current = screen
+      .getAllByRole('button')
+      .filter((b) => b.getAttribute('aria-current') === 'true')
+    expect(current).toHaveLength(1)
+    expect(current[0]).toHaveTextContent('Beta Inc')
+  })
+
+  it('marks the "All Tenants" option current when value is null', async () => {
+    render(<TenantSwitcher tenants={tenants} value={null} />)
+    await userEvent.click(getTrigger())
+    const current = screen
+      .getAllByRole('button')
+      .filter((b) => b.getAttribute('aria-current') === 'true')
+    expect(current).toHaveLength(1)
+    expect(current[0]).toHaveTextContent('All Tenants')
+  })
+})

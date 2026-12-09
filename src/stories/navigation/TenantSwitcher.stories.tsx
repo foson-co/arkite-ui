@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import { TenantSwitcher, type TenantItem } from '../../components/tenant-switcher'
 
 const sampleTenants: TenantItem[] = [
@@ -65,6 +66,17 @@ const WithSelectedDemo = () => {
 }
 
 export const WithSelected: StoryFn = () => <WithSelectedDemo />
+// Opens the panel so the axe run after the play sees it (a11y-remaining D17)
+WithSelected.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement)
+  const trigger = canvas.getByRole('button', { name: /Acme Corporation/ })
+  await userEvent.click(trigger)
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(canvas.getByRole('textbox', { name: 'Search tenants...' })).toBeInTheDocument()
+  const current = canvasElement.querySelectorAll('[aria-current="true"]')
+  await expect(current).toHaveLength(1)
+  await expect(current[0]).toHaveTextContent('Acme Corporation')
+}
 
 const NoAllOptionDemo = () => {
   const [current, setCurrent] = useState<TenantItem | null>(sampleTenants[0])

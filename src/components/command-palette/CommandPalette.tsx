@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react'
 import { Command as CommandPrimitive } from 'cmdk'
@@ -196,6 +197,11 @@ export interface CommandDialogProps {
   children: ReactNode
 }
 
+// Same candidates as Modal's focus trap; disabled and tabindex=-1 are dropped
+// in the handler.
+const FOCUSABLE_SELECTOR =
+  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+
 /** Modal overlay that wraps a Command component for use as a Cmd+K palette. */
 export const CommandDialog = forwardRef<HTMLDivElement, CommandDialogProps>(
   (
@@ -233,11 +239,43 @@ export const CommandDialog = forwardRef<HTMLDivElement, CommandDialogProps>(
       return () => document.removeEventListener('keydown', handler)
     }, [open, closeOnEscape, requestClose])
 
-    // Focus the search input on open — cmdk's Input doesn't autofocus
+    // Focus the search input on open — cmdk's Input doesn't autofocus — and
+    // hand focus back to whatever had it before the dialog opened once it
+    // closes (or unmounts). An element that left the document is skipped.
     useEffect(() => {
       if (!open) return
+      const previouslyFocused =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null
       dialogRef.current?.querySelector<HTMLInputElement>('[cmdk-input]')?.focus()
+      return () => {
+        if (previouslyFocused?.isConnected) previouslyFocused.focus()
+      }
     }, [open])
+
+    // aria-modal promises nothing outside the dialog exists, so Tab and
+    // Shift+Tab wrap inside it instead of reaching the page behind.
+    const handleKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== 'Tab') return
+      const focusables = Array.from(
+        e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      ).filter((el) => !el.hasAttribute('disabled') && el.getAttribute('tabindex') !== '-1')
+      if (focusables.length === 0) {
+        e.preventDefault()
+        return
+      }
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      const index = focusables.indexOf(document.activeElement as HTMLElement)
+      if (e.shiftKey) {
+        if (index <= 0) {
+          e.preventDefault()
+          last.focus()
+        }
+      } else if (index === -1 || index === focusables.length - 1) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
 
     if (!open) return null
 
@@ -250,6 +288,7 @@ export const CommandDialog = forwardRef<HTMLDivElement, CommandDialogProps>(
           onClick={closeOnBackdropClick ? requestClose : undefined}
         />
         {/* Dialog */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Tab containment for aria-modal; keys come from focused descendants */}
         <div
           ref={(node) => {
             ;(dialogRef as React.MutableRefObject<HTMLDivElement | null>).current = node
@@ -257,7 +296,9 @@ export const CommandDialog = forwardRef<HTMLDivElement, CommandDialogProps>(
             else if (ref) ref.current = node
           }}
           role="dialog"
+          aria-modal="true"
           aria-label={locale.commandPalette.label}
+          onKeyDown={handleKeyDown}
           className={cn(
             'animate-in fade-in-0 zoom-in-95 fixed top-1/2 left-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2',
             className
