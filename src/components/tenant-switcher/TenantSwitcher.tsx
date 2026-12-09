@@ -10,7 +10,9 @@ import {
   useState,
   useRef,
   useEffect,
+  useId,
   type HTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
@@ -198,10 +200,13 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
 
     const locale = useLocale()
     const resolvedAllLabel = allLabel ?? locale.tenantSwitcher.allLabel
+    const resolvedSearchPlaceholder = searchPlaceholder ?? locale.tenantSwitcher.searchPlaceholder
     const [isOpen, setIsOpen] = useState(false)
     const [search, setSearch] = useState('')
     const dropdownRef = useRef<HTMLDivElement | null>(null)
     const searchInputRef = useRef<HTMLInputElement>(null)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const panelId = useId()
 
     const setRootRef = useCallback(
       (node: HTMLDivElement | null) => {
@@ -251,15 +256,28 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
       handleChange?.(tenant)
       setIsOpen(false)
       setSearch('')
+      // The option is about to unmount; keep keyboard users on the trigger.
+      triggerRef.current?.focus()
+    }
+
+    // Escape is scoped to the panel (not document) so it only fires while
+    // focus is inside, and stops there so an enclosing Modal stays open.
+    const handlePanelKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      setIsOpen(false)
+      setSearch('')
+      triggerRef.current?.focus()
     }
 
     return (
       <div ref={setRootRef} className={cn('relative', className)} {...rest}>
         {/* Trigger */}
         <button
+          ref={triggerRef}
           type="button"
           aria-expanded={isOpen}
-          aria-haspopup="listbox"
+          aria-controls={isOpen ? panelId : undefined}
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
             'flex items-center gap-2 rounded-md px-3 py-2',
@@ -294,7 +312,10 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
 
         {/* Dropdown */}
         {isOpen && (
+          // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape handler for focus inside the disclosure panel; the panel itself is not interactive
           <div
+            id={panelId}
+            onKeyDown={handlePanelKeyDown}
             className={cn(
               'absolute top-full left-0 z-50 mt-1',
               'max-h-[400px] w-[280px]',
@@ -309,7 +330,8 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder={searchPlaceholder ?? locale.tenantSwitcher.searchPlaceholder}
+                  aria-label={resolvedSearchPlaceholder}
+                  placeholder={resolvedSearchPlaceholder}
                   value={search}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   className={cn(
@@ -334,6 +356,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                     <>
                       <button
                         type="button"
+                        aria-current={!selectedTenant ? 'true' : undefined}
                         onClick={() => handleSelect(null)}
                         className={cn(
                           'flex w-full items-center gap-3 px-3 py-2.5',
@@ -371,6 +394,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                           <button
                             key={tenant.id}
                             type="button"
+                            aria-current={selected ? 'true' : undefined}
                             onClick={() => handleSelect(tenant)}
                             className={cn(
                               'hover:bg-muted w-full text-left transition-colors',
@@ -385,6 +409,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                         <button
                           key={tenant.id}
                           type="button"
+                          aria-current={selected ? 'true' : undefined}
                           onClick={() => handleSelect(tenant)}
                           className={cn(
                             'flex w-full items-center gap-3 px-3 py-2.5',
