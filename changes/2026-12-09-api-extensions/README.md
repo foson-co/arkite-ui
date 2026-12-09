@@ -2,13 +2,40 @@
 
 ```yaml
 title: 第二批公開 API 擴充（#22 後半、#25：DataTable 受控展開／列點擊展開／wrapperProps、Steps 逐步狀態與可點、Timeline 可點、keepMounted、headingLevel、Combobox 命名）
-status: verified
+status: complete
 revision: 4
 lifecycle: full
 owner: arkite-ui
 depends_on: ['2026-12-09-a11y-naming-click']
 related_issues: ['foson-co/arkite-ui#22', 'foson-co/arkite-ui#25']
-implementation_commits: []
+implementation_commits:
+  [
+    '1ea0e25',
+    '2e05361',
+    '73a188b',
+    'ed66e76',
+    '51b4f85',
+    '878131e',
+    '4469f95',
+    'c2515b0',
+    '67af0e9',
+    'b8248aa',
+    '451c243',
+    '477a656',
+    'dfb2e4b',
+    'ce22462',
+    '26b6a9c',
+    '077baa6',
+    '50273ff',
+    '570c22e',
+    '0739d61',
+    'a2d4cda',
+    '637dccd',
+    '4054faf',
+    '231888e',
+    'a20b544',
+    '5775a2f',
+  ]
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-09：「都照建議處理」）。D1 到 D30 全採建議值，Q1 到 Q12 照建議裁決，`onExpandChange` 不符合 `x`／`onXChange` 字面的偏離已接受。revision 2 套用 orchestrator 的兩項裁決：**D5 取消**（`WideTable` story 的對比已由 `fix/storybook-axe-baseline` 的 `580cdf5` 修好，本 change 只在兩個 `minWidth` story 加 `wrapperProps`，`storybook` project 在本 change 之後應為 0 個失敗）；**D28 確認**（change D 不動 `Alert` 關閉鈕，本 change 把寫死的「Dismiss」改成 `alert.dismiss`）。規格分支 `spec/api-extensions`。
@@ -22,6 +49,8 @@ Full path 的理由：本 change 在 shared package `@arkite-ui/core` 新增公�
 **Release**：本 change 不建 `05-release.md`。批次 A（第一批 `2026-12-09-a11y-naming-click`）到 D 合併成一次 minor（預計 0.26.0）發布，發版紀錄由另一份 release 文件統一處理；本 change 只負責 changeset 與 `MIGRATION.md` 小節（AC-82、AC-84）。
 
 閘門 B：**SHIP**（Wilson，2026-12-09：「照建議通過」）。round-02 SHIP（驗證 `5cab0bf`，紀錄 `f007fca`）；與 A、C、D 一起發 0.26.0；開 MR 前須通過跨 change 最終檢查。
+
+完成：MR !28 合併至 main（`5775a2f`，2026-12-09），隨 0.26.0 發布；release 紀錄由 0.26.0 整批處理，本 change 不另寫 `05-release.md`。
 
 ## 階段文件
 

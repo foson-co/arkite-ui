@@ -2,13 +2,37 @@
 
 ```yaml
 title: AdminLayout 版面契約（#23 PageHeader sticky 與 main 捲動容器／間距；#24 sidebarHeader slot 與導覽項 description；附帶受控收合、BulkActionBar 避開側欄與 bottomNav、表格黏在頁首下方）
-status: verified
+status: complete
 revision: 4
 lifecycle: full
 owner: arkite-ui
 depends_on: ['2026-12-09-a11y-naming-click']
 related_issues: ['foson-co/arkite-ui#23', 'foson-co/arkite-ui#24']
-implementation_commits: []
+implementation_commits:
+  [
+    '9d9a564',
+    '22c5773',
+    '977c43e',
+    'd218650',
+    'ead496f',
+    '453aebb',
+    '52b8930',
+    'bc1e4d9',
+    '2bfc282',
+    'cf6b012',
+    '90d3f0a',
+    'e47f0df',
+    '35edf46',
+    '90d263e',
+    '06a8b1d',
+    '74187d9',
+    '2ef0899',
+    '4d08ffb',
+    'c8b2091',
+    'e1552cc',
+    '37581cf',
+    '5775a2f',
+  ]
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-09：「都照建議處理」）。D1 到 D20 全採建議值：Q1 納入 `stickyHeader="page"`、Q2 納入 `BulkActionBar`、Q3 rail 一律顯示標籤提示、Q4 底部框線常駐、Q5 公開 `setSidebarCollapsed`、Q6 改名 `AdminLayoutContext` 並留 deprecated alias、Q7 不做 render prop。閘門 A 時另依 change B 的 D30 新增 AC-69（revision 2）。Plan 已更新並通過 readiness check，狀態 `planned`。
@@ -31,6 +55,8 @@ Full path 的理由：新增公開 props、型別與 hook（`useAdminLayout`、`
 **Release**：本目錄不建 `05-release.md`。發版與其他 change 合併成一次 release，由另外的 release 紀錄處理；本 change 只交付 `minor` changeset（AC-75）。
 
 閘門 B：**SHIP**（Wilson，2026-12-09：「照建議 SHIP」）。round-02 SHIP（驗證 `50ab60f`，紀錄 `1923a56`）；與 A、B、D 一起發 0.26.0；開 MR 前須通過跨 change 最終檢查（Chromium `getAXName` 名稱、keyboard＋style-browser 合跑、Vite 依賴預先最佳化、treeshake）。
+
+完成：MR !28 合併至 main（`5775a2f`，2026-12-09），隨 0.26.0 發布；release 紀錄由 0.26.0 整批處理，本 change 不另寫 `05-release.md`。
 
 ## 階段文件
 

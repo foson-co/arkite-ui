@@ -2,13 +2,34 @@
 
 ```yaml
 title: 無障礙其餘缺陷（Alert／Toast live region、Toast 關閉鈕在地化、CommandDialog modal、TenantSwitcher 假 listbox、日期選擇器彈出層命名、LoadingOverlay／FilterBarGroup 標籤、Popover 命名文件；只修缺陷，不新增功能 API）
-status: verified
+status: complete
 revision: 2
 lifecycle: standard
 owner: arkite-ui
 depends_on: ['2026-12-09-a11y-naming-click']
 related_issues: []
-implementation_commits: []
+implementation_commits:
+  [
+    '19755d9',
+    '1f43723',
+    '12beb92',
+    '993e803',
+    'f00f734',
+    '4ce25e0',
+    'ace9196',
+    'b866fd5',
+    'b26baeb',
+    'afa0280',
+    '5eefffa',
+    '5c84166',
+    'ee64ae4',
+    'f5a3a57',
+    '2148eeb',
+    'c924c3d',
+    'bcd5a21',
+    'bf2d4bf',
+    '5775a2f',
+  ]
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-09：「都照建議處理」）。D1、D3 到 D18 全採建議值：Q1 D1 接受 `Alert`／`Toast` 一般層級改 `role="status"`；Q5 D7、D9 焦點處理納入；Q3（`DateRangePicker` calendar variant 與 `TenantSwitcher` trigger 的外部命名）、Q4（`ErrorBoundary` 備援文字在地化）移到 change B。base：`335d9b8`（`fix/a11y-naming-click`），分支 `spec/a11y-remaining`。與第一批合併發版，不另寫 `05-release.md`。
@@ -25,6 +46,8 @@ implementation_commits: []
 Standard path 的理由：全部是既有缺陷的修正，**不新增、也不改動任何匯出的 symbol、型別與 locale 鍵**，`api-report.txt` 應逐字不變（AC-60）。`Alert`／`Toast` 的 role、`TenantSwitcher` 拿掉 `aria-haspopup`、日期選擇器名稱都是 consumer 看得到的行為改變，所以不走 Fast。稽核建議的兩個 API 方向（`Alert` 可設定 politeness 的新 prop、`Popover` 的 Title 匯出）都有不改 API 的作法；唯一需要新鍵的 `alert.dismiss` 已移到 change B。
 
 閘門 B：**SHIP**（Wilson，2026-12-09：「依照你建議處理」）。round-02 SHIP（驗證 `5fd20fe`，紀錄 `d13cd97`）；與 A、B、C 一起發 0.26.0；開 MR 前須通過跨 change 最終檢查（Chromium `getAXName` 名稱、keyboard＋style-browser 合跑兩次、treeshake）。
+
+完成：MR !28 合併至 main（`5775a2f`，2026-12-09），隨 0.26.0 發布；release 紀錄由 0.26.0 整批處理，本 change 不另寫 `05-release.md`。
 
 ## 階段文件
 

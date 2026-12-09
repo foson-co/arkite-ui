@@ -2,7 +2,7 @@
 
 ```yaml
 title: 無障礙第一批修正（#21 對話框未命名、#22 列／卡片點擊誤觸發，以及展開／收合控制項缺 ARIA；只修缺陷，不新增功能 API）
-status: verified
+status: complete
 revision: 1
 lifecycle: standard
 owner: arkite-ui
@@ -22,6 +22,9 @@ implementation_commits:
     '2bc2da9',
     '593d271',
     '5e892e2',
+    '9875023',
+    '9ec4096',
+    '5775a2f',
   ]
 ```
 
@@ -40,6 +43,8 @@ Standard path 的理由：建議方案全部是既有缺陷的修正，**不新�
 第二批（另開 change，Full）：`DataTable` 受控展開（`expandedRows`／`onExpandedChange`）、`expandOnRowClick`、`keepMounted`、`headingLevel`、`Steps` 狀態，以及（依 D7）`Combobox` 命名。完整清單見 Proposal 3.1。
 
 閘門 B：**SHIP**（Wilson，2026-12-09：「A 照建議 SHIP」）。附帶條件：與 B、C、D 一起發 0.26.0；開 MR 前須通過跨 change 的 Chromium（CDP `getAXName`）名稱檢查，任一名稱不符就回修。
+
+完成：MR !28 合併至 main（`5775a2f`，2026-12-09），隨 0.26.0 發布；release 紀錄由 0.26.0 整批處理，本 change 不另寫 `05-release.md`。
 
 ## 階段文件
 
