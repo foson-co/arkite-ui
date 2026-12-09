@@ -8,7 +8,7 @@ import { Alert } from './Alert'
 describe('Alert', () => {
   it('renders with default variant', () => {
     render(<Alert>Something happened</Alert>)
-    const alert = screen.getByRole('alert')
+    const alert = screen.getByRole('status')
     expect(alert).toBeInTheDocument()
     expect(alert.className).toContain('bg-info-soft')
   })
@@ -21,14 +21,14 @@ describe('Alert', () => {
   describe('variant styles', () => {
     it('applies info variant styles', () => {
       render(<Alert variant="info">Info</Alert>)
-      const alert = screen.getByRole('alert')
+      const alert = screen.getByRole('status')
       expect(alert.className).toContain('bg-info-soft')
       expect(alert.className).toContain('border-info-border')
     })
 
     it('applies success variant styles', () => {
       render(<Alert variant="success">Success</Alert>)
-      const alert = screen.getByRole('alert')
+      const alert = screen.getByRole('status')
       expect(alert.className).toContain('bg-success-soft')
       expect(alert.className).toContain('border-success-border')
     })
@@ -76,14 +76,14 @@ describe('Alert', () => {
   describe('icon rendering', () => {
     it('renders default icon by default', () => {
       render(<Alert>With icon</Alert>)
-      const alert = screen.getByRole('alert')
+      const alert = screen.getByRole('status')
       const svg = alert.querySelector('svg')
       expect(svg).toBeInTheDocument()
     })
 
     it('hides icon when icon prop is false', () => {
       render(<Alert icon={false}>No icon</Alert>)
-      const alert = screen.getByRole('alert')
+      const alert = screen.getByRole('status')
       const svg = alert.querySelector('svg')
       expect(svg).not.toBeInTheDocument()
     })
@@ -149,7 +149,7 @@ describe('Alert', () => {
 
   it('applies custom className', () => {
     render(<Alert className="custom-class">Test</Alert>)
-    const alert = screen.getByRole('alert')
+    const alert = screen.getByRole('status')
     expect(alert.className).toContain('custom-class')
   })
 
@@ -165,5 +165,34 @@ describe('Alert', () => {
   it('passes through additional HTML attributes', () => {
     render(<Alert data-testid="my-alert">Attrs</Alert>)
     expect(screen.getByTestId('my-alert')).toBeInTheDocument()
+  })
+
+  describe('live role', () => {
+    it.each([
+      ['info', 'status'],
+      ['success', 'status'],
+      ['warning', 'alert'],
+      ['destructive', 'alert'],
+      ['error', 'alert'],
+      [undefined, 'status'],
+    ] as const)('variant %s renders role=%s', (variant, role) => {
+      render(<Alert variant={variant}>Message</Alert>)
+      expect(screen.getByText('Message').closest('[role]')).toHaveAttribute('role', role)
+    })
+
+    it("a consumer's role wins over the variant's", () => {
+      render(
+        <>
+          <Alert variant="success" role="alert">
+            Urgent success
+          </Alert>
+          <Alert variant="destructive" role="status">
+            Quiet error
+          </Alert>
+        </>
+      )
+      expect(screen.getByRole('alert')).toHaveTextContent('Urgent success')
+      expect(screen.getByRole('status')).toHaveTextContent('Quiet error')
+    })
   })
 })

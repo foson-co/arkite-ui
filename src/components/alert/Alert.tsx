@@ -14,8 +14,26 @@ export type AlertVariant =
 
 type ResolvedAlertVariant = Exclude<AlertVariant, 'error'>
 
+/**
+ * Live role per variant: the urgent ones interrupt (`alert`), the rest are
+ * polite status messages (`status`).
+ */
+const liveRole: Record<ResolvedAlertVariant, 'alert' | 'status'> = {
+  info: 'status',
+  success: 'status',
+  warning: 'alert',
+  destructive: 'alert',
+}
+
 export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
-  /** Alert variant */
+  /**
+   * Alert variant. `info` and `success` render as a polite `role="status"`,
+   * `warning` and `destructive` as `role="alert"`; a `role` you pass wins.
+   * A status message that appears after the page has loaded and must be read
+   * out right away needs `role="alert"`, or a place inside a live region that
+   * is already on the page — a polite region inserted with its content is
+   * often not announced.
+   */
   variant?: AlertVariant
   /** Alert title */
   title?: ReactNode
@@ -75,7 +93,8 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     return (
       <div
         ref={ref}
-        role="alert"
+        // Before {...props}, so a consumer's role wins
+        role={liveRole[resolvedVariant]}
         className={cn(
           'relative flex gap-3 rounded-lg border p-4',
           variantStyles[resolvedVariant],
