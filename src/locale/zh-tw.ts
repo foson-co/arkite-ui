@@ -74,6 +74,7 @@ export const zhTW: ArkiteLocale = {
     errorTitle: '發生錯誤',
     errorDescription: '載入資料時發生錯誤。',
     retryLabel: '重試',
+    unexpectedError: '發生未預期的錯誤。',
   },
   confirmDialog: {
     cancelLabel: '取消',
@@ -114,6 +115,9 @@ export const zhTW: ArkiteLocale = {
   },
   toast: {
     close: '關閉',
+  },
+  alert: {
+    dismiss: '關閉',
   },
   spinner: {
     loading: '載入中',

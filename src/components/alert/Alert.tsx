@@ -2,6 +2,7 @@ import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
+import { useLocale } from '../../locale'
 import { AlertCircle, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react'
 
 export type AlertVariant =
@@ -37,6 +38,12 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
   variant?: AlertVariant
   /** Alert title */
   title?: ReactNode
+  /**
+   * Heading level of the `title` element (visual style is unchanged). When
+   * omitted the title is a plain paragraph, not a heading — most alerts are a
+   * one-line notice that does not belong in the document outline.
+   */
+  headingLevel?: 2 | 3 | 4 | 5 | 6
   /** Show icon */
   icon?: boolean
   /** Custom icon */
@@ -70,6 +77,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
       className,
       variant = 'info',
       title,
+      headingLevel,
       icon = true,
       customIcon,
       dismissible = false,
@@ -89,6 +97,8 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     const resolvedVariant: ResolvedAlertVariant = variant === 'error' ? 'destructive' : variant
     const handleClose = onClose ?? onDismiss
     const IconComponent = iconMap[resolvedVariant]
+    const Title = headingLevel ? (`h${headingLevel}` as const) : 'p'
+    const locale = useLocale()
 
     return (
       <div
@@ -106,7 +116,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
           <div className="shrink-0">{customIcon || <IconComponent className="h-5 w-5" />}</div>
         )}
         <div className="flex-1 space-y-1">
-          {title && <p className="leading-none font-medium">{title}</p>}
+          {title && <Title className="leading-none font-medium">{title}</Title>}
           {children && <div className="text-sm opacity-90">{children}</div>}
         </div>
         {dismissible && (
@@ -119,7 +129,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
             )}
           >
             <X className="h-4 w-4" />
-            <span className="sr-only">Dismiss</span>
+            <span className="sr-only">{locale.alert.dismiss}</span>
           </button>
         )}
       </div>

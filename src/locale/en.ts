@@ -78,6 +78,7 @@ export const enUS: ArkiteLocale = {
     errorTitle: 'Something went wrong',
     errorDescription: 'An error occurred while loading the data.',
     retryLabel: 'Try again',
+    unexpectedError: 'An unexpected error occurred.',
   },
   confirmDialog: {
     cancelLabel: 'Cancel',
@@ -119,6 +120,9 @@ export const enUS: ArkiteLocale = {
   },
   toast: {
     close: 'Close',
+  },
+  alert: {
+    dismiss: 'Dismiss',
   },
   spinner: {
     loading: 'Loading',

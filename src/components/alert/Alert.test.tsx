@@ -3,6 +3,7 @@ import { createRef } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
+import { LocaleProvider, zhTW } from '../../locale'
 import { Alert } from './Alert'
 
 describe('Alert', () => {
@@ -193,6 +194,55 @@ describe('Alert', () => {
       )
       expect(screen.getByRole('alert')).toHaveTextContent('Urgent success')
       expect(screen.getByRole('status')).toHaveTextContent('Quiet error')
+    })
+  })
+
+  describe('headingLevel', () => {
+    it('renders the title as a paragraph, not a heading, by default', () => {
+      const { container } = render(<Alert title="Heads up">Body</Alert>)
+      expect(screen.queryByRole('heading')).toBeNull()
+      expect(container.querySelector('p')).toHaveTextContent('Heads up')
+    })
+
+    it('renders the title at the given level with the same classes', () => {
+      const { container } = render(<Alert title="Base">Body</Alert>)
+      const baseClass = container.querySelector('p')!.className
+      render(
+        <Alert title="Saved" headingLevel={2}>
+          Body
+        </Alert>
+      )
+      expect(screen.getByRole('heading', { level: 2, name: 'Saved' }).className).toBe(baseClass)
+    })
+
+    it('accepts only levels 2 to 6', () => {
+      // @ts-expect-error -- 1 is not a valid heading level
+      void (<Alert headingLevel={1} />)
+      // @ts-expect-error -- 7 is not a valid heading level
+      void (<Alert headingLevel={7} />)
+    })
+  })
+
+  describe('dismiss label', () => {
+    it('reads "Dismiss" in English', () => {
+      render(<Alert dismissible>Body</Alert>)
+      expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument()
+    })
+
+    it('follows the locale and ignores toast.close overrides', () => {
+      const { unmount } = render(
+        <LocaleProvider locale={zhTW}>
+          <Alert dismissible>Body</Alert>
+        </LocaleProvider>
+      )
+      expect(screen.getByRole('button', { name: '關閉' })).toBeInTheDocument()
+      unmount()
+      render(
+        <LocaleProvider locale={{ alert: { dismiss: 'Hide' }, toast: { close: 'Shut' } }}>
+          <Alert dismissible>Body</Alert>
+        </LocaleProvider>
+      )
+      expect(screen.getByRole('button', { name: 'Hide' })).toBeInTheDocument()
     })
   })
 })
