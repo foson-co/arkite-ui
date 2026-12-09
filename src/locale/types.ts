@@ -48,6 +48,12 @@ export interface ArkiteLocale {
   sheetSelect: {
     placeholder: string
   }
+  /** Screen-reader status text read after a `Steps` step's label. */
+  steps: {
+    complete: string
+    warning: string
+    destructive: string
+  }
   pagination: {
     label: string
     rowsPerPage: string

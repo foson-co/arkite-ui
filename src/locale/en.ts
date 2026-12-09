@@ -44,6 +44,11 @@ export const enUS: ArkiteLocale = {
   sheetSelect: {
     placeholder: 'Select…',
   },
+  steps: {
+    complete: 'Completed',
+    warning: 'Warning',
+    destructive: 'Error',
+  },
   pagination: {
     label: 'Pagination',
     rowsPerPage: 'Rows per page:',
