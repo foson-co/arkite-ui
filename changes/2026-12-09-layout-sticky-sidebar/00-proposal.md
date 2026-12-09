@@ -4,7 +4,7 @@ revision: 1
 
 來源：公開 issue foson-co/arkite-ui#23（`PageHeader` 沒有 sticky 模式，也拿不到 `AdminLayout` 的捲動容器與間距）、#24（側欄品牌與導覽之間沒有 slot；導覽項沒有說明）。稽核時發現同一版面的相關缺口（側欄收合狀態無法受控、main 區讀不到收合狀態、`BulkActionBar` 不避開側欄與 `bottomNav`、表格 sticky 表頭無法黏在頁首下方、收合側欄的標籤沒有視覺提示），一併列入並各附證據；每一項都有閘門 A 可以切掉的獨立決策。base：`335d9b8`（第一批無障礙修正 `changes/2026-12-09-a11y-naming-click/`，含 `SidebarIdContext` 與收合焦點移交）。
 
-#24 的追問（2026-12-09 留言）沒有回覆，本 Proposal 依預設處理（D1、D4），見待問 Q7。
+#24 的追問（2026-12-09 05:19 UTC）已於 06:15 UTC 得到回覆：不需要 mobile drawer，`sidebarHeader` 涵蓋 classic 與 rail 即可；說明一律走 `aria-describedby`，視覺提示偏好內建輕量 popup，render prop 可作為自訂樣式的逃生口（2.6、D1、D4、Q7）。
 
 ## 1. 需求理解
 
@@ -83,7 +83,7 @@ revision: 1
 
 ### 2.6 #24 留言狀態
 
-2026-12-09 05:19 UTC 在 #24 問了兩點：(1)「mobile drawer」是 consumer 自己的 drawer，還是要 `AdminLayout` 提供；(2) `description` 以 `aria-describedby` 必給，視覺提示用 render prop 或內建輕量 popup、不用 `SimpleTooltip`，可不可以。截至撰寫時**沒有回覆**。本 change 採 (1) 不做 mobile drawer、另開 issue；(2) 內建輕量 popup。回覆若不同，回 Proposal 修訂（Q7）。
+2026-12-09 05:19 UTC 在 #24 問了兩點：(1)「mobile drawer」是 consumer 自己的 drawer，還是要 `AdminLayout` 提供；(2) `description` 以 `aria-describedby` 必給，視覺提示用 render prop 或內建輕量 popup、不用 `SimpleTooltip`，可不可以。06:15 UTC 回報者回覆：(1) 原文用詞不精確，他們沒有自己的 drawer、也不需要 `AdminLayout` 提供，classic 與 rail 的 `sidebarHeader` 就涵蓋他們的情境，**不需要另開 issue**；(2) 同意說明一律以 `aria-describedby` 提供，視覺提示**偏好內建輕量 hover／focus popup**（讓 `AdminLayout` 不依賴 Radix peer，且同一機制給收合側欄的標籤提示正是他們需要的），render prop 也可接受，作為自訂樣式的逃生口。本 change 據此定案 D1、D4；render prop 是否一併提供列為 Q7。
 
 ### 2.7 本機 consumer 盤點
 
@@ -121,10 +121,10 @@ revision: 1
 
 | #   | 決策點                                                   | 建議                                                                                                                                                                                                                                                                                                                                       | 理由／其他選項                                                                                                                                                                                                                              |
 | --- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | #24 的「mobile drawer」                                  | **不做。`sidebarHeader` 涵蓋 classic 與 rail；`AdminLayout` 內建手機 drawer 另開 issue**                                                                                                                                                                                                                                                   | `AdminLayout` 目前沒有 drawer（只有 `hideSidebar="mobile"`＋`bottomNav`），做一個是新功能（焦點陷阱、開關鈕、路由後關閉），超出 #24 的 slot 範圍。#24 未回覆（Q7）                                                                          |
+| D1  | #24 的「mobile drawer」                                  | **不做，也不另開 issue。`sidebarHeader` 涵蓋 classic 與 rail**                                                                                                                                                                                                                                                                             | `AdminLayout` 目前沒有 drawer（只有 `hideSidebar="mobile"`＋`bottomNav`），做一個是新功能（焦點陷阱、開關鈕、路由後關閉），超出 #24 的 slot 範圍。#24 回報者已確認不需要（2.6）                                                             |
 | D2  | `sidebarHeader` 的形狀與位置                             | **`ReactNode \| ((state: { collapsed: boolean; variant: 'classic' \| 'rail' }) => ReactNode)`。放在品牌區與導覽捲動區之間、不在捲動區內；外包一個 slot 容器 `div`，`classNames.sidebarHeader` 合併到它；內容為 `null`／`undefined`／`false` 時不渲染容器**                                                                                 | 坑 14；render function 符合 `DESIGN.md`「slots and render-props over configuration flags」。不放進捲動區，篩選框才不會捲走。否決：收合時自動隱藏（consumer 可能要在收合時放一個圖示鈕）                                                     |
 | D3  | `description` 的型別與位置                               | **`AdminNavItem.description?: string`（classic 使用）；`AdminNavGroup.description?: string`（rail 使用，classic 忽略）**                                                                                                                                                                                                                   | rail 只渲染群組，沒有群組說明 rail 就用不到這個功能。用 `string` 不用 `ReactNode`：提示內不得有互動內容，說明也要能當純文字讀                                                                                                               |
-| D4  | 提示的機制                                               | **內建輕量 popup（內部元件，不匯出、不用 Radix、不新增 peer）。說明以永遠在 DOM 的 `hidden` 元素提供，項目 `aria-describedby` 指向它；視覺 popup portal 到 `document.body`、`aria-hidden="true"`**                                                                                                                                         | 坑 4 到 6。render prop（`renderNavTooltip`）讓每個 consumer 自己做一次無障礙提示，而且收合標籤提示也要 consumer 做；可在之後需要時再加。`SimpleTooltip` 被坑 4 否決                                                                         |
+| D4  | 提示的機制                                               | **內建輕量 popup（內部元件，不匯出、不用 Radix、不新增 peer）。說明以永遠在 DOM 的 `hidden` 元素提供，項目 `aria-describedby` 指向它；視覺 popup portal 到 `document.body`、`aria-hidden="true"`**                                                                                                                                         | #24 回報者明確偏好此方案（2.6）。坑 4 到 6。render prop（`renderNavTooltip`）讓每個 consumer 自己做一次無障礙提示，而且收合標籤提示也要 consumer 做；可在之後需要時再加。`SimpleTooltip` 被坑 4 否決                                        |
 | D5  | 提示何時出現                                             | **classic 展開：只有有 `description` 的項目。classic 收合：所有非 disabled 項目（標籤，接說明）。rail：所有群組項目（標籤，接群組說明）。觸發：滑鼠 hover 300ms、鍵盤焦點（`:focus-visible`）立即；Escape 關閉；滑鼠可移到 popup 上；離開 100ms 後關閉；觸控不觸發**                                                                       | 滿足 WCAG 1.4.13（可關閉、可 hover、持續顯示）。rail 一律顯示：72px 內截斷很常見，偵測是否截斷要量 DOM，收益不值得                                                                                                                          |
 | D6  | `renderLink` 項目的說明怎麼掛                            | **以 `cloneElement` 在 renderLink 回傳的單一元素上加 `aria-describedby`（consumer 自己的值在前、去重，沿用 `src/utils/field-a11y.ts` 的 `mergeDescribedBy`）；回傳 Fragment／字串／陣列／null 時原樣渲染並發一次 dev 警告。hover／focus 事件掛在 AdminLayout 已有的外包 `div` 上（React 的 focus 事件會冒泡）**                            | 坑 7，與 `withAriaCurrent` 同一套規則。React Router 與 Next.js 的 `Link` 都會把 `aria-*` 傳到 `<a>`                                                                                                                                         |
 | D7  | `PageHeader sticky` 黏什麼、長什麼樣                     | **整個 `PageHeader`（含 breadcrumb、description、children 的 tabs 列）黏在捲動容器頂端（`top: 0`）。在 `AdminLayout` 內以負 margin 延伸到 main 邊緣、再以同值 padding 補回，靜止時標題位置與非 sticky 相同。sticky 時加 `bg-background`、`z-30`、底部 1px 框線與 `pb-4`（常駐，不偵測是否已黏住）**                                        | z-30 在表格表頭（10）與選單（20）之上、navbar／bottomNav（40）與對話框（50）之下。常駐框線不需要 IntersectionObserver，行為可預測。否決：只黏標題列（breadcrumb、description 捲走）要把 header 拆成兩段 DOM；「黏住後才出現陰影」可日後再加 |
@@ -144,8 +144,9 @@ revision: 1
 
 ### 3.1 明確不在本 change（non-goals）
 
-- `AdminLayout` 內建手機 drawer（D1，另開 issue）。
+- `AdminLayout` 內建手機 drawer（D1；#24 回報者確認不需要，不另開 issue）。
 - 單獨使用的 `Sidebar`／`SidebarItem` 的說明與提示（D19）。
+- 導覽提示的 render prop（Q7；#24 回報者表示可有可無）。
 - `TabsTrigger` 的 `badge`、路由 tabs（D18）。
 - `Navbar` 的 sticky 行為（D17）。
 - 頁首「黏住後才出現陰影」、黏住時縮小（compact）模式（D7）。
@@ -281,20 +282,20 @@ revision: 1
 - **R7 一個 `AdminLayout` 只支援一個 sticky 頁首**：巢狀版面（頁面內再一層 `PageHeader sticky` 給子區塊）不支援，發 dev 警告（AC-49）。
 - **R8 `'page'` 模式的寬表格**：表格溢出由 main 承接，整頁（含頁首）會跟著橫向捲動。以 dev 警告與文件導向 `maxHeight`（AC-65）。
 - **R9 與 change B 的檔案重疊**：change B 會改 `DataTable.tsx`（`wrapperProps` 相關、展開），可能動到同一個 `<Table …>` 呼叫。合併順序與衝突處理見 02-plan。
-- **R10 #24 回覆可能推翻 D1／D4**：若回報者需要 `AdminLayout` 內建 drawer，另開 change；若堅持 `SimpleTooltip`，現有方案不阻擋他們自己在 renderLink 外包（但會有兩個提示，文件寫明擇一）。
+- **R10 consumer 同時保留 `SimpleTooltip` 包裝與 `description`**：會出現兩個提示。`MIGRATION.md` 寫明擇一；#24 回報者已表示偏好內建 popup（2.6）。
 - **舊資料相容**：無資料層。
 
 ## 7. 待問清單
 
-| #   | 問題                                                                                                                              | 建議                                         |
-| --- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Q1  | D15：`stickyHeader="page"` 納入本 change（議題外、與 change B 同改 `DataTable.tsx`），還是延後另開 issue？                        | 納入（S5 獨立，必要時可單獨撤掉）            |
-| Q2  | D14：`BulkActionBar` 在 `AdminLayout` 內改以 main 區置中、避開 `bottomNav`，納入本 change 嗎？                                    | 納入                                         |
-| Q3  | D4／D5：導覽提示用內建輕量 popup（不依賴 Radix），rail 的每個群組項目一律在 hover／focus 時顯示標籤提示，可以嗎？                 | 可以                                         |
-| Q4  | D7：sticky 頁首常駐底部框線與 `pb-4`（靜止時就看得到），還是只在黏住後才出現（需要額外觀察）？                                    | 常駐                                         |
-| Q5  | D11：`useAdminLayout()` 除了 `mainRef`，也公開 `sidebarCollapsed` 與 `setSidebarCollapsed` 嗎？                                   | 公開                                         |
-| Q6  | D13：`AdminLayoutContext` 型別改名為 `AdminNavVisibilityContext`、舊名留 deprecated alias 到 v1.0？                               | 改名                                         |
-| Q7  | #24 回報者尚未回覆「mobile drawer」與提示方式。依 D1（不做 drawer、另開 issue）、D4（內建 popup）先行，回覆不同時再修訂，可以嗎？ | 先行；另開「AdminLayout mobile drawer」issue |
+| #   | 問題                                                                                                                                                                                         | 建議                              |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Q1  | D15：`stickyHeader="page"` 納入本 change（議題外、與 change B 同改 `DataTable.tsx`），還是延後另開 issue？                                                                                   | 納入（S5 獨立，必要時可單獨撤掉） |
+| Q2  | D14：`BulkActionBar` 在 `AdminLayout` 內改以 main 區置中、避開 `bottomNav`，納入本 change 嗎？                                                                                               | 納入                              |
+| Q3  | D5：內建 popup 已獲 #24 回報者同意；rail 的每個群組項目一律在 hover／focus 時顯示標籤提示（不偵測是否截斷），可以嗎？                                                                        | 可以                              |
+| Q4  | D7：sticky 頁首常駐底部框線與 `pb-4`（靜止時就看得到），還是只在黏住後才出現（需要額外觀察）？                                                                                               | 常駐                              |
+| Q5  | D11：`useAdminLayout()` 除了 `mainRef`，也公開 `sidebarCollapsed` 與 `setSidebarCollapsed` 嗎？                                                                                              | 公開                              |
+| Q6  | D13：`AdminLayoutContext` 型別改名為 `AdminNavVisibilityContext`、舊名留 deprecated alias 到 v1.0？                                                                                          | 改名                              |
+| Q7  | D4：#24 回報者表示 render prop「也可以，作為自訂樣式的逃生口」。本 change 只做內建 popup（自訂樣式先用既有 token 主題化），render prop（例如 `renderNavHint`）等有具體樣式需求再加，可以嗎？ | 本 change 不做 render prop        |
 
 ## 修訂紀錄
 

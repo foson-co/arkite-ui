@@ -152,7 +152,7 @@ S5 ──(AC-61 待 S1、S3)─────────────────�
 - 元件庫邊界（shared memory `library-boundaries.md`）：不引入路由、權限或業務邏輯；`sidebarHeader` 是 slot，篩選邏輯留在 consumer。
 - 生成檔：`llms.txt`、`api-report.txt`、`bundle-isolation.txt` 由生成流程產生，不手改。
 - Full lifecycle 的 Release：依指示本目錄不建 `05-release.md`，發版由另外的合併 release 紀錄負責；本 change 完成狀態最多到 `complete`，`deployed` 由合併 release 的紀錄證明。
-- 尚未解決：Proposal Q1 到 Q7 需閘門 A 裁決。D14（S4）或 D15（S5）被切掉時，刪除對應 slice 與 AC（AC 標 removed，不回收 ID），並更新本檢查；D11 若不公開 setter，改寫 AC-08、AC-09；#24 回覆若推翻 D1／D4，回 Proposal 修訂後重做本檢查。
+- 尚未解決：Proposal Q1 到 Q7 需閘門 A 裁決。D14（S4）或 D15（S5）被切掉時，刪除對應 slice 與 AC（AC 標 removed，不回收 ID），並更新本檢查；D11 若不公開 setter，改寫 AC-08、AC-09；#24 回報者已回覆並同意 D1、D4（Proposal 2.6），Q7 若選擇提供 render prop，S2 增加對應 AC 與 `nav-hint.tsx` 的插槽，並重做本檢查。
 
 ## 修訂紀錄
 

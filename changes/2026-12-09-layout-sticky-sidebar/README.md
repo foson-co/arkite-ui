@@ -15,11 +15,11 @@ implementation_commits: []
 
 Full path 的理由：新增公開 props、型別與 hook（`useAdminLayout`、`PageHeader.sticky`、`AdminLayout.sidebarHeader` 等），並定義 consumer 會讀的 CSS 變數契約，屬於 shared package 的公開 API 變更。
 
-#24 的提問（2026-12-09 05:19 UTC 留言：「mobile drawer」指什麼、`description` 改用 render prop 或內建輕量提示可否）**截至撰寫時沒有回覆**。本 change 依預設處理：`sidebarHeader` 只涵蓋 classic 與 rail，mobile drawer 另開 issue；`description` 採內建輕量提示（Proposal D1、D4）。回覆若推翻這兩點，回 Proposal 修訂。
+#24 的提問（2026-12-09 05:19 UTC）已於 06:15 UTC 得到回覆：不需要 mobile drawer（也不必另開 issue），`sidebarHeader` 涵蓋 classic 與 rail 即可；說明一律以 `aria-describedby` 提供，視覺提示偏好內建輕量 popup，render prop 可作逃生口但非必要。D1、D4 據此定案（Proposal 2.6），render prop 是否提供列為 Q7。
 
 閘門 A 待決（建議值見 Proposal 第 3 節、待問 Q1 到 Q7）：
 
-- D4：導覽項提示用內建輕量 popup（不依賴 `@radix-ui/react-tooltip`）。
+- D4／D5：導覽項提示用內建輕量 popup（#24 回報者已同意），rail 項目一律顯示標籤提示；不提供 render prop（Q7）。
 - D7：sticky 模式整個 `PageHeader` 黏住，並常駐底部分隔線。
 - D11：`useAdminLayout()` 回傳 `mainRef`、`sidebarCollapsed`、`setSidebarCollapsed`。
 - D13：`AdminLayoutContext` 型別改名為 `AdminNavVisibilityContext`，舊名留 deprecated alias。
