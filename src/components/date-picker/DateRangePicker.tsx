@@ -196,6 +196,15 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     const locale = useLocale()
     const fieldId = useId()
     const errorId = `${fieldId}-error`
+    // Popup naming and trigger state (a11y-remaining Design 3.6). Both
+    // variants' popups are non-modal dialogs; every trigger says which popup
+    // it opens and whether it is open.
+    const popoverId = `${fieldId}-calendar`
+    const monthLabelId = `${fieldId}-month`
+    const startNameId = `${fieldId}-start-name`
+    const endNameId = `${fieldId}-end-name`
+    const startBtnId = `${fieldId}-start-btn`
+    const endBtnId = `${fieldId}-end-btn`
     const ariaInvalid = invalidAttr(error)
     const ariaDescribedBy = mergeDescribedBy(errorMessage && errorId)
     // Composition guard: a stacked label makes this control two lines tall, so
@@ -418,7 +427,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-sm font-medium">
+            <span id={monthLabelId} className="text-sm font-medium">
               {new Date(year, month).toLocaleDateString(locale.dateLocale, {
                 month: 'long',
                 year: 'numeric',
@@ -694,6 +703,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
 
       return (
         <div
+          role="dialog"
+          id={popoverId}
+          aria-label={locale.dateRangePicker.selectRange}
           className="bg-card absolute top-full left-0 z-50 mt-1 min-w-[540px] rounded-lg border shadow-lg"
           data-testid="calendar-popover"
         >
@@ -783,6 +795,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             onClick={handleCalendarToggle}
             disabled={disabled}
             data-testid="calendar-trigger"
+            aria-haspopup="dialog"
+            aria-expanded={calendarOpen}
+            aria-controls={calendarOpen ? popoverId : undefined}
             aria-invalid={ariaInvalid}
             aria-describedby={ariaDescribedBy}
             className={cn(
@@ -872,7 +887,12 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             />
             <button
               type="button"
+              id={startBtnId}
               aria-label={locale.datePicker.openCalendar}
+              aria-labelledby={`${startBtnId} ${startNameId}`}
+              aria-haspopup="dialog"
+              aria-expanded={effectiveActiveField === 'start'}
+              aria-controls={effectiveActiveField === 'start' ? popoverId : undefined}
               onClick={() =>
                 !disabled && setActiveField(effectiveActiveField === 'start' ? null : 'start')
               }
@@ -935,7 +955,12 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             />
             <button
               type="button"
+              id={endBtnId}
               aria-label={locale.datePicker.openCalendar}
+              aria-labelledby={`${endBtnId} ${endNameId}`}
+              aria-haspopup="dialog"
+              aria-expanded={effectiveActiveField === 'end'}
+              aria-controls={effectiveActiveField === 'end' ? popoverId : undefined}
               onClick={() =>
                 !disabled && setActiveField(effectiveActiveField === 'end' ? null : 'end')
               }
@@ -968,9 +993,22 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           </button>
         )}
 
+        {/* Field names for the calendar buttons and the popup, rendered in
+            every labelPlacement so all three take the same path. The name is
+            carried by title (accname step 2I), not by text or aria-label:
+            either of those would make getByText/getByLabelText on the
+            visible label match this span too. */}
+        <span id={startNameId} hidden title={resolvedStartLabel} />
+        <span id={endNameId} hidden title={resolvedEndLabel} />
+
         {/* Calendar dropdown */}
         {effectiveActiveField && (
-          <div className="bg-card absolute top-full left-0 z-50 mt-1 rounded-md border shadow-lg">
+          <div
+            role="dialog"
+            id={popoverId}
+            aria-labelledby={`${effectiveActiveField === 'start' ? startNameId : endNameId} ${monthLabelId}`}
+            className="bg-card absolute top-full left-0 z-50 mt-1 rounded-md border shadow-lg"
+          >
             {renderCalendar()}
           </div>
         )}
