@@ -3,6 +3,11 @@ import type { Meta, StoryFn } from '@storybook/react-vite'
 import { DateRangePicker, type DateRangeValue } from '../../components/date-picker/DateRangePicker'
 import { FilterBar, FilterBarFilters } from '../../components/filter-bar/FilterBar'
 import { FilterSelect } from '../../components/filter-bar/FilterSelect'
+import { openDialog } from '../play-open-dialog'
+
+// Month the input variant's calendar shows when no date is set
+const currentMonth = () =>
+  new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
 const meta: Meta<typeof DateRangePicker> = {
   title: 'Form/DateRangePicker',
@@ -34,6 +39,12 @@ function DefaultDemo() {
 }
 
 export const Default: StoryFn = () => <DefaultDemo />
+Default.play = ({ canvasElement }) =>
+  openDialog({
+    canvasElement,
+    trigger: 'Open calendar Start',
+    name: `Start ${currentMonth()}`,
+  })
 
 // ── With Preset Dates ──
 
@@ -146,6 +157,8 @@ function CalendarRangeDemo() {
 }
 
 export const CalendarRange: StoryFn = () => <CalendarRangeDemo />
+CalendarRange.play = ({ canvasElement }) =>
+  openDialog({ canvasElement, trigger: 'Select date range', name: 'Select date range' })
 
 // ── Calendar Range with Preset Dates ──
 

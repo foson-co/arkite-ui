@@ -237,3 +237,37 @@ describe('DatePicker error semantics', () => {
     expect(control).not.toHaveAttribute('aria-describedby')
   })
 })
+
+describe('DatePicker popup naming and trigger state', () => {
+  it('names the popup after the field label and the month', async () => {
+    render(
+      <>
+        <label htmlFor="due">
+          Due date<span aria-hidden="true">*</span>
+        </label>
+        <DatePicker id="due" value={new Date(2026, 11, 9)} />
+      </>
+    )
+    const button = screen.getByLabelText('Open calendar')
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).not.toHaveAttribute('aria-controls')
+
+    await userEvent.click(button)
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveAccessibleName('Due date December 2026')
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(button).toHaveAttribute('aria-controls', dialog.id)
+  })
+
+  it('keeps the consumer aria-label on the input and uses it in the popup name', () => {
+    render(<DatePicker aria-label="Birthday" value={new Date(2026, 11, 9)} defaultOpen />)
+    expect(screen.getByRole('textbox', { name: 'Birthday' })).not.toHaveAttribute('aria-expanded')
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('Birthday December 2026')
+  })
+
+  it('names the popup by the month alone without a field name', () => {
+    render(<DatePicker value={new Date(2026, 11, 9)} defaultOpen />)
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('December 2026')
+  })
+})

@@ -3,6 +3,7 @@ import {
   useState,
   useRef,
   useEffect,
+  useLayoutEffect,
   useCallback,
   useId,
   type InputHTMLAttributes,
@@ -13,6 +14,7 @@ import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { useGridKeyboard, toDayKey } from '../calendar/use-grid-keyboard'
+import { labelText } from './label-text'
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 function getDaysInMonth(year: number, month: number): number {
@@ -151,6 +153,31 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     // so the focus handler does not immediately reopen the popup.
     const skipOpenOnFocusRef = useRef(false)
     const monthLabelId = useId()
+    const dialogId = useId()
+    const nameSpanId = useId()
+    // The popup is named "<field name> <month>" (a11y-remaining Design 3.6).
+    // The field name comes from, in order: the consumer's aria-labelledby
+    // (referenced as is), their aria-label, the text of the input's <label>.
+    // aria-label/aria-labelledby are only read here; they still reach the
+    // input through {...props}.
+    const consumerLabelledBy = props['aria-labelledby'] || undefined
+    const consumerLabel = props['aria-label'] || undefined
+    const [labelName, setLabelName] = useState('')
+
+    // Read the <label> text when the popup opens, before paint, so the
+    // popup's name is complete in the first painted frame.
+    useLayoutEffect(() => {
+      if (!isOpen || consumerLabelledBy || consumerLabel) return
+      setLabelName(labelText(inputRef.current))
+    }, [isOpen, consumerLabelledBy, consumerLabel])
+
+    const fieldName = consumerLabelledBy ? '' : (consumerLabel ?? labelName)
+    const dialogLabelledBy = [
+      consumerLabelledBy ?? (fieldName ? nameSpanId : undefined),
+      monthLabelId,
+    ]
+      .filter(Boolean)
+      .join(' ')
 
     const { focusDay, handleDayKeyDown } = useGridKeyboard({
       containerRef,
@@ -410,6 +437,9 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
           <button
             type="button"
             aria-label={locale.datePicker.openCalendar}
+            aria-haspopup="dialog"
+            aria-expanded={isOpen}
+            aria-controls={isOpen ? dialogId : undefined}
             onClick={() => {
               if (disabled) return
               if (isOpen) {
@@ -435,9 +465,14 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
         {isOpen && (
           <div
             role="dialog"
-            aria-labelledby={monthLabelId}
+            id={dialogId}
+            aria-labelledby={dialogLabelledBy}
             className="bg-card absolute z-50 mt-1 rounded-md border shadow-lg"
           >
+            {/* Named by title (accname step 2I), not by text or aria-label:
+                either would make getByText/getByLabelText on the field's
+                label match this span too */}
+            {fieldName ? <span id={nameSpanId} hidden title={fieldName} /> : null}
             {renderCalendar()}
           </div>
         )}

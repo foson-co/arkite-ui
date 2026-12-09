@@ -550,3 +550,33 @@ describe('DateRangePicker error semantics', () => {
     }
   })
 })
+
+describe('DateRangePicker popup naming and trigger state', () => {
+  it('gives the two calendar buttons distinct names and tracks which one is open', async () => {
+    render(<DateRangePicker startLabel="Check-in" />)
+    const [startBtn, endBtn] = screen.getAllByLabelText('Open calendar')
+    expect(startBtn).toHaveAccessibleName('Open calendar Check-in')
+    expect(endBtn).toHaveAccessibleName('Open calendar End')
+
+    await userEvent.click(endBtn)
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveAccessibleName(/^End \S+ \d{4}$/)
+    expect(endBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(endBtn).toHaveAttribute('aria-controls', dialog.id)
+    expect(startBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(startBtn).not.toHaveAttribute('aria-controls')
+  })
+
+  it('makes the calendar variant popup a named dialog controlled by the trigger', async () => {
+    render(<DateRangePicker variant="calendar" />)
+    const trigger = screen.getByTestId('calendar-trigger')
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(trigger)
+    const popover = screen.getByTestId('calendar-popover')
+    expect(popover).toHaveAttribute('role', 'dialog')
+    expect(popover).toHaveAccessibleName('Select date range')
+    expect(trigger).toHaveAttribute('aria-controls', popover.id)
+  })
+})
