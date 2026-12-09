@@ -1,7 +1,7 @@
 # 01 Design：AdminLayout 版面契約
 
-revision: 2
-based_on_proposal_revision: 2
+revision: 3
+based_on_proposal_revision: 3
 
 本檔依 Proposal 的建議選項（D1 到 D20 全採建議值）撰寫。閘門 A 若改選，回到對應小節修訂；D14、D15 若被切掉，刪除 3.8、3.9 與相關不變量與測試，其餘不受影響。
 
@@ -142,14 +142,15 @@ request(next):
 `sticky` 時根元素的 class（以 `cn` 接在既有 `space-y-1` 之後、consumer `className` 之前）：
 
 ```text
-sticky top-0 z-30 bg-background border-b pb-4
+sticky top-[calc(-1*var(--arkite-main-padding-top,0px))] z-30 bg-background border-b pb-4
 -mt-[var(--arkite-main-padding-top,0px)]  pt-[var(--arkite-main-padding-top,0px)]
 -ml-[var(--arkite-main-padding-left,0px)] pl-[var(--arkite-main-padding-left,0px)]
 -mr-[var(--arkite-main-padding-right,0px)] pr-[var(--arkite-main-padding-right,0px)]
 ```
 
 - 用 class 不用 inline style：consumer 的 `className`（`cn` 以 tailwind-merge 合併）與 `style` 都能覆寫（AC-50）。這些是讀變數的 arbitrary value，屬元件內部實作，與既有 `w-[72px]`、`pb-[env(safe-area-inset-bottom)]` 同類；`DESIGN.md` hard rule 4 針對的是 consumer 的魔術數字。
-- 幾何：負 margin 把頁首的 margin box 拉到 main 的 padding 邊緣（頂端與左右），同值 padding 讓內容回到原位，所以靜止時標題位置與非 sticky 相同（AC-42）。`top: 0` 對應 scrollport 頂端，頁首一開始就在那裡，捲動時不跳動。`AdminLayout` 外變數不存在，負 margin 與補回的 padding 都是 0（AC-48）。
+- 幾何：負 margin 把頁首的 margin box 拉到 main 的 padding 邊緣（頂端與左右），同值 padding 讓內容回到原位，所以靜止時標題位置與非 sticky 相同（AC-42）。**sticky 範圍會以捲動容器的 padding 內縮**（revision 3；Chromium 實測，`padding: 24px` 的容器內 `top: 0` 黏在容器頂端下方 24px），所以 `top` 取 main top padding 的負值，頁首黏在 main 的頂端邊緣。頁首一開始就在那個位置（負 margin），捲動時不跳動。`AdminLayout` 外變數不存在，負 margin 與補回的 padding 都是 0（AC-48）。
+- 高度與兩個衍生值的關係（revision 3）：`--arkite-sticky-top` 仍是頁首 border-box 高度 H（自 main 頂端邊緣量起，頁首覆蓋 `[main.top, main.top + H]`）。`scroll-padding-top` 自捲動容器邊緣起算，所以 `scroll-padding-top: var(--arkite-sticky-top, 0px)` 不變。要黏在頁首正下方的元素，其 sticky `top` 自 padding 內縮後的位置起算，所以是 `top: calc(var(--arkite-sticky-top, 0px) - var(--arkite-main-padding-top, 0px))`。實測：main `padding: 24px`、H = 81px 時，`top: calc(81px - 24px)` 的元素黏在 81px（等於頁首底緣）、`scroll-padding-top: 81px` 時 `scrollIntoView({ block: "start" })` 的目標落在 81px。
 - 量測與回報：`useContext(AdminLayoutStateContext)` 不為 `null` 時，在 layout effect 呼叫 `registerStickyHeader()`，以 `ResizeObserver` 觀察自己（`borderBoxSize[0].blockSize`，沒有則用 `getBoundingClientRect().height`），回報 `setHeight`；cleanup 呼叫 `unregister()`。forwarded ref 與內部 ref 以合併 ref 處理（AC-50）。
 - `AdminLayout` 端：以 ref 保存註冊陣列（依註冊順序）；作用中的是第一個；第二個註冊時 `warnUsage('PageHeader', 'multiple-sticky', …)`（AC-49）。作用中者回報高度時寫 `--arkite-sticky-top`；陣列變空時 `removeProperty`。註冊與回報不經 React state（I-3）。
 - 不在 `AdminLayout` 內時不寫任何變數、不發警告（D10、AC-48）。
@@ -228,8 +229,8 @@ bottom-[calc(var(--arkite-layout-inset-bottom,0px)+1.5rem)]
 ### 3.9 `Table`／`DataTable` 的 `stickyHeader="page"`（S5）
 
 - 型別：`stickyHeader?: boolean | 'page'`（`TableProps`、`DataTableProps`）。
-- `<table data-sticky-header>`：`true` 時為 `""`（與 base 相同，React 把 `true` 渲染為空字串），`'page'` 時為 `"page"`。
-- `TableHeader`：既有的 `[table[data-sticky-header]_&]:…top-0` 保留給布林模式；新增 `[table[data-sticky-header=page]_&]:top-[var(--arkite-sticky-top,0px)]`，attribute 選擇器較具體，`'page'` 時覆蓋 `top-0`。
+- `<table data-sticky-header>`：`true` 時為 `"true"`（與 base 相同：`data-*` 屬性的布林值 React 渲染為字串 `"true"`），`'page'` 時為 `"page"`（revision 3 更正：rev 2 誤寫為空字串）。
+- `TableHeader`：既有的 `[table[data-sticky-header]_&]:…top-0` 保留給布林模式；新增 `[table[data-sticky-header][data-sticky-header=page]_&]:top-[calc(var(--arkite-sticky-top,0px)-var(--arkite-main-padding-top,0px))]`（revision 3）。公式見 3.5：thead 要黏在頁首底緣（H），sticky 範圍已內縮 main 的 top padding，所以扣掉它；`AdminLayout` 內沒有 sticky 頁首時為 `-24px`，即黏在 main 頂端邊緣；`AdminLayout` 外兩變數不存在，為 `0px`。選擇器**重複 attribute** 才夠具體（見 R12）。
 - wrapper：`'page'` 時不加 `overflow-auto`、不走 ScrollFade 分支、不套 `maxHeight` 與 `fillHeight` 的 `h-full`；仍保留 `relative w-full`、`focusRingTight`、`wrapperClassName`、`wrapperProps`、`data-scroll-container`。
 - 警告：`'page'`＋（`maxHeight` 或 `fillHeight`）→ `page-sticky-with-height`；`'page'`＋`minWidth` → `page-sticky-with-min-width`（AC-64、AC-65）。`DataTable` 有 `pinned` 欄而沒有 `minWidth` 時，既有的 pinned 警告照舊；有 `minWidth` 時由 `Table` 發 `page-sticky-with-min-width`。`sticky-without-height` 只在 `stickyHeader === true` 時檢查（AC-66）。
 - `wrapperProps` 的焦點屬性（AC-69，revision 2）：`'page'` 時從 `wrapperProps` 取出 `tabIndex`、`role`、`aria-label`、`aria-labelledby` 丟棄不套用，任一存在就 `warnUsage('Table', 'page-sticky-with-focusable-wrapper', …)`；其餘屬性照常 spread。布林模式不變。change B 的 `DataTable` 在 `'page'` 時本來就不轉傳這四個屬性並自行警告，所以經 `DataTable` 時 `Table` 不會再看到它們，不會重複警告。
@@ -255,7 +256,7 @@ bottom-[calc(var(--arkite-layout-inset-bottom,0px)+1.5rem)]
 - 無資料層。
 - 公開 API 只新增，無移除；`AdminLayoutContext` 留 alias（D13）。`api-report.txt` 的預期差異列在 AC-70。
 - 不新增 locale 鍵（popup 文字來自 consumer 的 label／description）。
-- `MIGRATION.md`：#23 的 DOM 量測改成 `PageHeader sticky`，側邊 rail 以 `style={{ position: "sticky", top: "var(--arkite-sticky-top, 0px)" }}` 接在頁首下方（或在 consumer 端以 `useAdminLayout().mainRef` 取捲動容器）；#24 的 portal 改成 `sidebarHeader`、`SimpleTooltip` 包裝改成 `description`；勿同時保留 `SimpleTooltip` 與 `description`（會出現兩個提示）。
+- `MIGRATION.md`：#23 的 DOM 量測改成 `PageHeader sticky`，側邊 rail 以 `style={{ position: "sticky", top: "calc(var(--arkite-sticky-top, 0px) - var(--arkite-main-padding-top, 0px))" }}` 接在頁首下方（或在 consumer 端以 `useAdminLayout().mainRef` 取捲動容器）；#24 的 portal 改成 `sidebarHeader`、`SimpleTooltip` 包裝改成 `description`；勿同時保留 `SimpleTooltip` 與 `description`（會出現兩個提示）。
 
 ## 6. 授權邊界
 
@@ -263,20 +264,20 @@ bottom-[calc(var(--arkite-layout-inset-bottom,0px)+1.5rem)]
 
 ## 7. 被否決方案
 
-| 方案                                                               | 否決理由                                                                              |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| main padding 改由 `--arkite-main-padding` 驅動＋`mainPadding` prop | `classNames.main` 覆寫時變數失準；要 consumer 設變數就得寫 arbitrary property（坑 2） |
-| `AdminLayout` 的 `mainRef` prop                                    | 只有 `AdminLayout` 的擁有者拿得到，頁面元件拿不到；hook 涵蓋兩者                      |
-| 高度變數寫在 `PageHeader` 自己或其父元素                           | 自己：兄弟元素讀不到。父元素：改寫 consumer 擁有的 DOM                                |
-| 以 IntersectionObserver 偵測「已黏住」再顯示框線                   | 多一組 observer 與 sentinel 元素；`top: 0` 起始時永遠是黏住狀態，偵測意義不大（D7）   |
-| `SimpleTooltip`／Radix Tooltip                                     | optional peer 與 `TooltipProvider` 依賴（坑 4）                                       |
-| popup 以 `absolute` 放在側欄內                                     | 被捲動區裁切（坑 5）                                                                  |
-| popup 帶 `role="tooltip"` 並作為 `aria-describedby` 目標           | 隱藏時不存在，參照懸空（坑 6）                                                        |
-| 在 `renderLink` 參數加 `aria-describedby`／事件                    | 下游 renderLink 只解構三個欄位，會被無聲丟掉（坑 7）                                  |
-| `BulkActionBar` portal 到 `AdminLayout` 提供的覆蓋層               | 改變 DOM 位置與 Tab 順序；inset 變數方案不動 DOM                                      |
-| `BulkActionBar` 以 inline style 定位                               | consumer `className` 無法覆寫（坑 13）                                                |
-| `stickyHeader` 加 `stickyTop` offset prop                          | wrapper 是 scrollport，offset 沒有意義（坑 1）                                        |
-| `'page'` 模式以 `overflow-x: clip` 保留表格寬度                    | 寬表格的右側欄位被裁掉、無法捲到，比溢出到 main 更糟                                  |
+| 方案                                                               | 否決理由                                                                                       |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| main padding 改由 `--arkite-main-padding` 驅動＋`mainPadding` prop | `classNames.main` 覆寫時變數失準；要 consumer 設變數就得寫 arbitrary property（坑 2）          |
+| `AdminLayout` 的 `mainRef` prop                                    | 只有 `AdminLayout` 的擁有者拿得到，頁面元件拿不到；hook 涵蓋兩者                               |
+| 高度變數寫在 `PageHeader` 自己或其父元素                           | 自己：兄弟元素讀不到。父元素：改寫 consumer 擁有的 DOM                                         |
+| 以 IntersectionObserver 偵測「已黏住」再顯示框線                   | 多一組 observer 與 sentinel 元素；頁首起始時就在黏住的位置，永遠是黏住狀態，偵測意義不大（D7） |
+| `SimpleTooltip`／Radix Tooltip                                     | optional peer 與 `TooltipProvider` 依賴（坑 4）                                                |
+| popup 以 `absolute` 放在側欄內                                     | 被捲動區裁切（坑 5）                                                                           |
+| popup 帶 `role="tooltip"` 並作為 `aria-describedby` 目標           | 隱藏時不存在，參照懸空（坑 6）                                                                 |
+| 在 `renderLink` 參數加 `aria-describedby`／事件                    | 下游 renderLink 只解構三個欄位，會被無聲丟掉（坑 7）                                           |
+| `BulkActionBar` portal 到 `AdminLayout` 提供的覆蓋層               | 改變 DOM 位置與 Tab 順序；inset 變數方案不動 DOM                                               |
+| `BulkActionBar` 以 inline style 定位                               | consumer `className` 無法覆寫（坑 13）                                                         |
+| `stickyHeader` 加 `stickyTop` offset prop                          | wrapper 是 scrollport，offset 沒有意義（坑 1）                                                 |
+| `'page'` 模式以 `overflow-x: clip` 保留表格寬度                    | 寬表格的右側欄位被裁掉、無法捲到，比溢出到 main 更糟                                           |
 
 ## 8. 測試策略
 
@@ -309,11 +310,13 @@ bottom-[calc(var(--arkite-layout-inset-bottom,0px)+1.5rem)]
 見 Proposal 第 6 節（R1 到 R10）。Design 層新增：
 
 - **R11 tailwind-merge 對讀變數的 arbitrary class 的分組**：`-mt-[var(…)]` 與 consumer 的 `mt-0`、`bottom-[calc(…)]` 與 `bottom-20` 必須被認成同一群組，consumer 才會勝出。實作時以單元測試鎖住 `cn()` 的輸出（AC-50、AC-57）；若 tailwind-merge 不認，改用 `@utility` 定義具名 utility 並在 `cn` 的設定中註冊，回 Design 修訂。
-- **R12 `[table[data-sticky-header=page]_&]` 的具體度**：需確認 Tailwind v4 產生的選擇器確實比布林模式的 `top-0` 更具體或排在其後；以 `style-browser` 斷言 computed `top`（AC-60）。
+- **R12 `[table[data-sticky-header=page]_&]` 的具體度**（revision 3 結論）：只寫 `[table[data-sticky-header=page]_&]` 時，與布林模式的 `[table[data-sticky-header]_&]:top-0` 具體度相同（各一個 attribute selector），輸出順序不保證 `'page'` 勝出。Build C-S5（`feat/c-s5` @`d9e28bc`）改用重複 attribute 的 `[table[data-sticky-header][data-sticky-header=page]_&]:top-[…]`，多一個 attribute selector，具體度較高；以 `style-browser` 斷言 computed `top`（AC-60）鎖住。
+- **R13 sticky 範圍以捲動容器 padding 內縮**（revision 3）：Proposal 坑 15。所有「黏在 main 某個位置」的 `top` 都要扣掉 `--arkite-main-padding-top`；`scroll-padding-top` 則不用扣。
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                              | 受影響下游 |
-| -------- | ---------- | ----------------------------------------------------------------------------------------------------------------- | ---------- |
-| 1        | 2026-12-09 | 初版                                                                                                              | —          |
-| 2        | 2026-12-09 | 依 Proposal revision 2：3.9 新增 `wrapperProps` 焦點屬性規則（AC-69）、Failure semantics 一列、測試策略涵蓋 AC-69 | Plan       |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                                                                                                                                     | 受影響下游 |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                                                                                                                                                                                                     | —          |
+| 2        | 2026-12-09 | 依 Proposal revision 2：3.9 新增 `wrapperProps` 焦點屬性規則（AC-69）、Failure semantics 一列、測試策略涵蓋 AC-69                                                                                                                                                                                                                                                                                                        | Plan       |
+| 3        | 2026-12-09 | 契約修正（產品行為不變）：sticky 範圍以捲動容器 padding 內縮。3.5 頁首 `top` 改為 `calc(-1 * var(--arkite-main-padding-top, 0px))` 並寫明 H、`scroll-padding-top`、頁首下方元素 `top` 的關係與實測值；3.9 thead `top` 改為 `calc(var(--arkite-sticky-top, 0px) - var(--arkite-main-padding-top, 0px))`、選擇器重複 attribute、更正 `data-sticky-header` 在 `true` 時為 `"true"`；5 的 MIGRATION 範例；R12 結論、新增 R13 | Plan       |
