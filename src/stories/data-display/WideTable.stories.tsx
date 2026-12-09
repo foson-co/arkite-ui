@@ -92,6 +92,15 @@ const money = (v: number) => (
   </span>
 )
 
+/**
+ * A table wider than its box scrolls sideways, and a scroll region that holds
+ * no focusable content is unreachable by keyboard. The two `minWidth` stories
+ * pass `wrapperProps` to make the scroll wrapper a focusable, named region
+ * (Tab to it, then arrow keys scroll) — the recommended pattern for any wide
+ * table without links or buttons in its cells.
+ */
+const scrollRegion = { tabIndex: 0, role: 'region', 'aria-label': '台股法人榜' } as const
+
 const columns: Column<Holding>[] = [
   {
     key: 'ticker',
@@ -132,6 +141,7 @@ export const WithMinWidth: Story = {
         data={holdings}
         getRowKey={(r) => r.ticker}
         minWidth={840}
+        wrapperProps={scrollRegion}
         pagination={false}
         compact
       />
@@ -177,6 +187,7 @@ export const InsideACard: Story = {
             data={holdings}
             getRowKey={(r) => r.ticker}
             minWidth={840}
+            wrapperProps={scrollRegion}
             pagination={false}
             compact
             bordered={false}
