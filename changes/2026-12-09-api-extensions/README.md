@@ -2,7 +2,7 @@
 
 ```yaml
 title: 第二批公開 API 擴充（#22 後半、#25：DataTable 受控展開／列點擊展開／wrapperProps、Steps 逐步狀態與可點、Timeline 可點、keepMounted、headingLevel、Combobox 命名）
-status: verifying
+status: verified
 revision: 4
 lifecycle: full
 owner: arkite-ui
@@ -20,6 +20,8 @@ Full path 的理由：本 change 在 shared package `@arkite-ui/core` 新增公�
 **整合 base 與合併順序**：所有 builder 從整合分支 `feat/0.26` 開分支（內含批次 A、storybook axe 清理、四份規格）。合併順序 A → storybook 清理 → D → C → B；B 內部：S1 在 change C 的 S5 之後，S4b、S7 在 change D 之後，S7 另需 S5 的 helper commit（Plan）。
 
 **Release**：本 change 不建 `05-release.md`。批次 A（第一批 `2026-12-09-a11y-naming-click`）到 D 合併成一次 minor（預計 0.26.0）發布，發版紀錄由另一份 release 文件統一處理；本 change 只負責 changeset 與 `MIGRATION.md` 小節（AC-82、AC-84）。
+
+閘門 B：**SHIP**（Wilson，2026-12-09：「照建議通過」）。round-02 SHIP（驗證 `5cab0bf`，紀錄 `f007fca`）；與 A、C、D 一起發 0.26.0；開 MR 前須通過跨 change 最終檢查。
 
 ## 階段文件
 
