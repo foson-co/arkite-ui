@@ -97,6 +97,84 @@ function withCurrentInput(row: string, mode: 'light' | 'dark'): string {
   return row.split(before).join(after)
 }
 
+/**
+ * Structural changes a later change made on purpose to a selected-state
+ * scene. The computed style of every element that was there before must still
+ * equal the fixture; only the element's tag, or an element that did not exist,
+ * may differ. Each entry names the change and AC that asked for it. Listed
+ * scene by scene — the fixture is never regenerated on a change branch.
+ *
+ *   renameTag  elements matching `selector` are recorded under the fixture's
+ *              tag (`as`) — same element, new tag
+ *   drop       elements matching `selector` are left out of the record (and
+ *              the indices after them close up) — an element the change added
+ *
+ * An entry that matches nothing fails the run: once the delta is gone, delete
+ * the entry.
+ */
+type StructuralDelta = { change: string; ac: string; scene: string; selector: string } & (
+  | { kind: 'renameTag'; as: string }
+  | { kind: 'drop' }
+)
+const STRUCTURAL_DELTAS: StructuralDelta[] = [
+  {
+    // The step list is an <ol> (D10).
+    change: '2026-12-09-api-extensions',
+    ac: 'AC-20',
+    scene: 'steps',
+    selector: 'ol',
+    kind: 'renameTag',
+    as: 'div',
+  },
+  {
+    // Each step is an <li> (D10).
+    change: '2026-12-09-api-extensions',
+    ac: 'AC-20',
+    scene: 'steps',
+    selector: 'ol > li',
+    kind: 'renameTag',
+    as: 'div',
+  },
+  {
+    // A complete, warning or destructive step reads its status after the
+    // label, in an sr-only span (D11).
+    change: '2026-12-09-api-extensions',
+    ac: 'AC-26',
+    scene: 'steps',
+    selector: 'li span.sr-only',
+    kind: 'drop',
+  },
+]
+
+/**
+ * The scene recorded as `recordComputed` does, with the scene's
+ * `STRUCTURAL_DELTAS` applied. Returns the entries that matched nothing.
+ */
+function recordWithDeltas(
+  id: string,
+  scene: Element,
+  raw: Record<string, string>
+): { record: Record<string, string>; stale: StructuralDelta[] } {
+  const deltas = STRUCTURAL_DELTAS.filter((delta) => delta.scene === id)
+  const elements = [scene, ...Array.from(scene.querySelectorAll('*'))]
+  const rows = Object.values(raw)
+  const used = new Set<StructuralDelta>()
+  const record: Record<string, string> = {}
+  let index = 0
+  elements.forEach((element, i) => {
+    let tag = element.tagName.toLowerCase()
+    for (const delta of deltas) {
+      if (!element.matches(delta.selector)) continue
+      used.add(delta)
+      if (delta.kind === 'drop') return
+      tag = delta.as
+    }
+    record[`${String(index).padStart(3, '0')} ${tag}`] = rows[i]
+    index += 1
+  })
+  return { record, stale: deltas.filter((delta) => !used.has(delta)) }
+}
+
 afterEach(() => {
   resetTheme()
 })
@@ -155,10 +233,15 @@ describe('selected states that must not change', () => {
   it.each(scenes)('$id ($mode)', ({ id, mode, scene }) => {
     setTheme({ theme: themePresets.default, mode })
     render(<div data-testid="scene">{scene}</div>)
-    const record = recordComputed(screen.getByTestId('scene'))
-    captured.selected[id] = { ...captured.selected[id], [mode]: record }
+    const sceneElement = screen.getByTestId('scene')
+    const raw = recordComputed(sceneElement)
+    captured.selected[id] = { ...captured.selected[id], [mode]: raw }
 
     if (updating) return
+    const { record, stale } = recordWithDeltas(id, sceneElement, raw)
+    expect(stale, 'stale STRUCTURAL_DELTAS entries: the delta is gone, delete the entry').toEqual(
+      []
+    )
     const expected = frozen.selected[id]?.[mode]
     expect(expected, `no baseline for ${id} (${mode})`).toBeDefined()
     if (!INPUT_REDEFINED_BY_11.includes(id)) {
