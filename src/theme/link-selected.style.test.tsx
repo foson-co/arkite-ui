@@ -404,7 +404,12 @@ describe('Tree: rows that are not selected', () => {
       // It is hovered: the row does change, just not with a bar.
       expect(resolveColor(getComputedStyle(other).backgroundColor).alpha).toBeGreaterThan(0)
     })
-    await tabTo(other)
+    // One Tab stop per tree since 0.27 (roving tabindex, 0.27-structure
+    // AC-20): Tab reaches the selected row, ArrowDown moves on to this one.
+    await tabTo(row('Guide'))
+    await userEvent.keyboard('{ArrowDown}')
+    expect(document.activeElement).toBe(other)
+    expect(other.matches(':focus-visible')).toBe(true)
     expect(readBar(other)).toBeNull()
     // Nor anything else that could pass for one.
     const computed = getComputedStyle(other)
@@ -417,7 +422,8 @@ describe('Tree: rows that are not selected', () => {
     render(<TreeFixture selected={null} />)
     for (const item of screen.getAllByRole('treeitem')) {
       expect(readBar(item)).toBeNull()
-      expect(item.getAttribute('aria-selected')).toBe('false')
+      // Since 0.27 only the selected item carries aria-selected (D11).
+      expect(item.hasAttribute('aria-selected')).toBe(false)
     }
   })
 })

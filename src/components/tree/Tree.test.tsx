@@ -33,6 +33,15 @@ const disabledData: TreeNode[] = [
   },
 ]
 
+// Since 0.27 the chevron and the check box are visual only (`aria-hidden`
+// spans, 0.27-structure D9, D12): a pointer still clicks them, and the state
+// they show lives on the tree item (`aria-expanded`, `aria-checked`).
+const item = (label: string) => screen.getByText(label).closest<HTMLElement>('[role="treeitem"]')!
+/** The chevron: the item's first child (a blank spacer on a leaf). */
+const expanderOf = (treeItem: Element) => treeItem.children[0] as HTMLElement
+/** The check box: right after the chevron, in checkable mode. */
+const checkboxOf = (treeItem: Element) => treeItem.children[1] as HTMLElement
+
 describe('Tree', () => {
   it('renders tree nodes', () => {
     render(<Tree data={sampleData} defaultExpandedKeys={['root']} />)
@@ -49,14 +58,12 @@ describe('Tree', () => {
     // Children are not visible by default
     expect(screen.queryByText('Child 1')).not.toBeInTheDocument()
 
-    // Click expand button on Root
-    const expandBtn = screen.getByLabelText('Expand Root')
-    await user.click(expandBtn)
+    // Click the chevron on Root
+    await user.click(expanderOf(item('Root')))
     expect(screen.getByText('Child 1')).toBeInTheDocument()
 
     // Click again to collapse
-    const collapseBtn = screen.getByLabelText('Collapse Root')
-    await user.click(collapseBtn)
+    await user.click(expanderOf(item('Root')))
     expect(screen.queryByText('Child 1')).not.toBeInTheDocument()
   })
 
@@ -64,14 +71,14 @@ describe('Tree', () => {
     const user = userEvent.setup()
     render(<Tree data={sampleData} />)
 
-    await user.click(screen.getByLabelText('Expand Root'))
+    await user.click(expanderOf(item('Root')))
     expect(screen.getByText('Child 1')).toBeInTheDocument()
     expect(screen.getByText('Child 2')).toBeInTheDocument()
 
     // Grandchildren should not be visible yet
     expect(screen.queryByText('Grandchild 1')).not.toBeInTheDocument()
 
-    await user.click(screen.getByLabelText('Expand Child 1'))
+    await user.click(expanderOf(item('Child 1')))
     expect(screen.getByText('Grandchild 1')).toBeInTheDocument()
     expect(screen.getByText('Grandchild 2')).toBeInTheDocument()
   })
@@ -87,8 +94,13 @@ describe('Tree', () => {
 
   it('checkable mode renders checkboxes', () => {
     render(<Tree data={sampleData} defaultExpandedKeys={['root']} checkable checkedKeys={[]} />)
-    const checkboxes = screen.getAllByRole('checkbox')
-    expect(checkboxes.length).toBeGreaterThan(0)
+    const items = screen.getAllByRole('treeitem')
+    expect(items.length).toBeGreaterThan(0)
+    for (const treeItem of items) {
+      expect(treeItem).toHaveAttribute('aria-checked', 'false')
+      expect(checkboxOf(treeItem)).toHaveAttribute('aria-hidden', 'true')
+    }
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 
   it('checking parent checks all children', async () => {
@@ -105,9 +117,9 @@ describe('Tree', () => {
     )
 
     // Click the checkbox on Root
-    const checkboxes = screen.getAllByRole('checkbox')
-    // First checkbox is Root's
-    await user.click(checkboxes[0])
+    const items = screen.getAllByRole('treeitem')
+    // First item is Root
+    await user.click(checkboxOf(items[0]))
 
     const checkedKeys: string[] = onSelectionChange.mock.calls[0][0]
     expect(checkedKeys).toContain('root')
@@ -134,9 +146,9 @@ describe('Tree', () => {
     )
 
     // Uncheck grandchild-1
-    const checkboxes = screen.getAllByRole('checkbox')
-    // grandchild-1 is the 3rd checkbox (Root, Child 1, Grandchild 1)
-    await user.click(checkboxes[2])
+    const items = screen.getAllByRole('treeitem')
+    // grandchild-1 is the 3rd item (Root, Child 1, Grandchild 1)
+    await user.click(checkboxOf(items[2]))
 
     const checkedKeys: string[] = onSelectionChange.mock.calls[0][0]
     expect(checkedKeys).not.toContain('grandchild-1')
@@ -154,11 +166,11 @@ describe('Tree', () => {
       />
     )
 
-    const checkboxes = screen.getAllByRole('checkbox')
-    // Root checkbox should be indeterminate (some descendants checked)
-    expect(checkboxes[0]).toHaveAttribute('aria-checked', 'mixed')
+    const items = screen.getAllByRole('treeitem')
+    // Root should be indeterminate (some descendants checked)
+    expect(items[0]).toHaveAttribute('aria-checked', 'mixed')
     // Child 1 should also be indeterminate
-    expect(checkboxes[1]).toHaveAttribute('aria-checked', 'mixed')
+    expect(items[1]).toHaveAttribute('aria-checked', 'mixed')
   })
 
   it('disabled nodes are not clickable', async () => {
@@ -187,12 +199,12 @@ describe('Tree', () => {
       />
     )
 
-    const checkboxes = screen.getAllByRole('checkbox')
-    // Checkbox order: Root, Child 1, Grandchild 1, Grandchild 2, Child 2, Sibling
-    expect(checkboxes[2]).toHaveAttribute('aria-checked', 'true')
+    const items = screen.getAllByRole('treeitem')
+    // Item order: Root, Child 1, Grandchild 1, Grandchild 2, Child 2, Sibling
+    expect(items[2]).toHaveAttribute('aria-checked', 'true')
     // Parents are indeterminate
-    expect(checkboxes[0]).toHaveAttribute('aria-checked', 'mixed')
-    expect(checkboxes[1]).toHaveAttribute('aria-checked', 'mixed')
+    expect(items[0]).toHaveAttribute('aria-checked', 'mixed')
+    expect(items[1]).toHaveAttribute('aria-checked', 'mixed')
   })
 
   it('updates uncontrolled checked state on click and fires onSelectionChange', async () => {
@@ -208,13 +220,13 @@ describe('Tree', () => {
       />
     )
 
-    const checkboxes = screen.getAllByRole('checkbox')
-    // Check grandchild-1 (3rd checkbox)
-    await user.click(checkboxes[2])
+    const items = screen.getAllByRole('treeitem')
+    // Check grandchild-1 (3rd item)
+    await user.click(checkboxOf(items[2]))
 
     // Internal state updated without a controlled checkedKeys prop
-    expect(checkboxes[2]).toHaveAttribute('aria-checked', 'true')
-    expect(checkboxes[0]).toHaveAttribute('aria-checked', 'mixed')
+    expect(items[2]).toHaveAttribute('aria-checked', 'true')
+    expect(items[0]).toHaveAttribute('aria-checked', 'mixed')
     expect(onSelectionChange).toHaveBeenCalledWith(expect.arrayContaining(['grandchild-1']))
   })
 
@@ -229,9 +241,9 @@ describe('Tree', () => {
       />
     )
 
-    const checkboxes = screen.getAllByRole('checkbox')
-    for (const checkbox of checkboxes) {
-      expect(checkbox).toHaveAttribute('aria-checked', 'false')
+    const items = screen.getAllByRole('treeitem')
+    for (const treeItem of items) {
+      expect(treeItem).toHaveAttribute('aria-checked', 'false')
     }
   })
 
@@ -256,8 +268,7 @@ describe('Tree', () => {
       />
     )
 
-    const checkboxes = screen.getAllByRole('checkbox')
-    await user.click(checkboxes[2])
+    await user.click(checkboxOf(screen.getAllByRole('treeitem')[2]))
 
     expect(onCheckChange).toHaveBeenCalledWith(expect.arrayContaining(['grandchild-1']))
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`onCheckChange` is deprecated'))
@@ -279,8 +290,7 @@ describe('Tree', () => {
       />
     )
 
-    const checkboxes = screen.getAllByRole('checkbox')
-    await user.click(checkboxes[2])
+    await user.click(checkboxOf(screen.getAllByRole('treeitem')[2]))
 
     expect(onSelectionChange).toHaveBeenCalledTimes(1)
     expect(onCheckChange).not.toHaveBeenCalled()
@@ -315,9 +325,8 @@ describe('Tree', () => {
       'aria-selected',
       'true'
     )
-    expect(screen.getByText('Child 2').closest('[role="treeitem"]')).toHaveAttribute(
-      'aria-selected',
-      'false'
+    expect(screen.getByText('Child 2').closest('[role="treeitem"]')).not.toHaveAttribute(
+      'aria-selected'
     )
   })
 
@@ -336,9 +345,8 @@ describe('Tree', () => {
       'aria-selected',
       'true'
     )
-    expect(screen.getByText('Sibling').closest('[role="treeitem"]')).toHaveAttribute(
-      'aria-selected',
-      'false'
+    expect(screen.getByText('Sibling').closest('[role="treeitem"]')).not.toHaveAttribute(
+      'aria-selected'
     )
 
     // Clicking another node does not change a controlled selection
@@ -347,9 +355,8 @@ describe('Tree', () => {
       'aria-selected',
       'true'
     )
-    expect(screen.getByText('Sibling').closest('[role="treeitem"]')).toHaveAttribute(
-      'aria-selected',
-      'false'
+    expect(screen.getByText('Sibling').closest('[role="treeitem"]')).not.toHaveAttribute(
+      'aria-selected'
     )
   })
 })
@@ -385,7 +392,7 @@ describe('Tree interactive descendants (a11y-naming-click D12)', () => {
     expect(onSelect).toHaveBeenCalledTimes(1)
   })
 
-  it('Enter on a focused checkbox toggles it instead of selecting the node', async () => {
+  it('checkable: Enter on the focused tree item selects it, Space toggles its check (0.27 AC-26, AC-27)', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
     const onSelectionChange = vi.fn()
@@ -397,9 +404,14 @@ describe('Tree interactive descendants (a11y-naming-click D12)', () => {
         onSelectionChange={onSelectionChange}
       />
     )
-    screen.getByRole('checkbox', { name: 'Node A' }).focus()
+    const treeItem = screen.getByRole('treeitem', { name: 'Node A' })
+    treeItem.focus()
     await user.keyboard('{Enter}')
+    expect(onSelect).toHaveBeenCalledWith('a', expect.objectContaining({ key: 'a' }))
+    expect(onSelectionChange).not.toHaveBeenCalled()
+    await user.keyboard(' ')
     expect(onSelectionChange).toHaveBeenLastCalledWith(['a'])
-    expect(onSelect).not.toHaveBeenCalled()
+    expect(treeItem).toHaveAttribute('aria-checked', 'true')
+    expect(onSelect).toHaveBeenCalledTimes(1)
   })
 })
