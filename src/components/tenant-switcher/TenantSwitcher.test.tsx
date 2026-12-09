@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import fc from 'fast-check'
+import { createRef } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { TenantSwitcher, type TenantItem } from './TenantSwitcher'
 
@@ -178,5 +180,124 @@ describe('TenantSwitcher disclosure semantics', () => {
       .filter((b) => b.getAttribute('aria-current') === 'true')
     expect(current).toHaveLength(1)
     expect(current[0]).toHaveTextContent('All Tenants')
+  })
+})
+
+// api-extensions D26: naming attributes go to the trigger, not the root.
+describe('TenantSwitcher trigger naming', () => {
+  const NAMING_ATTRS = ['id', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid']
+
+  it('names the trigger "<aria-label> <tenant>" and keeps aria-label off the root', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<TenantSwitcher ref={ref} tenants={tenants} value={tenants[0]} aria-label="切換租戶" />)
+    expect(getTrigger()).toHaveAccessibleName('切換租戶 Acme Corp')
+    expect(ref.current).not.toHaveAttribute('aria-label')
+  })
+
+  it('names the "All Tenants" view the same way', () => {
+    render(<TenantSwitcher tenants={tenants} value={null} aria-label="切換租戶" />)
+    expect(getTrigger()).toHaveAccessibleName('切換租戶 All Tenants')
+  })
+
+  it('moves id to the trigger so <label for> names it', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <>
+        <label htmlFor="tenant">租戶</label>
+        <TenantSwitcher ref={ref} tenants={tenants} value={tenants[1]} id="tenant" />
+      </>
+    )
+    expect(getTrigger()).toHaveAttribute('id', 'tenant')
+    expect(getTrigger()).toHaveAccessibleName('租戶 Beta Inc')
+    expect(ref.current).not.toHaveAttribute('id')
+  })
+
+  it('names from aria-labelledby and moves describedby/invalid to the trigger', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <>
+        <span id="lbl">組織</span>
+        <p id="hint">說明</p>
+        <TenantSwitcher
+          ref={ref}
+          tenants={tenants}
+          value={tenants[0]}
+          aria-labelledby="lbl"
+          aria-describedby="hint"
+          aria-invalid={false}
+        />
+      </>
+    )
+    const trigger = screen.getByRole('button', { name: '組織 Acme Corp' })
+    expect(trigger).toHaveAccessibleDescription('說明')
+    expect(trigger).toHaveAttribute('aria-invalid', 'false')
+    for (const attr of NAMING_ATTRS) expect(ref.current).not.toHaveAttribute(attr)
+  })
+
+  it('keeps className, data-* and handlers on the root', () => {
+    const ref = createRef<HTMLDivElement>()
+    const onKeyDown = vi.fn()
+    render(
+      <TenantSwitcher
+        ref={ref}
+        tenants={tenants}
+        id="tenant"
+        className="custom"
+        data-x="1"
+        onKeyDown={onKeyDown}
+      />
+    )
+    expect(ref.current).toHaveClass('custom')
+    expect(ref.current).toHaveAttribute('data-x', '1')
+    fireEvent.keyDown(getTrigger(), { key: 'a' })
+    expect(onKeyDown).toHaveBeenCalled()
+  })
+
+  it('without naming attributes the trigger is named by the tenant, as before', () => {
+    render(<TenantSwitcher tenants={tenants} value={tenants[0]} />)
+    expect(getTrigger()).toHaveAccessibleName('Acme Corp')
+    expect(getTrigger()).not.toHaveAttribute('id')
+    expect(getTrigger()).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('[property] idrefs resolve, the name is non-empty, the root has none of the five', () => {
+    fc.assert(
+      fc.property(
+        fc.record(
+          {
+            id: fc.constantFrom('t-id', 't-id2'),
+            'aria-label': fc.constantFrom('切換租戶', 'Tenant'),
+            'aria-labelledby': fc.constantFrom('ext', 'ext ext2'),
+            'aria-describedby': fc.constantFrom('desc', 'desc ext'),
+            'aria-invalid': fc.constantFrom(true, false, 'grammar' as const),
+          },
+          { requiredKeys: [] }
+        ),
+        fc.constantFrom(null, tenants[0], tenants[2]),
+        (attrs, value) => {
+          const ref = createRef<HTMLDivElement>()
+          const { unmount } = render(
+            <>
+              <span id="ext">外部</span>
+              <span id="ext2">標籤</span>
+              <p id="desc">說明</p>
+              <TenantSwitcher ref={ref} tenants={tenants} value={value} {...attrs} />
+            </>
+          )
+          try {
+            const trigger = ref.current!.querySelector('button')!
+            for (const attr of ['aria-labelledby', 'aria-describedby']) {
+              const tokens = (trigger.getAttribute(attr) ?? '').split(/\s+/).filter(Boolean)
+              for (const token of tokens) expect(document.getElementById(token)).not.toBeNull()
+            }
+            expect(trigger).toHaveAccessibleName(/\S/)
+            for (const attr of NAMING_ATTRS) expect(ref.current).not.toHaveAttribute(attr)
+          } finally {
+            unmount()
+          }
+        }
+      ),
+      { numRuns: 60 }
+    )
   })
 })

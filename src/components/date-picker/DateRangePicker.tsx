@@ -11,6 +11,7 @@ import {
 import { cn } from '../../utils/cn'
 import { focusRing, focusRingTight } from '../../utils/focus'
 import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
+import { resolveTriggerNaming } from '../../utils/trigger-naming'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
@@ -773,6 +774,43 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             ? `${formatDate(currentStart, format)} ~ ...`
             : locale.dateRangePicker.selectRange
 
+      // The calendar variant has one control, so the naming attributes the
+      // consumer passes (directly or through FormControl) belong on the
+      // trigger, not the wrapper div (api-extensions D26, Design 3.6): the
+      // trigger is named "<label> <range text>". Everything else stays on the
+      // root. The input variant has two inputs and keeps them on the root.
+      const {
+        id: idProp,
+        'aria-label': ariaLabelProp,
+        'aria-labelledby': ariaLabelledByProp,
+        'aria-describedby': ariaDescribedByProp,
+        'aria-invalid': ariaInvalidProp,
+        ...rootProps
+      } = props
+      const valueId = `${fieldId}-value`
+      const naming = resolveTriggerNaming({
+        id: idProp,
+        ariaLabel: ariaLabelProp,
+        ariaLabelledBy: ariaLabelledByProp,
+        ariaDescribedBy: ariaDescribedByProp,
+        ariaInvalid: ariaInvalidProp,
+        baseId: fieldId,
+        valueId,
+        errorId: errorMessage ? errorId : undefined,
+        error,
+      })
+      // Without a label source the name is the range text, as before; keep
+      // the trigger's DOM as it was then (no generated id, no aria-labelledby).
+      const {
+        id: triggerId,
+        'aria-labelledby': triggerLabelledBy,
+        ...triggerState
+      } = naming.trigger
+      const triggerNaming =
+        triggerLabelledBy === valueId
+          ? triggerState
+          : { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState }
+
       return (
         <div
           ref={(node) => {
@@ -784,12 +822,12 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             }
           }}
           className={cn('relative inline-block', className)}
-          {...props}
+          {...rootProps}
         >
           {/* The trigger is the control the user focuses, so it carries aria-invalid. ARIA 1.2
               makes it global; aria-query follows the 1.3 draft that limits it by role.
-              Storybook axe is the arbiter here (a11y-semantics D8). */}
-          {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
+              Storybook axe is the arbiter here (a11y-semantics D8). It arrives through the
+              triggerNaming spread, which jsx-a11y does not inspect. */}
           <button
             type="button"
             onClick={handleCalendarToggle}
@@ -798,8 +836,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             aria-haspopup="dialog"
             aria-expanded={calendarOpen}
             aria-controls={calendarOpen ? popoverId : undefined}
-            aria-invalid={ariaInvalid}
-            aria-describedby={ariaDescribedBy}
+            {...triggerNaming}
             className={cn(
               'border-input bg-background inline-flex items-center gap-2 rounded-md border',
               triggerSizeStyles[size],
@@ -813,7 +850,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             )}
           >
             <CalendarIcon className={iconSizeStyles[size]} />
-            <span>{triggerText}</span>
+            <span id={valueId}>{triggerText}</span>
           </button>
 
           {calendarOpen && renderDualMonthCalendar()}
