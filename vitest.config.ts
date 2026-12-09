@@ -50,9 +50,18 @@ export default defineConfig({
       // must hold in both. Same files as the unit run, real DOM truth.
       {
         extends: true,
+        // Same as style-browser below: the keyboard specs import dependencies
+        // (fast-check, the CDP commands) a cached pre-bundle may not have seen,
+        // and a mid-run re-optimize reloads and fails whole files.
+        optimizeDeps: { force: true },
         test: {
           name: 'keyboard-browser',
           include: ['src/**/*.keyboard.test.tsx'],
+          // One file at a time: these specs drive real input and assert where
+          // focus lands. Files running side by side in the same browser steal
+          // focus from each other and fail at random under load (0.26.0:
+          // reproduced parallel, gone when serial).
+          fileParallelism: false,
           // Same runner, same reasoning as `unit` above.
           testTimeout: 20_000,
           browser: {
