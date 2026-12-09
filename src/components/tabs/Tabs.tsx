@@ -11,6 +11,7 @@ import {
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
+import { mergeDescribedBy } from '../../utils/field-a11y'
 
 export type TabsVariant = 'default' | 'pills' | 'underline'
 export type TabsSize = 'sm' | 'md' | 'lg'
@@ -167,6 +168,19 @@ export interface TabsTriggerProps extends HTMLAttributes<HTMLButtonElement> {
   disabled?: boolean
   /** Icon to show before label */
   icon?: ReactNode
+  /**
+   * Visual count or indicator after the label, e.g. `<Badge variant="count">3</Badge>`.
+   * Hidden from the tab's accessible name — which is also its panel's name —
+   * and exposed as the tab's description instead. `null`, `undefined` and
+   * `false` render nothing; `0` renders.
+   */
+  badge?: ReactNode
+  /**
+   * Text alternative for `badge`, used as the description instead of the
+   * badge's own text. Required when `badge` has no text (a dot). Ignored
+   * without `badge`.
+   */
+  badgeLabel?: string
 }
 
 const triggerSizeStyles: Record<TabsSize, string> = {
@@ -247,7 +261,21 @@ function moveFocus(event: ReactKeyboardEvent<HTMLButtonElement>, orientation: Ta
 
 /** Clickable tab button that activates its associated content panel. */
 export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
-  ({ className, value, disabled, icon, children, onKeyDown, ...props }, ref) => {
+  (
+    {
+      className,
+      value,
+      disabled,
+      icon,
+      badge,
+      badgeLabel,
+      children,
+      onKeyDown,
+      'aria-describedby': describedBy,
+      ...props
+    },
+    ref
+  ) => {
     const {
       value: selectedValue,
       onChange,
@@ -258,6 +286,10 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
     } = useTabsContext()
     const isActive = selectedValue === value
     const styles = triggerVariantStyles[variant][orientation]
+    const hasBadge = badge != null && badge !== false
+    // Derived from the trigger id, so it is unique across Tabs instances.
+    const badgeId = `${idPrefix}tab-${value}-badge`
+    const labelId = `${badgeId}-label`
 
     return (
       <button
@@ -283,6 +315,12 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
           className
         )}
         {...props}
+        // The badge is the description, not part of the name: the name is
+        // also the tabpanel's (aria-labelledby). The consumer's ids come first.
+        aria-describedby={mergeDescribedBy(
+          describedBy,
+          hasBadge && (badgeLabel ? labelId : badgeId)
+        )}
         onKeyDown={(e) => {
           moveFocus(e, orientation)
           onKeyDown?.(e)
@@ -290,6 +328,20 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
       >
         {icon}
         {children}
+        {hasBadge && (
+          <span
+            id={badgeLabel ? undefined : badgeId}
+            aria-hidden="true"
+            className="inline-flex shrink-0"
+          >
+            {badge}
+          </span>
+        )}
+        {hasBadge && !!badgeLabel && (
+          <span id={labelId} hidden>
+            {badgeLabel}
+          </span>
+        )}
       </button>
     )
   }

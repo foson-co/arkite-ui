@@ -1404,6 +1404,8 @@ type TabsProps {
 type TabsSize = TabsSize
 
 type TabsTriggerProps {
+  badge?: ReactNode
+  badgeLabel?: string | undefined
   disabled?: boolean | undefined
   icon?: ReactNode
   value: string
