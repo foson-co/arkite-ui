@@ -37,8 +37,9 @@ type AdminLayoutProps {
   brand: AdminBrandConfig
   children: ReactNode
   className?: string | undefined
-  classNames?: { root?: string; sidebar?: string; navbar?: string; subNav?: string; main?: string; bottomNav?: string; } | undefined
+  classNames?: { root?: string; sidebar?: string; sidebarHeader?: string; navbar?: string; subNav?: string; main?: string; bottomNav?: string; } | undefined
   currentPath: string
+  defaultSidebarCollapsed?: boolean | undefined
   hasPermission?: ((permissions: string[]) => boolean) | undefined
   hideNavbar?: "mobile" | boolean | undefined
   hideSidebar?: "mobile" | boolean | undefined
@@ -48,31 +49,52 @@ type AdminLayoutProps {
   navigation: AdminNavGroup[]
   onLogout?: (() => void) | undefined
   onNavigate: (path: string) => void
+  onSidebarCollapsedChange?: ((collapsed: boolean) => void) | undefined
   renderLink?: ((props: { href: string; children: ReactNode; className?: string; active?: boolean; }) => ReactNode) | undefined
+  sidebarCollapsed?: boolean | undefined
   sidebarFooter?: ReactNode
+  sidebarHeader?: ((state: AdminLayoutSidebarHeaderState) => ReactNode) | ReactNode
   sidebarVariant?: "classic" | "rail" | undefined
   subNav?: ReactNode
   toastPosition?: "bottom-center" | "bottom-left" | "bottom-right" | "top-center" | "top-left" | "top-right" | undefined
   user?: AdminUserConfig | undefined
 }
 
+type AdminLayoutSidebarHeaderState {
+  collapsed: boolean
+  variant: "classic" | "rail"
+}
+
+type AdminLayoutState {
+  mainRef: RefObject<HTMLElement | null>
+  setSidebarCollapsed: (collapsed: boolean) => void
+  sidebarCollapsed: boolean
+}
+
 type AdminNavGroup {
+  description?: string | undefined
   icon?: ReactNode
   items: AdminNavItem[]
   label: string
   path?: string | undefined
-  visibleWhen?: ((context: AdminLayoutContext) => boolean) | undefined
+  visibleWhen?: ((context: AdminNavVisibilityContext) => boolean) | undefined
 }
 
 type AdminNavItem {
   activeMatch?: string[] | undefined
   badge?: ReactNode
+  description?: string | undefined
   disabled?: boolean | undefined
   external?: boolean | undefined
   icon?: ReactNode
   label: string
   path: string
   permissions?: string[] | undefined
+}
+
+type AdminNavVisibilityContext {
+  currentPath: string
+  hasPermission?: ((permissions: string[]) => boolean) | undefined
 }
 
 type AdminUserConfig {
@@ -471,7 +493,7 @@ type DataTableProps {
   selectable?: boolean | undefined
   selectedRows?: Set<string | number> | undefined
   sortState?: SortState | null | undefined
-  stickyHeader?: boolean | undefined
+  stickyHeader?: "page" | boolean | undefined
   totalRows?: number | undefined
 }
 
@@ -880,6 +902,7 @@ type PageHeaderProps {
   description?: ReactNode
   onBack?: (() => void) | undefined
   size?: PageHeaderSize | undefined
+  sticky?: boolean | undefined
   title: ReactNode
 }
 
@@ -1320,7 +1343,7 @@ type TableProps {
   maxHeight?: number | string | undefined
   minWidth?: number | string | undefined
   scrollFade?: boolean | undefined
-  stickyHeader?: boolean | undefined
+  stickyHeader?: "page" | boolean | undefined
   variant?: "default" | "striped" | undefined
   wrapperClassName?: string | undefined
   wrapperProps?: (HTMLAttributes<HTMLDivElement> & DataAttributes) | undefined
@@ -1634,7 +1657,7 @@ type VirtualListProps {
 
 value ActionButtons: ForwardRefExoticComponent<ActionButtonsProps & RefAttributes<HTMLElement>>
 
-value AdminLayout: ({ currentPath, navigation, brand, user, basePath, onNavigate, renderLink, hasPermission, onLogout, navbarLeft, navbarRight, sidebarFooter, sidebarVariant, subNav, toastPosition, hideToast, classNames, hideSidebar, hideNavbar, bottomNav, children, className, }: AdminLayoutProps) => JSX.Element
+value AdminLayout: ({ currentPath, navigation, brand, user, basePath, onNavigate, renderLink, hasPermission, onLogout, navbarLeft, navbarRight, sidebarFooter, sidebarHeader, sidebarVariant, sidebarCollapsed, defaultSidebarCollapsed, onSidebarCollapsedChange, subNav, toastPosition, hideToast, classNames, hideSidebar, hideNavbar, bottomNav, children, className, }: AdminLayoutProps) => JSX.Element
 
 value Alert: ForwardRefExoticComponent<AlertProps & RefAttributes<HTMLDivElement>>
 
@@ -2031,6 +2054,8 @@ value themePresets: { readonly default: ThemePreset; readonly violet: ThemePrese
 value themeToCSS: (theme: ThemePreset, selector?: string) => string
 
 value toast: { show: (title: ReactNode, options?: Partial<Omit<ToastData, "id" | "title">>) => string; success: (title: ReactNode, options?: ToastOptions) => string; error: (title: ReactNode, options?: ToastOptions) => string; warning: (title: ReactNode, options?: ToastOptions) => string; info: (title: ReactNode, options?: ToastOptions) => string; loading: (title: ReactNode, options?: ToastOptions) => string; fromError: (err: unknown, options?: ToastFromErrorOptions) => string; configure: (next: ToastConfig) => void; dismiss: (id: string) => void; dismissAll: () => void; }
+
+value useAdminLayout: () => AdminLayoutState | null
 
 value useCommandPalette: () => { open: boolean; setOpen: Dispatch<SetStateAction<boolean>>; }
 
