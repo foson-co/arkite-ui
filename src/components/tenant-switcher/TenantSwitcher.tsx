@@ -21,6 +21,7 @@ import { Badge, type BadgeVariant } from '../badge/Badge'
 import { Spinner } from '../spinner/Spinner'
 import { useLocale } from '../../locale'
 import { warnDeprecated } from '../../utils/deprecate'
+import { resolveTriggerNaming } from '../../utils/trigger-naming'
 
 // --- Types ---
 
@@ -185,6 +186,13 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
       searchPlaceholder,
       renderTenant,
       className,
+      // Naming attributes go to the trigger, not the root (api-extensions
+      // D26): the trigger is named "<label> <current tenant>".
+      id,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
       ...rest
     },
     ref
@@ -207,6 +215,23 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
     const searchInputRef = useRef<HTMLInputElement>(null)
     const triggerRef = useRef<HTMLButtonElement>(null)
     const panelId = useId()
+    const valueId = `${panelId}-value`
+    const naming = resolveTriggerNaming({
+      id,
+      ariaLabel,
+      ariaLabelledBy,
+      ariaDescribedBy,
+      ariaInvalid,
+      baseId: panelId,
+      valueId,
+    })
+    // Without a label source the name is the shown tenant, as before; keep
+    // the trigger's DOM as it was then (no generated id, no aria-labelledby).
+    const { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState } = naming.trigger
+    const triggerNaming =
+      triggerLabelledBy === valueId
+        ? triggerState
+        : { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState }
 
     const setRootRef = useCallback(
       (node: HTMLDivElement | null) => {
@@ -278,6 +303,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
           type="button"
           aria-expanded={isOpen}
           aria-controls={isOpen ? panelId : undefined}
+          {...triggerNaming}
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
             'flex items-center gap-2 rounded-md px-3 py-2',
@@ -293,12 +319,16 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
             {selectedTenant ? (
               <>
                 <BuildingIcon className="text-muted-foreground h-4 w-4 shrink-0" />
-                <span className="truncate">{selectedTenant.name}</span>
+                <span id={valueId} className="truncate">
+                  {selectedTenant.name}
+                </span>
               </>
             ) : (
               <>
                 <GlobeIcon className="text-primary h-4 w-4 shrink-0" />
-                <span className="text-primary">{resolvedAllLabel}</span>
+                <span id={valueId} className="text-primary">
+                  {resolvedAllLabel}
+                </span>
               </>
             )}
           </div>
