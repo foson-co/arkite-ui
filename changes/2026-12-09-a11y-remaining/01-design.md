@@ -1,9 +1,9 @@
 # 01 Design：無障礙其餘缺陷
 
-revision: 1
-based_on_proposal_revision: 1
+revision: 2
+based_on_proposal_revision: 2
 
-本檔依 Proposal 的建議選項（D1-A、D2-(b)、D3 到 D7、D8-A、D9 到 D18）撰寫。閘門 A 若改選，回到對應小節修訂。
+本檔依閘門 A 通過的選項（D1-A、D3 到 D7、D8-A、D9 到 D18 全採建議值）撰寫。revision 2：D2 移到 change B，本 change 不改 `Alert` 關閉鈕。
 
 ## 1. 現行架構
 
@@ -36,7 +36,7 @@ PopoverContent Radix Content（role=dialog），{...props} 透傳
 
 - **I-1** 一般層級訊息（`Alert` 的 `info`／`success`／未指定，`Toast` 的 `default`／`success`／`info`）在 consumer 沒有覆寫時是 `role="status"`；錯誤層級（`warning`／`destructive`／`error`）是 `role="alert"`。`Alert` 的 consumer `role` 永遠優先（AC-01、AC-02、AC-05、AC-06）。
 - **I-2** Toast 容器根元素在容器掛載期間是同一個 DOM 節點，帶固定的 live 屬性，與 store 內容無關（AC-07）。
-- **I-3** 元件內建的 a11y 字串全部來自 `useLocale()`；`src/components` 內沒有寫死的英文 a11y 字串（AC-03、AC-08、AC-11；Design 3.8 的守門測試）。
+- **I-3** 元件內建的 a11y 字串全部來自 `useLocale()`；`src/components` 內沒有寫死的英文 a11y 字串，唯一例外是 `Alert.tsx` 的「Dismiss」，明列於守門測試的暫時允許清單，由 change B 移除（AC-08、AC-11；Design 3.8）。
 - **I-4** 每個 `aria-labelledby`、`aria-controls` token 都指向文件中存在的元素；被控制的彈出層卸載時不輸出 `aria-controls`（AC-24、AC-30、AC-33、AC-36 到 AC-38、AC-52、AC-53）。
 - **I-5** 帶 `aria-modal="true"` 的元素開啟期間，鍵盤焦點不離開該元素（AC-20、AC-21）。
 - **I-6** 由元件自己關閉、且關閉時焦點在彈出層內的情況，焦點移到觸發者（`CommandDialog` 還原到開啟前的元素；`TenantSwitcher` 移到 trigger）；外點關閉不搶焦點（AC-22、AC-27）。
@@ -72,9 +72,9 @@ ToastContainer／AnimatedToastContainer 根元素：
 - 一般層級 toast 的 `role="status"` 本身也是 polite live region；它被插入常駐的 polite 容器時，由容器負責播報「新增」。錯誤 toast 的 `role="alert"` 插入即播報。可能的重複播報見 Proposal R3。
 - `toast.loading()` 之後以同 id 更新為成功（store 更新同一筆）：同一個 `status` 元素內文字改變，會被播報。
 
-### 3.3 關閉鈕名稱（S1，D2、D5）
+### 3.3 關閉鈕名稱（S1，D5；D2 移到 change B）
 
-`Alert` 與 `Toast` 的關閉鈕 `sr-only` 文字改為 `locale.toast.close`（`Alert` 需新增 `useLocale()` 呼叫）。按鈕結構、class 不變。D2 若選 (a)：`Alert` 改用新的 `locale.alert.dismiss`，`src/locale/types.ts`、`en.ts`（「Dismiss」）、`zh-tw.ts`（「關閉」）同步新增，`api-report.txt` 依 AC-60 括號內容更新。
+`Toast` 的關閉鈕 `sr-only` 文字改為 `locale.toast.close`（新增 `useLocale()` 呼叫）。按鈕結構、class 不變。`Alert` 的關閉鈕**不改**（revision 2：由 change B 以新鍵 `alert.dismiss` 處理，英文維持「Dismiss」）；S1 修改 `Alert.tsx` 時只動 role，不動關閉鈕那一段，降低與 change B 的合併衝突。
 
 ### 3.4 `CommandDialog`（S2，D7）
 
@@ -211,6 +211,8 @@ FilterBarGroup:
 
 新增一條 `unit` 測試掃描 `src/components/**/*.tsx`（排除 `*.test.tsx`、`*.stories.tsx`），斷言沒有 `<span className="sr-only">` 後面緊接英文字面值、沒有 `aria-label="<英文>"`／`aria-label={'<英文>'}`、沒有 `title="<英文>"` 的寫法（正規式掃描原始碼，比照 `focus-source.test.ts` 的作法）。這把 I-3 變成 CI 守門，避免新元件再寫死英文。`ErrorBoundary` 的可見備援文字不是 a11y 屬性，不在掃描樣式內（Proposal 3.1）。
 
+**暫時例外（revision 2）**：測試檔頂端的允許清單恰有一項 `{ file: 'src/components/alert/Alert.tsx', literal: 'Dismiss', reason: 'pending change B: alert.dismiss' }`，註解寫明由 change B 在改用 `locale.alert.dismiss` 時刪除。測試同時檢查每個允許項目仍然命中；檔案已不含該字面值時測試失敗並要求刪除該項，確保例外不會在 B 合併後殘留。允許清單只能經 change design 新增項目（比照 `a11y-overrides.test.ts` 的規則）。
+
 ### 3.9 開啟狀態 story（D17）
 
 沿用第一批 Design 3.5：play 中以 `userEvent` 打開或觸發、`await` 等元素出現並等動畫結束（`Toast` 退場 200ms 不影響、`AnimatedToast` 進場 0.3s，以 `waitFor` 等 `opacity` 為 1 或直接等待 `findByRole`），再斷言 role 與名稱。Toast story 的 play 結尾呼叫 `toast.dismissAll()` 以免影響其他 story。不加 `parameters.a11y`。
@@ -227,8 +229,8 @@ FilterBarGroup:
 
 ## 5. Schema／migration／相容性
 
-- 無資料、無 token、無匯出、無型別變更（D2 選 (a) 時例外，見 AC-60）。
-- consumer 可見的 DOM／行為改變：`Alert`／`Toast` role、Toast 容器 live 屬性、關閉鈕名稱（`Alert` 英文「Dismiss」→「Close」）、`CommandDialog` 的 `aria-modal` 與焦點、`TenantSwitcher` 的 `aria-haspopup` 移除與 `aria-current`／Escape／焦點、日期選擇器的 role／名稱／觸發鈕屬性與新增的隱藏 span、`DateRangePicker` 日曆鈕名稱、`LoadingOverlay`／`FilterBarGroup` 名稱。全部列入 changeset 與 `MIGRATION.md`（AC-62、AC-63）。
+- 無資料、無 token、無匯出、無型別變更。
+- consumer 可見的 DOM／行為改變：`Alert`／`Toast` role、Toast 容器 live 屬性、`Toast` 關閉鈕走 locale、`CommandDialog` 的 `aria-modal` 與焦點、`TenantSwitcher` 的 `aria-haspopup` 移除與 `aria-current`／Escape／焦點、日期選擇器的 role／名稱／觸發鈕屬性與新增的隱藏 span、`DateRangePicker` 日曆鈕名稱、`LoadingOverlay`／`FilterBarGroup` 名稱。全部列入 changeset 與 `MIGRATION.md`（AC-62、AC-63）。
 - Rollback：revert 對應 slice 的 commit，無資料殘留。
 
 ## 6. 授權邊界
@@ -255,7 +257,7 @@ FilterBarGroup:
 | 不變量／AC                 | 測試                                                                                                                                                                                                           | project                    |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | I-1／AC-01、AC-02          | `Alert.test.tsx`：fast-check `variant` × `dismissible` × `icon` × `title` × consumer `role`（含無），斷言根元素 role 與 live 元素數量；`numRuns` ≥ 100                                                         | `unit`                     |
-| I-3／AC-03、AC-08          | `Alert.test.tsx`、`Toast.test.tsx`、`Motion.test.tsx`：en、`zhTW`、覆寫值三種 locale 下的關閉鈕名稱；`queryByText('Dismiss')` 為 null                                                                          | `unit`                     |
+| I-3／AC-08                 | `Toast.test.tsx`、`Motion.test.tsx`：en、`zhTW`、覆寫值三種 locale 下的 `Toast` 關閉鈕名稱；`Alert` 關閉鈕名稱維持「Dismiss」由 AC-04 的既有測試守住                                                           | `unit`                     |
 | AC-04、AC-09               | 既有測試依 AC 指定處改 `status`，其餘不改；`className` 字串與基準比對（實作者在 `335d9b8` 擷取）                                                                                                               | `unit`、`style-browser`    |
 | I-1／AC-05、AC-06          | `Toast.test.tsx`：fast-check `variant` × `isLoading` × `action`；例舉 `toast.*` API 與 `useAnimatedToast()` 的每個方法                                                                                         | `unit`                     |
 | I-2／AC-07                 | `Toast.test.tsx`、`Motion.test.tsx`：空 store 渲染、記錄根節點、`act` 新增兩筆與關閉一筆、`toBe` 同一節點、屬性值；`ImperativeToastContainer` 一條                                                             | `unit`                     |
@@ -276,13 +278,13 @@ FilterBarGroup:
 | I-7／AC-52、AC-53          | `FilterBar.test.tsx`：例舉＋fast-check 組合；`toHaveAccessibleName`                                                                                                                                            | `unit`                     |
 | AC-55、AC-56               | `Popover.stories.tsx` play；`Popover` 測試加「未命名時屬性集合與基準相同」                                                                                                                                     | `storybook`、`unit`        |
 | AC-10、AC-29、AC-40、AC-65 | story play＋axe；`a11y-overrides.test.ts` 不改                                                                                                                                                                 | `storybook`、`unit`        |
-| I-3／AC-11（守門）         | 新 `src/components/i18n-literals.test.ts`（Design 3.8）；並以突變（暫時寫回 `Dismiss`）確認會失敗                                                                                                              | `unit`                     |
+| I-3／AC-11（守門）         | 新 `src/components/i18n-literals.test.ts`（Design 3.8）；突變：`Toast` 關閉鈕寫回 `Close`、在其他元件加 `sr-only` 英文字面值，都應失敗；暫時把 `Alert.tsx` 的 `Dismiss` 改成 locale 呼叫，應因「過期例外」失敗 | `unit`                     |
 | I-9／AC-60、AC-61          | 既有 `api-surface.test.ts`；`pnpm build` 後 `git diff --exit-code llms.txt llms-full.txt bundle-isolation.txt`                                                                                                 | `unit`、CI                 |
-| AC-64                      | 既有 `focus-source.test.ts`；`focus-composite.style.test.tsx` 只改兩處名稱                                                                                                                                     | `unit`、`style-browser`    |
+| AC-64                      | 既有 `focus-source.test.ts`；`focus-composite.style.test.tsx` 不改即通過                                                                                                                                       | `unit`、`style-browser`    |
 
 **人工驗證（Verify 記錄，不進 CI）**：VoiceOver＋Safari、NVDA＋Chrome 各跑一次 Toast story：一般 toast 是否 polite 播報一次、錯誤 toast 是否重複播報（R3）；`Alert` 動態插入的 `status` 是否播報（R2）。結果寫進 `04-verify/`，作為 R2／R3 的決策依據。
 
-**突變建議（給 Verify）**：`Alert` 把內部 `role` 移到 `{...props}` 之後；`Toast` 把 `info` 算成 urgent；拿掉 Toast 容器的 `aria-live`；拿掉 `CommandDialog` 的 Tab 處理或焦點還原；`TenantSwitcher` 的 `aria-current` 改為所有選項都加；拿掉 Escape 後的 `focus()`；`DatePicker` 第 3 步不排除 `aria-hidden`；`DateRangePicker` 開啟時兩顆鈕都 `aria-expanded="true"`；`FilterBarGroup` 在 consumer 給 `aria-label` 時仍輸出內部 `aria-labelledby`。每個都應至少讓一條測試失敗。
+**突變建議（給 Verify）**：`Alert` 把內部 `role` 移到 `{...props}` 之後；從守門測試的允許清單刪掉 `Alert` 例外（應失敗，證明例外真的需要且有被檢查）；`Toast` 把 `info` 算成 urgent；拿掉 Toast 容器的 `aria-live`；拿掉 `CommandDialog` 的 Tab 處理或焦點還原；`TenantSwitcher` 的 `aria-current` 改為所有選項都加；拿掉 Escape 後的 `focus()`；`DatePicker` 第 3 步不排除 `aria-hidden`；`DateRangePicker` 開啟時兩顆鈕都 `aria-expanded="true"`；`FilterBarGroup` 在 consumer 給 `aria-label` 時仍輸出內部 `aria-labelledby`。每個都應至少讓一條測試失敗。
 
 ## 9. 風險
 
