@@ -32,11 +32,12 @@ Full path 的理由：新增公開 props、型別與 hook（`useAdminLayout`、`
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態       | 備註                                                                                                                                     |
-| -------- | ---------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 3 | 現況與落差（含本機 consumer 盤點）、naive 坑、D1 到 D20、AC-01 到 AC-78（共 76 條，含 revision 2 新增的 AC-69）、待問 Q1 到 Q7（已裁決） |
-| Design   | `01-design.md`   | revision 3 | 內部 context 契約、CSS 變數契約、量測與寫入、提示 popup 狀態機、不變量 I-1 到 I-10、測試策略                                             |
-| Plan     | `02-plan.md`     | revision 3 | S1 到 S6 垂直切片、平行 worktree 順序、檔案重疊（含 change B／D）、readiness check                                                       |
+| 階段     | 文件             | 狀態       | 備註                                                                                                                                                                                                                |
+| -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 3 | 現況與落差（含本機 consumer 盤點）、naive 坑、D1 到 D20、AC-01 到 AC-78（共 76 條，含 revision 2 新增的 AC-69）、待問 Q1 到 Q7（已裁決）                                                                            |
+| Design   | `01-design.md`   | revision 3 | 內部 context 契約、CSS 變數契約、量測與寫入、提示 popup 狀態機、不變量 I-1 到 I-10、測試策略                                                                                                                        |
+| Plan     | `02-plan.md`     | revision 3 | S1 到 S6 垂直切片、平行 worktree 順序、檔案重疊（含 change B／D）、readiness check                                                                                                                                  |
+| Build    | `03-build.md`    | built      | 分支 `feat/0.26`；S1 到 S5 worktree 以 `--no-ff` 合併（`4a81a49`、`c4e2fcc`、`e249d01`、`8137d42`、`3bf2fae`），S6 在 `feat/c-s6`；baseline、偏離、整合調整（change A 結構測試）、收斂比對（AC-70 到 AC-78 已實作） |
 
 ## 修訂紀錄
 

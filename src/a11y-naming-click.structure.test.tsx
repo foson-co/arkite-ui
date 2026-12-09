@@ -35,6 +35,38 @@ beforeAll(() => {
   })
 })
 
+/**
+ * DOM deltas that later changes make on purpose. Each is undone before the
+ * comparison (every occurrence of `received` in that component's shape is
+ * replaced with `baseline`), so everything else stays guarded against 0.25.0.
+ * Keep entries as narrow as the change: one exact text per delta.
+ */
+interface AllowedDelta {
+  /** Owning change directory under changes/. */
+  change: string
+  /** The owning change's AC that makes this delta. */
+  ac: string
+  /** Key in the fixture. */
+  component: string
+  /** Text in the current shape. */
+  received: string
+  /** What 0.25.0 had in its place ('' for a pure addition). */
+  baseline: string
+}
+
+const ALLOWED_DELTAS: AllowedDelta[] = [
+  {
+    // `TableHeader` gains the `stickyHeader="page"` offset class (Design 3.9).
+    // It only applies under `data-sticky-header=page`, so it is inert here.
+    change: '2026-12-09-layout-sticky-sidebar',
+    ac: 'AC-60',
+    component: 'DataTable.expanded',
+    received:
+      ' [table[data-sticky-header][data-sticky-header=page]_&]:top-[calc(var(--arkite-sticky-top,0px)-var(--arkite-main-padding-top,0px))]',
+    baseline: '',
+  },
+]
+
 // a11y-naming-click AC-05, AC-13, AC-16, AC-56 ("unchanged" columns): the
 // tag + className tree of each touched surface equals 0.25.0 (54af28f). The
 // fixture was captured by running this same scenario list on a 54af28f
@@ -138,5 +170,18 @@ it('AC-05/AC-13/AC-16/AC-56: tag and className tree identical to 0.25.0', () => 
     out['DataTable.expanded'] = structure(container.querySelector('table')!)
     cleanup()
   }
+
+  // Undo each intended delta, then compare the rest with 0.25.0. An entry
+  // whose `received` text no longer occurs is stale and fails the test.
+  const stale: AllowedDelta[] = []
+  for (const delta of ALLOWED_DELTAS) {
+    const shape = out[delta.component]
+    if (shape === undefined || !shape.includes(delta.received)) {
+      stale.push(delta)
+      continue
+    }
+    out[delta.component] = shape.split(delta.received).join(delta.baseline)
+  }
+  expect(stale, 'stale ALLOWED_DELTAS entries: the delta is gone, delete the entry').toEqual([])
   expect(out).toEqual(baseline)
 })

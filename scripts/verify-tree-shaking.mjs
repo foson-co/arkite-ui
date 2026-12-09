@@ -36,7 +36,9 @@
  *   full             the whole library, ≤ 77,000 B
  *   motion           the whole ./motion entry, ≤ 16,600 B
  *   isolation        every runtime export × every optional peer, compared
- *                    with the committed snapshot (bundle-isolation.txt)
+ *                    with the committed snapshot (bundle-isolation.txt);
+ *                    PageHeader, Table, DataTable, BulkActionBar do not pull
+ *                    in AdminLayout
  *   reverse-control  the gate must fail once `sideEffects` is removed
  *   cjs-shared-state require('.') and require('./motion') share one toast
  *                    store and one locale context (plain Node, no bundler)
@@ -408,6 +410,41 @@ async function checkTotal(ctx, entryFile, ac, limit) {
 // Isolation matrix (AC-05)
 // ---------------------------------------------------------------------------
 
+// Components that read AdminLayout's CSS variables (or its context file) and
+// must not drag the layout — sidebar, navbar, nav hint — into their chunk
+// (changes/2026-12-09-layout-sticky-sidebar Design I-8). The value lists the
+// admin-layout source files each export may still contain.
+const ADMIN_LAYOUT_DIR = 'src/components/admin-layout/'
+const LAYOUT_FREE_EXPORTS = {
+  PageHeader: ['src/components/admin-layout/admin-layout-context.ts'],
+  Table: [],
+  DataTable: [],
+  BulkActionBar: [],
+}
+
+const sourcesCache = new Map()
+/** The src/ files a dist chunk was built from, read from tsup's region comments. */
+function sourcesOf(id) {
+  const file = id.replace(/^\0/, '').split('?')[0]
+  if (!sourcesCache.has(file)) {
+    const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : ''
+    sourcesCache.set(file, new Set([...text.matchAll(/^\/\/ (src\/\S+)$/gm)].map((m) => m[1])))
+  }
+  return sourcesCache.get(file)
+}
+
+/** admin-layout source files with code in a closure, minus the allowed ones. */
+function adminLayoutSourcesIn(closure, allowed = []) {
+  const found = new Set()
+  for (const chunk of closure)
+    for (const [id, info] of Object.entries(chunk.modules)) {
+      if (info.renderedLength === 0) continue
+      for (const src of sourcesOf(id))
+        if (src.startsWith(ADMIN_LAYOUT_DIR) && !allowed.includes(src)) found.add(src)
+    }
+  return [...found].sort()
+}
+
 function runtimeExports() {
   const names = [...fs.readFileSync(API_REPORT, 'utf8').matchAll(/^value (\w+):/gm)].map(
     (m) => m[1]
@@ -480,13 +517,16 @@ async function checkIsolation(ctx) {
   const matrix = new Map(OPTIONAL_PEERS.map((peer) => [peer, new Set()]))
   const entries = chunksOf(bundle).filter((c) => c.isEntry)
   const measured = new Set()
+  const closures = new Map()
   for (const entry of entries) {
     const name = exportOf.get(entry.facadeModuleId)
     if (!name) throw new Error(`entry chunk ${entry.fileName} maps to no runtime export`)
     if (!entry.exports.includes(name))
       throw new Error(`entry for ${name} does not export it — the measurement is vacuous`)
     measured.add(name)
-    const present = new Set(packagesIn(staticClosure(bundle, entry)).map((p) => p.name))
+    const closure = staticClosure(bundle, entry)
+    closures.set(name, closure)
+    const present = new Set(packagesIn(closure).map((p) => p.name))
     for (const peer of OPTIONAL_PEERS) if (present.has(peer)) matrix.get(peer).add(name)
   }
   if (measured.size !== names.length)
@@ -515,7 +555,30 @@ async function checkIsolation(ctx) {
       if (!matrix.get(peer).has(name)) drift.push(`${name} no longer pulls in ${peer}`)
   }
   const pairs = OPTIONAL_PEERS.reduce((sum, peer) => sum + matrix.get(peer).size, 0)
+
+  // Positive control: if AdminLayout's own closure showed no admin-layout
+  // source, the region comments were not found and every verdict below would
+  // pass for the wrong reason.
+  const control = adminLayoutSourcesIn(closures.get('AdminLayout') ?? [])
+  const leaks = []
+  for (const [name, allowed] of Object.entries(LAYOUT_FREE_EXPORTS)) {
+    if (!closures.has(name)) throw new Error(`no isolation entry for ${name}`)
+    const found = adminLayoutSourcesIn(closures.get(name), allowed)
+    if (found.length > 0) leaks.push(`${name} pulls in ${found.join(', ')}`)
+  }
+  const layoutFree = Object.keys(LAYOUT_FREE_EXPORTS).join(', ')
+  console.log(`  AdminLayout closure: ${control.join(', ') || '(no admin-layout source found)'}`)
   return [
+    {
+      ac: 'I-8',
+      title: `${layoutFree} do not pull in AdminLayout`,
+      pass: control.includes(`${ADMIN_LAYOUT_DIR}AdminLayout.tsx`) && leaks.length === 0,
+      detail: !control.includes(`${ADMIN_LAYOUT_DIR}AdminLayout.tsx`)
+        ? 'control failed: AdminLayout.tsx not found in the AdminLayout export closure'
+        : leaks.length === 0
+          ? `checked ${layoutFree}; PageHeader holds at most admin-layout-context.ts`
+          : leaks.join('; '),
+    },
     {
       ac: 'AC-05',
       title: `optional-peer isolation matches ${rel}`,

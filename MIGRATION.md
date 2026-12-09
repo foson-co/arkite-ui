@@ -144,6 +144,122 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 - **`PopoverContent` 請自己命名**，否則螢幕閱讀器只念「dialog」。
 - **快照**：記錄了上述 role、屬性、隱藏 `<span>`，或這些元件內 `useId` 自動 id 的 DOM／SSR 快照要更新。
 
+### AdminLayout 版面契約：sticky 頁首、版面 CSS 變數、側欄 header slot、導覽項說明（#23、#24）
+
+只新增 props、型別與一個 hook，沒有移除任何 export；`AdminLayoutContext` 改名但保留 alias。不用新 props 時，看得到的改變只有 `BulkActionBar` 在 `AdminLayout` 內的位置。
+
+| #   | 改變                                                                                                                                                                                                                                                                                                                                              | 影響元件              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 1   | 新增 `sticky`：整個頁首（含放在 `children` 的 tabs 列）黏在捲動容器頂端，不透明背景加底部分隔線。在 `AdminLayout` 內黏在 `<main>` 頂端邊緣、延伸到 main 左右邊緣（`classNames.main` 怎麼改 padding 都對齊），並回報高度，讓聚焦的控制項與錨點捲到頁首下方。每個 `AdminLayout` 一個（第二個在開發模式警告）                                        | `PageHeader`          |
+| 2   | `stickyHeader` 型別改為 `boolean \| 'page'`。`'page'`：整頁捲動時表頭黏在 sticky 頁首正下方，表格不建自己的捲動框，所以 `maxHeight`、`fillHeight`、`minWidth` 不作用並在開發模式警告；`wrapperProps` 的 `tabIndex`、`role`、`aria-label`、`aria-labelledby` 不套用並警告。`true` 照舊                                                             | `Table`、`DataTable`  |
+| 3   | 版面 CSS 變數（只讀，以 `var(--x, 0px)` 讀）：main 上的 `--arkite-main-padding-top`／`-right`／`-bottom`／`-left`、`--arkite-sticky-top`，根元素上的 `--arkite-layout-inset-left`／`-right`／`-bottom`。值是量測結果；`AdminLayout` 外、SSR、沒有 `ResizeObserver` 時不設定。詳見 `DESIGN.md`「Layout variables」                                 | `AdminLayout`         |
+| 4   | 新 hook `useAdminLayout()`：在 `AdminLayout` 內任何位置（頁面、`navbarStart`、`sidebarHeader`、`bottomNav`…）回傳 `{ mainRef, sidebarCollapsed, setSidebarCollapsed }`，外面回傳 `null`。`mainRef` 是版面唯一的捲動容器                                                                                                                           | `AdminLayout`         |
+| 5   | 受控收合：`sidebarCollapsed`／`onSidebarCollapsedChange`／`defaultSidebarCollapsed`。受控時側欄按鈕與 `setSidebarCollapsed` 只是請求；你不接受時焦點留在原處                                                                                                                                                                                      | `AdminLayout`         |
+| 6   | 新 slot `sidebarHeader`：在品牌與導覽之間、導覽捲動區外，classic 與 rail 都有；容器 class 走 `classNames.sidebarHeader`。傳函式時收到 `{ collapsed, variant }`                                                                                                                                                                                    | `AdminLayout`         |
+| 7   | `AdminNavItem.description`（rail 項目用 `AdminNavGroup.description`）成為項目的 accessible description（`aria-describedby`，`renderLink` 回傳的元素也會加），並在 hover 與鍵盤聚焦時以內建提示顯示。classic 收合與 rail 時每個項目都以提示顯示標籤。提示不需要 `TooltipProvider`、不拉任何 optional peer；`renderLink` 須回傳單一元素才掛得上說明 | `AdminLayout`         |
+| 8   | 在 `AdminLayout` 內改以內容區（main）水平置中、位在 `bottomNav` 上方，原本是整個 viewport 置中；`AdminLayout` 外位置不變。你的 `className` 設定 `left`、`right`、`bottom` 時仍以你的為準                                                                                                                                                          | `BulkActionBar`       |
+| 9   | 型別 `AdminLayoutContext` 改名 `AdminNavVisibilityContext`（`AdminNavGroup.visibleWhen` 的參數）；舊名保留為 deprecated alias，v1.0 移除                                                                                                                                                                                                          | `AdminLayout`（型別） |
+| 10  | main 加了一個 class（`scroll-padding-top` 讀 `--arkite-sticky-top`），根元素與 main 的 inline `style` 在 client 端多了上述變數                                                                                                                                                                                                                    | `AdminLayout`（DOM）  |
+
+#### #23：sticky 頁首的 DOM 量測改成 `PageHeader sticky`
+
+改寫前（以 `closest('main')` 找捲動容器、寫死 main 的 padding、自己量高度）：
+
+```tsx
+const ref = useRef<HTMLDivElement>(null)
+useEffect(() => {
+  const main = ref.current?.closest('main')
+  const observer = new ResizeObserver(([entry]) => {
+    main?.style.setProperty('--page-header-height', `${entry.contentRect.height}px`)
+  })
+  if (ref.current) observer.observe(ref.current)
+  return () => observer.disconnect()
+}, [])
+
+<div ref={ref} className="sticky -top-9 z-30 -mx-6 -mt-6 bg-background px-6 pt-6">
+  <PageHeader title="訂單" actions={<Button>新增</Button>} />
+  <TabsList>…</TabsList>
+</div>
+<aside className="sticky top-[var(--page-header-height)]">…</aside>
+```
+
+改寫後（`Tabs` 根包住頁首與內容；tabs 列放在 `PageHeader` 的 `children`）：
+
+```tsx
+<Tabs defaultValue="all">
+  <PageHeader sticky title="訂單" actions={<Button>新增</Button>}>
+    <TabsList>…</TabsList>
+  </PageHeader>
+  <TabsContent value="all">
+    <DataTable stickyHeader="page" data={orders} columns={columns} />
+  </TabsContent>
+  <aside
+    style={{
+      position: 'sticky',
+      top: 'calc(var(--arkite-sticky-top, 0px) - var(--arkite-main-padding-top, 0px))',
+    }}
+  >
+    …
+  </aside>
+</Tabs>
+```
+
+接在頁首下方的元素要扣掉 `--arkite-main-padding-top`：在有 padding 的捲動容器內，sticky 的 `top` 從 padding 內側算起。需要捲動容器本身（例如捲回頂端）時用 `useAdminLayout()?.mainRef`，不要 `closest('main')`。
+
+#### #24：側欄 portal 改成 `sidebarHeader`，`SimpleTooltip` 包裝改成 `description`
+
+改寫前：
+
+```tsx
+// 把篩選框 portal 進側欄的 DOM
+{
+  sidebarEl && createPortal(<Input placeholder="篩選選單…" />, sidebarEl)
+}
+
+;<AdminLayout
+  navigation={[{ label: '營運', items: [{ path: '/stores', label: '門市' }] }]}
+  renderLink={({ href, children, className }) => (
+    <SimpleTooltip content="管理門市資料與營業時間">
+      <Link to={href} className={className}>
+        {children}
+      </Link>
+    </SimpleTooltip>
+  )}
+/>
+```
+
+改寫後：
+
+```tsx
+<AdminLayout
+  sidebarHeader={({ collapsed }) =>
+    collapsed ? null : <Input aria-label="篩選選單" placeholder="篩選選單…" />
+  }
+  navigation={[
+    {
+      label: '營運',
+      items: [{ path: '/stores', label: '門市', description: '管理門市資料與營業時間' }],
+    },
+  ]}
+  renderLink={({ href, children, className }) => (
+    <Link to={href} className={className}>
+      {children}
+    </Link>
+  )}
+/>
+```
+
+#### 需要你處理或確認的情況
+
+- **#23、#24 的 workaround 可以移除**：sticky 頁首的 DOM 量測與寫死的 `-mx-6 -mt-6`／`-top-9`、portal 進側欄的元素、`renderLink` 外的 `SimpleTooltip`。**不要同時保留 `SimpleTooltip` 與 `description`**，會出現兩個提示。拿掉 `SimpleTooltip` 後若別處也不用它，`TooltipProvider` 也可以一起拿掉。
+- **`renderLink` 回傳單一元素**（不是 Fragment、不是陣列），`description` 才掛得上去；否則項目照常渲染、沒有說明，開發模式警告一次。
+- **sticky 頁首的父元素要涵蓋整頁**：sticky 只在父元素範圍內有效。`Tabs` 根要包住頁首與內容，不要只包頁首；頁首不要放進有 `overflow` 的容器。
+- **頁首下方的表格**用 `stickyHeader="page"`；寬表格（需要 `minWidth`）或要固定高度的表格仍用 `stickyHeader` 加 `maxHeight`。
+- **`BulkActionBar` 的位置**：在 `AdminLayout` 內改以內容區置中。為了避開側欄或 `bottomNav` 自己加的 `left`／`bottom` 偏移可以拿掉。
+- **型別 `AdminLayoutContext`** 改用 `AdminNavVisibilityContext`；舊名仍可編譯，v1.0 移除。
+- **不要自己設定 `--arkite-*` 變數**：下一次量測就被覆寫，而讀它們的元件會先錯位。
+- **快照**：`AdminLayout` 的 DOM 快照會多 main 的一個 class，client 端快照的 inline `style` 會多上述變數。
+
 ---
 
 ## v0.24.x → v0.25.0
