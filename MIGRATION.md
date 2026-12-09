@@ -89,6 +89,36 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 ---
 
+## v0.25.x → v0.26.0
+
+### 無障礙第一批修正：對話框命名、互動後代點擊、展開／收合 ARIA（#21、#22）
+
+沒有移除或改名任何 export、prop、型別或 locale 鍵，程式碼不需要修改就能編譯與執行；改變的是 role、`aria-*` 的落點與點擊的判斷。
+
+| #   | 改變                                                                                                                                                                                                                                                                                                   | 影響元件                                                                         |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| 1   | 確認框改成 `role="alertdialog"`，名稱來自 `title`、說明來自 `description`                                                                                                                                                                                                                              | `ConfirmDialog`、`DeleteConfirmDialog`                                           |
+| 2   | `aria-label`、`aria-labelledby`、`aria-describedby`、`role` 改落在 `role="dialog"` 元素（原本落在內層面板）。你給的 `aria-labelledby` 取代標題 id；只給 `aria-label` 時以它為名；你給的 `aria-describedby` 排在說明 id 之前。其他 props（`ref`、`className`、`id`、`style`、`data-*`、事件）仍在面板上 | `Modal`、`Drawer`、`AnimatedModal`、`AnimatedDrawer`                             |
+| 3   | 只有 `description`、沒有 `title`、`showCloseButton={false}` 時照樣渲染 header，說明文字看得到，`aria-describedby` 指向存在的元素                                                                                                                                                                       | `Modal`、`Drawer`、`AnimatedModal`、`AnimatedDrawer`                             |
+| 4   | 底部面板與 listbox 一定有名稱：有 `title` 時指向標題（標題元素有 id），否則依序用 trigger 的 `aria-labelledby`、`aria-label`，最後用 placeholder                                                                                                                                                       | `SheetSelect`                                                                    |
+| 5   | 點擊落在互動後代（按鈕、連結、表單控制項、`label`、有互動 role 或 `tabindex` 的元素，停用的也算），或從容器內開啟的 portal（列上按鈕開的 `ConfirmDialog`、下拉選單）冒泡上來時，不觸發容器的動作；Enter／Space 只在容器本身有焦點時作用                                                                | `DataTable` `onRowClick`、`Card` `onClick`、`Tree` 節點選取、`FileUpload` 拖放區 |
+| 6   | 節點的勾選框可以用鍵盤切換                                                                                                                                                                                                                                                                             | `Tree`                                                                           |
+| 7   | `children` 是展示內容：互動 children 自己處理點擊與 Enter，不會開檔案選擇器                                                                                                                                                                                                                            | `FileUpload`                                                                     |
+| 8   | 展開鈕加 `aria-expanded`，展開時加指向展開列的 `aria-controls`；`aria-label` 照舊在「Expand row」／「Collapse row」間切換                                                                                                                                                                              | `DataTable`                                                                      |
+| 9   | `SidebarToggle` 加 `aria-expanded`、`aria-controls`；`<aside>` 有 id（你傳的 `id` 優先）。`AdminLayout` 收合時的品牌鈕以 locale 的「Expand menu」命名並帶 `aria-expanded`／`aria-controls`；按下收合／展開鈕時若焦點在該鈕上，焦點移到取代它的按鈕，不再掉到 `body`                                    | `Sidebar`、`SidebarToggle`、`AdminLayout`                                        |
+| 10  | 展開時內容有 id，標題鈕帶 `aria-controls`                                                                                                                                                                                                                                                              | `CollapsibleSection`                                                             |
+
+#### 需要你處理或確認的情況
+
+- **測試裡用 `getByRole('dialog')` 找確認框的要改成 `getByRole('alertdialog')`**（`ConfirmDialog`、`DeleteConfirmDialog`）。`Modal`、`Drawer` 仍是 `dialog`。
+- **從面板讀這四個屬性的測試或樣式要改讀對話框元素**：`aria-label`、`aria-labelledby`、`aria-describedby`、`role`。`ref` 拿到的仍是面板。
+- **靠點擊「穿過」內層控制項觸發外層的寫法要改**：例如列內沒有 handler 的按鈕原本會順便觸發 `onRowClick`，現在要在那個按鈕上明確呼叫要做的事。
+- **可點的 `Card` 不要放互動元素**；要放就讓卡片本身不可點，改用卡片內的連結或按鈕（`DESIGN.md`「Clickable containers」）。`FileUpload` 拖放區內放「瀏覽」按鈕的，改讓拖放區本身當控制項，或用 `FileUploadButton`／`FileTrigger`。
+- **為 #21／#22 寫的 workaround 可以移除**：以 ref callback 替確認框補 `aria-label`、在列內按鈕或卡片內按鈕加 `stopPropagation` 只為了不觸發外層（保留也無害）。
+- **快照**：記錄了上述屬性、或這些元件內 `useId` 自動 id 的 DOM／SSR 快照要更新。
+
+---
+
 ## v0.24.x → v0.25.0
 
 ### 無障礙語意（#12、#14、#19）
