@@ -2,7 +2,7 @@
 
 ```yaml
 title: 無障礙第一批修正（#21 對話框未命名、#22 列／卡片點擊誤觸發，以及展開／收合控制項缺 ARIA；只修缺陷，不新增功能 API）
-status: verifying
+status: verified
 revision: 1
 lifecycle: standard
 owner: arkite-ui
@@ -38,6 +38,8 @@ implementation_commits:
 Standard path 的理由：建議方案全部是既有缺陷的修正，**不新增、也不改動任何匯出的 symbol 與型別**，`api-report.txt` 應逐字不變（AC-60）。不過 `ConfirmDialog` 的 role、對話框家族的 `aria-*` 落點、`DataTable`／`Card`／`Tree`／`FileUpload` 的點擊語意都是 consumer 看得到的行為改變，取捨要先談清楚，不能走 Fast。閘門 A 若選 D7 的 (a)（`Combobox` 新增 `id`／`aria-label`／`aria-labelledby`），就是公開 API 變更，本 change 改升 Full，AC-60 依 Proposal 4.5 改寫。
 
 第二批（另開 change，Full）：`DataTable` 受控展開（`expandedRows`／`onExpandedChange`）、`expandOnRowClick`、`keepMounted`、`headingLevel`、`Steps` 狀態，以及（依 D7）`Combobox` 命名。完整清單見 Proposal 3.1。
+
+閘門 B：**SHIP**（Wilson，2026-12-09：「A 照建議 SHIP」）。附帶條件：與 B、C、D 一起發 0.26.0；開 MR 前須通過跨 change 的 Chromium（CDP `getAXName`）名稱檢查，任一名稱不符就回修。
 
 ## 階段文件
 
