@@ -807,7 +807,12 @@ describe('AdminLayout sidebarHeader slot', () => {
       const html = renderLayout({ sidebarHeader: () => value }).container.querySelector(
         'aside'
       )!.innerHTML
-      const stripIds = (s: string) => s.replace(/:r[0-9a-z]+:/g, '')
+      // useId: React 18 `:r5:`, React 19.0–19.1 `«r5»`, React 19.2+ `_r_5_`
+      const stripIds = (s: string) =>
+        s
+          .replace(/:r[0-9a-z]+:/g, '')
+          .replace(/«r[0-9a-z]+»/g, '')
+          .replace(/_r_[0-9a-z]+_/g, '')
       expect(stripIds(html)).toBe(stripIds(plain))
     }
   )

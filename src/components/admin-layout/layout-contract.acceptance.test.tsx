@@ -31,7 +31,12 @@ import base from './__fixtures__/layout-contract-base-f7eee5f.json'
 const PROPERTY_TIMEOUT = 60_000
 const PROPERTY_BUDGET = { interruptAfterTimeLimit: 40_000, markInterruptAsFailure: true }
 
-const norm = (s: string) => s.replace(/:r[0-9a-z]+:/g, ':id:').replace(/«r[0-9a-z]+»/g, ':id:')
+// useId formats: React 18 `:r5:`, React 19.0–19.1 `«r5»`, React 19.2+ `_r_5_`.
+const norm = (s: string) =>
+  s
+    .replace(/:r[0-9a-z]+:/g, ':id:')
+    .replace(/«r[0-9a-z]+»/g, ':id:')
+    .replace(/_r_[0-9a-z]+_/g, ':id:')
 
 const navigation: AdminNavGroup[] = [
   {
