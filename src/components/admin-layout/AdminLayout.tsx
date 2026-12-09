@@ -266,6 +266,8 @@ function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
   const pendingFocus = useRef<{ target: 'toggle' | 'expand'; from: boolean } | null>(null)
   // Bumped on every recorded press, so the press always ends in a commit of
   // this component — even a turned-down request, where nothing else changes.
+  // Each button bumps it in the same handler that issues the request, so the
+  // bump and an accepted change always land in one commit.
   const [, setPresses] = useState(0)
 
   useEffect(() => {
@@ -322,12 +324,17 @@ function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
         )}
         <span className="font-semibold">{brand.name}</span>
       </div>
-      {/* Capture phase: runs before the toggle's own `onClick` collapses the
-          sidebar, and does not replace it the way an `onClick` prop would. */}
+      {/* Replaces the toggle's own `onClick` (it only flips the state) so the
+          press is recorded and the request issued in one handler, one commit.
+          Recording it in `onClickCapture` let a real browser commit the press
+          alone — React's capture and bubble root listeners run with a
+          microtask checkpoint between them — and the rejection check above
+          then dropped the handoff before the collapse arrived. */}
       <SidebarToggle
         ref={toggleRef}
-        onClickCapture={(event) => {
+        onClick={(event) => {
           recordPress(event, 'expand')
+          setCollapsed(true)
         }}
       />
     </SidebarHeader>
