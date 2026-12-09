@@ -67,7 +67,8 @@ async function render() {
   const closeLabels = (scope) =>
     [...scope.querySelectorAll('button .sr-only')].map((el) => el.textContent)
   const dialog = document.querySelector('[role="dialog"]')
-  const toastEl = [...document.querySelectorAll('[role="alert"]')].find((el) =>
+  // success/info toasts are role="status" since 0.26 (urgent ones stay "alert")
+  const toastEl = [...document.querySelectorAll('[role="alert"], [role="status"]')].find((el) =>
     el.textContent.includes(MESSAGE)
   )
   return {
