@@ -179,19 +179,31 @@ export interface FilterBarGroupProps extends Omit<HTMLAttributes<HTMLDivElement>
  * ```
  */
 export const FilterBarGroup = forwardRef<HTMLDivElement, FilterBarGroupProps>(
-  ({ className, label, children, ...props }, ref) => {
+  (
+    {
+      className,
+      label,
+      children,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      ...props
+    },
+    ref
+  ) => {
     const labelId = useId()
     const isText = typeof label === 'string'
     // In accname aria-labelledby beats aria-label, so an internal reference
     // would silently override a name the consumer gave — only emit it when
-    // the consumer named nothing. Consumer values still win via {...props}.
-    const consumerNamed = props['aria-label'] != null || props['aria-labelledby'] != null
+    // the consumer named nothing. A consumer value wins only when non-nullish:
+    // wrappers forward optional props as `aria-labelledby={undefined}`, and a
+    // later spread of that key would otherwise erase the internal name.
+    const consumerNamed = ariaLabel != null || ariaLabelledBy != null
     return (
       <div
         ref={ref}
         role="group"
-        aria-label={isText ? label : undefined}
-        aria-labelledby={!isText && !consumerNamed ? labelId : undefined}
+        aria-label={ariaLabel ?? (isText ? label : undefined)}
+        aria-labelledby={ariaLabelledBy ?? (!isText && !consumerNamed ? labelId : undefined)}
         className={cn(
           'flex min-w-0 flex-wrap items-center gap-2',
           // Trailing inset so adjacent groups read as separate clusters: the

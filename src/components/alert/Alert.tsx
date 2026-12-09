@@ -83,6 +83,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
       dismissible = false,
       onClose,
       onDismiss,
+      role,
       children,
       ...props
     },
@@ -103,8 +104,9 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     return (
       <div
         ref={ref}
-        // Before {...props}, so a consumer's role wins
-        role={liveRole[resolvedVariant]}
+        // A consumer's role wins; an explicit role={undefined} (a wrapper
+        // forwarding an optional prop) still gets the variant's live role.
+        role={role ?? liveRole[resolvedVariant]}
         className={cn(
           'relative flex gap-3 rounded-lg border p-4',
           variantStyles[resolvedVariant],

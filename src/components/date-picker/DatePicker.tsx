@@ -3,7 +3,6 @@ import {
   useState,
   useRef,
   useEffect,
-  useLayoutEffect,
   useCallback,
   useId,
   type InputHTMLAttributes,
@@ -13,6 +12,7 @@ import { focusRing, focusRingTight } from '../../utils/focus'
 import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
+import { useIsomorphicLayoutEffect } from '../admin-layout/use-layout-metrics'
 import { useGridKeyboard, toDayKey } from '../calendar/use-grid-keyboard'
 import { labelText } from '../../utils/label-text'
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react'
@@ -165,8 +165,9 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     const [labelName, setLabelName] = useState('')
 
     // Read the <label> text when the popup opens, before paint, so the
-    // popup's name is complete in the first painted frame.
-    useLayoutEffect(() => {
+    // popup's name is complete in the first painted frame. Isomorphic so
+    // server rendering prints no useLayoutEffect warning.
+    useIsomorphicLayoutEffect(() => {
       if (!isOpen || consumerLabelledBy || consumerLabel) return
       setLabelName(labelText(inputRef.current))
     }, [isOpen, consumerLabelledBy, consumerLabel])
