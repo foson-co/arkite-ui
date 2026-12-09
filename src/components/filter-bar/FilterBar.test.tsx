@@ -140,6 +140,41 @@ describe('FilterBarGroup', () => {
     expect(screen.getByRole('group')).not.toHaveAttribute('aria-label')
   })
 
+  it('names a non-text label group after the visible label', () => {
+    render(
+      <FilterBarGroup
+        label={
+          <>
+            <svg aria-hidden="true" /> Period
+          </>
+        }
+      >
+        <button>7d</button>
+      </FilterBarGroup>
+    )
+    const group = screen.getByRole('group', { name: 'Period' })
+    expect(group).toHaveAttribute('aria-labelledby', group.firstElementChild?.id)
+  })
+
+  it('keeps a plain-text label on aria-label without aria-labelledby', () => {
+    render(
+      <FilterBarGroup label="Period">
+        <button>7d</button>
+      </FilterBarGroup>
+    )
+    expect(screen.getByRole('group')).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('lets a consumer aria-label win over a non-text label', () => {
+    render(
+      <FilterBarGroup label={<em>Period</em>} aria-label="Time range">
+        <button>7d</button>
+      </FilterBarGroup>
+    )
+    const group = screen.getByRole('group', { name: 'Time range' })
+    expect(group).not.toHaveAttribute('aria-labelledby')
+  })
+
   // The hand-rolled version of this group (seen downstream) had neither, so a
   // single group's content width pushed the whole page sideways on mobile.
   it('wraps and can shrink so it never forces a horizontal scrollbar', () => {
