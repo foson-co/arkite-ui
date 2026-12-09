@@ -1,7 +1,7 @@
 # 01 Design：AdminLayout 版面契約
 
-revision: 1
-based_on_proposal_revision: 1
+revision: 2
+based_on_proposal_revision: 2
 
 本檔依 Proposal 的建議選項（D1 到 D20 全採建議值）撰寫。閘門 A 若改選，回到對應小節修訂；D14、D15 若被切掉，刪除 3.8、3.9 與相關不變量與測試，其餘不受影響。
 
@@ -232,21 +232,23 @@ bottom-[calc(var(--arkite-layout-inset-bottom,0px)+1.5rem)]
 - `TableHeader`：既有的 `[table[data-sticky-header]_&]:…top-0` 保留給布林模式；新增 `[table[data-sticky-header=page]_&]:top-[var(--arkite-sticky-top,0px)]`，attribute 選擇器較具體，`'page'` 時覆蓋 `top-0`。
 - wrapper：`'page'` 時不加 `overflow-auto`、不走 ScrollFade 分支、不套 `maxHeight` 與 `fillHeight` 的 `h-full`；仍保留 `relative w-full`、`focusRingTight`、`wrapperClassName`、`wrapperProps`、`data-scroll-container`。
 - 警告：`'page'`＋（`maxHeight` 或 `fillHeight`）→ `page-sticky-with-height`；`'page'`＋`minWidth` → `page-sticky-with-min-width`（AC-64、AC-65）。`DataTable` 有 `pinned` 欄而沒有 `minWidth` 時，既有的 pinned 警告照舊；有 `minWidth` 時由 `Table` 發 `page-sticky-with-min-width`。`sticky-without-height` 只在 `stickyHeader === true` 時檢查（AC-66）。
+- `wrapperProps` 的焦點屬性（AC-69，revision 2）：`'page'` 時從 `wrapperProps` 取出 `tabIndex`、`role`、`aria-label`、`aria-labelledby` 丟棄不套用，任一存在就 `warnUsage('Table', 'page-sticky-with-focusable-wrapper', …)`；其餘屬性照常 spread。布林模式不變。change B 的 `DataTable` 在 `'page'` 時本來就不轉傳這四個屬性並自行警告，所以經 `DataTable` 時 `Table` 不會再看到它們，不會重複警告。
 - `DataTable`：`stickyHeader` 原樣傳給 `Table`；`maxHeight={fillHeight ? undefined : maxHeight}` 的既有邏輯不變（由 `Table` 在 `'page'` 時忽略）；`wrapperProps` 的 `data-testid` 條件維持 truthy（AC-63）。
 
 ## 4. Failure semantics
 
-| 情況                                                   | 行為                                                                              |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| 沒有 `ResizeObserver`（jsdom、極舊瀏覽器）             | 不量測、不寫變數；sticky 頁首仍以後備 0 黏在頂端，只是不延伸到 main 邊緣（AC-17） |
-| SSR                                                    | 不寫變數、不渲染 popup；hydration 後 layout effect 補上（AC-18、AC-51，R1）       |
-| `renderLink` 回傳非單一元素且有 `description`          | 原樣渲染，dev 警告一次（AC-27）                                                   |
-| sticky 頁首在矮父元素或 `overflow` 容器內              | CSS 規則下不黏，元件不偵測（R6）                                                  |
-| 同一 `AdminLayout` 兩個 sticky 頁首                    | 第一個生效，dev 警告一次（AC-49）                                                 |
-| 受控收合被 consumer 拒絕                               | 狀態不變，焦點不移交，待移交標記清除（AC-10）                                     |
-| popup 的 anchor 在顯示中被卸載                         | popup 關閉並移除（AC-36）                                                         |
-| `'page'` 與 `maxHeight`／`fillHeight`／`minWidth` 並用 | `'page'` 優先，dev 警告（AC-64、AC-65）                                           |
-| consumer 自己設定 `--arkite-*`                         | 下一次量測時被覆寫；`DESIGN.md` 寫明只讀                                          |
+| 情況                                                                                   | 行為                                                                              |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 沒有 `ResizeObserver`（jsdom、極舊瀏覽器）                                             | 不量測、不寫變數；sticky 頁首仍以後備 0 黏在頂端，只是不延伸到 main 邊緣（AC-17） |
+| SSR                                                                                    | 不寫變數、不渲染 popup；hydration 後 layout effect 補上（AC-18、AC-51，R1）       |
+| `renderLink` 回傳非單一元素且有 `description`                                          | 原樣渲染，dev 警告一次（AC-27）                                                   |
+| sticky 頁首在矮父元素或 `overflow` 容器內                                              | CSS 規則下不黏，元件不偵測（R6）                                                  |
+| 同一 `AdminLayout` 兩個 sticky 頁首                                                    | 第一個生效，dev 警告一次（AC-49）                                                 |
+| 受控收合被 consumer 拒絕                                                               | 狀態不變，焦點不移交，待移交標記清除（AC-10）                                     |
+| popup 的 anchor 在顯示中被卸載                                                         | popup 關閉並移除（AC-36）                                                         |
+| `'page'` 與 `maxHeight`／`fillHeight`／`minWidth` 並用                                 | `'page'` 優先，dev 警告（AC-64、AC-65）                                           |
+| `'page'` 與 `wrapperProps` 的 `tabIndex`／`role`／`aria-label`／`aria-labelledby` 並用 | 這四個屬性不套用，dev 警告（AC-69）                                               |
+| consumer 自己設定 `--arkite-*`                                                         | 下一次量測時被覆寫；`DESIGN.md` 寫明只讀                                          |
 
 ## 5. Schema／migration／相容性
 
@@ -296,7 +298,7 @@ bottom-[calc(var(--arkite-layout-inset-bottom,0px)+1.5rem)]
 | 焦點不被遮住                  | `style-browser`＋`keyboard-browser`                        | `scrollIntoView` 與 Shift+Tab                                                                                                                                                                               | AC-46                           |
 | 多個 sticky 頁首、ref、style  | `unit`＋`style-browser`                                    | `warnUsage` spy（每測試前 `__resetWarnings()`）                                                                                                                                                             | AC-49、AC-50                    |
 | `BulkActionBar`               | `style-browser`                                            | 量 rect 中心與底部；`AdminLayout` 內外；375px＋bottomNav                                                                                                                                                    | AC-53 到 AC-57                  |
-| `Table`／`DataTable` `'page'` | `unit`＋`style-browser`                                    | computed overflow、thead `top`；在 `AdminLayout`＋sticky 頁首中捲動比較 rect；警告 spy；布林模式對 base 快照                                                                                                | AC-60 到 AC-67，I-9             |
+| `Table`／`DataTable` `'page'` | `unit`＋`style-browser`                                    | computed overflow、thead `top`；在 `AdminLayout`＋sticky 頁首中捲動比較 rect；警告 spy；布林模式對 base 快照                                                                                                | AC-60 到 AC-67、AC-69，I-9      |
 | 層級                          | `style-browser`                                            | `elementFromPoint` 於重疊點                                                                                                                                                                                 | AC-47，I-10                     |
 | 文件、story                   | `storybook`、`unit`                                        | story play；`a11y-overrides.test.ts`；`api-surface.test.ts`；`registry.test.ts`；`focus-source.test.ts`                                                                                                     | AC-70 到 AC-78                  |
 
@@ -308,3 +310,10 @@ bottom-[calc(var(--arkite-layout-inset-bottom,0px)+1.5rem)]
 
 - **R11 tailwind-merge 對讀變數的 arbitrary class 的分組**：`-mt-[var(…)]` 與 consumer 的 `mt-0`、`bottom-[calc(…)]` 與 `bottom-20` 必須被認成同一群組，consumer 才會勝出。實作時以單元測試鎖住 `cn()` 的輸出（AC-50、AC-57）；若 tailwind-merge 不認，改用 `@utility` 定義具名 utility 並在 `cn` 的設定中註冊，回 Design 修訂。
 - **R12 `[table[data-sticky-header=page]_&]` 的具體度**：需確認 Tailwind v4 產生的選擇器確實比布林模式的 `top-0` 更具體或排在其後；以 `style-browser` 斷言 computed `top`（AC-60）。
+
+## 修訂紀錄
+
+| revision | 日期       | 內容                                                                                                              | 受影響下游 |
+| -------- | ---------- | ----------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1        | 2026-12-09 | 初版                                                                                                              | —          |
+| 2        | 2026-12-09 | 依 Proposal revision 2：3.9 新增 `wrapperProps` 焦點屬性規則（AC-69）、Failure semantics 一列、測試策略涵蓋 AC-69 | Plan       |

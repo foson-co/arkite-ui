@@ -1,6 +1,6 @@
 # 00 Proposal：AdminLayout 版面契約（#23、#24）
 
-revision: 1
+revision: 2
 
 來源：公開 issue foson-co/arkite-ui#23（`PageHeader` 沒有 sticky 模式，也拿不到 `AdminLayout` 的捲動容器與間距）、#24（側欄品牌與導覽之間沒有 slot；導覽項沒有說明）。稽核時發現同一版面的相關缺口（側欄收合狀態無法受控、main 區讀不到收合狀態、`BulkActionBar` 不避開側欄與 `bottomNav`、表格 sticky 表頭無法黏在頁首下方、收合側欄的標籤沒有視覺提示），一併列入並各附證據；每一項都有閘門 A 可以切掉的獨立決策。base：`335d9b8`（第一批無障礙修正 `changes/2026-12-09-a11y-naming-click/`，含 `SidebarIdContext` 與收合焦點移交）。
 
@@ -251,6 +251,7 @@ revision: 1
 - **AC-65** IF `stickyHeader="page"` 同時有 `minWidth`（`DataTable` 含有 `Column.pinned` 時亦同）THEN THE SYSTEM SHALL 發一次 dev 警告 `warnUsage('Table', 'page-sticky-with-min-width', …)`，`<table>` 仍套用 `minWidth`，不渲染 ScrollFade（即使 `scrollFade={true}`）。
 - **AC-66** WHEN `stickyHeader="page"` 而沒有 `maxHeight`／`fillHeight` THE SYSTEM SHALL 不發 `sticky-without-height` 警告。
 - **AC-67** （不得改變）WHEN `stickyHeader` 為 `true`、`false` 或未傳 THE SYSTEM SHALL 與 base 相同：DOM、className、`data-sticky-header` 的值、wrapper overflow、ScrollFade、`sticky-without-height` 警告；`DataTable` 的排序、篩選、選取、展開、`onRowClick` 互動後代過濾行為不變。
+- **AC-69** IF `stickyHeader="page"` 且 `wrapperProps` 含 `tabIndex`、`role`、`aria-label` 或 `aria-labelledby` 任一 THEN THE SYSTEM SHALL 不把這四個屬性套用到 wrapper（wrapper 不是捲動區域，做成可聚焦的具名 region 會誤導鍵盤與螢幕閱讀器使用者），並發一次 dev 警告 `warnUsage('Table', 'page-sticky-with-focusable-wrapper', …)`；`wrapperProps` 的其他屬性（`className` 以外的 `data-*`、`style`、事件處理、`id`）照常套用。WHEN `stickyHeader` 為布林 THE SYSTEM SHALL 與 base 相同地套用這四個屬性、不發此警告。（revision 2 新增，應 change B D30：`DataTable` 在 `"page"` 時不轉傳這四個屬性並發警告，`Table` 採同一規則。）
 - **AC-68** WHEN 執行型別檢查 THE SYSTEM SHALL 使 `TableProps['stickyHeader']` 與 `DataTableProps<T>['stickyHeader']` 為 `boolean | 'page' | undefined`。
 
 ### 4.6 S6 文件、生成檔、story、changeset
@@ -287,18 +288,19 @@ revision: 1
 
 ## 7. 待問清單
 
-| #   | 問題                                                                                                                                                                                         | 建議                              |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| Q1  | D15：`stickyHeader="page"` 納入本 change（議題外、與 change B 同改 `DataTable.tsx`），還是延後另開 issue？                                                                                   | 納入（S5 獨立，必要時可單獨撤掉） |
-| Q2  | D14：`BulkActionBar` 在 `AdminLayout` 內改以 main 區置中、避開 `bottomNav`，納入本 change 嗎？                                                                                               | 納入                              |
-| Q3  | D5：內建 popup 已獲 #24 回報者同意；rail 的每個群組項目一律在 hover／focus 時顯示標籤提示（不偵測是否截斷），可以嗎？                                                                        | 可以                              |
-| Q4  | D7：sticky 頁首常駐底部框線與 `pb-4`（靜止時就看得到），還是只在黏住後才出現（需要額外觀察）？                                                                                               | 常駐                              |
-| Q5  | D11：`useAdminLayout()` 除了 `mainRef`，也公開 `sidebarCollapsed` 與 `setSidebarCollapsed` 嗎？                                                                                              | 公開                              |
-| Q6  | D13：`AdminLayoutContext` 型別改名為 `AdminNavVisibilityContext`、舊名留 deprecated alias 到 v1.0？                                                                                          | 改名                              |
-| Q7  | D4：#24 回報者表示 render prop「也可以，作為自訂樣式的逃生口」。本 change 只做內建 popup（自訂樣式先用既有 token 主題化），render prop（例如 `renderNavHint`）等有具體樣式需求再加，可以嗎？ | 本 change 不做 render prop        |
+| #   | 問題                                                                                                                                                                                                                     | 建議                              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| Q1  | D15：`stickyHeader="page"` 納入本 change（議題外、與 change B 同改 `DataTable.tsx`），還是延後另開 issue？                                                                                                               | 納入（S5 獨立，必要時可單獨撤掉） |
+| Q2  | D14：`BulkActionBar` 在 `AdminLayout` 內改以 main 區置中、避開 `bottomNav`，納入本 change 嗎？                                                                                                                           | 納入                              |
+| Q3  | D5：內建 popup 已獲 #24 回報者同意；rail 的每個群組項目一律在 hover／focus 時顯示標籤提示（不偵測是否截斷），可以嗎？                                                                                                    | 可以                              |
+| Q4  | D7：sticky 頁首常駐底部框線與 `pb-4`（靜止時就看得到），還是只在黏住後才出現（需要額外觀察）？                                                                                                                           | 常駐                              |
+| Q5  | D11：`useAdminLayout()` 除了 `mainRef`，也公開 `sidebarCollapsed` 與 `setSidebarCollapsed` 嗎？                                                                                                                          | 公開                              |
+| Q6  | D13：`AdminLayoutContext` 型別改名為 `AdminNavVisibilityContext`、舊名留 deprecated alias 到 v1.0？                                                                                                                      | 改名                              |
+| Q7  | （閘門 A：不做 render prop）D4：#24 回報者表示 render prop「也可以，作為自訂樣式的逃生口」。本 change 只做內建 popup（自訂樣式先用既有 token 主題化），render prop（例如 `renderNavHint`）等有具體樣式需求再加，可以嗎？ | 本 change 不做 render prop        |
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響下游 |
-| -------- | ---------- | ---- | ---------- |
-| 1        | 2026-12-09 | 初版 | —          |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                          | 受影響下游   |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                                          | —            |
+| 2        | 2026-12-09 | 閘門 A 通過（全採建議值）。新增 AC-69：`stickyHeader="page"` 時 `Table` 不套用 `wrapperProps` 的 `tabIndex`／`role`／`aria-label`／`aria-labelledby` 並發 dev 警告（應 change B D30 要求，與 B 的 `DataTable` 同一規則）。Q7 定案為不做 render prop。行為改變 | Design、Plan |

@@ -1,13 +1,13 @@
 # 02 Plan：AdminLayout 版面契約
 
-revision: 1
-based_on_design_revision: 1
+revision: 2
+based_on_design_revision: 2
 
 所有路徑相對於 repo 根目錄。不引用行號，以 symbol 定位。測試檔命名沿用 repo 慣例：`*.test.tsx`（`unit`）、`*.keyboard.test.tsx`（`keyboard-browser`）、`*.style.test.tsx`（`style-browser`，唯一載入真實 stylesheet 的 project，所有版面 AC 放這裡）。
 
 ## Baseline（實作者開工前記錄於 `03-build.md`）
 
-在工作分支（自 `335d9b8`）跑一次並記錄：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm vitest run --project keyboard-browser`、`pnpm vitest run --project style-browser`、`pnpm vitest run --project storybook`、`pnpm build`、`pnpm verify:treeshake`。計時型測試若列為既有失敗，依 change-lifecycle 附原驗收數值。另在 `335d9b8` 擷取基準：`AdminLayout` 各 variant 的 `<aside>` `innerHTML`（去除 `useId` id，AC-23）、main className（AC-14）、`PageHeader` 非 sticky 的 `outerHTML`（AC-40）、`BulkActionBar` 在 1280×800 與 375×700 的 rect（AC-56）、`Table`／`DataTable` 布林 `stickyHeader` 的 DOM 快照（AC-67）、`api-report.txt`（AC-70）。
+在工作分支（自整合分支 `feat/0.26` 開分支時的 HEAD）跑一次並記錄：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm vitest run --project keyboard-browser`、`pnpm vitest run --project style-browser`、`pnpm vitest run --project storybook`、`pnpm build`、`pnpm verify:treeshake`。計時型測試若列為既有失敗，依 change-lifecycle 附原驗收數值。另在該 HEAD 擷取基準（以下「base」對 Build 而言指此 commit；Proposal 的 `335d9b8` 是撰寫規格時的 base）：`AdminLayout` 各 variant 的 `<aside>` `innerHTML`（去除 `useId` id，AC-23）、main className（AC-14）、`PageHeader` 非 sticky 的 `outerHTML`（AC-40）、`BulkActionBar` 在 1280×800 與 375×700 的 rect（AC-56）、`Table`／`DataTable` 布林 `stickyHeader` 的 DOM 快照（AC-67）、`api-report.txt`（AC-70）。
 
 ## 切片
 
@@ -63,9 +63,9 @@ based_on_design_revision: 1
 - **檔案與 symbol**
   - `src/components/table/Table.tsx`：`TableProps.stickyHeader` 型別與 JSDoc；`Table` 的 `'page'` 分支（wrapper 不設 overflow、不走 ScrollFade、不套 `maxHeight`／`h-full`）、`data-sticky-header` 值、兩個新警告、`sticky-without-height` 只檢查 `true`；`TableHeader` 的 `[table[data-sticky-header=page]_&]:top-[var(--arkite-sticky-top,0px)]`（Design 3.9）。
   - `src/components/data-table/DataTable.tsx`：**只改** `DataTableProps.stickyHeader` 的型別與 JSDoc；`<Table …>` 呼叫不動（值原樣傳下）。
-  - 測試：`Table.test.tsx` 新增（AC-60 的屬性與 class、AC-64 到 AC-67）；新 `src/components/table/Table.style.test.tsx`（AC-60 computed、AC-62）；`DataTable.test.tsx` 新增（AC-63 的 testid 與傳遞）；`DataTable.style.test.tsx` 新增（AC-63 幾何）；新 `src/components/table/table.types.test.ts`（AC-68；不與 S1 的型別測試共用檔案，避免跨 slice 重疊）。
-- **相依**：AC-60、AC-62 到 AC-68 可在 base 上完成（在 `AdminLayout` 內的 AC-62 需要 main 是捲動容器，base 已是）；AC-61 需要 S1＋S3：**在 S1、S3 合併後驗收**。
-- **完成定義**：AC-60 到 AC-68 綠；布林模式的既有 `Table`／`DataTable` 測試不改即通過。
+  - 測試：`Table.test.tsx` 新增（AC-60 的屬性與 class、AC-64 到 AC-67、AC-69 的屬性丟棄與警告）；新 `src/components/table/Table.style.test.tsx`（AC-60 computed、AC-62）；`DataTable.test.tsx` 新增（AC-63 的 testid 與傳遞）；`DataTable.style.test.tsx` 新增（AC-63 幾何）；新 `src/components/table/table.types.test.ts`（AC-68；不與 S1 的型別測試共用檔案，避免跨 slice 重疊）。
+- **相依**：AC-60、AC-62 到 AC-69 可在 base 上完成（在 `AdminLayout` 內的 AC-62 需要 main 是捲動容器，base 已是）；AC-61 需要 S1＋S3：**在 S1、S3 合併後驗收**。
+- **完成定義**：AC-60 到 AC-69 綠；布林模式的既有 `Table`／`DataTable` 測試不改即通過。
 - **Rollout／rollback**：revert 本 slice commits；`DataTable.tsx` 只有型別差異，revert 不與 change B 衝突。
 - **可並行**：與 S1 到 S4 並行。
 
@@ -93,7 +93,7 @@ S4 ──(rebase on S1)───────────────────
 S5 ──(AC-61 待 S1、S3)──────────────────────┘
 ```
 
-五個 worktree 可同時開：S1、S2、S4、S5 從 `335d9b8` 開；S3 等 S1 契約 commit 推上去後從它開。合併順序：S1 → S3 → S4 → S2 → S5 → S6（S2 晚於 S1 以便在 S2 解 `AdminLayout.tsx` 的衝突；S5 晚於 S3 以便驗 AC-61）。每個 slice 合併前 rebase 到最新整合分支並重跑自己的完成定義。
+五個 worktree 可同時開：S1、S2、S4、S5 從整合分支 `feat/0.26` 開；S3 等 S1 契約 commit 推上去後從它開。跨 change 的合併順序（協調者決定）：A → storybook 清理 → D → **C（本 change）** → B；B 的 `DataTable` slice 在本 change 的 S5 合併後 rebase，本 change 開工時 `feat/0.26` 應已含 A、storybook 清理與 D。本 change 內的合併順序：S1 → S3 → S4 → S2 → S5 → S6（S2 晚於 S1 以便在 S2 解 `AdminLayout.tsx` 的衝突；S5 晚於 S3 以便驗 AC-61）。每個 slice 合併前 rebase 到最新整合分支並重跑自己的完成定義。
 
 ## 檔案重疊
 
@@ -133,10 +133,10 @@ S5 ──(AC-61 待 S1、S3)─────────────────�
 | AC-20 到 AC-39 | S2                                                                      |
 | AC-40 到 AC-51 | S3（AC-41 到 AC-47、AC-49 在 S1 合併後驗收）                            |
 | AC-53 到 AC-58 | S4（AC-53 到 AC-55 在 S1 合併後驗收）                                   |
-| AC-60 到 AC-68 | S5（AC-61 在 S1、S3 合併後驗收）                                        |
+| AC-60 到 AC-69 | S5（AC-61 在 S1、S3 合併後驗收）                                        |
 | AC-70 到 AC-78 | S6（AC-71、AC-77 在每個 slice 也必須維持綠燈；AC-39 與 AC-71 同一檢查） |
 
-共 75 條 AC（S1：19、S2：20、S3：12、S4：6、S5：9、S6：9）。AC-52、AC-59、AC-69 為分組間保留的空號，從未使用。每個 slice 的完成定義都引用了 AC ID（見各 slice）。
+共 76 條 AC（S1：19、S2：20、S3：12、S4：6、S5：10、S6：9）。AC-52、AC-59 為分組間保留的空號，從未使用；AC-69 於 revision 2 啟用（原為空號，不是回收已刪除的 ID）。每個 slice 的完成定義都引用了 AC ID（見各 slice）。
 
 **Design 不變量的測試策略**：I-1（`style-browser` 量測對照，S1、S3）、I-2（無 RO／SSR／`AdminLayout` 外，S1、S3）、I-3（render 計數，S1）、I-4（fast-check 操作序列對參考狀態機，S1）、I-5（受控拒絕後 prop 驅動，S1）、I-6（fast-check 導覽設定＋accessible name 對照 base，S2）、I-7（狀態機逐轉換＋單一 popup，S2）、I-8（`verify:treeshake` 快照＋import graph 檢查，S2、S3、S6）、I-9（各 slice 的 base 快照比對）、I-10（`elementFromPoint`，S3、S5）。全部有對應測試（Design 第 8 節），並附突變建議。
 
@@ -152,10 +152,11 @@ S5 ──(AC-61 待 S1、S3)─────────────────�
 - 元件庫邊界（shared memory `library-boundaries.md`）：不引入路由、權限或業務邏輯；`sidebarHeader` 是 slot，篩選邏輯留在 consumer。
 - 生成檔：`llms.txt`、`api-report.txt`、`bundle-isolation.txt` 由生成流程產生，不手改。
 - Full lifecycle 的 Release：依指示本目錄不建 `05-release.md`，發版由另外的合併 release 紀錄負責；本 change 完成狀態最多到 `complete`，`deployed` 由合併 release 的紀錄證明。
-- 尚未解決：Proposal Q1 到 Q7 需閘門 A 裁決。D14（S4）或 D15（S5）被切掉時，刪除對應 slice 與 AC（AC 標 removed，不回收 ID），並更新本檢查；D11 若不公開 setter，改寫 AC-08、AC-09；#24 回報者已回覆並同意 D1、D4（Proposal 2.6），Q7 若選擇提供 render prop，S2 增加對應 AC 與 `nav-hint.tsx` 的插槽，並重做本檢查。
+- 閘門 A 已裁決（2026-12-09，全採建議值）：Q1 到 Q7 無待決項目；D14（S4）、D15（S5）納入，D11 公開 setter，Q7 不做 render prop。AC-69 的規則與 change B D30 一致（`DataTable` 不轉傳、`Table` 不套用，兩邊各自警告，經 `DataTable` 時不重複）。
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容 | 受影響下游 |
-| -------- | ---------- | ---- | ---------- |
-| 1        | 2026-12-09 | 初版 | —          |
+| revision | 日期       | 內容                                                                                                                                        | 受影響下游 |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1        | 2026-12-09 | 初版                                                                                                                                        | —          |
+| 2        | 2026-12-09 | 閘門 A 通過；依 Design revision 2 把 AC-69 併入 S5；base 改為整合分支 `feat/0.26`，記錄跨 change 合併順序（A → storybook 清理 → D → C → B） | —          |
