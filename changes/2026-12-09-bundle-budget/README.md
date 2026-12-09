@@ -2,7 +2,7 @@
 
 ```yaml
 title: 整庫尺寸預算（tree-shaking 閘門新增逐 export 尺寸快照；full 上限依發版量測重訂為 87,000 gzip bytes 並寫明重訂規則）
-status: implementing
+status: verifying
 revision: 1
 lifecycle: standard
 owner: arkite-ui
