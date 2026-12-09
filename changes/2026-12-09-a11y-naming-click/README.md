@@ -8,7 +8,21 @@ lifecycle: standard
 owner: arkite-ui
 depends_on: []
 related_issues: ['foson-co/arkite-ui#21', 'foson-co/arkite-ui#22']
-implementation_commits: []
+implementation_commits:
+  [
+    'b569f26',
+    'cca8b25',
+    'a1317cf',
+    '06f47c3',
+    'a707ee7',
+    '9d869d5',
+    '51626c7',
+    '7026703',
+    '77112b7',
+    '2bc2da9',
+    '593d271',
+    '5e892e2',
+  ]
 ```
 
 狀態：**閘門 A 已通過**（Wilson，2026-12-09：「都照建議處理」）。D1–D19 全採建議值：Q1 D2 一律 `alertdialog`；Q2 D7 `Combobox` 延到第二批（維持 Standard）；Q3 D10 `Card` 納入點擊過濾；Q4 D16 焦點移交納入；Q5 D5 顯示說明。base：main `54af28f`（0.25.0），分支 `fix/a11y-naming-click`。
@@ -27,11 +41,12 @@ Standard path 的理由：建議方案全部是既有缺陷的修正，**不新�
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態       | 備註                                                                                          |
-| -------- | ---------------- | ---------- | --------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 1 | 現況與落差（含本機 consumer 盤點）、D1 到 D19、AC-01 到 AC-64、待問 Q1 到 Q5                  |
-| Design   | `01-design.md`   | revision 1 | 對話框屬性路由表、`isInteractiveTarget` 契約、展開控制項 id 契約、不變量 I-1 到 I-9、測試策略 |
-| Plan     | `02-plan.md`     | revision 1 | S1 到 S5 垂直切片、檔案重疊、readiness check                                                  |
+| 階段     | 文件             | 狀態       | 備註                                                                                                                                                                     |
+| -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Proposal | `00-proposal.md` | revision 1 | 現況與落差（含本機 consumer 盤點）、D1 到 D19、AC-01 到 AC-64、待問 Q1 到 Q5                                                                                             |
+| Design   | `01-design.md`   | revision 1 | 對話框屬性路由表、`isInteractiveTarget` 契約、展開控制項 id 契約、不變量 I-1 到 I-9、測試策略                                                                            |
+| Plan     | `02-plan.md`     | revision 1 | S1 到 S5 垂直切片、檔案重疊、readiness check                                                                                                                             |
+| Build    | `03-build.md`    | built      | 分支 `fix/a11y-naming-click`；S1 到 S4 worktree 以 `--no-ff` 合併（`d5c239b`、`afc41f6`、`fe1a26f`、`94d746f`），S5 `5e892e2`；baseline、偏離、收斂比對（AC 全數已實作） |
 
 ## 修訂紀錄
 
