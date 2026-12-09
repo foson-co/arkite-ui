@@ -23,11 +23,12 @@ Full path 的理由：本 change 在 shared package `@arkite-ui/core` 新增公�
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態       | 備註                                                                                                          |
-| -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 3 | 現況與落差（含本機 consumer 盤點與 storybook 實測）、D1 到 D30、AC-01 到 AC-97（共 78 條）、待問 Q1 到 Q12    |
-| Design   | `01-design.md`   | revision 3 | 各元件契約、`keepMounted` 語意、`Combobox` 命名演算法、不變量 I-1 到 I-10、failure semantics、測試策略        |
-| Plan     | `02-plan.md`     | revision 3 | S1、S2、S3、S4a、S4b、S5、S6、S7 垂直切片（可平行 worktree）、檔案重疊表（含與 change C、D）、readiness check |
+| 階段     | 文件             | 狀態       | 備註                                                                                                                                                                                                                            |
+| -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 3 | 現況與落差（含本機 consumer 盤點與 storybook 實測）、D1 到 D30、AC-01 到 AC-97（共 78 條）、待問 Q1 到 Q12                                                                                                                      |
+| Design   | `01-design.md`   | revision 3 | 各元件契約、`keepMounted` 語意、`Combobox` 命名演算法、不變量 I-1 到 I-10、failure semantics、測試策略                                                                                                                          |
+| Plan     | `02-plan.md`     | revision 3 | S1、S2、S3、S4a、S4b、S5、S6、S7 垂直切片（可平行 worktree）、檔案重疊表（含與 change C、D）、readiness check                                                                                                                   |
+| Build    | `03-build.md`    | built      | 分支 `feat/0.26`；S1 到 S5、S7 worktree 以 `--no-ff` 合併（`1b1f366`、`64e06a2`、`c2ac5f9`、`e273805`、`f5ad8a3`），S6 在 `feat/b-s6`；baseline、偏離、跨 change 調整（change D AC-04 測試）、收斂比對（AC-80 到 AC-86 已實作） |
 
 ## 修訂紀錄
 

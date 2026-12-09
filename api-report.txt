@@ -109,6 +109,7 @@ type AdminUserConfig {
 type AlertProps {
   customIcon?: ReactNode
   dismissible?: boolean | undefined
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   icon?: boolean | undefined
   onClose?: (() => void) | undefined
   onDismiss?: (() => void) | undefined
@@ -121,6 +122,7 @@ type AlertVariant = AlertVariant
 type ArkiteLocale {
   actionButtons: { label: string; }
   adminLayout: { primaryNavigation: string; logout: string; expandMenu: string; bottomNavigation: string; }
+  alert: { dismiss: string; }
   breadcrumb: { label: string; }
   bulkActionBar: { selected: (count: number) => string; deselectAll: string; }
   calendar: { previousMonth: string; nextMonth: string; weekdays: [string, string, string, string, string, string, string]; weekdaysShort: [string, string, string, string, string, string, string]; }
@@ -134,7 +136,7 @@ type ArkiteLocale {
   datePicker: { placeholder: string; openCalendar: string; today: string; clearDate: string; }
   dateRangePicker: { startLabel: string; endLabel: string; clearDates: string; clear: string; selectRange: string; selectStart: string; selectEnd: string; }
   drawer: { close: string; }
-  emptyState: { noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; }
+  emptyState: { noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }
   fileUpload: { uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }
   filterBar: { searchPlaceholder: string; }
   filterSelect: { all: string; }
@@ -150,6 +152,7 @@ type ArkiteLocale {
   sheetSelect: { placeholder: string; }
   sidebar: { toggle: string; }
   spinner: { loading: string; loadingText: string; }
+  steps: { complete: string; warning: string; destructive: string; }
   tagInput: { remove: (tag: string) => string; }
   tenantSwitcher: { allLabel: string; allDescription: string; emptyMessage: string; searchPlaceholder: string; }
   toast: { close: string; }
@@ -328,6 +331,8 @@ type CollapsibleSectionProps {
   defaultOpen?: boolean | undefined
   description?: string | undefined
   disabled?: boolean | undefined
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
+  keepMounted?: boolean | undefined
   onOpenChange?: ((open: boolean) => void) | undefined
   open?: boolean | undefined
   rightSlot?: ReactNode
@@ -375,6 +380,10 @@ type ComboboxOption {
 }
 
 type ComboboxProps {
+  aria-describedby?: string | undefined
+  aria-invalid?: "false" | "grammar" | "spelling" | "true" | boolean | undefined
+  aria-label?: string | undefined
+  aria-labelledby?: string | undefined
   className?: string | undefined
   defaultOpen?: boolean | undefined
   defaultValue?: string | string[] | undefined
@@ -383,6 +392,7 @@ type ComboboxProps {
   error?: boolean | undefined
   errorMessage?: string | undefined
   fullWidth?: boolean | undefined
+  id?: string | undefined
   loading?: boolean | undefined
   multiple?: boolean | undefined
   onChange?: ((value: string | string[]) => void) | undefined
@@ -465,18 +475,23 @@ type DataTableProps {
   columns: Column<NoInfer<T>>[]
   compact?: boolean | undefined
   data: T[]
+  defaultExpandedRows?: Set<string | number> | undefined
   defaultPageSize?: number | undefined
   defaultSelectedRows?: Set<string | number> | undefined
   emptyContent?: ReactNode
+  expandOnRowClick?: boolean | undefined
   expandable?: ((row: T, index: number) => ReactNode) | boolean | undefined
+  expandedRows?: Set<string | number> | undefined
   fillHeight?: boolean | undefined
   filters?: Record<string, string[]> | undefined
   getRowKey?: ((row: T, index: number) => string | number) | undefined
   hoverable?: boolean | undefined
   isRowSelectable?: ((row: T, index: number) => boolean) | undefined
+  keepMounted?: boolean | undefined
   loading?: boolean | undefined
   maxHeight?: number | string | undefined
   minWidth?: number | string | undefined
+  onExpandChange?: ((expanded: Set<string | number>) => void) | undefined
   onFilterChange?: ((filters: Record<string, string[]>) => void) | undefined
   onPageChange?: ((page: number) => void) | undefined
   onPageSizeChange?: ((pageSize: number) => void) | undefined
@@ -495,6 +510,7 @@ type DataTableProps {
   sortState?: SortState | null | undefined
   stickyHeader?: "page" | boolean | undefined
   totalRows?: number | undefined
+  wrapperProps?: (HTMLAttributes<HTMLDivElement> & DataAttributes) | undefined
 }
 
 type DatePickerProps {
@@ -598,6 +614,7 @@ type DrawerProps {
   closeOnEscape?: boolean | undefined
   description?: ReactNode
   footer?: ReactNode
+  keepMounted?: boolean | undefined
   onClose: () => void
   open: boolean
   position?: DrawerPosition | undefined
@@ -611,6 +628,7 @@ type DrawerSize = DrawerSize
 type EmptyStatePresetProps {
   action?: ReactNode
   description?: ReactNode
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   size?: "lg" | "md" | "sm" | undefined
   title?: ReactNode
 }
@@ -618,6 +636,7 @@ type EmptyStatePresetProps {
 type EmptyStateProps {
   action?: ReactNode
   description?: ReactNode
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   icon?: ReactNode
   size?: "lg" | "md" | "sm" | undefined
   title?: ReactNode
@@ -636,6 +655,7 @@ type ErrorBoundaryProps {
 type ErrorStateProps {
   action?: ReactNode
   description?: ReactNode
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   onRetry?: (() => void) | undefined
   retryLabel?: string | undefined
   size?: "lg" | "md" | "sm" | undefined
@@ -830,6 +850,7 @@ type ModalProps {
   closeOnEscape?: boolean | undefined
   description?: ReactNode
   footer?: ReactNode
+  keepMounted?: boolean | undefined
   onClose: () => void
   onSubmit?: FormEventHandler<HTMLFormElement> | undefined
   open: boolean
@@ -930,6 +951,7 @@ type PaginationState {
 type PartialArkiteLocale {
   actionButtons?: Partial<{ label: string; }> | undefined
   adminLayout?: Partial<{ primaryNavigation: string; logout: string; expandMenu: string; bottomNavigation: string; }> | undefined
+  alert?: Partial<{ dismiss: string; }> | undefined
   breadcrumb?: Partial<{ label: string; }> | undefined
   bulkActionBar?: Partial<{ selected: (count: number) => string; deselectAll: string; }> | undefined
   calendar?: Partial<{ previousMonth: string; nextMonth: string; weekdays: [string, string, string, string, string, string, string]; weekdaysShort: [string, string, string, string, string, string, string]; }> | undefined
@@ -943,7 +965,7 @@ type PartialArkiteLocale {
   datePicker?: Partial<{ placeholder: string; openCalendar: string; today: string; clearDate: string; }> | undefined
   dateRangePicker?: Partial<{ startLabel: string; endLabel: string; clearDates: string; clear: string; selectRange: string; selectStart: string; selectEnd: string; }> | undefined
   drawer?: Partial<{ close: string; }> | undefined
-  emptyState?: Partial<{ noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; }> | undefined
+  emptyState?: Partial<{ noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }> | undefined
   fileUpload?: Partial<{ uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }> | undefined
   filterBar?: Partial<{ searchPlaceholder: string; }> | undefined
   filterSelect?: Partial<{ all: string; }> | undefined
@@ -959,6 +981,7 @@ type PartialArkiteLocale {
   sheetSelect?: Partial<{ placeholder: string; }> | undefined
   sidebar?: Partial<{ toggle: string; }> | undefined
   spinner?: Partial<{ loading: string; loadingText: string; }> | undefined
+  steps?: Partial<{ complete: string; warning: string; destructive: string; }> | undefined
   tagInput?: Partial<{ remove: (tag: string) => string; }> | undefined
   tenantSwitcher?: Partial<{ allLabel: string; allDescription: string; emptyMessage: string; searchPlaceholder: string; }> | undefined
   toast?: Partial<{ close: string; }> | undefined
@@ -1277,13 +1300,18 @@ type StatusType = StatusType
 
 type StepItem {
   description?: string | undefined
+  hint?: ReactNode
+  href?: string | undefined
   icon?: ReactNode
   label: string
+  onClick?: (() => void) | undefined
+  status?: StepsStatus | undefined
 }
 
 type StepsProps {
   currentStep: number
   orientation?: "horizontal" | "vertical" | undefined
+  renderLink?: ((props: { href: string; children: ReactNode; className?: string; active?: boolean; }) => ReactNode) | undefined
   size?: "md" | "sm" | undefined
   steps: StepItem[]
 }
@@ -1355,6 +1383,7 @@ type TableRowProps {
 
 type TabsContentProps {
   forceMount?: boolean | undefined
+  keepMounted?: boolean | undefined
   value: string
 }
 
@@ -1498,13 +1527,16 @@ type ThemeTokens {
 type TimelineItem {
   date?: string | undefined
   description?: ReactNode
+  href?: string | undefined
   icon?: ReactNode
+  onClick?: (() => void) | undefined
   title: string
   variant?: TimelineVariant | undefined
 }
 
 type TimelineProps {
   items: TimelineItem[]
+  renderLink?: ((props: { href: string; children: ReactNode; className?: string; active?: boolean; }) => ReactNode) | undefined
   size?: "md" | "sm" | undefined
 }
 
@@ -1743,7 +1775,7 @@ value CopyButton: ForwardRefExoticComponent<CopyButtonProps & RefAttributes<HTML
 
 value CopyInput: ForwardRefExoticComponent<CopyInputProps & RefAttributes<HTMLInputElement>>
 
-value DataTable: <T>({ data, columns, pagination, compact, pageSizeOptions, defaultPageSize, getRowKey, loading, emptyContent, onRowClick, rowClassName, selectable, hoverable, onRowSelect, isRowSelectable, selectedRows, defaultSelectedRows, onSelectionChange, expandable, renderExpandedRow, columnToggle, stickyHeader, maxHeight, minWidth, scrollFade, bordered, fillHeight, sortState: controlledSortState, onSortChange, filters: controlledFilters, onFilterChange, page: controlledPage, onPageChange, onPageSizeChange, totalRows, className, }: DataTableProps<T>) => JSX.Element
+value DataTable: <T>({ data, columns, pagination, compact, pageSizeOptions, defaultPageSize, getRowKey, loading, emptyContent, onRowClick, rowClassName, selectable, hoverable, onRowSelect, isRowSelectable, selectedRows, defaultSelectedRows, onSelectionChange, expandable, renderExpandedRow, expandedRows, defaultExpandedRows, onExpandChange, expandOnRowClick, keepMounted, wrapperProps, columnToggle, stickyHeader, maxHeight, minWidth, scrollFade, bordered, fillHeight, sortState: controlledSortState, onSortChange, filters: controlledFilters, onFilterChange, page: controlledPage, onPageChange, onPageSizeChange, totalRows, className, }: DataTableProps<T>) => JSX.Element
 
 value DatePicker: ForwardRefExoticComponent<DatePickerProps & RefAttributes<HTMLInputElement>>
 
@@ -1959,7 +1991,7 @@ value StatGroup: ForwardRefExoticComponent<StatGroupProps & RefAttributes<HTMLDi
 
 value StatusDot: ForwardRefExoticComponent<StatusDotProps & RefAttributes<HTMLSpanElement>>
 
-value Steps: ForwardRefExoticComponent<StepsProps & RefAttributes<HTMLDivElement>>
+value Steps: ForwardRefExoticComponent<StepsProps & RefAttributes<HTMLOListElement>>
 
 value Switch: ForwardRefExoticComponent<ToggleProps & RefAttributes<HTMLInputElement>>
 

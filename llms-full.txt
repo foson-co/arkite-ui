@@ -323,7 +323,8 @@ Focus, hover, "you are here", links and selection each have one look across the 
 - **`Tree`:** the selected row keeps its `accent` fill and gets a 2px bar on its inline-start edge in `accent-foreground` (the color each theme pairs with `accent`), plus `aria-selected`.
 - **Today in `DatePicker` / `DateRangePicker`:** a 1px `primary` border and `text-link` `font-medium` text, as in `Calendar`, instead of a `muted` fill; all three mark the day with `aria-current="date"`.
 - **`ColorPicker`:** the chosen swatch has a 2px `primary` outline; while focused, the `ring` focus frame takes its place.
-- **Unchanged and already shaped:** the active tab of `Tabs` (raised tile, solid pill or underline), the selected option of `SegmentedControl` and `ViewToggle`, the current page of `Pagination`, `Steps`, the selected day of `Calendar`, checked checkboxes, radios and switches, and selected `DataTable` rows (the row's checkbox).
+- **`Steps`:** the current step's dot has a 2px `primary` border, and its link, button or `<li>` has `aria-current="step"`. Completed, warning and destructive steps add a screen-reader status text after the label (`steps.complete`, `steps.warning`, `steps.destructive`), and their dots show a check, a warning triangle and an ✕, so a step's status is never color alone.
+- **Unchanged and already shaped:** the active tab of `Tabs` (raised tile, solid pill or underline), the selected option of `SegmentedControl` and `ViewToggle`, the current page of `Pagination`, the selected day of `Calendar`, checked checkboxes, radios and switches, and selected `DataTable` rows (the row's checkbox).
 - **Rules for your own components:** never show selected, current or "this is a link" by color alone — add a bar, underline, border, fill or check mark. Do not use `ring` for selection or current location; it means keyboard focus.
 
 ## Typography
@@ -357,7 +358,7 @@ Focus, hover, "you are here", links and selection each have one look across the 
 | OTP / verification code                                           | `PinInput` (`length`, `type`, `onComplete`; SMS autofill built in)                                                                                                                                                                                                                                                                                  | Hand-styled single inputs with tracking CSS                                                                                                                                              |
 | File pick from a custom trigger (thumbnail, icon, menu item)      | `FileTrigger` (headless — makes any element open the picker)                                                                                                                                                                                                                                                                                        | Hand-rolled hidden `<input type="file">`                                                                                                                                                 |
 | Action styled as a text link (e.g. in a table cell)               | `Button variant="link"`                                                                                                                                                                                                                                                                                                                             | `eslint-disable` + raw `<button>` with underline classes                                                                                                                                 |
-| Whole card/row clickable                                          | `Card interactive onClick` (button semantics, keyboard included); table rows: `DataTable onRowClick`. Clicks on interactive content inside are not row/card clicks — see **Clickable containers** below                                                                                                                                             | Wrapping cards in raw `<button>` or clickable `<div>`s                                                                                                                                   |
+| Whole card/row clickable                                          | `Card onClick` (button semantics, keyboard included); table rows: `DataTable onRowClick`. Clicks on interactive content inside are not row/card clicks — see **Clickable containers** below                                                                                                                                                         | Wrapping cards in raw `<button>` or clickable `<div>`s                                                                                                                                   |
 | Mobile select                                                     | `SheetSelect` (bottom sheet)                                                                                                                                                                                                                                                                                                                        | Desktop `Select` on touch UIs                                                                                                                                                            |
 | Binary toggle **in forms / settings pages**                       | `Switch` (canonical; `Toggle` is deprecated)                                                                                                                                                                                                                                                                                                        | Checkbox-as-toggle                                                                                                                                                                       |
 | Toggleable status **inside a data table**                         | `Badge` wrapped in `Button variant="ghost" size="sm"` with `aria-pressed` — a clickable status pill. N switches down a column out-shout the data; a pill keeps density and stays scannable. Exception: `Switch` is fine when toggling IS the page's primary task (e.g. a feature-flag admin list) and there's at most one toggle column             | `Switch` repeated per row in dense tables; "making everything else heavier to compensate"                                                                                                |
@@ -443,11 +444,13 @@ Warnings are dev-only (stripped in production), fire once per rule, and read Rea
 ## API conventions (follow when composing or wrapping)
 
 - Change handlers on value components: **`onChange(value)`** (raw value, not event) — native-input wrappers keep React's event `onChange`
-- Error display on form controls: **`error?: boolean` + `errorMessage?: string`**. `error` also sets `aria-invalid="true"` on the control the user focuses (absent, not `"false"`, otherwise; an `aria-invalid` you pass wins). `errorMessage` renders with an id and is added to that control's `aria-describedby`, after any ids you pass, so it is read with the field. In a `FormField`, its `errorMessage` does the same for the first child of `FormControl` — `aria-invalid` plus the `FormMessage` id — so render `FormMessage` and leave its `id` alone. `FormControl` reaches only children that pass HTML attributes on to their control: native inputs, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `CheckboxCard`, `Radio`, `Toggle`/`Switch`, `NumberInput`, `TagInput`, `DatePicker`, `SheetSelect`. `RadioGroup`, `PinInput`, `Combobox`, `ColorPicker`, `DateRangePicker` and `ImageUpload` do not; inside a `FormField`, pass them `error` (and `errorMessage` if they should own the message) yourself
+- Error display on form controls: **`error?: boolean` + `errorMessage?: string`**. `error` also sets `aria-invalid="true"` on the control the user focuses (absent, not `"false"`, otherwise; an `aria-invalid` you pass wins). `errorMessage` renders with an id and is added to that control's `aria-describedby`, after any ids you pass, so it is read with the field. In a `FormField`, its `errorMessage` does the same for the first child of `FormControl` — `aria-invalid` plus the `FormMessage` id — so render `FormMessage` and leave its `id` alone. `FormControl` reaches only children that pass HTML attributes on to their control: native inputs, `Input`, `PasswordInput`, `Textarea`, `Select`, `Checkbox`, `CheckboxCard`, `Radio`, `Toggle`/`Switch`, `NumberInput`, `TagInput`, `DatePicker`, `SheetSelect`, `Combobox`, and `DateRangePicker` with `variant="calendar"` (on its trigger). `RadioGroup`, `PinInput`, `ColorPicker`, `DateRangePicker` with its default inputs and `ImageUpload` do not; inside a `FormField`, pass them `error` (and `errorMessage` if they should own the message) yourself
 - Open/close: **`open` + `onClose`** for dialogs/drawers/overlays; `defaultX` for uncontrolled counterparts. Exceptions: Radix passthrough components (Popover/Tooltip/DropdownMenu) and trigger-anchored pickers (Combobox/DatePicker/SheetSelect) expose Radix-style **`open` + `onOpenChange` + `defaultOpen`** — intentional, do not "fix"
-- Non-overlay expand/collapse state uses the **`x` / `onXChange` / `defaultX`** triple (CollapsibleSection `open`, Sidebar `collapsed`, AdminLayout `sidebarCollapsed`)
+- Non-overlay expand/collapse state uses the **`x` / `onXChange` / `defaultX`** triple (CollapsibleSection `open`, Sidebar `collapsed`, AdminLayout `sidebarCollapsed`). One accepted exception: `DataTable` expanded rows are `expandedRows` / `onExpandChange` / `defaultExpandedRows`, named after `Tree`'s `onExpandChange` and typed like `selectedRows`
+- Keeping closed content alive is **`keepMounted?: boolean`** (CollapsibleSection, Modal, Drawer, AnimatedModal, AnimatedDrawer, TabsContent, DataTable expanded rows): the content mounts on the first client render and stays mounted, hidden with the `hidden` attribute while closed (out of the accessibility tree, not focusable), so its state survives and form fields register up front. Dialogs, which render in a portal, do not render it during SSR or the hydration pass. Without `keepMounted` nothing changes. `hidden` relies on Tailwind's preflight `[hidden] { display: none !important }`; without preflight, add that rule yourself, or a `display` class on the content wins. `TabsContent`'s `forceMount` is its deprecated alias (removed in v1.0). The `forceMount` of Radix passthrough parts and cmdk is the upstream prop with its own meaning — not this one
+- Heading level is **`headingLevel?: 2 | 3 | 4 | 5 | 6`** — it changes the element, never the look. Defaults follow what the component is: `CardHeader` and `EmptyState` (and its presets) default to `3`; `Alert`'s title is not a heading unless you pass one; `CollapsibleSection` wraps its toggle in a heading only when you pass one. Dialog titles are always `<h2>` (`ConfirmDialog` included) and take no `headingLevel`
 - Sizes: **`sm | md | lg` as the baseline** (`md` default) — components may extend both ends (`xs`, `xl`, `icon`, `full`) when the domain calls for it; variants: `primary | secondary | outline | ghost | destructive` (Button and CopyButton also have `link`, and a deprecated `gradient` that renders exactly as `primary` and is removed in v1.0)
-- Semantic status values are `success | warning | destructive | info` — never `error`/`danger` in props. `EmptyState`'s `error` variant is a _scenario_ (error page), not a color, and `StatusDot`'s `online/offline/busy/away` is a presence axis — both are separate value domains
+- Semantic status values are `success | warning | destructive | info` — never `error`/`danger` in props. `EmptyState`'s `error` variant is a _scenario_ (error page), not a color, and `StatusDot`'s `online/offline/busy/away` is a presence axis, and `Steps`' `complete/current/upcoming` plus `warning/destructive` (`StepsStatus`) is a progress axis — all are separate value domains
 - Booleans are bare (`disabled`, `loading`, `open`) — never `isDisabled`
 - Collection props: tabular/hierarchical data is **`data`** (DataTable/Tree/Sparkline), flat renderable lists are **`items`** (Timeline/VirtualList/Breadcrumb); `Steps.steps` is grandfathered. Key extraction is **`get{Noun}Key(x, index)`** (`getRowKey`, `getItemKey`)
 - Selection callbacks: **`onSelect(value, object?)`** — first arg is the selected value/key, optional second is the full object. Multi-select checkbox trees/tables use **`onSelectionChange`**
@@ -621,6 +624,7 @@ type AdminUserConfig {
 type AlertProps {
   customIcon?: ReactNode
   dismissible?: boolean | undefined
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   icon?: boolean | undefined
   onClose?: (() => void) | undefined
   onDismiss?: (() => void) | undefined
@@ -633,6 +637,7 @@ type AlertVariant = AlertVariant
 type ArkiteLocale {
   actionButtons: { label: string; }
   adminLayout: { primaryNavigation: string; logout: string; expandMenu: string; bottomNavigation: string; }
+  alert: { dismiss: string; }
   breadcrumb: { label: string; }
   bulkActionBar: { selected: (count: number) => string; deselectAll: string; }
   calendar: { previousMonth: string; nextMonth: string; weekdays: [string, string, string, string, string, string, string]; weekdaysShort: [string, string, string, string, string, string, string]; }
@@ -646,7 +651,7 @@ type ArkiteLocale {
   datePicker: { placeholder: string; openCalendar: string; today: string; clearDate: string; }
   dateRangePicker: { startLabel: string; endLabel: string; clearDates: string; clear: string; selectRange: string; selectStart: string; selectEnd: string; }
   drawer: { close: string; }
-  emptyState: { noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; }
+  emptyState: { noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }
   fileUpload: { uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }
   filterBar: { searchPlaceholder: string; }
   filterSelect: { all: string; }
@@ -662,6 +667,7 @@ type ArkiteLocale {
   sheetSelect: { placeholder: string; }
   sidebar: { toggle: string; }
   spinner: { loading: string; loadingText: string; }
+  steps: { complete: string; warning: string; destructive: string; }
   tagInput: { remove: (tag: string) => string; }
   tenantSwitcher: { allLabel: string; allDescription: string; emptyMessage: string; searchPlaceholder: string; }
   toast: { close: string; }
@@ -840,6 +846,8 @@ type CollapsibleSectionProps {
   defaultOpen?: boolean | undefined
   description?: string | undefined
   disabled?: boolean | undefined
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
+  keepMounted?: boolean | undefined
   onOpenChange?: ((open: boolean) => void) | undefined
   open?: boolean | undefined
   rightSlot?: ReactNode
@@ -887,6 +895,10 @@ type ComboboxOption {
 }
 
 type ComboboxProps {
+  aria-describedby?: string | undefined
+  aria-invalid?: "false" | "grammar" | "spelling" | "true" | boolean | undefined
+  aria-label?: string | undefined
+  aria-labelledby?: string | undefined
   className?: string | undefined
   defaultOpen?: boolean | undefined
   defaultValue?: string | string[] | undefined
@@ -895,6 +907,7 @@ type ComboboxProps {
   error?: boolean | undefined
   errorMessage?: string | undefined
   fullWidth?: boolean | undefined
+  id?: string | undefined
   loading?: boolean | undefined
   multiple?: boolean | undefined
   onChange?: ((value: string | string[]) => void) | undefined
@@ -977,18 +990,23 @@ type DataTableProps {
   columns: Column<NoInfer<T>>[]
   compact?: boolean | undefined
   data: T[]
+  defaultExpandedRows?: Set<string | number> | undefined
   defaultPageSize?: number | undefined
   defaultSelectedRows?: Set<string | number> | undefined
   emptyContent?: ReactNode
+  expandOnRowClick?: boolean | undefined
   expandable?: ((row: T, index: number) => ReactNode) | boolean | undefined
+  expandedRows?: Set<string | number> | undefined
   fillHeight?: boolean | undefined
   filters?: Record<string, string[]> | undefined
   getRowKey?: ((row: T, index: number) => string | number) | undefined
   hoverable?: boolean | undefined
   isRowSelectable?: ((row: T, index: number) => boolean) | undefined
+  keepMounted?: boolean | undefined
   loading?: boolean | undefined
   maxHeight?: number | string | undefined
   minWidth?: number | string | undefined
+  onExpandChange?: ((expanded: Set<string | number>) => void) | undefined
   onFilterChange?: ((filters: Record<string, string[]>) => void) | undefined
   onPageChange?: ((page: number) => void) | undefined
   onPageSizeChange?: ((pageSize: number) => void) | undefined
@@ -1007,6 +1025,7 @@ type DataTableProps {
   sortState?: SortState | null | undefined
   stickyHeader?: "page" | boolean | undefined
   totalRows?: number | undefined
+  wrapperProps?: (HTMLAttributes<HTMLDivElement> & DataAttributes) | undefined
 }
 
 type DatePickerProps {
@@ -1110,6 +1129,7 @@ type DrawerProps {
   closeOnEscape?: boolean | undefined
   description?: ReactNode
   footer?: ReactNode
+  keepMounted?: boolean | undefined
   onClose: () => void
   open: boolean
   position?: DrawerPosition | undefined
@@ -1123,6 +1143,7 @@ type DrawerSize = DrawerSize
 type EmptyStatePresetProps {
   action?: ReactNode
   description?: ReactNode
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   size?: "lg" | "md" | "sm" | undefined
   title?: ReactNode
 }
@@ -1130,6 +1151,7 @@ type EmptyStatePresetProps {
 type EmptyStateProps {
   action?: ReactNode
   description?: ReactNode
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   icon?: ReactNode
   size?: "lg" | "md" | "sm" | undefined
   title?: ReactNode
@@ -1148,6 +1170,7 @@ type ErrorBoundaryProps {
 type ErrorStateProps {
   action?: ReactNode
   description?: ReactNode
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   onRetry?: (() => void) | undefined
   retryLabel?: string | undefined
   size?: "lg" | "md" | "sm" | undefined
@@ -1342,6 +1365,7 @@ type ModalProps {
   closeOnEscape?: boolean | undefined
   description?: ReactNode
   footer?: ReactNode
+  keepMounted?: boolean | undefined
   onClose: () => void
   onSubmit?: FormEventHandler<HTMLFormElement> | undefined
   open: boolean
@@ -1442,6 +1466,7 @@ type PaginationState {
 type PartialArkiteLocale {
   actionButtons?: Partial<{ label: string; }> | undefined
   adminLayout?: Partial<{ primaryNavigation: string; logout: string; expandMenu: string; bottomNavigation: string; }> | undefined
+  alert?: Partial<{ dismiss: string; }> | undefined
   breadcrumb?: Partial<{ label: string; }> | undefined
   bulkActionBar?: Partial<{ selected: (count: number) => string; deselectAll: string; }> | undefined
   calendar?: Partial<{ previousMonth: string; nextMonth: string; weekdays: [string, string, string, string, string, string, string]; weekdaysShort: [string, string, string, string, string, string, string]; }> | undefined
@@ -1455,7 +1480,7 @@ type PartialArkiteLocale {
   datePicker?: Partial<{ placeholder: string; openCalendar: string; today: string; clearDate: string; }> | undefined
   dateRangePicker?: Partial<{ startLabel: string; endLabel: string; clearDates: string; clear: string; selectRange: string; selectStart: string; selectEnd: string; }> | undefined
   drawer?: Partial<{ close: string; }> | undefined
-  emptyState?: Partial<{ noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; }> | undefined
+  emptyState?: Partial<{ noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }> | undefined
   fileUpload?: Partial<{ uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }> | undefined
   filterBar?: Partial<{ searchPlaceholder: string; }> | undefined
   filterSelect?: Partial<{ all: string; }> | undefined
@@ -1471,6 +1496,7 @@ type PartialArkiteLocale {
   sheetSelect?: Partial<{ placeholder: string; }> | undefined
   sidebar?: Partial<{ toggle: string; }> | undefined
   spinner?: Partial<{ loading: string; loadingText: string; }> | undefined
+  steps?: Partial<{ complete: string; warning: string; destructive: string; }> | undefined
   tagInput?: Partial<{ remove: (tag: string) => string; }> | undefined
   tenantSwitcher?: Partial<{ allLabel: string; allDescription: string; emptyMessage: string; searchPlaceholder: string; }> | undefined
   toast?: Partial<{ close: string; }> | undefined
@@ -1789,13 +1815,18 @@ type StatusType = StatusType
 
 type StepItem {
   description?: string | undefined
+  hint?: ReactNode
+  href?: string | undefined
   icon?: ReactNode
   label: string
+  onClick?: (() => void) | undefined
+  status?: StepsStatus | undefined
 }
 
 type StepsProps {
   currentStep: number
   orientation?: "horizontal" | "vertical" | undefined
+  renderLink?: ((props: { href: string; children: ReactNode; className?: string; active?: boolean; }) => ReactNode) | undefined
   size?: "md" | "sm" | undefined
   steps: StepItem[]
 }
@@ -1867,6 +1898,7 @@ type TableRowProps {
 
 type TabsContentProps {
   forceMount?: boolean | undefined
+  keepMounted?: boolean | undefined
   value: string
 }
 
@@ -2010,13 +2042,16 @@ type ThemeTokens {
 type TimelineItem {
   date?: string | undefined
   description?: ReactNode
+  href?: string | undefined
   icon?: ReactNode
+  onClick?: (() => void) | undefined
   title: string
   variant?: TimelineVariant | undefined
 }
 
 type TimelineProps {
   items: TimelineItem[]
+  renderLink?: ((props: { href: string; children: ReactNode; className?: string; active?: boolean; }) => ReactNode) | undefined
   size?: "md" | "sm" | undefined
 }
 
@@ -2255,7 +2290,7 @@ value CopyButton: ForwardRefExoticComponent<CopyButtonProps & RefAttributes<HTML
 
 value CopyInput: ForwardRefExoticComponent<CopyInputProps & RefAttributes<HTMLInputElement>>
 
-value DataTable: <T>({ data, columns, pagination, compact, pageSizeOptions, defaultPageSize, getRowKey, loading, emptyContent, onRowClick, rowClassName, selectable, hoverable, onRowSelect, isRowSelectable, selectedRows, defaultSelectedRows, onSelectionChange, expandable, renderExpandedRow, columnToggle, stickyHeader, maxHeight, minWidth, scrollFade, bordered, fillHeight, sortState: controlledSortState, onSortChange, filters: controlledFilters, onFilterChange, page: controlledPage, onPageChange, onPageSizeChange, totalRows, className, }: DataTableProps<T>) => JSX.Element
+value DataTable: <T>({ data, columns, pagination, compact, pageSizeOptions, defaultPageSize, getRowKey, loading, emptyContent, onRowClick, rowClassName, selectable, hoverable, onRowSelect, isRowSelectable, selectedRows, defaultSelectedRows, onSelectionChange, expandable, renderExpandedRow, expandedRows, defaultExpandedRows, onExpandChange, expandOnRowClick, keepMounted, wrapperProps, columnToggle, stickyHeader, maxHeight, minWidth, scrollFade, bordered, fillHeight, sortState: controlledSortState, onSortChange, filters: controlledFilters, onFilterChange, page: controlledPage, onPageChange, onPageSizeChange, totalRows, className, }: DataTableProps<T>) => JSX.Element
 
 value DatePicker: ForwardRefExoticComponent<DatePickerProps & RefAttributes<HTMLInputElement>>
 
@@ -2471,7 +2506,7 @@ value StatGroup: ForwardRefExoticComponent<StatGroupProps & RefAttributes<HTMLDi
 
 value StatusDot: ForwardRefExoticComponent<StatusDotProps & RefAttributes<HTMLSpanElement>>
 
-value Steps: ForwardRefExoticComponent<StepsProps & RefAttributes<HTMLDivElement>>
+value Steps: ForwardRefExoticComponent<StepsProps & RefAttributes<HTMLOListElement>>
 
 value Switch: ForwardRefExoticComponent<ToggleProps & RefAttributes<HTMLInputElement>>
 
