@@ -6,12 +6,14 @@ import {
   useContext,
   useRef,
   useEffect,
+  useId,
   type CSSProperties,
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRing, focusRingInset, focusRingTight } from '../../utils/focus'
 import { warnDeprecated, warnUsage } from '../../utils/deprecate'
+import { isInteractiveTarget } from '../../utils/interactive-target'
 import { useLocale } from '../../locale'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../table/Table'
 import { Button } from '../button/Button'
@@ -349,6 +351,9 @@ export function DataTable<T>({
   const expandedRowRenderer =
     renderExpandedRow ?? (typeof expandable === 'function' ? expandable : undefined)
   const isExpandable = expandable !== false && expandedRowRenderer != null
+  // Prefix for expanded-row ids, so each expand button can point at its row
+  // with `aria-controls`. Unique per table, stable across SSR and hydration.
+  const tableId = useId()
 
   const isSortControlled = controlledSortState !== undefined
   const [uncontrolledSortState, setUncontrolledSortState] = useState<SortState | null>(null)
@@ -947,10 +952,23 @@ export function DataTable<T>({
                 const rowKey = getRowKey(row, globalIndex)
                 const isSelected = selectable && selection.has(rowKey)
                 const isExpanded = isExpandable && expandedRows.has(rowKey)
+                // Index, not rowKey: a key may hold characters unfit for an id.
+                // The button's aria-controls is recomputed with it every render.
+                const expandedRowId = `${tableId}-expanded-${globalIndex}`
                 return (
                   <Fragment key={rowKey}>
                     <TableRow
-                      onClick={onRowClick ? () => onRowClick(row, globalIndex) : undefined}
+                      onClick={
+                        onRowClick
+                          ? (e) => {
+                              // Clicks meant for a control inside the row, or that
+                              // bubbled in from a portal opened from it, are not
+                              // row clicks.
+                              if (isInteractiveTarget(e.target, e.currentTarget)) return
+                              onRowClick(row, globalIndex)
+                            }
+                          : undefined
+                      }
                       tabIndex={onRowClick ? 0 : undefined}
                       onKeyDown={
                         onRowClick
@@ -989,6 +1007,8 @@ export function DataTable<T>({
                             aria-label={
                               isExpanded ? locale.dataTable.collapseRow : locale.dataTable.expandRow
                             }
+                            aria-expanded={isExpanded}
+                            aria-controls={isExpanded ? expandedRowId : undefined}
                           >
                             <ChevronDown
                               className={cn(
@@ -1033,7 +1053,7 @@ export function DataTable<T>({
                       ))}
                     </TableRow>
                     {isExpanded && (
-                      <TableRow>
+                      <TableRow id={expandedRowId}>
                         <TableCell colSpan={totalColSpan} className="bg-muted/30 p-4">
                           {expandedRowRenderer?.(row, globalIndex)}
                         </TableCell>
