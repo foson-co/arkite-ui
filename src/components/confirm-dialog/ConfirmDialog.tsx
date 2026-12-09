@@ -119,9 +119,9 @@ export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(
             </div>
           )}
           <div className="space-y-2">
-            <h3 id={titleId} className="text-lg leading-none font-semibold">
+            <h2 id={titleId} className="text-lg leading-none font-semibold">
               {title}
-            </h3>
+            </h2>
             {description && (
               <p id={descriptionId} className="text-muted-foreground text-sm">
                 {description}
