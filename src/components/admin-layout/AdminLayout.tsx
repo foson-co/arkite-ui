@@ -448,7 +448,7 @@ export function AdminLayout({
   navbarRight,
   sidebarFooter,
   sidebarVariant = 'classic',
-  sidebarCollapsed: controlledSidebarCollapsed,
+  sidebarCollapsed,
   defaultSidebarCollapsed = false,
   onSidebarCollapsedChange,
   subNav,
@@ -467,15 +467,15 @@ export function AdminLayout({
   // Collapsed state, lifted here from `Sidebar` so main and every slot can
   // read it (Design 3.2). The classic `Sidebar` is always controlled by it.
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(defaultSidebarCollapsed)
-  const sidebarCollapsed = controlledSidebarCollapsed ?? uncontrolledCollapsed
+  const collapsed = sidebarCollapsed ?? uncontrolledCollapsed
   // Latest values for the stable `requestCollapsed` below. Refreshed during
   // render rather than in an effect: a request from a child's effect in the
   // same commit then already compares against this render's state, and the
   // layout gets no second layout effect to trip React 18's server warning.
   const latest = useRef({ collapsed: false, controlled: false, onChange: onSidebarCollapsedChange })
   latest.current = {
-    collapsed: sidebarCollapsed,
-    controlled: controlledSidebarCollapsed !== undefined,
+    collapsed,
+    controlled: sidebarCollapsed !== undefined,
     onChange: onSidebarCollapsedChange,
   }
   const requestCollapsed = useCallback((next: boolean) => {
@@ -499,11 +499,11 @@ export function AdminLayout({
   const layoutState = useMemo<AdminLayoutContextValue>(
     () => ({
       mainRef,
-      sidebarCollapsed,
+      sidebarCollapsed: collapsed,
       setSidebarCollapsed: requestCollapsed,
       registerStickyHeader,
     }),
-    [sidebarCollapsed, requestCollapsed, registerStickyHeader]
+    [collapsed, requestCollapsed, registerStickyHeader]
   )
 
   // Filter navigation based on permissions and visibility
@@ -669,7 +669,7 @@ export function AdminLayout({
       ) : (
         <Sidebar
           collapsible
-          collapsed={sidebarCollapsed}
+          collapsed={collapsed}
           onCollapsedChange={requestCollapsed}
           className={cn(hideSidebar === 'mobile' && 'hidden md:flex', classNames?.sidebar)}
         >
