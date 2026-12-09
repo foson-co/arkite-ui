@@ -105,3 +105,9 @@ Plan S5 完成定義的「全部 project 綠」解讀為：CI 跑的 project（`
 ## 下一步
 
 交 orchestrator：README 狀態維持 `implementing`，由 orchestrator 推進到 Verify。
+
+## round-01 FIX 修正（orchestrator，2026-12-09）
+
+- F1（AC-62）：changeset 的 clickable containers 條目補上「#22 的 capture phase 攔截／只為擋 `onRowClick` 而加的 `stopPropagation` 可以移除」；`Accessibility.mdx` keyboard specs 數字 79 → 91（驗證者新增兩個 keyboard 測試檔後實測 `keyboard-browser` 91 個）。
+- 驗證者觀察 1、2 一併修（回歸測試各一條）：`Sidebar id=""` 改用 `||` 退回 `useId`，避免 `aria-controls=""`；`SheetSelect placeholder=""` 且無其他名稱時，面板與 listbox 名稱退回 locale placeholder。
+- 觀察 3（iframe 內元素不被 `instanceof Element` 辨識，行為同 0.25.0）列為已知限制，與 R6（Shadow DOM）同列，不修。

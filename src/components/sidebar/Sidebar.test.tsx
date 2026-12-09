@@ -165,6 +165,20 @@ describe('SidebarToggle expanded state', () => {
       'main-nav'
     )
   })
+
+  it('falls back to a generated id when the consumer passes an empty id', () => {
+    render(
+      <Sidebar id="">
+        <SidebarToggle />
+      </Sidebar>
+    )
+    const aside = screen.getByRole('complementary')
+    expect(aside.id).not.toBe('')
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toHaveAttribute(
+      'aria-controls',
+      aside.id
+    )
+  })
 })
 
 describe('SidebarItem', () => {

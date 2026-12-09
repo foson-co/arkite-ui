@@ -127,7 +127,8 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
         ? { 'aria-labelledby': props['aria-labelledby'] }
         : props['aria-label']
           ? { 'aria-label': props['aria-label'] }
-          : { 'aria-label': placeholder ?? locale.sheetSelect.placeholder }
+          : // `||`: an empty placeholder must not leave the sheet unnamed
+            { 'aria-label': placeholder || locale.sheetSelect.placeholder }
 
     const handleSelect = (option: SheetSelectOption) => {
       if (option.disabled) return

@@ -68,7 +68,8 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(
     ref
   ) => {
     const generatedId = useId()
-    const sidebarId = id ?? generatedId
+    // `||`, not `??`: an empty id would give aria-controls="" (no target)
+    const sidebarId = id || generatedId
     const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(defaultCollapsed)
 
     const collapsed = controlledCollapsed ?? uncontrolledCollapsed
