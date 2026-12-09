@@ -117,6 +117,33 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 - **為 #21／#22 寫的 workaround 可以移除**：以 ref callback 替確認框補 `aria-label`、在列內按鈕或卡片內按鈕加 `stopPropagation` 只為了不觸發外層（保留也無害）。
 - **快照**：記錄了上述屬性、或這些元件內 `useId` 自動 id 的 DOM／SSR 快照要更新。
 
+### 無障礙其餘修正：狀態訊息、彈出層語意、欄位命名、Toast 在地化
+
+沒有移除或改名任何 export、prop、型別或 locale 鍵，程式碼不需要修改就能編譯與執行；改變的是 role、`aria-*` 屬性與焦點處理。
+
+| #   | 改變                                                                                                                                                                                                                                                                                                                                                                     | 影響元件                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| 1   | `info`（預設）與 `success` 改為 `role="status"`；`warning`、`destructive`、已棄用的 `error` 仍是 `role="alert"`。你傳的 `role` 優先。關閉鈕文字（「Dismiss」）不變，在地化由另一個 change 處理                                                                                                                                                                           | `Alert`                                    |
+| 2   | `default`、`success`、`info`（含 `toast.loading()`）改為 `role="status"`；`warning`、`destructive`、`error` 仍是 `role="alert"`。不提供覆寫                                                                                                                                                                                                                              | `Toast`、`AnimatedToast`                   |
+| 3   | 容器是常駐的 polite live region（`aria-live="polite"`、`aria-relevant="additions text"`、`aria-atomic="false"`），沒有 toast 時也渲染，新 toast 會被念出、不搶焦點                                                                                                                                                                                                       | `ToastContainer`、`AnimatedToastContainer` |
+| 4   | 關閉鈕名稱走 locale 的 `toast.close`（「Close」／「關閉」），與 `AnimatedToast` 一致                                                                                                                                                                                                                                                                                     | `Toast`                                    |
+| 5   | 加 `aria-modal="true"`；Tab／Shift+Tab 在對話框內循環；關閉後焦點回到開啟前的元素（該元素已離開頁面時略過）                                                                                                                                                                                                                                                              | `CommandDialog`                            |
+| 6   | 改為 disclosure：trigger 拿掉 `aria-haspopup="listbox"`，開啟時帶指向面板的 `aria-controls`；搜尋框以 placeholder（`searchPlaceholder` 或 locale）命名；目前選取的租戶（或「全部租戶」）帶 `aria-current="true"`，`renderTenant` 的按鈕也是；面板內按 Escape 關閉、清空搜尋、焦點回 trigger（外層 `Modal` 不關）；選取後焦點回 trigger。外點關閉不移動焦點（與之前相同） | `TenantSwitcher`                           |
+| 7   | 彈出層（`role="dialog"`）名稱為「欄位名稱 月份」，欄位名稱依序取你的 `aria-labelledby`、`aria-label`、input 的 `<label>`，都沒有時只有月份（與之前相同）；名稱放在彈出層內的隱藏 `<span>`。日曆鈕加 `aria-haspopup="dialog"`、`aria-expanded`，開啟時加 `aria-controls`                                                                                                  | `DatePicker`                               |
+| 8   | 彈出層改為 `role="dialog"`。輸入框版本：名稱為「目前欄位標籤 月份」，兩顆日曆鈕名稱為「Open calendar 標籤」（例：「Open calendar Start」／「開啟日曆 開始」），各自帶 `aria-haspopup`、`aria-expanded`、`aria-controls`。`variant="calendar"`：名稱為 locale 的「Select date range」，trigger 帶同樣三個屬性。另有兩個隱藏 `<span>` 放欄位標籤                           | `DateRangePicker`                          |
+| 9   | 有 `label`、沒有 `children` 時，狀態以可見的 `label` 命名（「Saving…」），不再是通用的「Loading」                                                                                                                                                                                                                                                                        | `LoadingOverlay`                           |
+| 10  | `label` 不是字串（圖示加文字等節點）時，群組以 `aria-labelledby` 指向可見標籤命名；字串照舊用 `aria-label`；你傳的 `aria-label`／`aria-labelledby` 優先                                                                                                                                                                                                                  | `FilterBarGroup`                           |
+| 11  | 內容是 `role="dialog"`，應該命名：以 `aria-labelledby` 指向內容中的標題，沒有標題時用 `aria-label`。元件不替你加任何屬性、不警告；JSDoc 與 story 有範例                                                                                                                                                                                                                  | `PopoverContent`（只有文件）               |
+
+#### 需要你處理或確認的情況
+
+- **測試裡用 `getByRole('alert')` 找一般層級 `Alert`、`Toast`、`AnimatedToast`（info／success／default，含 loading toast）的要改成 `getByRole('status')`。** `warning`、`destructive`、`error` 仍是 `alert`。
+- **動態出現、必須立刻念出來的成功訊息**：`Alert` 傳 `role="alert"`，或放進頁面上已經存在的 live region；跟著內容一起插入的 polite region 常常不會被念。`Toast` 的容器已經是常駐 live region，讓 `ToastContainer`／`AnimatedToastContainer` 在 app 裡一直掛著，不要等第一個 toast 才掛。
+- **`DateRangePicker` 的彈出層現在是 `dialog`**：同一頁斷言「只有一個 `getByRole('dialog')`」的測試開著日曆時可能多找到一個；用名稱 `getByRole('button', { name: 'Open calendar' })` 精確比對日曆鈕的要加上欄位標籤。
+- **讀 `TenantSwitcher` trigger 的 `aria-haspopup="listbox"` 的測試或選擇器要改**；要找目前選取的租戶可用 `aria-current`。
+- **`PopoverContent` 請自己命名**，否則螢幕閱讀器只念「dialog」。
+- **快照**：記錄了上述 role、屬性、隱藏 `<span>`，或這些元件內 `useId` 自動 id 的 DOM／SSR 快照要更新。
+
 ---
 
 ## v0.24.x → v0.25.0
