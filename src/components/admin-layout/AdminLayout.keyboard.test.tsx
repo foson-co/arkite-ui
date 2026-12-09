@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { AdminLayout, type AdminLayoutProps } from './AdminLayout'
 import { useSidebar } from '../sidebar/Sidebar'
@@ -99,5 +100,52 @@ describe('AdminLayout collapse focus handoff (AC-54)', () => {
     act(() => setCollapsedFromOutside!(false))
     act(() => setCollapsedFromOutside!(true))
     expect(document.activeElement).toBe(elsewhere)
+  })
+})
+
+// layout-sticky-sidebar S1 (AC-10): the handoff under controlled collapse,
+// with real focus. Implementer's basic coverage; acceptance tests are the
+// verifier's.
+describe('AdminLayout controlled collapse focus handoff', () => {
+  function Host({ accept }: { accept: boolean }) {
+    const [collapsed, setCollapsed] = useState(false)
+    return (
+      <AdminLayout
+        {...props}
+        sidebarCollapsed={collapsed}
+        onSidebarCollapsedChange={(next) => {
+          if (accept) setCollapsed(next)
+        }}
+      >
+        <button type="button" onClick={() => setCollapsed((c) => !c)}>
+          Flip from outside
+        </button>
+      </AdminLayout>
+    )
+  }
+
+  it('accepted: Enter on the toggle lands on the brand expand button and back', async () => {
+    const user = userEvent.setup()
+    render(<Host accept />)
+    screen.getByRole('button', { name: 'Toggle sidebar' }).focus()
+    await user.keyboard('{Enter}')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Expand menu' }))
+    await user.keyboard('{Enter}')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Toggle sidebar' }))
+  })
+
+  it('turned down: focus stays on the toggle, and a later prop change does not move it', async () => {
+    const user = userEvent.setup()
+    render(<Host accept={false} />)
+    const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })
+    toggle.focus()
+    await user.keyboard('{Enter}')
+    await user.keyboard('{Enter}')
+    expect(document.activeElement).toBe(toggle)
+
+    const flip = screen.getByRole('button', { name: 'Flip from outside' })
+    act(() => flip.click())
+    expect(screen.getByRole('button', { name: 'Expand menu' })).toBeInTheDocument()
+    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Expand menu' }))
   })
 })
