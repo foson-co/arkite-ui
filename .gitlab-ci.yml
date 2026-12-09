@@ -6,7 +6,7 @@
 # `merge_request_event` — and runs every job twice on the same SHA. That
 # costs runner minutes here: check, build and the npm dry-run run on
 # GitLab.com SaaS runners (counted against the namespace's compute quota);
-# publish:gitlab stays on the self-hosted eu-deploy runner.
+# publish jobs included (each pins its tag explicitly; see the publish block).
 #
 # ⚠️ The $CI_COMMIT_TAG rule MUST stay first and unconditional. The tag
 # pipeline is the ONLY channel that publishes to npm (see publish:npmjs),
@@ -471,13 +471,19 @@ build:
 # the next `git tag` would have queued forever with no job ever starting.
 # Exactly the failure mode the warning above describes — invisible until
 # release — which is why it was found by an infra audit, not by CI.
+#
+# 2026-12-09 — another on-purpose change: publish:gitlab moved from
+# `eu-deploy` to `saas-linux-small-amd64` with the rest of CI, so a release
+# no longer queues behind the shared self-hosted runner. It only needs
+# CI_JOB_TOKEN and the gitlab.com API, nothing on the eu-deploy host. First
+# proven at the v0.26.0 tag pipeline; rollback is this one line.
 # -------------------------------------------------------------------
 
 publish:gitlab:
   stage: publish
   image: node:22-alpine
   tags:
-    - eu-deploy
+    - saas-linux-small-amd64
   dependencies:
     - build
   variables:
