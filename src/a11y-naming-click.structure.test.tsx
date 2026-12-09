@@ -65,6 +65,25 @@ const ALLOWED_DELTAS: AllowedDelta[] = [
       ' [table[data-sticky-header][data-sticky-header=page]_&]:top-[calc(var(--arkite-sticky-top,0px)-var(--arkite-main-padding-top,0px))]',
     baseline: '',
   },
+  ...(['CollapsibleSection.open', 'CollapsibleSection.closed'] as const).map((component) => ({
+    // The label wrapper becomes a `span.block` so the toggle button can sit
+    // inside an optional heading (D16).
+    change: '2026-12-09-api-extensions',
+    ac: 'AC-43',
+    component,
+    received: 'span.block min-w-0 flex-1[',
+    baseline: 'div.min-w-0 flex-1[',
+  })),
+  ...(['ConfirmDialog.default', 'ConfirmDialog.destructive', 'ConfirmDialog.warning'] as const).map(
+    (component) => ({
+      // The confirm dialog's title is an h2, the top heading inside a dialog (D19).
+      change: '2026-12-09-api-extensions',
+      ac: 'AC-62',
+      component,
+      received: 'h2.text-lg leading-none font-semibold',
+      baseline: 'h3.text-lg leading-none font-semibold',
+    })
+  ),
 ]
 
 // a11y-naming-click AC-05, AC-13, AC-16, AC-56 ("unchanged" columns): the

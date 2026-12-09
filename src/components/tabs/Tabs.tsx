@@ -300,17 +300,32 @@ TabsTrigger.displayName = 'TabsTrigger'
 export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {
   /** Tab value */
   value: string
-  /** Force render even when not active */
+  /**
+   * Keep the panel mounted while inactive: it renders from the first render
+   * and stays mounted (with `hidden`) when another tab is selected, so its
+   * state (input values, scroll position) survives switching tabs.
+   */
+  keepMounted?: boolean
+  /**
+   * Force render even when not active.
+   * @deprecated Use `keepMounted` (same behaviour). Removed in v1.0.
+   */
   forceMount?: boolean
 }
 
 /** Panel that displays content for the currently active tab. */
 export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(
-  ({ className, value, forceMount, children, ...props }, ref) => {
+  ({ className, value, keepMounted, forceMount, children, ...props }, ref) => {
     const { value: selectedValue, orientation, idPrefix } = useTabsContext()
     const isActive = selectedValue === value
 
-    if (!forceMount && !isActive) return null
+    if (forceMount !== undefined) {
+      warnDeprecated('TabsContent', 'forceMount', 'keepMounted')
+    }
+    // `keepMounted` wins when both are provided
+    const keep = keepMounted ?? forceMount
+
+    if (!keep && !isActive) return null
 
     return (
       <div

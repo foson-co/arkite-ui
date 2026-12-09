@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
 import { mergeDescribedBy } from '../../utils/field-a11y'
+import { useHasMounted } from '../../utils/use-has-mounted'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 
@@ -42,6 +43,14 @@ export interface ModalProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
    * yourself (or use a server action) as with any React form.
    */
   onSubmit?: FormEventHandler<HTMLFormElement>
+  /**
+   * Keep the dialog mounted while closed: it renders (hidden, out of the
+   * accessibility tree) from the first client render on, so state inside it
+   * (input values, scroll position) survives closing and reopening. Not
+   * rendered on the server or before hydration. Relies on Tailwind preflight's
+   * `[hidden] { display: none !important }`.
+   */
+  keepMounted?: boolean
 }
 
 const sizeStyles: Record<ModalSize, string> = {
@@ -75,6 +84,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
       closeOnEscape = true,
       footer,
       onSubmit,
+      keepMounted = false,
       children,
       className,
       'aria-label': ariaLabel,
@@ -89,6 +99,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
     const locale = useLocale()
     const titleId = useId()
     const descriptionId = useId()
+    const hasMounted = useHasMounted()
 
     // Handle escape key
     useEffect(() => {
@@ -155,11 +166,13 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
       }
     }, [open])
 
-    if (!open) return null
+    if (!open && !(keepMounted && hasMounted)) return null
 
     const modalContent = (
       <div
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        // Only reachable while closed under `keepMounted`
+        hidden={!open}
         role={role ?? 'dialog'}
         aria-modal="true"
         aria-label={ariaLabel}

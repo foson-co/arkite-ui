@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
 import { mergeDescribedBy } from '../../utils/field-a11y'
+import { useHasMounted } from '../../utils/use-has-mounted'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 import { drawerPositionStyles } from './position-styles'
@@ -39,6 +40,15 @@ export interface DrawerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
   closeOnEscape?: boolean
   /** Footer content */
   footer?: ReactNode
+  /**
+   * Keep the drawer mounted while closed: it renders (hidden, out of the
+   * accessibility tree) from the first client render on, so state inside it
+   * (input values, scroll position) survives closing and reopening. It is
+   * hidden once the slide-out transition ends. Not rendered on the server or
+   * before hydration. Relies on Tailwind preflight's
+   * `[hidden] { display: none !important }`.
+   */
+  keepMounted?: boolean
 }
 
 const sizeStyles: Record<DrawerPosition, Record<DrawerSize, string>> = {
@@ -121,6 +131,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       closeOnBackdropClick = true,
       closeOnEscape = true,
       footer,
+      keepMounted = false,
       children,
       className,
       'aria-label': ariaLabel,
@@ -137,6 +148,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     const descriptionId = useId()
     const [isVisible, setIsVisible] = useState(false)
     const [isAnimating, setIsAnimating] = useState(false)
+    const hasMounted = useHasMounted()
 
     // Handle mount/unmount with animation
     useEffect(() => {
@@ -227,11 +239,13 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       }
     }, [open, isVisible])
 
-    if (!isVisible) return null
+    if (!isVisible && !(keepMounted && hasMounted)) return null
 
     const drawerContent = (
       <div
         className="fixed inset-0 z-50"
+        // Only reachable after the slide-out under `keepMounted`
+        hidden={!isVisible}
         role={role ?? 'dialog'}
         aria-modal="true"
         aria-label={ariaLabel}

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CollapsibleSection } from '../../components/collapsible-section'
+import { expect, userEvent, within } from 'storybook/test'
 import { Badge } from '../../components/badge'
+import { Input } from '../../components/input'
 
 const meta = {
   title: 'Layout/CollapsibleSection',
@@ -103,4 +105,39 @@ export const Nested: Story = {
       </div>
     </CollapsibleSection>
   ),
+}
+
+/**
+ * `keepMounted` keeps the content mounted (and `hidden`) while collapsed, so
+ * what was typed survives collapsing. `headingLevel` puts the toggle in the
+ * document outline; the description is the button's accessible description.
+ */
+export const KeepMounted: Story = {
+  args: {
+    title: 'Shipping address',
+    description: 'Collapse and expand again — the value stays',
+    defaultOpen: false,
+    keepMounted: true,
+    headingLevel: 2,
+  },
+  render: (args) => (
+    <CollapsibleSection {...args} className="w-96">
+      <label className="block space-y-1 text-sm">
+        <span>Street</span>
+        <Input />
+      </label>
+    </CollapsibleSection>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const toggle = canvas.getByRole('button', { name: 'Shipping address' })
+    await expect(canvas.getByRole('heading', { level: 2 })).toContainElement(toggle)
+    await expect(toggle).toHaveAccessibleDescription('Collapse and expand again — the value stays')
+    await userEvent.click(toggle)
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Street' }), '1 Main St')
+    await userEvent.click(toggle)
+    await expect(canvas.queryByRole('textbox', { name: 'Street' })).toBeNull()
+    await userEvent.click(toggle)
+    await expect(canvas.getByRole('textbox', { name: 'Street' })).toHaveValue('1 Main St')
+  },
 }
