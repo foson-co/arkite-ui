@@ -2,14 +2,14 @@
 
 ```yaml
 title: 0.27 缺陷修正（DateRangePicker calendar variant 彈出層名稱帶欄位標籤；Modal／AnimatedModal／AnimatedDrawer／ConfirmDialog 伺服器端渲染不丟錯；只修缺陷，不新增功能 API）
-status: verified
+status: complete
 revision: 1
 lifecycle: standard
 owner: arkite-ui
 depends_on:
   ['2026-12-09-a11y-remaining', '2026-12-09-api-extensions', '2026-12-09-a11y-naming-click']
 related_issues: []
-implementation_commits: [2cbf6a9, e4f9568, 721ee55, f65a8f5, 4eb4984]
+implementation_commits: [2cbf6a9, e4f9568, 721ee55, f65a8f5, 4eb4984, 61f8f6d]
 ```
 
 狀態：**閘門 A 已通過（2026-12-09，使用者全部採用建議值）**。base：`e58f2fc`（main，v0.26.0）；規格分支 `spec/0.27-fixes`。
