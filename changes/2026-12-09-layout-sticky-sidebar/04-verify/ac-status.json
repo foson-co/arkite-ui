@@ -1,0 +1,386 @@
+{
+  "verified_commit": "93908c5",
+  "round": "round-01-fix.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-01」（round-01）"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-02」6 slot × 2 variant = 12 條（round-01）"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-03」（round-01）"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-04」×2（首次 render 即 64px；未傳為 240px）（round-01）"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-05」（round-01）"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-06」（round-01）"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-07」（round-01）"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-08」×2（非受控／受控）；突變 M11 轉紅（round-01）"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-09 [property]」fast-check 60 runs；突變 M11 轉紅（round-01）"
+    },
+    {
+      "id": "AC-10",
+      "passes": false,
+      "evidence": "FAIL：src/components/admin-layout/layout-contract.acceptance.keyboard.test.tsx「AC-10: accepted — Enter on SidebarToggle…」在 keyboard-browser 以真實按鍵失敗（焦點落到 body），見 FIX-1；拒絕情境 src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-10」×3 與 src/components/admin-layout/layout-contract.acceptance.keyboard.test.tsx 拒絕兩條通過；突變 M5 轉紅（round-01）"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-11」（round-01）"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-12」（round-01）"
+    },
+    {
+      "id": "AC-13",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-13」×2（p-4、px-0；bottomNav 1280→375 由 24px 變 96px）；突變 M22 轉紅（round-01）"
+    },
+    {
+      "id": "AC-14",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-14 / AC-23」8 組設定對 f7eee5f 基準（__fixtures__/layout-contract-base-f7eee5f.json）；突變 M3 轉紅（round-01）"
+    },
+    {
+      "id": "AC-15",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-15」（round-01）"
+    },
+    {
+      "id": "AC-16",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-16」×6（classic 240、收合 transition 後 64、rail 72、hidden 0、375 mobile bottom）。註：inset-right 以 border-box 量，含捲軸，見 FIX-2（round-01）"
+    },
+    {
+      "id": "AC-17",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-17」（round-01）"
+    },
+    {
+      "id": "AC-18",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.ssr.acceptance.test.tsx「AC-18」（node renderToString＋jsdom hydrateRoot，mismatch 可偵測已以 sanity 突變確認）＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-18 (hydration in a browser)」；突變 M18 轉紅（round-01）"
+    },
+    {
+      "id": "AC-19",
+      "passes": true,
+      "evidence": "pnpm typecheck（src/components/admin-layout/admin-layout.types.test.ts）＋src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-19」@deprecated JSDoc（round-01）"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-20」DOM 順序＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-20」捲動後 rect 不變＋changes/2026-12-09-layout-sticky-sidebar/04-verify/cdp/accname-and-scrollbar.cdp.test.tsx「AC-20」Chromium 名稱（round-01）"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-21」＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-21」（round-01）"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-22」（round-01）"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-14 / AC-23」aside innerHTML 對 f7eee5f 基準（含收合）＋「AC-23」函式回傳 null／undefined／false ×2 variant（round-01）"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-24」（round-01）"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-25」＋changes/2026-12-09-layout-sticky-sidebar/04-verify/cdp/accname-and-scrollbar.cdp.test.tsx「AC-25」Chromium name／description＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「I-6/I-9 (AC-25)」說明不改版面；突變 M7、M13 轉紅（round-01）"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-26」×2＋changes/2026-12-09-layout-sticky-sidebar/04-verify/cdp/accname-and-scrollbar.cdp.test.tsx「AC-26」Chromium description 順序；突變 M10 轉紅（round-01）"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-27」×4（Fragment、字串、陣列、null）（round-01）"
+    },
+    {
+      "id": "AC-28",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-28 [property]」fast-check 80 runs；突變 M7 轉紅（round-01）"
+    },
+    {
+      "id": "AC-29",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-29」真實 hover＋changes/2026-12-09-layout-sticky-sidebar/04-verify/cdp/accname-and-scrollbar.cdp.test.tsx「AC-29/I-7」popup 在 AX tree 為 ignored；突變 M8、M15 轉紅（round-01）"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.keyboard.test.tsx「AC-30」×2（真實 Tab、真實滑鼠點擊）；突變 M9 轉紅（round-01）"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.keyboard.test.tsx「AC-31」×2（round-01）"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-32」（round-01）"
+    },
+    {
+      "id": "AC-33",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-33」（含 renderLink、external）＋changes/2026-12-09-layout-sticky-sidebar/04-verify/cdp/accname-and-scrollbar.cdp.test.tsx「AC-33/AC-38」收合項目 Chromium 名稱。觀察 O-3：預設登出項目收合時沒有提示（round-01）"
+    },
+    {
+      "id": "AC-34",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-34」＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-34」＋changes/2026-12-09-layout-sticky-sidebar/04-verify/cdp/accname-and-scrollbar.cdp.test.tsx「AC-34」（round-01）"
+    },
+    {
+      "id": "AC-35",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-35」；突變 M20 轉紅（round-01）"
+    },
+    {
+      "id": "AC-36",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-36」四種觸發＋「AC-36 [property]」＋src/components/admin-layout/layout-contract.acceptance.keyboard.test.tsx「AC-36」；突變 M21 轉紅（round-01）"
+    },
+    {
+      "id": "AC-37",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-37」＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-37」（touch 對照 mouse 正控制組）；突變 M16 轉紅（round-01）"
+    },
+    {
+      "id": "AC-38",
+      "passes": false,
+      "evidence": "FAIL：第一批收合焦點移交在真實瀏覽器失效（src/components/admin-layout/layout-contract.acceptance.keyboard.test.tsx「AC-38: uncontrolled — Enter／Space／real mouse click」3 條失敗；changes/2026-12-09-layout-sticky-sidebar/04-verify/evidence/focus-handoff-real-keys.keyboard.test.tsx 在 f7eee5f 3 通過、93908c5 3 失敗），見 FIX-1。其餘部分（onNavigate、window.open、renderLink 參數鍵、aria-current、useSidebar keys）src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-38」×2 通過（round-01）"
+    },
+    {
+      "id": "AC-39",
+      "passes": true,
+      "evidence": "pnpm verify:treeshake PASS（AC-05 isolation 39 組不變、I-8 通過）；bundle-isolation.txt 對 f7eee5f 無差異（round-01）"
+    },
+    {
+      "id": "AC-40",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-40」×2 對 f7eee5f 基準（round-01）"
+    },
+    {
+      "id": "AC-41",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-41」4 variant × 3 padding = 12 條；突變 M2 轉紅（round-01）"
+    },
+    {
+      "id": "AC-42",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-42」×3 padding（round-01）"
+    },
+    {
+      "id": "AC-43",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-43」（round-01）"
+    },
+    {
+      "id": "AC-44",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-44」（同一 frame 的 RO 步驟內更新、viewport 變窄、unmount、sticky=false）；突變 M12、M3 轉紅（round-01）"
+    },
+    {
+      "id": "AC-45",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-45」×3 padding；突變 M2、M12 轉紅（round-01）"
+    },
+    {
+      "id": "AC-46",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-46」scrollIntoView ×3 padding＋真實 Shift+Tab（style-browser，需真 CSS）；突變 M3 轉紅（round-01）"
+    },
+    {
+      "id": "AC-47",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-47」×3 padding＋重疊 thead／Modal；突變 M2 轉紅（round-01）"
+    },
+    {
+      "id": "AC-48",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-48」（round-01）"
+    },
+    {
+      "id": "AC-49",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-49」×2（先 mount 者生效、後 mount 者不搶、unmount 後接手）；突變 M4 轉紅（round-01）"
+    },
+    {
+      "id": "AC-50",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-50」×2（round-01）"
+    },
+    {
+      "id": "AC-51",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.ssr.acceptance.test.tsx「AC-51」＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-18 (hydration in a browser)」含 sticky 頁首（round-01）"
+    },
+    {
+      "id": "AC-53",
+      "passes": false,
+      "evidence": "FAIL（有捲軸時）：changes/2026-12-09-layout-sticky-sidebar/04-verify/cdp/accname-and-scrollbar.cdp.test.tsx「AC-53: … classic scrollbar」15px 捲軸時 bar 中心偏 7.49px，見 FIX-2；隱藏捲軸（CI 預設）時 src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-53/54」通過；突變 M6 轉紅（round-01）"
+    },
+    {
+      "id": "AC-54",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-53/54」rail、hidden＋「AC-54」收合 transition 後（隱藏捲軸條件；有捲軸時同 FIX-2）（round-01）"
+    },
+    {
+      "id": "AC-55",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-55」；突變 M6b 轉紅（round-01）"
+    },
+    {
+      "id": "AC-56",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-56」1280×800、375×700（round-01）"
+    },
+    {
+      "id": "AC-57",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-57」AdminLayout 內外、375＋bottomNav＋src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-57 (class level)」（round-01）"
+    },
+    {
+      "id": "AC-58",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-58」（round-01）"
+    },
+    {
+      "id": "AC-60",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-60 (DOM)」＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-60」（外 0px、內 -24/0/-16px、有頁首 H-24）；突變 M1、M14 轉紅（round-01）"
+    },
+    {
+      "id": "AC-61",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-61/63」Table、DataTable × 3 padding；突變 M1、M14 轉紅（round-01）"
+    },
+    {
+      "id": "AC-62",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-62/63」Table、DataTable × 3 padding；突變 M1 轉紅（round-01）"
+    },
+    {
+      "id": "AC-63",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-63」＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-61/63」「AC-62/63」DataTable（round-01）"
+    },
+    {
+      "id": "AC-64",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-64」×2（round-01）"
+    },
+    {
+      "id": "AC-65",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-65」×2（含 DataTable pinned＋minWidth）。觀察 O-5：pinned 而無 minWidth 時不發此警告（依 Design 3.9）（round-01）"
+    },
+    {
+      "id": "AC-66",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-66」（round-01）"
+    },
+    {
+      "id": "AC-67",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-67」DOM 對 f7eee5f 基準（唯一差異為 thead 一個 inert class，觀察 O-1）＋src/components/admin-layout/layout-contract.acceptance.style.test.tsx「AC-67 (computed)」top 0px、wrapper 內黏住（round-01）"
+    },
+    {
+      "id": "AC-68",
+      "passes": true,
+      "evidence": "pnpm typecheck（src/components/table/table.types.test.ts）（round-01）"
+    },
+    {
+      "id": "AC-69",
+      "passes": true,
+      "evidence": "src/components/admin-layout/layout-contract.acceptance.test.tsx「AC-69」×6；突變 M17 轉紅（round-01）"
+    },
+    {
+      "id": "AC-70",
+      "passes": true,
+      "evidence": "pnpm test：src/api-surface.test.ts 通過；git diff f7eee5f 93908c5 -- api-report.txt 逐行與 AC-70 列舉相符（round-01）"
+    },
+    {
+      "id": "AC-71",
+      "passes": true,
+      "evidence": "pnpm verify:treeshake（含 pnpm build）後 git status 無 llms*.txt 差異；bundle-isolation.txt 與 f7eee5f 相同（round-01）"
+    },
+    {
+      "id": "AC-72",
+      "passes": true,
+      "evidence": "DESIGN.md「Layout variables」(a)、Composition rules 兩列 (b)、API conventions 第 251 行 (c)、選型表兩列 (d) 人工核對（round-01）"
+    },
+    {
+      "id": "AC-73",
+      "passes": true,
+      "evidence": "pnpm vitest run --project storybook src/stories/layout/AdminLayout.stories.tsx src/stories/layout/PageHeader.stories.tsx 通過；a11y-overrides.test.ts EXPECTED 未改（round-01）"
+    },
+    {
+      "id": "AC-74",
+      "passes": true,
+      "evidence": "src/stories/docs/Accessibility.mdx 第 24、25 行人工核對（round-01）"
+    },
+    {
+      "id": "AC-75",
+      "passes": true,
+      "evidence": ".changeset/layout-sticky-sidebar.md minor；pnpm verify-changesets 通過。觀察 O-6：文中 navbarStart 應為 navbarLeft（round-01）"
+    },
+    {
+      "id": "AC-76",
+      "passes": true,
+      "evidence": "MIGRATION.md 第 147 行起小節人工核對（#23、#24 前後範例）（round-01）"
+    },
+    {
+      "id": "AC-77",
+      "passes": true,
+      "evidence": "pnpm test：src/theme/focus-source.test.ts 通過、例外表未改（round-01）"
+    },
+    {
+      "id": "AC-78",
+      "passes": true,
+      "evidence": "pnpm test：src/registry.test.ts 通過；git diff f7eee5f 93908c5 -- registry.json src/stories/recipes 為空（round-01）"
+    }
+  ]
+}
