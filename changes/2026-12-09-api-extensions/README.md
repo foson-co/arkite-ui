@@ -3,7 +3,7 @@
 ```yaml
 title: 第二批公開 API 擴充（#22 後半、#25：DataTable 受控展開／列點擊展開／wrapperProps、Steps 逐步狀態與可點、Timeline 可點、keepMounted、headingLevel、Combobox 命名）
 status: implementing
-revision: 2
+revision: 3
 lifecycle: full
 owner: arkite-ui
 depends_on: ['2026-12-09-a11y-naming-click']
@@ -15,6 +15,8 @@ implementation_commits: []
 
 Full path 的理由：本 change 在 shared package `@arkite-ui/core` 新增公開 props（`DataTableProps`、`StepItem`、`StepsProps`、`TimelineItem`、`TimelineProps`、`CollapsibleSectionProps`、對話框家族四個 Props、`TabsContentProps`、`EmptyStateProps`、`AlertProps`、`ComboboxProps`）、改變 `DateRangePicker`／`TenantSwitcher` 的屬性落點、擴大一個匯出的 union（`StepsStatus`）、新增 locale 鍵（`steps`、`alert` namespace 與 `emptyState.unexpectedError`），並依 D10 改變 `Steps` 根元素與 ref 型別。`api-report.txt` 會有差異（Proposal AC-80 逐項列出）。
 
+**revision 3（2026-12-09）**：S5 的限時 spike 部分失敗——`Combobox` 彈出內容以 `aria-labelledby` 指向 trigger 時，Chromium（CDP AX tree）把它命名為目前值而非欄位標籤。依 lifecycle 回到 Design：彈出內容改參照元件自己的 `<span hidden title>`（沿用 change D `DatePicker` 的作法，CDP 實測通過），Chromium 名稱一律以新的 `getAXName`（CDP）browser command 斷言。改動的 AC：AC-76、AC-78（改寫）、AC-90、AC-92（加 Chromium 驗證）、AC-97（新增）。S5 在 `feat/b-s5` 繼續，S7 仍從 S5 的 helper commit 開。
+
 **整合 base 與合併順序**：所有 builder 從整合分支 `feat/0.26` 開分支（內含批次 A、storybook axe 清理、四份規格）。合併順序 A → storybook 清理 → D → C → B；B 內部：S1 在 change C 的 S5 之後，S4b、S7 在 change D 之後，S7 另需 S5 的 helper commit（Plan）。
 
 **Release**：本 change 不建 `05-release.md`。批次 A（第一批 `2026-12-09-a11y-naming-click`）到 D 合併成一次 minor（預計 0.26.0）發布，發版紀錄由另一份 release 文件統一處理；本 change 只負責 changeset 與 `MIGRATION.md` 小節（AC-82、AC-84）。
@@ -23,9 +25,9 @@ Full path 的理由：本 change 在 shared package `@arkite-ui/core` 新增公�
 
 | 階段     | 文件             | 狀態       | 備註                                                                                                          |
 | -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 2 | 現況與落差（含本機 consumer 盤點與 storybook 實測）、D1 到 D30、AC-01 到 AC-96（共 77 條）、待問 Q1 到 Q12    |
-| Design   | `01-design.md`   | revision 2 | 各元件契約、`keepMounted` 語意、`Combobox` 命名演算法、不變量 I-1 到 I-10、failure semantics、測試策略        |
-| Plan     | `02-plan.md`     | revision 2 | S1、S2、S3、S4a、S4b、S5、S6、S7 垂直切片（可平行 worktree）、檔案重疊表（含與 change C、D）、readiness check |
+| Proposal | `00-proposal.md` | revision 3 | 現況與落差（含本機 consumer 盤點與 storybook 實測）、D1 到 D30、AC-01 到 AC-97（共 78 條）、待問 Q1 到 Q12    |
+| Design   | `01-design.md`   | revision 3 | 各元件契約、`keepMounted` 語意、`Combobox` 命名演算法、不變量 I-1 到 I-10、failure semantics、測試策略        |
+| Plan     | `02-plan.md`     | revision 3 | S1、S2、S3、S4a、S4b、S5、S6、S7 垂直切片（可平行 worktree）、檔案重疊表（含與 change C、D）、readiness check |
 
 ## 修訂紀錄
 
@@ -33,3 +35,4 @@ Full path 的理由：本 change 在 shared package `@arkite-ui/core` 新增公�
 | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | 1        | 2026-12-09 | 初版                                                                                                                                                                            | —                              |
 | 2        | 2026-12-09 | 閘門 A 通過（全採建議值）；D5 取消（story 對比已由 `580cdf5` 修好），AC-17、AC-86 改為 `storybook` 0 失敗；D28 確認（change D 不動 `Alert` 關閉鈕）；整合 base 改為 `feat/0.26` | Design、Plan 同步為 revision 2 |
+| 3        | 2026-12-09 | S5 spike 回修：彈出內容名稱改用隱藏 `title` span；新增 `getAXName`（CDP）量測工具與 AC-97；AC-76、AC-78 改寫，AC-90、AC-92 加 Chromium 驗證                                     | Design、Plan 同步為 revision 3 |

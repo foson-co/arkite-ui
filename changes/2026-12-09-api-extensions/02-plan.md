@@ -1,7 +1,7 @@
 # 02 Plan：第二批公開 API 擴充
 
-revision: 2
-based_on_design_revision: 2
+revision: 3
+based_on_design_revision: 3
 
 所有路徑相對於 repo 根目錄。不引用行號，以 symbol 定位。
 
@@ -74,23 +74,25 @@ based_on_design_revision: 2
 - **Rollout／rollback**：隨 0.26.0；revert（`Alert` 關閉鈕回到寫死的「Dismiss」）。
 - **可並行**：D 合併後與其他 slice 並行；與 S2 同改 locale 三檔不同段。
 
-### S5 — `Combobox` 命名與 `trigger-naming` helper
+### S5 — `Combobox` 命名、`getAXName` 量測工具、`trigger-naming` helper
 
-- **檔案與 symbol**
-  - **第一個任務：spike**（Design 3.6，時限半天）。結果寫進 `03-build.md`；不成立時先回修 Design（revision 2）與 Proposal AC-70／AC-71，再繼續。
-  - `src/utils/trigger-naming.ts`（新，內部）：`resolveTriggerNaming`；`src/utils/trigger-naming.test.ts`。**helper 與其測試是 spike 後的第一個 commit，S7 依賴它。**
-  - `src/components/combobox/Combobox.tsx`：`ComboboxProps`（五個 props）、trigger 屬性、`PopoverPrimitive.Content` 名稱、搜尋 `input` 的 `aria-label`、option `aria-selected`。
-  - 測試：`Combobox.test.tsx`（AC-70 到 AC-77）、`Combobox.keyboard.test.tsx`（AC-78）。
+revision 3：spike 已完成（Design 3.6.1），S5 在分支 `feat/b-s5` 依 revision 3 繼續。
+
+- **commit 順序與檔案**
+  1. **`getAXName` browser command**（第一個 commit，AC-97）：新 `src/test-commands.ax.ts`；`vitest.config.ts` 的 `keyboard-browser`、`style-browser` 兩個 project 的 `browser.commands` 註冊；`vitest.shims.d.ts` 型別；自我檢核測試 `src/test-commands.ax.keyboard.test.tsx`。其他 change 的 builder／verifier 可重用。
+  2. **helper commit**（S7 依賴這個 commit）：`src/components/date-picker/label-text.ts`（與測試）移到 `src/utils/label-text.ts`，參數型別放寬、行為不變，`DatePicker.tsx` 只改 import；新 `src/utils/trigger-naming.ts`（`resolveTriggerNaming`，含 Design 3.6 的 `popupName`／`fieldName`）與 `src/utils/trigger-naming.test.ts`。
+  3. `src/components/combobox/Combobox.tsx`：`ComboboxProps`（五個 props）、trigger 屬性、`PopoverPrimitive.Content` 的 `aria-labelledby` 與隱藏名稱 span（開啟時 `useLayoutEffect` 讀 `labelText`）、搜尋 `input` 的 `aria-label`、option `aria-selected`。
+  - 測試：`Combobox.test.tsx`（AC-70 到 AC-77）、`Combobox.keyboard.test.tsx`（AC-78，Chromium 名稱只用 `getAXName`）。
   - Story：`src/stories/overlay/Combobox.stories.tsx`（`WithLabel`、`Open`），AC-79。
-- **相依**：無。
-- **完成定義**：AC-70 到 AC-79 綠。
-- **Rollout／rollback**：隨 0.26.0；revert（S7 已合併時先 revert S7）。
+- **相依**：無（base `feat/0.26`，已含 change D 的 `label-text.ts`）。
+- **完成定義**：AC-70 到 AC-79、AC-97 綠；`DatePicker.test.tsx`、`DatePicker.keyboard.test.tsx`、`label-text` 測試在搬家後不改內容即通過。
+- **Rollout／rollback**：隨 0.26.0；revert（S7 已合併時先 revert S7；commit 1 可單獨保留）。
 - **可並行**：與 S1、S2、S3、S4a 並行。
 
 ### S7 — `DateRangePicker`（calendar variant）與 `TenantSwitcher` 的 trigger 命名
 
 - **檔案與 symbol**：`src/components/date-picker/DateRangePicker.tsx`（calendar variant 的解構、trigger 屬性、範圍文字 `span` 的 `valueId`；input variant 不動）；`src/components/tenant-switcher/TenantSwitcher.tsx`（`rest` 解構、trigger 屬性、租戶名稱元素的 `valueId`）；`DateRangePicker.test.tsx`、`TenantSwitcher.test.tsx`（AC-90 到 AC-95）。
-- **相依**：**change D 合併後**（同一段 trigger JSX，D 的 D8、D9、D13）；S5 的 helper commit。
+- **相依**：**change D 合併後**（同一段 trigger JSX，D 的 D8、D9、D13）；S5 的 helper commit（S5 第 2 個 commit，含 `getAXName`）。AC-90、AC-92 的 Chromium 名稱以 `getAXName` 驗證。
 - **完成定義**：AC-90 到 AC-95 綠；change D 新增的兩元件測試與 story 不改即通過。
 - **Rollout／rollback**：隨 0.26.0；revert。
 - **可並行**：D 合併且 S5 helper commit 存在後，與其他 slice 並行。
@@ -108,11 +110,11 @@ based_on_design_revision: 2
 335d9b8 ─┬─ S2 ──────────────────────────────────────────┐
          ├─ S3 ──────────────────────────────────────────┤
          ├─ S4a ─────────────────────────────────────────┤
-         ├─ S5(spike → helper commit) ─┬─ S5 其餘 ────────┤
+         ├─ S5(getAXName → helper commit) ─┬─ S5 其餘 ───┤
          │                             │                  │
  C S5 合併 ── S1（rebase 到 C S5 之後）──────────────────┤
  D 合併 ──┬─ S4b ────────────────────────────────────────┤
-          └─ S7（需 S5 helper commit）───────────────────┴─ S6
+          └─ S7（需 S5 第 2 個 commit）───────────────────┴─ S6
 ```
 
 可同時開的 worktree：S2、S3、S4a、S5 自 `335d9b8`；S1 自 C S5 合併後的分支（或先自 `335d9b8` 開，見 S1 相依）；S4b、S7 自 D 合併後的分支。
@@ -123,15 +125,17 @@ based_on_design_revision: 2
 
 **本 change 內**
 
-| 檔案                                                        | 涉及的 slice                                                | 處理                                                                         |
-| ----------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `src/components/data-table/DataTable.tsx`                   | S1 only                                                     | 受控展開、列點擊、`keepMounted`、`wrapperProps` 都在 S1，避免同段 JSX 兩邊改 |
-| `src/locale/types.ts`、`en.ts`、`zh-tw.ts`                  | S2（`steps`）、S4b（`emptyState.unexpectedError`、`alert`） | 不同插入位置（Design 3.7）；衝突時兩段都保留                                 |
-| `src/utils/trigger-naming.ts`                               | S5 建立、S7 import                                          | S7 不修改；需要調整時回 Design 並在 S5 改                                    |
-| `src/utils/item-action.tsx`                                 | S2 only                                                     | `Timeline` 與 `Steps` 同 slice                                               |
-| `src/components/collapsible-section/CollapsibleSection.tsx` | S3 only                                                     | `keepMounted`、`headingLevel`、說明都在 S3                                   |
-| `api-report.txt`                                            | 每個 slice 重產、S6 最終                                    | 合併後重跑 `-u`                                                              |
-| `DESIGN.md`、`MIGRATION.md`、`.changeset/`、`llms*.txt`     | S6 only                                                     | 各 slice 在 `03-build.md` 留下要寫的內容，S6 匯整                            |
+| 檔案                                                                            | 涉及的 slice                                                | 處理                                                                                                                                 |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/components/data-table/DataTable.tsx`                                       | S1 only                                                     | 受控展開、列點擊、`keepMounted`、`wrapperProps` 都在 S1，避免同段 JSX 兩邊改                                                         |
+| `src/locale/types.ts`、`en.ts`、`zh-tw.ts`                                      | S2（`steps`）、S4b（`emptyState.unexpectedError`、`alert`） | 不同插入位置（Design 3.7）；衝突時兩段都保留                                                                                         |
+| `src/utils/trigger-naming.ts`                                                   | S5 建立、S7 import                                          | S7 不修改；需要調整時回 Design 並在 S5 改                                                                                            |
+| `src/test-commands.ax.ts`、`vitest.config.ts`、`vitest.shims.d.ts`              | S5 commit 1 建立／修改                                      | 其他 slice 只呼叫 `getAXName`，不改這三檔；其他 change 若同時改 `vitest.config.ts` 的 `browser.commands`，後合併者保留兩邊的 command |
+| `src/utils/label-text.ts`（自 `date-picker/` 搬來）、`DatePicker.tsx` 的 import | S5 commit 2                                                 | change D 已合併；搬家不改行為，`DatePicker` 只改 import 一行                                                                         |
+| `src/utils/item-action.tsx`                                                     | S2 only                                                     | `Timeline` 與 `Steps` 同 slice                                                                                                       |
+| `src/components/collapsible-section/CollapsibleSection.tsx`                     | S3 only                                                     | `keepMounted`、`headingLevel`、說明都在 S3                                                                                           |
+| `api-report.txt`                                                                | 每個 slice 重產、S6 最終                                    | 合併後重跑 `-u`                                                                                                                      |
+| `DESIGN.md`、`MIGRATION.md`、`.changeset/`、`llms*.txt`                         | S6 only                                                     | 各 slice 在 `03-build.md` 留下要寫的內容，S6 匯整                                                                                    |
 
 **與 change C（`2026-12-09-layout-sticky-sidebar`，`spec/layout-sticky-sidebar` @ `ce3da14`）**
 
@@ -175,13 +179,13 @@ based_on_design_revision: 2
 | AC-60、AC-62               | S4a                                                                                                             |
 | AC-61、AC-64、AC-65、AC-66 | S4b                                                                                                             |
 | AC-63                      | S3（`CollapsibleSection`）、S4a（`EmptyState`、`ConfirmDialog`）、S4b（`Alert`）各寫自己的型別斷言；S6 確認整條 |
-| AC-70 到 AC-79             | S5                                                                                                              |
+| AC-70 到 AC-79、AC-97      | S5                                                                                                              |
 | AC-90 到 AC-95             | S7                                                                                                              |
 | AC-80 到 AC-86             | S6（AC-80、AC-81、AC-85、AC-86 在每個 slice 也必須維持綠燈）                                                    |
 
-共 77 條 AC（S1：20、S2：16、S3：11、S4a：2、S4b：4、AC-63 跨 slice：1、S5：10、S7：6、S6：7）。每個 slice 的完成定義都引用了 AC ID（見各 slice）。
+共 78 條 AC（S1：20、S2：16、S3：11、S4a：2、S4b：4、AC-63 跨 slice：1、S5：11、S7：6、S6：7）。每個 slice 的完成定義都引用了 AC ID（見各 slice）。
 
-**Design 不變量的測試策略**：I-1（例舉＋fast-check 參考模型，S1）、I-2（例舉含 portal、`keyboard-browser`，S1）、I-3（fast-check `aria-controls` 可解析與雙表 id，S1、S3）、I-4（mount 計數探針 fast-check、`hidden` 與 Tab、`style-browser` computed display，S1、S3）、I-5（既有測試不改＋`outerHTML` 基準，各 slice）、I-6（`renderToString`＋hydrate，S3）、I-7（fast-check 以 `eff` 參考實作，S2）、I-8（accessible name／description 例舉與 `renderLink` 變體，S2）、I-9（spike＋例舉＋fast-check，S5、S7）、I-10（`api-surface.test.ts`、helper 不匯出的 grep、`verify:treeshake`，各 slice＋S6）。Design 第 8 節另列突變建議。
+**Design 不變量的測試策略**：I-1（例舉＋fast-check 參考模型，S1）、I-2（例舉含 portal、`keyboard-browser`，S1）、I-3（fast-check `aria-controls` 可解析與雙表 id，S1、S3）、I-4（mount 計數探針 fast-check、`hidden` 與 Tab、`style-browser` computed display，S1、S3）、I-5（既有測試不改＋`outerHTML` 基準，各 slice）、I-6（`renderToString`＋hydrate，S3）、I-7（fast-check 以 `eff` 參考實作，S2）、I-8（accessible name／description 例舉與 `renderLink` 變體，S2）、I-9（例舉＋fast-check＋Chromium 名稱一律經 CDP `getAXName`，S5、S7）、I-10（`api-surface.test.ts`、helper 不匯出的 grep、`verify:treeshake`，各 slice＋S6）。Design 第 8 節另列突變建議。
 
 **與 producer 規範的衝突檢查**
 
@@ -194,11 +198,12 @@ based_on_design_revision: 2
 - 元件庫邊界（shared memory `library-boundaries.md`）：不引入路由、權限或業務邏輯；`href` 原樣輸出、導覽交給 consumer 的 `renderLink`。
 - 生成檔：`api-report.txt`、`llms*.txt`、`bundle-isolation.txt` 由生成流程產生，不手改。
 - 跨 change：整合順序 A → storybook 清理 → D → C → B；B 內 C S5 → S1、D → S4b／S7。D28 已確認，change D 不動 `Alert` 關閉鈕。
-- 閘門 A：已通過（revision 2），Q1 到 Q12 全照建議。尚未解決的只有 S5 的 spike；結果不成立時觸發 Design revision 3（Design 3.6）與 AC-70／AC-71／AC-90／AC-92 的回修，屆時重做本檢查。
+- 閘門 A：已通過（revision 2），Q1 到 Q12 全照建議。S5 spike 已完成（revision 3）：trigger 自我參照成立，彈出內容名稱改用隱藏 `title` span，CDP 實測通過（Design 3.6.1）。本檢查於 revision 3 重做：新增的 AC-97 對應 S5，AC-76、AC-78 仍對應 S5，AC-90、AC-92 仍對應 S7；測試工具（`src/test-commands.ax.ts`）與既有 `src/test-commands.style.ts` 同慣例，不進套件，不影響公開 API；沒有未解決項目。
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                                                                |
-| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1        | 2026-12-09 | 初版                                                                                                                                                                |
-| 2        | 2026-12-09 | 閘門 A 通過；base 改為 `feat/0.26` 與整合順序；S1 的 `WideTable` 只加 `wrapperProps`；S4b 不改 D 的測試期望值、改為移除 D 的待處理例外；與 storybook 清理的檔案重疊 |
+| revision | 日期       | 內容                                                                                                                                                                                                                                     |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                     |
+| 2        | 2026-12-09 | 閘門 A 通過；base 改為 `feat/0.26` 與整合順序；S1 的 `WideTable` 只加 `wrapperProps`；S4b 不改 D 的測試期望值、改為移除 D 的待處理例外；與 storybook 清理的檔案重疊                                                                      |
+| 3        | 2026-12-09 | S5 spike 結果回寫：S5 改為三個 commit（`getAXName` CDP 量測工具 → `label-text` 搬家＋`trigger-naming` helper → `Combobox`），在 `feat/b-s5` 繼續；S7 依賴第 2 個 commit；檔案重疊表加測試工具與 `label-text`；readiness 重做（78 條 AC） |
