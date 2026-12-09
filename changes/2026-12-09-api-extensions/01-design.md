@@ -1,7 +1,7 @@
 # 01 Design：第二批公開 API 擴充
 
-revision: 2
-based_on_proposal_revision: 2
+revision: 3
+based_on_proposal_revision: 3
 
 本檔依 Proposal 的建議選項（D1 到 D30）撰寫。閘門 A 若改選，回到對應小節修訂。路徑相對於 repo 根目錄，以 symbol 定位、不引用行號。
 
@@ -46,8 +46,8 @@ DateRangePicker calendar variant / TenantSwitcher：<div ref {...rest(含 id, ar
 - **I-6 SSR 安全**：portal 型元件在伺服器端與 hydration 前的首次 render 不呼叫 `createPortal`（AC-47）。
 - **I-7 `Steps` 狀態函數**：有效狀態 `eff(i) = steps[i].status ?? derive(i, currentStep)`；圓點樣式、圓點內容、連接線顏色、`aria-current`、狀態文字都只是 `eff` 的函數；沒有任何狀態只靠顏色區分（AC-21 到 AC-26）。
 - **I-8 一項一個互動元素**：可互動的 `Steps` 步驟與 `Timeline` 項目恰有一個互動元素（`a` 或 `button`），名稱只來自標籤（及狀態文字），說明類文字以 `aria-describedby` 關聯且 token 都可解析；不可互動者沒有互動元素（AC-26 到 AC-30、AC-32、AC-33）。
-- **I-9 trigger 命名**：`Combobox`、`DateRangePicker` calendar variant、`TenantSwitcher` 的 trigger：`aria-labelledby`／`aria-describedby` 的每個 token 可解析；名稱非空；有 consumer 標籤來源時名稱以標籤文字開頭、以目前值（或 placeholder）結尾；consumer 的五個命名相關屬性不出現在根元素（AC-70 到 AC-78、AC-90 到 AC-95）。
-- **I-10 公開面**：`api-report.txt` 的差異恰為 Proposal AC-80 所列；新增的內部 helper（`src/utils/item-action.tsx`、`src/utils/trigger-naming.ts`、`src/utils/use-has-mounted.ts`）不經 `src/index.ts` 或任何元件 `index.ts` 匯出；`bundle-isolation.txt` 不變（AC-80、AC-81）。
+- **I-9 trigger 命名**：`Combobox`、`DateRangePicker` calendar variant、`TenantSwitcher` 的 trigger：`aria-labelledby`／`aria-describedby` 的每個 token 可解析；名稱非空；有 consumer 標籤來源時名稱以標籤文字開頭、以目前值（或 placeholder）結尾；consumer 的五個命名相關屬性不出現在根元素；彈出內容的名稱只含欄位標籤（或 placeholder），**以 Chromium 實際計算（CDP）為準**（AC-70 到 AC-78、AC-90 到 AC-95、AC-97）。
+- **I-10 公開面**：`api-report.txt` 的差異恰為 Proposal AC-80 所列；新增的內部 helper（`src/utils/item-action.tsx`、`src/utils/trigger-naming.ts`、`src/utils/use-has-mounted.ts`，以及由 `date-picker/` 搬來的 `src/utils/label-text.ts`）不經 `src/index.ts` 或任何元件 `index.ts` 匯出；`bundle-isolation.txt` 不變（AC-80、AC-81）。
 
 ## 3. 契約
 
@@ -215,19 +215,49 @@ resolveTriggerNaming({ id, ariaLabel, ariaLabelledBy, ariaDescribedBy, ariaInval
                   : valueId                                                    // 基準行為
   aria-describedby = mergeDescribedBy(ariaDescribedBy, errorId)               // consumer 在前
   aria-invalid    = ariaInvalid ?? invalidAttr(error)
-  popupName       = ariaLabelledBy ? { 'aria-labelledby': ariaLabelledBy }
-                  : ariaLabel      ? { 'aria-label': ariaLabel }
-                  : id             ? { 'aria-labelledby': triggerId }          // 被參照時取 <label for>
-                  : { 'aria-label': fallback }                                 // Combobox：placeholder ?? locale.combobox.placeholder
+  popupName       = ariaLabelledBy ? { 'aria-labelledby': ariaLabelledBy }                  // consumer 的 id 原樣重用
+                  : { 'aria-labelledby': nameSpanId } + <span id={nameSpanId} hidden title={fieldName} />   // rev 3
+  fieldName       = ariaLabel ?? labelText(trigger) ?? fallback        // labelText 於開啟時（useLayoutEffect）讀取；fallback：Combobox 為 placeholder ?? locale.combobox.placeholder
 ```
 
-- **`Combobox`**：新 props `id?`、`'aria-label'?`、`'aria-labelledby'?`、`'aria-describedby'?`、`'aria-invalid'?: AriaAttributes['aria-invalid']`（不繼承整包 HTML 屬性，D20）。`popupName` 套在 `PopoverPrimitive.Content`；搜尋 `input` 加 `aria-label={searchPlaceholder ?? locale.combobox.searchPlaceholder}`；option 的 `aria-selected = multiple ? isSelected : isHighlighted`（D22）。
+- **`Combobox`**：新 props `id?`、`'aria-label'?`、`'aria-labelledby'?`、`'aria-describedby'?`、`'aria-invalid'?: AriaAttributes['aria-invalid']`（不繼承整包 HTML 屬性，D20）。`popupName` 套在 `PopoverPrimitive.Content`，名稱 span 放在 Content 內第一個子元素；搜尋 `input` 加 `aria-label={searchPlaceholder ?? locale.combobox.searchPlaceholder}`；option 的 `aria-selected = multiple ? isSelected : isHighlighted`（D22）。
 - **`DateRangePicker` calendar variant**：從 `props` 解構出五個屬性，套在 trigger；trigger 內顯示範圍的文字包成 `<span id={valueId}>`（class 不變）；`aria-describedby` 與既有 `errorId` 合併，`aria-invalid` 與既有 `ariaInvalid` 合併（consumer 優先）。input variant 的解構與落點不變。`popupName` 不用（change D 已給彈出層 `aria-label`）。
 - **`TenantSwitcher`**：同上，從 `rest` 解構，trigger 內顯示目前租戶名稱的元素加 `valueId`。`popupName` 不用（change D 採 disclosure，無 role）。
-- **Spike（S5 第一個任務，時限半天，結果寫回本節）**：在 jsdom（`dom-accessibility-api`）與 Chromium（`keyboard-browser` 的 `expect.element(...).toHaveAccessibleName`）各驗證三種情況：(a) `aria-label` 自我參照；(b) `<label for>` 自我參照；(c) 彈出內容 `aria-labelledby={triggerId}` 經 `<label for>` 取名。
-  - 全部成立：照上表。
-  - (b) 或 (c) 不成立：**fallback**——只有 `id` 時不輸出 `aria-labelledby`（名稱＝原生 label，只有「國家」，不含目前值），彈出內容仍 `aria-labelledby={triggerId}`（非自我參照，計算 trigger 名稱時走一般 2D）。回修 Proposal AC-70、AC-90 的期望名稱，Design revision +1。
-  - (a) 不成立：只有 `aria-label` 時不輸出 `aria-labelledby`（名稱只有標籤），同樣回修 AC-71、AC-92。
+
+#### 3.6.1 Spike 結果（revision 3）
+
+S5 的限時 spike（2026-12-09，worktree `agent-a6314fe93a0a03e09`；腳本 `spike-cdp.mjs`、`spike-cdp2.mjs`，jsdom 測試 `zz-spike.keyboard.test.tsx`）：
+
+- **trigger 自我參照成立**：`aria-label` 與 `<label for>` 兩種來源，jsdom 與 Chromium 的名稱都是「國家 台灣」。AC-70、AC-71、AC-90、AC-92 不變。
+- **彈出內容 `aria-labelledby={triggerId}` 不成立**：Chromium 把對話框命名為目前值「台灣」（accname 2E：被參照的嵌入式控制項貢獻其值），不是標籤。rev 2 的 fallback（trigger 不輸出 `aria-labelledby`、彈出內容仍指向 trigger）同樣得到「台灣」／「Select...」。
+- **量測方法**：`keyboard-browser` 的 `toHaveAccessibleName` 與 Playwright `ariaSnapshot` 都是 JavaScript 實作的 accname，對失敗案例回報 PASS；**只有 CDP 的 AX tree 反映 Chromium 實際計算**。因此本 change 凡宣稱「Chromium 的名稱」的斷言一律經 CDP（3.6.3）。
+
+Revision 3 的選擇以一次性 CDP 量測確認（`Accessibility.getFullAXTree`，Playwright Chromium；腳本 scratchpad `rev3/cdp-rev3.mjs`，不入庫）：
+
+| 案例（trigger 皆為 `<label for="t">國家 <span aria-hidden="true">*</span></label>`＋`aria-labelledby="t v"`） | combobox 名稱  | dialog 名稱    |
+| ------------------------------------------------------------------------------------------------------------- | -------------- | -------------- |
+| 彈出內容 `aria-labelledby={triggerId}`（rev 2 設計）                                                          | 國家 台灣      | **台灣**（錯） |
+| 彈出內容 `aria-labelledby` → 自己的 `<span hidden title="國家">`（rev 3 採用）                                | 國家 台灣      | 國家           |
+| 同上、尚未選值                                                                                                | 國家 Select... | 國家           |
+| 彈出內容 `aria-labelledby` → `<span hidden>國家</span>`（文字版）                                             | 國家 台灣      | 國家           |
+| 彈出內容 `aria-label="國家"`                                                                                  | 國家 台灣      | 國家           |
+| 無標籤：trigger `aria-labelledby="v"`，彈出內容以 placeholder 命名                                            | Select...      | Select...      |
+
+#### 3.6.2 彈出內容名稱：採用「自己的隱藏名稱元素」
+
+- **作法**（與 change D 的 `DatePicker` 相同，D-S3 已在 `feat/0.26`）：開啟時以 `useLayoutEffect` 讀 trigger 關聯 `<label>` 的文字（`trigger.labels`，去掉 `aria-hidden="true"` 的必填星號、壓縮空白），放進元件自己的 `<span id={nameSpanId} hidden title={fieldName} />`，彈出內容 `aria-labelledby={nameSpanId}`。`aria-label` 分支也走同一個 span（`fieldName = ariaLabel`），沒有任何標籤時 `fieldName` 為 placeholder fallback。consumer 給 `aria-labelledby` 時直接重用那組 id，不產生 span。
+- **為什麼用 `title` 不用文字或 `aria-label`**：span 若有文字，或彈出內容用 `aria-label`，consumer 的 `getByText('國家')`／`getByLabelText('國家')` 在彈出內容開啟時會多匹配一個元素；`title` 只經 accname 2I 進入名稱（與 D 的理由相同）。
+- **不改 consumer DOM**：不替 consumer 的 `<label>` 補 id。
+- **helper 搬家**：`src/components/date-picker/label-text.ts` 的 `labelText` 移到 `src/utils/label-text.ts`，參數型別放寬為可標籤元素（`{ labels: NodeListOf<HTMLLabelElement> | null }`，`HTMLButtonElement` 與 `HTMLInputElement` 皆符合），`DatePicker.tsx` 只改 import 路徑，測試檔一起搬。行為不變。
+- **被否決**：(1) 彈出內容 `aria-labelledby={triggerId}`——Chromium 得到目前值（3.6.1）。(2) 替 consumer 的 `<label>` 補 id 再參照——改 consumer DOM，且 label 在 React 樹外時會被 consumer 的 render 覆寫。(3) 彈出內容 `aria-label={fieldName}`——Chromium 正確，但與 Testing Library 的 `getByLabelText` 衝突。(4) 彈出內容不命名——回到第一批 D7 指出的缺陷。
+- **時機限制**：名稱在開啟時讀取；彈出內容開啟期間 consumer 改了 label 文字，名稱到下次開啟才更新（與 `DatePicker` 相同）。
+
+#### 3.6.3 Chromium 名稱的量測工具（S5 第一個 commit）
+
+- 新檔 `src/test-commands.ax.ts`（node 端，與 `src/test-commands.style.ts` 同一慣例，不進套件）：vitest browser command `getAXName(selector: string): Promise<{ role: string; name: string; description: string } | null>`。以 `context.page` 開 CDP session，經 `DOM.getDocument({ depth: -1, pierce: true })` 進入測試 iframe 的 document、`DOM.querySelector` 找到節點，再以 `Accessibility.getPartialAXTree({ nodeId, fetchRelatives: false })` 取該節點的 role、name、description。
+- 在 `vitest.config.ts` 的 `keyboard-browser` 與 `style-browser` 兩個 project 的 `browser.commands` 註冊；型別宣告補在 `vitest.shims.d.ts`（`BrowserCommands` augmentation）。
+- 自我檢核測試 `src/test-commands.ax.keyboard.test.tsx`：渲染 3.6.1 表格的「`aria-labelledby={triggerId}`」案例，斷言 `getAXName` 得到「台灣」（證明它讀的是 Chromium，不是 JS accname），以及隱藏 `title` span 案例得到「國家」（AC-97）。
+- 其他 change 的 builder／verifier 可重用（例如 change D 的 `DatePicker` 彈出層名稱）；`Accessibility.mdx` 不提，這是測試基礎設施。
 
 ### 3.7 標題層級與 locale（S4、S2，D17 到 D19、D27、D28）
 
@@ -289,36 +319,36 @@ resolveTriggerNaming({ id, ariaLabel, ariaLabelledBy, ariaDescribedBy, ariaInval
 
 ## 8. 測試策略
 
-| 不變量／AC                               | 測試                                                                                                                                                                                           | project                                     |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| I-1／AC-01 到 AC-04                      | `DataTable.test.tsx`：受控、非受控、無 callback；斷言 `onExpandChange` 參數為新物件、prop `Set` 未被改                                                                                         | `unit`                                      |
-| I-1／AC-05                               | fast-check：資料長度、`getRowKey`、分頁大小、點擊序列；受控模式另以隨機 S rerender；以參考模型（對稱差）比對；`numRuns` ≥ 100                                                                  | `unit`                                      |
-| I-5／AC-06                               | 既有三個測試檔不改；`outerHTML` 基準比對（實作者在 `335d9b8` 擷取，去除 `useId`）                                                                                                              | `unit`                                      |
-| I-2／AC-07 到 AC-11                      | 例舉：列文字、展開鈕（計數恰 1）、勾選框、列內按鈕、portal（列內按鈕開 `Modal` 後點其按鈕）、兩者並存的呼叫次數與順序、`warnUsage` spy（production 以 `vi.stubEnv` 驗證不警告）                | `unit`                                      |
-| I-2／AC-09、AC-10 鍵盤                   | 新增案例於 `DataTable.keyboard.test.tsx`                                                                                                                                                       | `unit`、`keyboard-browser`                  |
-| I-3、I-4／AC-12、AC-13                   | 例舉：`renderExpandedRow` spy 呼叫次數＝本頁列數、`hidden`、輸入值保留；fast-check：隨機切換後未隱藏的列＝展開集合 ∩ 本頁、`aria-controls` 可解析、兩表 id 唯一                                | `unit`                                      |
-| AC-14、AC-15                             | 例舉：有／無 `minWidth`、`maxHeight` 合併、`data-testid` 合併                                                                                                                                  | `unit`                                      |
-| AC-96                                    | 例舉：`stickyHeader="page"` 時四鍵被略過、其他鍵與 testid 保留、`warnUsage` spy；需 change C S5 已合併                                                                                         | `unit`                                      |
-| AC-16                                    | 真實瀏覽器：Tab 到捲動容器、ArrowRight、`scrollLeft` 增加                                                                                                                                      | `keyboard-browser`                          |
-| AC-17、AC-18                             | story 與 play；axe                                                                                                                                                                             | `storybook`                                 |
-| I-7／AC-20 到 AC-26                      | `Steps.test.tsx` 例舉；fast-check（AC-24）以 `eff` 參考實作比對連接線 class 與 `aria-current` 計數；`warnUsage` spy；en、zh-TW 狀態文字                                                        | `unit`                                      |
-| I-8／AC-26 到 AC-30、AC-32               | 例舉：`<a>`、`<button>`、`renderLink`（回傳 React Router 風格元件、Fragment、已設 `aria-current`）、`toHaveAccessibleName`／`toHaveAccessibleDescription`；Enter／Space 於 `keyboard-browser`  | `unit`、`keyboard-browser`                  |
-| AC-31、AC-63                             | 型別測試檔（`*.test-d.ts` 或 `@ts-expect-error` 於 `.test.tsx`，由 `pnpm typecheck` 執行）                                                                                                     | typecheck                                   |
-| AC-21、AC-33、AC-41、AC-48、AC-73、AC-93 | 既有測試不改；必要時 `outerHTML` 基準比對                                                                                                                                                      | `unit`                                      |
-| I-4／AC-40、AC-44 到 AC-46、AC-49        | 例舉每個元件；fast-check：元件 × 開關序列，以 mount／unmount 計數探針、`hidden` 祖先、`userEvent.tab()` 走不到；`Drawer` 以 `fireEvent.transitionEnd`、`Animated*` 以 reduced motion mock 驅動 | `unit`                                      |
-| AC-45 焦點、捲動鎖定                     | `Modal.keyboard.test.tsx` 等新增 `keepMounted` 案例（開、關、焦點還原）                                                                                                                        | `unit`、`keyboard-browser`                  |
-| R5／I-4                                  | `style-browser`：`keepMounted` 關閉時對話框外層與展開列 computed `display` 為 `none`                                                                                                           | `style-browser`                             |
-| I-6／AC-47                               | `react-dom/server` `renderToString`＋`hydrateRoot`，spy `console.error` 無 hydration 警告                                                                                                      | `unit`                                      |
-| AC-42、AC-43、R12                        | `CollapsibleSection.test.tsx`：heading 結構、名稱與描述；`keyboard-browser` 以 Chromium 再驗名稱與描述；`style-browser` bounding box 比對                                                      | `unit`、`keyboard-browser`、`style-browser` |
-| AC-60 到 AC-62、AC-64 到 AC-66           | 各元件測試；`LocaleProvider` 覆寫；change D 的 `i18n-literals.test.ts`                                                                                                                         | `unit`                                      |
-| I-9／AC-70 到 AC-77                      | `Combobox.test.tsx` 例舉；fast-check（AC-76）：五屬性 × 值 × `multiple`，斷言 IDREF 可解析、名稱非空、彈出內容名稱、搜尋框名稱                                                                 | `unit`                                      |
-| AC-78、spike                             | `Combobox.keyboard.test.tsx` 新增 Chromium 名稱案例                                                                                                                                            | `keyboard-browser`                          |
-| I-9／AC-90 到 AC-95                      | `DateRangePicker.test.tsx`、`TenantSwitcher.test.tsx` 例舉與 fast-check；`FormField` 整合                                                                                                      | `unit`                                      |
-| AC-34、AC-50、AC-79                      | story 與 play；axe                                                                                                                                                                             | `storybook`                                 |
-| I-10／AC-80、AC-81                       | `api-surface.test.ts`；`pnpm build` 後 `git diff --exit-code llms.txt llms-full.txt bundle-isolation.txt`；helper 不匯出（grep `src/index.ts` 與各 `index.ts`）                                | `unit`、CI                                  |
-| AC-85、AC-86                             | 既有 `focus-source.test.ts`、`a11y-overrides.test.ts`                                                                                                                                          | `unit`                                      |
+| 不變量／AC                               | 測試                                                                                                                                                                                                                                           | project                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| I-1／AC-01 到 AC-04                      | `DataTable.test.tsx`：受控、非受控、無 callback；斷言 `onExpandChange` 參數為新物件、prop `Set` 未被改                                                                                                                                         | `unit`                                      |
+| I-1／AC-05                               | fast-check：資料長度、`getRowKey`、分頁大小、點擊序列；受控模式另以隨機 S rerender；以參考模型（對稱差）比對；`numRuns` ≥ 100                                                                                                                  | `unit`                                      |
+| I-5／AC-06                               | 既有三個測試檔不改；`outerHTML` 基準比對（實作者在 `335d9b8` 擷取，去除 `useId`）                                                                                                                                                              | `unit`                                      |
+| I-2／AC-07 到 AC-11                      | 例舉：列文字、展開鈕（計數恰 1）、勾選框、列內按鈕、portal（列內按鈕開 `Modal` 後點其按鈕）、兩者並存的呼叫次數與順序、`warnUsage` spy（production 以 `vi.stubEnv` 驗證不警告）                                                                | `unit`                                      |
+| I-2／AC-09、AC-10 鍵盤                   | 新增案例於 `DataTable.keyboard.test.tsx`                                                                                                                                                                                                       | `unit`、`keyboard-browser`                  |
+| I-3、I-4／AC-12、AC-13                   | 例舉：`renderExpandedRow` spy 呼叫次數＝本頁列數、`hidden`、輸入值保留；fast-check：隨機切換後未隱藏的列＝展開集合 ∩ 本頁、`aria-controls` 可解析、兩表 id 唯一                                                                                | `unit`                                      |
+| AC-14、AC-15                             | 例舉：有／無 `minWidth`、`maxHeight` 合併、`data-testid` 合併                                                                                                                                                                                  | `unit`                                      |
+| AC-96                                    | 例舉：`stickyHeader="page"` 時四鍵被略過、其他鍵與 testid 保留、`warnUsage` spy；需 change C S5 已合併                                                                                                                                         | `unit`                                      |
+| AC-16                                    | 真實瀏覽器：Tab 到捲動容器、ArrowRight、`scrollLeft` 增加                                                                                                                                                                                      | `keyboard-browser`                          |
+| AC-17、AC-18                             | story 與 play；axe                                                                                                                                                                                                                             | `storybook`                                 |
+| I-7／AC-20 到 AC-26                      | `Steps.test.tsx` 例舉；fast-check（AC-24）以 `eff` 參考實作比對連接線 class 與 `aria-current` 計數；`warnUsage` spy；en、zh-TW 狀態文字                                                                                                        | `unit`                                      |
+| I-8／AC-26 到 AC-30、AC-32               | 例舉：`<a>`、`<button>`、`renderLink`（回傳 React Router 風格元件、Fragment、已設 `aria-current`）、`toHaveAccessibleName`／`toHaveAccessibleDescription`；Enter／Space 於 `keyboard-browser`                                                  | `unit`、`keyboard-browser`                  |
+| AC-31、AC-63                             | 型別測試檔（`*.test-d.ts` 或 `@ts-expect-error` 於 `.test.tsx`，由 `pnpm typecheck` 執行）                                                                                                                                                     | typecheck                                   |
+| AC-21、AC-33、AC-41、AC-48、AC-73、AC-93 | 既有測試不改；必要時 `outerHTML` 基準比對                                                                                                                                                                                                      | `unit`                                      |
+| I-4／AC-40、AC-44 到 AC-46、AC-49        | 例舉每個元件；fast-check：元件 × 開關序列，以 mount／unmount 計數探針、`hidden` 祖先、`userEvent.tab()` 走不到；`Drawer` 以 `fireEvent.transitionEnd`、`Animated*` 以 reduced motion mock 驅動                                                 | `unit`                                      |
+| AC-45 焦點、捲動鎖定                     | `Modal.keyboard.test.tsx` 等新增 `keepMounted` 案例（開、關、焦點還原）                                                                                                                                                                        | `unit`、`keyboard-browser`                  |
+| R5／I-4                                  | `style-browser`：`keepMounted` 關閉時對話框外層與展開列 computed `display` 為 `none`                                                                                                                                                           | `style-browser`                             |
+| I-6／AC-47                               | `react-dom/server` `renderToString`＋`hydrateRoot`，spy `console.error` 無 hydration 警告                                                                                                                                                      | `unit`                                      |
+| AC-42、AC-43、R12                        | `CollapsibleSection.test.tsx`：heading 結構、名稱與描述；`keyboard-browser` 以 Chromium 再驗名稱與描述；`style-browser` bounding box 比對                                                                                                      | `unit`、`keyboard-browser`、`style-browser` |
+| AC-60 到 AC-62、AC-64 到 AC-66           | 各元件測試；`LocaleProvider` 覆寫；change D 的 `i18n-literals.test.ts`                                                                                                                                                                         | `unit`                                      |
+| I-9／AC-70 到 AC-77                      | `Combobox.test.tsx` 例舉；fast-check（AC-76）：五屬性 × 值 × `multiple`，斷言 IDREF 可解析、名稱非空、彈出內容名稱、搜尋框名稱、`aria-label`／`id` 分支的隱藏名稱 span 存在且 `title` 等於標籤文字（星號除外）。jsdom 結果只作 JS accname 證據 | `unit`                                      |
+| AC-78、AC-97                             | `src/test-commands.ax.ts` 的 `getAXName`（CDP）；`Combobox.keyboard.test.tsx` 以它斷言 trigger 與彈出內容在四個分支的 Chromium 名稱；`toHaveAccessibleName`／`ariaSnapshot` 不得作為 Chromium 證據                                             | `keyboard-browser`                          |
+| I-9／AC-90 到 AC-95                      | `DateRangePicker.test.tsx`、`TenantSwitcher.test.tsx` 例舉與 fast-check；`FormField` 整合；AC-90、AC-92 的 Chromium 名稱另以 `getAXName` 在 `keyboard-browser` 驗證                                                                            | `unit`、`keyboard-browser`                  |
+| AC-34、AC-50、AC-79                      | story 與 play；axe                                                                                                                                                                                                                             | `storybook`                                 |
+| I-10／AC-80、AC-81                       | `api-surface.test.ts`；`pnpm build` 後 `git diff --exit-code llms.txt llms-full.txt bundle-isolation.txt`；helper 不匯出（grep `src/index.ts` 與各 `index.ts`）                                                                                | `unit`、CI                                  |
+| AC-85、AC-86                             | 既有 `focus-source.test.ts`、`a11y-overrides.test.ts`                                                                                                                                                                                          | `unit`                                      |
 
-**突變建議（給 Verify）**：`toggleExpand` 改回修改內部 state（受控模式應失敗）；`updateExpanded` 直接 `expandedRows.add`（AC-02 應失敗）；列 `onClick` 拿掉 `isInteractiveTarget`；展開鈕拿掉 `stopPropagation`（AC-08 切換兩次）；`keepMounted` 時忘了 `hidden`；`aria-controls` 只在展開時輸出（AC-12）；`useHasMounted` 改成直接 true（AC-47）；連接線改回 `index < currentStep`（AC-24 有 status 時失敗）；拿掉 `sr-only` 狀態文字；`withItemAttrs` 覆寫 consumer 的 `aria-current`；`Combobox` 只給 `aria-label` 時仍輸出 `aria-labelledby={valueId}`（AC-71）；`TenantSwitcher` 的 `aria-label` 留在根元素（AC-95）。每個都應至少讓一條測試失敗。
+**突變建議（給 Verify）**：`toggleExpand` 改回修改內部 state（受控模式應失敗）；`updateExpanded` 直接 `expandedRows.add`（AC-02 應失敗）；列 `onClick` 拿掉 `isInteractiveTarget`；展開鈕拿掉 `stopPropagation`（AC-08 切換兩次）；`keepMounted` 時忘了 `hidden`；`aria-controls` 只在展開時輸出（AC-12）；`useHasMounted` 改成直接 true（AC-47）；連接線改回 `index < currentStep`（AC-24 有 status 時失敗）；拿掉 `sr-only` 狀態文字；`withItemAttrs` 覆寫 consumer 的 `aria-current`；`Combobox` 只給 `aria-label` 時仍輸出 `aria-labelledby={valueId}`（AC-71）；彈出內容改回 `aria-labelledby={triggerId}`（AC-78 的 CDP 斷言應得「台灣」而失敗）；`labelText` 不去掉 `aria-hidden` 星號（AC-76）；`TenantSwitcher` 的 `aria-label` 留在根元素（AC-95）。每個都應至少讓一條測試失敗。
 
 ## 9. 風險
 
@@ -329,7 +359,8 @@ resolveTriggerNaming({ id, ariaLabel, ariaLabelledBy, ariaDescribedBy, ariaInval
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                                                      |
-| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1        | 2026-12-09 | 初版                                                                                                                                                      |
-| 2        | 2026-12-09 | 依 Proposal revision 2：3.1 的 `WideTable` story 只加 `wrapperProps`（D5 取消）；3.7 的 `Alert` 關閉鈕直接由寫死字面改為 `alert.dismiss`（change D 不動） |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                                                     |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                                                                                                                     |
+| 2        | 2026-12-09 | 依 Proposal revision 2：3.1 的 `WideTable` story 只加 `wrapperProps`（D5 取消）；3.7 的 `Alert` 關閉鈕直接由寫死字面改為 `alert.dismiss`（change D 不動）                                                                                                                                                                                |
+| 3        | 2026-12-09 | S5 spike 部分失敗（彈出內容 `aria-labelledby={triggerId}` 在 Chromium 得到目前值）。3.6 改寫 `popupName`：彈出內容參照自己的 `<span hidden title>`（沿用 change D `DatePicker` 作法），`labelText` 搬到 `src/utils/`；新增 3.6.1 spike 與 CDP 量測、3.6.2 選擇理由、3.6.3 `getAXName` browser command；I-9、I-10、測試策略、突變建議同步 |
