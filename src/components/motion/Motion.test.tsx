@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeAll } from 'vitest'
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
 
 beforeAll(() => {
@@ -31,6 +31,8 @@ import {
   useAnimatedToast,
   useReducedMotion,
 } from './index'
+import { useToastStore } from '../toast/Toast'
+import { LocaleProvider, zhTW } from '../../locale'
 
 describe('Motion exports', () => {
   it('exports AnimatedModal', () => {
@@ -126,5 +128,56 @@ describe('useReducedMotion', () => {
   it('returns a boolean', () => {
     const { result } = renderHook(() => useReducedMotion())
     expect(typeof result.current).toBe('boolean')
+  })
+})
+
+describe('AnimatedToastContainer live region', () => {
+  beforeEach(() => {
+    useToastStore.getState().dismissAllToasts()
+  })
+
+  it('is a polite live region that stays the same node', () => {
+    const { container } = render(<AnimatedToastContainer />)
+    const region = container.firstElementChild!
+    expect(region).toHaveAttribute('aria-live', 'polite')
+    expect(region).toHaveAttribute('aria-relevant', 'additions text')
+    expect(region).toHaveAttribute('aria-atomic', 'false')
+    expect(region).not.toHaveAttribute('role')
+
+    const { result } = renderHook(() => useAnimatedToast())
+    act(() => {
+      result.current.success('Saved')
+      result.current.error('Failed')
+    })
+    expect(container.firstElementChild).toBe(region)
+    expect(region).toContainElement(screen.getByRole('status'))
+    expect(region).toContainElement(screen.getByRole('alert'))
+  })
+
+  it.each([
+    ['default', 'status'],
+    ['success', 'status'],
+    ['info', 'status'],
+    ['warning', 'alert'],
+    ['destructive', 'alert'],
+    ['error', 'alert'],
+  ] as const)('variant %s renders role=%s', (variant, role) => {
+    render(<AnimatedToastContainer />)
+    act(() => {
+      useToastStore.getState().addToast({ title: 'Message', variant, duration: 0 })
+    })
+    expect(screen.getByRole(role)).toHaveTextContent('Message')
+  })
+
+  it('the close button is named by locale.toast.close', () => {
+    render(
+      <LocaleProvider locale={zhTW}>
+        <AnimatedToastContainer />
+      </LocaleProvider>
+    )
+    act(() => {
+      useToastStore.getState().addToast({ title: 'Message', duration: 0 })
+    })
+    expect(screen.getByRole('button', { name: zhTW.toast.close })).toBeInTheDocument()
   })
 })

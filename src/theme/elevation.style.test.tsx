@@ -104,7 +104,7 @@ describe('floating surfaces keep their shadow', () => {
 
   it('Toast', () => {
     render(<Toast id="t" title="Saved" duration={0} onClose={() => {}} />)
-    expectShadow(screen.getByRole('alert'), 'lg')
+    expectShadow(screen.getByRole('status'), 'lg')
   })
 
   it('Tooltip', () => {
