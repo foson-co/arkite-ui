@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DatePicker } from '../../components/date-picker'
+import { FormControl, FormField } from '../../components/form'
+import { openDialog } from '../play-open-dialog'
 
 const meta = {
   title: 'Form/DatePicker',
@@ -54,4 +56,22 @@ const WithErrorDemo = () => {
 
 export const WithError: Story = {
   render: () => <WithErrorDemo />,
+}
+
+// The popup is named after the field: its label text, then the month shown
+const InFormFieldDemo = () => {
+  const [date, setDate] = useState<Date | null>(new Date(2026, 11, 9))
+  return (
+    <FormField label="Due date" required>
+      <FormControl>
+        <DatePicker value={date} onChange={setDate} />
+      </FormControl>
+    </FormField>
+  )
+}
+
+export const InFormField: Story = {
+  render: () => <InFormFieldDemo />,
+  play: ({ canvasElement }) =>
+    openDialog({ canvasElement, trigger: 'Open calendar', name: 'Due date December 2026' }),
 }
