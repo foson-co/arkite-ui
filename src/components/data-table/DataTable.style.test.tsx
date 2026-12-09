@@ -92,3 +92,35 @@ describe('DataTable column menus', () => {
     expectOpaqueSurface(screen.getByTestId('filter-dropdown-role'))
   })
 })
+
+describe('DataTable stickyHeader="page" geometry', () => {
+  it('pins the header to the top of the page scrollport, offset by --arkite-sticky-top', () => {
+    const many = Array.from({ length: 60 }, (_, i) => ({
+      id: String(i),
+      name: `Person ${i}`,
+      role: 'Editor',
+    }))
+    render(
+      <div
+        data-testid="page"
+        style={{ height: 400, overflow: 'auto', ['--arkite-sticky-top' as string]: '40px' }}
+      >
+        <div style={{ height: 200 }}>Intro</div>
+        <DataTable
+          columns={columns}
+          data={many}
+          getRowKey={(row) => row.id}
+          stickyHeader="page"
+          pagination={false}
+        />
+      </div>
+    )
+    const page = screen.getByTestId('page')
+    page.scrollTop = 600
+    expect(page.scrollTop).toBeGreaterThan(200)
+    const thead = page.querySelector('thead')!
+    expect(
+      Math.abs(thead.getBoundingClientRect().top - (page.getBoundingClientRect().top + 40))
+    ).toBeLessThanOrEqual(1)
+  })
+})

@@ -560,3 +560,136 @@ describe('Table composition guards', () => {
     warn.mockRestore()
   })
 })
+
+describe('Table stickyHeader="page"', () => {
+  beforeEach(() => __resetWarnings())
+  const body = (
+    <tbody>
+      <tr>
+        <td>Cell</td>
+      </tr>
+    </tbody>
+  )
+  const warningsAbout = (warn: { mock: { calls: unknown[][] } }, text: string) =>
+    warn.mock.calls.filter(([msg]) => String(msg).includes(text))
+
+  it('marks the table and leaves the wrapper without overflow or fades', () => {
+    const { container } = render(
+      <Table stickyHeader="page" scrollFade>
+        {body}
+      </Table>
+    )
+    expect(container.querySelector('table')).toHaveAttribute('data-sticky-header', 'page')
+    // No ScrollFade: the scroll container is the outermost node.
+    const wrapper = container.firstElementChild!
+    expect(wrapper).toHaveAttribute('data-scroll-container')
+    expect(wrapper.className).not.toMatch(/overflow/)
+    expect(wrapper.className).toContain('relative')
+  })
+
+  it('offsets the sticky thead by --arkite-sticky-top', () => {
+    render(
+      <table>
+        <TableHeader data-testid="thead" />
+      </table>
+    )
+    expect(screen.getByTestId('thead').className).toContain(
+      '[table[data-sticky-header][data-sticky-header=page]_&]:top-[var(--arkite-sticky-top,0px)]'
+    )
+  })
+
+  it('ignores maxHeight and fillHeight, warning once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { container } = render(
+      <>
+        <Table stickyHeader="page" maxHeight="400px">
+          {body}
+        </Table>
+        <Table stickyHeader="page" fillHeight>
+          {body}
+        </Table>
+      </>
+    )
+    const [withMax, withFill] = container.querySelectorAll<HTMLElement>('[data-scroll-container]')
+    expect(withMax.style.maxHeight).toBe('')
+    expect(withFill.className).not.toContain('h-full')
+    expect(warningsAbout(warn, 'ignores `maxHeight` and `fillHeight`')).toHaveLength(1)
+    warn.mockRestore()
+  })
+
+  it('keeps minWidth on the table, renders no fades, and warns', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { container } = render(
+      <Table stickyHeader="page" minWidth={960} scrollFade>
+        {body}
+      </Table>
+    )
+    expect(container.querySelector('table')!.style.minWidth).toBe('960px')
+    expect(container.firstElementChild).toHaveAttribute('data-scroll-container')
+    expect(warningsAbout(warn, '`stickyHeader="page"` with `minWidth`')).toHaveLength(1)
+    warn.mockRestore()
+  })
+
+  it('does not warn about a missing height limit', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(<Table stickyHeader="page">{body}</Table>)
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
+  it('drops focus and naming attributes from wrapperProps, keeping the rest', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const onClick = vi.fn()
+    const { container } = render(
+      <Table
+        stickyHeader="page"
+        wrapperProps={{
+          tabIndex: 0,
+          role: 'region',
+          'aria-label': 'Revenue',
+          'aria-labelledby': 'heading',
+          id: 'revenue',
+          style: { color: 'red' },
+          onClick,
+          'data-testid': 'wrapper',
+        }}
+      >
+        {body}
+      </Table>
+    )
+    const wrapper = container.querySelector<HTMLElement>('[data-scroll-container]')!
+    for (const attr of ['tabindex', 'role', 'aria-label', 'aria-labelledby']) {
+      expect(wrapper).not.toHaveAttribute(attr)
+    }
+    expect(wrapper).toHaveAttribute('id', 'revenue')
+    expect(wrapper).toHaveAttribute('data-testid', 'wrapper')
+    expect(wrapper.style.color).toBe('red')
+    wrapper.click()
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(warningsAbout(warn, 'drops `tabIndex`')).toHaveLength(1)
+    warn.mockRestore()
+  })
+
+  it('keeps the boolean modes untouched', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { container } = render(
+      <Table
+        stickyHeader
+        maxHeight="400px"
+        wrapperProps={{ tabIndex: 0, role: 'region', 'aria-label': 'Revenue' }}
+      >
+        {body}
+      </Table>
+    )
+    const wrapper = container.querySelector<HTMLElement>('[data-scroll-container]')!
+    expect(wrapper).toHaveAttribute('tabindex', '0')
+    expect(wrapper).toHaveAttribute('role', 'region')
+    expect(wrapper.className).toContain('overflow-auto')
+    expect(container.querySelector('table')).toHaveAttribute('data-sticky-header', 'true')
+    expect(warn).not.toHaveBeenCalled()
+
+    const { container: off } = render(<Table stickyHeader={false}>{body}</Table>)
+    expect(off.querySelector('table')).not.toHaveAttribute('data-sticky-header')
+    warn.mockRestore()
+  })
+})
