@@ -10,6 +10,7 @@ import {
 import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
+import { mergeDescribedBy } from '../../utils/field-a11y'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 import { drawerPositionStyles } from './position-styles'
@@ -102,6 +103,10 @@ const translateStyles: Record<DrawerPosition, { open: string; closed: string }> 
  * Sliding panel overlay that opens from any edge of the viewport.
  *
  * **In context:** [Detail + Drawer Edit](https://ui.foson.co/storybook/?path=/docs/recipes-detail-drawer-edit--docs)
+ *
+ * `aria-label`, `aria-labelledby`, `aria-describedby` and `role` land on the
+ * `role="dialog"` element; every other prop (`ref`, `className`, `id`,
+ * `style`, `data-*`, handlers) lands on the panel.
  */
 export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
   (
@@ -118,6 +123,10 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       footer,
       children,
       className,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      role,
       ...props
     },
     ref
@@ -223,10 +232,16 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     const drawerContent = (
       <div
         className="fixed inset-0 z-50"
-        role="dialog"
+        role={role ?? 'dialog'}
         aria-modal="true"
-        aria-labelledby={title ? titleId : undefined}
-        aria-describedby={description ? descriptionId : undefined}
+        aria-label={ariaLabel}
+        // A consumer name wins outright: `aria-labelledby` replaces the title
+        // id, and a bare `aria-label` suppresses it (labelledby would outrank it)
+        aria-labelledby={ariaLabelledBy ?? (ariaLabel || !title ? undefined : titleId)}
+        aria-describedby={mergeDescribedBy(
+          ariaDescribedBy,
+          description ? descriptionId : undefined
+        )}
       >
         {/* Backdrop */}
         <div
@@ -256,7 +271,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
           {...props}
         >
           {/* Header */}
-          {(title || showCloseButton) && (
+          {(title || description || showCloseButton) && (
             <div className="flex items-start justify-between gap-4 border-b p-4">
               <div className="space-y-1">
                 {title && (

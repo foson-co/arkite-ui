@@ -10,6 +10,7 @@ import {
 import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
+import { mergeDescribedBy } from '../../utils/field-a11y'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 
@@ -54,7 +55,13 @@ const sizeStyles: Record<ModalSize, string> = {
   full: 'max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)]',
 }
 
-/** Modal dialog overlay with title, description, and action footer. */
+/**
+ * Modal dialog overlay with title, description, and action footer.
+ *
+ * `aria-label`, `aria-labelledby`, `aria-describedby` and `role` land on the
+ * `role="dialog"` element; every other prop (`ref`, `className`, `id`,
+ * `style`, `data-*`, handlers) lands on the panel.
+ */
 export const Modal = forwardRef<HTMLDivElement, ModalProps>(
   (
     {
@@ -70,6 +77,10 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
       onSubmit,
       children,
       className,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      role,
       ...props
     },
     ref
@@ -149,10 +160,16 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
     const modalContent = (
       <div
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        role="dialog"
+        role={role ?? 'dialog'}
         aria-modal="true"
-        aria-labelledby={title ? titleId : undefined}
-        aria-describedby={description ? descriptionId : undefined}
+        aria-label={ariaLabel}
+        // A consumer name wins outright: `aria-labelledby` replaces the title
+        // id, and a bare `aria-label` suppresses it (labelledby would outrank it)
+        aria-labelledby={ariaLabelledBy ?? (ariaLabel || !title ? undefined : titleId)}
+        aria-describedby={mergeDescribedBy(
+          ariaDescribedBy,
+          description ? descriptionId : undefined
+        )}
       >
         {/* Backdrop */}
         <div
@@ -181,7 +198,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
         >
           <PanelLayout onSubmit={onSubmit}>
             {/* Header */}
-            {(title || showCloseButton) && (
+            {(title || description || showCloseButton) && (
               <div className="flex shrink-0 items-start justify-between gap-4 border-b p-4">
                 <div className="space-y-1">
                   {title && (

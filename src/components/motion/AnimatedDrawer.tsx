@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
+import { mergeDescribedBy } from '../../utils/field-a11y'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 import { useReducedMotion } from './use-reduced-motion'
@@ -90,7 +91,13 @@ const slideVariants: Record<
   bottom: { hidden: { y: 100 }, visible: { y: 0 } },
 }
 
-/** Animated slide-in drawer panel with framer-motion transitions. */
+/**
+ * Animated slide-in drawer panel with framer-motion transitions.
+ *
+ * `aria-label`, `aria-labelledby`, `aria-describedby` and `role` land on the
+ * `role="dialog"` element; every other prop (`ref`, `className`, `id`,
+ * `style`, `data-*`, handlers) lands on the panel.
+ */
 export const AnimatedDrawer = forwardRef<HTMLDivElement, AnimatedDrawerProps>(
   (
     {
@@ -106,6 +113,10 @@ export const AnimatedDrawer = forwardRef<HTMLDivElement, AnimatedDrawerProps>(
       footer,
       children,
       className,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      role,
       ...rest
     },
     ref
@@ -190,10 +201,16 @@ export const AnimatedDrawer = forwardRef<HTMLDivElement, AnimatedDrawerProps>(
         {open && (
           <div
             className="fixed inset-0 z-50"
-            role="dialog"
+            role={role ?? 'dialog'}
             aria-modal="true"
-            aria-labelledby={title ? titleId : undefined}
-            aria-describedby={description ? descriptionId : undefined}
+            aria-label={ariaLabel}
+            // A consumer name wins outright: `aria-labelledby` replaces the title
+            // id, and a bare `aria-label` suppresses it (labelledby would outrank it)
+            aria-labelledby={ariaLabelledBy ?? (ariaLabel || !title ? undefined : titleId)}
+            aria-describedby={mergeDescribedBy(
+              ariaDescribedBy,
+              description ? descriptionId : undefined
+            )}
           >
             {/* Backdrop */}
             <motion.div
@@ -225,7 +242,7 @@ export const AnimatedDrawer = forwardRef<HTMLDivElement, AnimatedDrawerProps>(
               )}
               {...rest}
             >
-              {(title || showCloseButton) && (
+              {(title || description || showCloseButton) && (
                 <div className="flex items-start justify-between gap-4 border-b p-4">
                   <div className="space-y-1">
                     {title && (
