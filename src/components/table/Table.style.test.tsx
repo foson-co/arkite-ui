@@ -28,9 +28,14 @@ function PageTable() {
 }
 
 describe('Table stickyHeader="page" (computed)', () => {
-  it('leaves the wrapper unscrollable and pins the thead at --arkite-sticky-top', () => {
+  it('leaves the wrapper unscrollable and pins the thead at sticky-top minus main padding', () => {
     const { container } = render(
-      <div style={{ ['--arkite-sticky-top' as string]: '48px' }}>
+      <div
+        style={{
+          ['--arkite-sticky-top' as string]: '48px',
+          ['--arkite-main-padding-top' as string]: '24px',
+        }}
+      >
         <PageTable />
       </div>
     )
@@ -40,10 +45,10 @@ describe('Table stickyHeader="page" (computed)', () => {
     const thead = getComputedStyle(container.querySelector('thead')!)
     expect(thead.position).toBe('sticky')
     expect(thead.zIndex).toBe('10')
-    expect(thead.top).toBe('48px')
+    expect(thead.top).toBe('24px')
   })
 
-  it('falls back to top: 0px without --arkite-sticky-top', () => {
+  it('falls back to top: 0px without the layout variables', () => {
     const { container } = render(<PageTable />)
     expect(getComputedStyle(container.querySelector('thead')!).top).toBe('0px')
   })
@@ -64,12 +69,19 @@ describe('Table stickyHeader="page" (computed)', () => {
     expect(getComputedStyle(container.querySelector('thead')!).top).toBe('0px')
   })
 
-  // Chromium insets the sticky view rectangle by the scroll container's
-  // padding, so inside AdminLayout's padded main the thead stops 24px below
-  // main's top edge — reported upstream; measured here on an unpadded page.
-  it('sticks to the top of the page scrollport once it scrolls past the table top', () => {
+  // Chromium insets the sticky range by the scroller's padding, so a padded
+  // page (AdminLayout's main is p-6) needs --arkite-main-padding-top taken
+  // back off for the thead to reach the scroller's top edge.
+  it('sticks to the top edge of a padded page scrollport once it scrolls past the table top', () => {
     const { container } = render(
-      <div style={{ height: 400, overflow: 'auto' }}>
+      <div
+        style={{
+          height: 400,
+          overflow: 'auto',
+          padding: 24,
+          ['--arkite-main-padding-top' as string]: '24px',
+        }}
+      >
         <div style={{ height: 300 }}>Intro</div>
         <PageTable />
       </div>

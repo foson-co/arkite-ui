@@ -46,7 +46,8 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
    *
    * `"page"` sticks the header to the page's scroll container instead (e.g.
    * `AdminLayout`'s main area), just below a sticky `PageHeader`: the header
-   * sits at `top: var(--arkite-sticky-top, 0px)`. The wrapper then owns no
+   * sits at `top: calc(var(--arkite-sticky-top, 0px) -
+   * var(--arkite-main-padding-top, 0px))`. The wrapper then owns no
    * `overflow` and no height limit, so `maxHeight`, `fillHeight` and the
    * scroll fades are ignored, and a wide table (`minWidth`) overflows the page
    * itself. `tabIndex`, `role`, `aria-label` and `aria-labelledby` in
@@ -268,10 +269,12 @@ export const TableHeader = forwardRef<HTMLTableSectionElement, TableHeaderProps>
         /* Sticky header: activated by parent table[data-sticky-header] */
         '[table[data-sticky-header]_&]:bg-background [table[data-sticky-header]_&]:shadow-sticky-header [table[data-sticky-header]_&]:sticky [table[data-sticky-header]_&]:top-0 [table[data-sticky-header]_&]:z-10',
         // Page mode sticks below the page's sticky header (AdminLayout writes
-        // the offset). `[x=page]` alone has the same specificity as `[x]`, and
-        // Tailwind emits top-0 after it, so the attribute is doubled to win
-        // regardless of order — guarded by Table.style.test.tsx.
-        '[table[data-sticky-header][data-sticky-header=page]_&]:top-[var(--arkite-sticky-top,0px)]',
+        // the offset). Chromium insets the sticky range by the scroller's
+        // padding, so main's top padding is taken back off. `[x=page]` alone
+        // has the same specificity as `[x]`, and Tailwind emits top-0 after
+        // it, so the attribute is doubled to win regardless of order —
+        // guarded by Table.style.test.tsx.
+        '[table[data-sticky-header][data-sticky-header=page]_&]:top-[calc(var(--arkite-sticky-top,0px)-var(--arkite-main-padding-top,0px))]',
         className
       )}
       {...props}

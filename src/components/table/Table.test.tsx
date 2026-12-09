@@ -594,7 +594,7 @@ describe('Table stickyHeader="page"', () => {
       </table>
     )
     expect(screen.getByTestId('thead').className).toContain(
-      '[table[data-sticky-header][data-sticky-header=page]_&]:top-[var(--arkite-sticky-top,0px)]'
+      '[table[data-sticky-header][data-sticky-header=page]_&]:top-[calc(var(--arkite-sticky-top,0px)-var(--arkite-main-padding-top,0px))]'
     )
   })
 
