@@ -1508,3 +1508,40 @@ describe('DataTable card guard — no false positives', () => {
     warn.mockRestore()
   })
 })
+
+describe('DataTable stickyHeader="page"', () => {
+  beforeEach(() => __resetWarnings())
+
+  it('passes "page" through to Table and keeps the sticky scroll container testid', () => {
+    const { container } = render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        stickyHeader="page"
+        pagination={false}
+      />
+    )
+    expect(container.querySelector('table')).toHaveAttribute('data-sticky-header', 'page')
+    const wrapper = screen.getByTestId('sticky-scroll-container')
+    expect(wrapper).toHaveAttribute('data-scroll-container')
+    expect(wrapper.className).not.toMatch(/overflow/)
+  })
+
+  it('ignores maxHeight in page mode', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        stickyHeader="page"
+        maxHeight="400px"
+        pagination={false}
+      />
+    )
+    expect(screen.getByTestId('sticky-scroll-container').style.maxHeight).toBe('')
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('ignores `maxHeight`'))
+    warn.mockRestore()
+  })
+})

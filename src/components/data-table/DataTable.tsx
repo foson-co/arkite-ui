@@ -153,8 +153,16 @@ export interface DataTableProps<T> {
   renderExpandedRow?: (row: T, index: number) => ReactNode
   /** Show column visibility toggle */
   columnToggle?: boolean
-  /** Stick table header to top when scrolling. Requires `maxHeight` (or `fillHeight`) to have any effect. */
-  stickyHeader?: boolean
+  /**
+   * Stick table header to top when scrolling. `true` requires `maxHeight` (or
+   * `fillHeight`) to have any effect.
+   *
+   * `"page"` sticks the header to the page's scroll container instead (e.g.
+   * `AdminLayout`'s main area), just below a sticky `PageHeader` — see
+   * `TableProps.stickyHeader`. `maxHeight`, `fillHeight` and the scroll fades
+   * are ignored in that mode.
+   */
+  stickyHeader?: boolean | 'page'
   /** Max height for the scrollable table area (e.g. '400px', '60vh'). Required for stickyHeader to work. */
   maxHeight?: string | number
   /**
