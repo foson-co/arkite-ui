@@ -260,6 +260,93 @@ useEffect(() => {
 - **不要自己設定 `--arkite-*` 變數**：下一次量測就被覆寫，而讀它們的元件會先錯位。
 - **快照**：`AdminLayout` 的 DOM 快照會多 main 的一個 class，client 端快照的 inline `style` 會多上述變數。
 
+### 公開 API 擴充：DataTable 受控展開、Steps 逐步狀態、keepMounted、headingLevel、Combobox 命名（#22、#25）
+
+只新增 props、型別成員與 locale 鍵，沒有移除或改名任何 export。**少數程式碼會出現型別錯誤**：`Steps` 的 ref 改為 `HTMLOListElement`、`StepsStatus` 多兩個值、`ArkiteLocale` 多了必填的鍵（見下方「需要你處理或確認的情況」）。
+
+| #   | 改變                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 影響元件                                                                                  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1   | 受控展開：`expandedRows`／`defaultExpandedRows`／`onExpandChange(expanded)`，型別都是 `Set<string \| number>`、key 來自 `getRowKey`（與 `selectedRows` 相同）。#22 寫的 `onExpandedChange` 是 `onExpandChange`（與 `Tree` 同名），**沒有別名**。每次傳入新的 `Set`，不修改你傳的那個；受控而沒有 `onExpandChange` 時展開鈕不改變畫面；不在本頁或不在 `data` 的 key 保留、不渲染                                                                                                        | `DataTable`                                                                               |
+| 2   | `expandOnRowClick`：點列（或列本身聚焦時按 Enter／Space）切換展開，列變成可聚焦（`tabIndex=0`、pointer、focus 外框）。點列內按鈕、連結、表單控制項或 portal 不切換；展開鈕只切換一次；勾選框只選取。與 `onRowClick` 並用時兩者都觸發，先展開再呼叫 `onRowClick`。表格不可展開時沒有作用，開發模式警告 `DataTable.expand-on-row-click-without-expandable`                                                                                                                               | `DataTable`                                                                               |
+| 3   | `keepMounted`：目前頁的每一列都渲染展開列，收合時以 `hidden` 隱藏，內容的 state 保留；**每一列都會呼叫 `renderExpandedRow`**（其他頁不渲染）；展開鈕一律帶 `aria-controls`                                                                                                                                                                                                                                                                                                             | `DataTable`                                                                               |
+| 4   | `wrapperProps`：原樣轉給 `Table` 的捲動容器（語意同 `Table`，`className` 會取代容器 class）。寬表格建議 `wrapperProps={{ tabIndex: 0, role: 'region', 'aria-label': '…' }}`，元件不自動加。有 `stickyHeader` 時保留內部的 `data-testid="sticky-scroll-container"`（你自己傳 `data-testid` 時用你的）。`stickyHeader="page"` 時 `tabIndex`、`role`、`aria-label`、`aria-labelledby` 不套用（容器不捲動），其餘照轉，開發模式警告 `DataTable.wrapper-focus-without-scroll`               | `DataTable`                                                                               |
+| 5   | 根元素改為 `<ol>`、每一步 `<li>`；`StepsProps` 改繼承 `HTMLAttributes<HTMLOListElement>`，ref 型別為 `HTMLOListElement`。`className` 與 orientation class 不變，清單符號已由 Tailwind preflight 重設                                                                                                                                                                                                                                                                                   | `Steps`                                                                                   |
+| 6   | `StepItem.status` 指定單一步驟狀態，不給時照舊依 `currentStep` 推導。`StepsStatus` 新增 `warning`、`destructive`；#25 的 `pending` 對應 `upcoming`、`error` 對應 `destructive`。`warning` 圓點顯示警示三角、`destructive` 顯示 ✕（`step.icon` 優先），連接線跟著前一步的顏色；`complete`／`warning`／`destructive` 在標籤後加螢幕閱讀器狀態文字（新 locale namespace `steps`），目前步驟帶 `aria-current="step"`。超過一個 `current` 時全部標示，開發模式警告 `Steps.multiple-current` | `Steps`                                                                                   |
+| 7   | 可點的步驟：`StepItem.href`、`onClick`、`hint`，`StepsProps.renderLink`（簽名同 `Breadcrumb`，`active` 表示目前步驟）。只有標籤（含狀態文字）成為連結或按鈕，說明與提示是它的 accessible description；`aria-current="step"` 移到連結或按鈕上。`renderLink` 拿不到 `onClick`，請在它回傳的元素上處理點擊                                                                                                                                                                                | `Steps`                                                                                   |
+| 8   | 可點的項目：`TimelineItem.href`、`onClick`，`TimelineProps.renderLink`。只有 `title` 成為連結或按鈕，`date`、`description` 是它的 accessible description；沒有這兩個 props 的項目不變                                                                                                                                                                                                                                                                                                  | `Timeline`                                                                                |
+| 9   | `keepMounted`：內容從第一次 client render 起掛載並一直保留，關閉／收合時以 `hidden` 屬性隱藏（不在無障礙樹、不可聚焦），重新打開是同一個實例。對話框在 SSR 與 hydration 那一輪不渲染，mount 後才掛；Escape、捲動鎖定、focus trap 仍只在開啟時作用，關閉時 ref 仍指向面板。不加時行為不變                                                                                                                                                                                               | `CollapsibleSection`、`Modal`、`Drawer`、`AnimatedModal`、`AnimatedDrawer`、`TabsContent` |
+| 10  | `forceMount` 棄用，改用 `keepMounted`（行為相同；開發模式警告；v1.0 移除）。兩者都給時以 `keepMounted` 為準。Radix passthrough 的 `forceMount` 是上游 props，與此無關、不變                                                                                                                                                                                                                                                                                                            | `TabsContent`                                                                             |
+| 11  | `headingLevel?: 2 \| 3 \| 4 \| 5 \| 6`，只改元素、外觀不變。`CollapsibleSection` 給了才以標題包住切換鈕（預設沒有）；`EmptyState` 與預設元件（含 `ErrorState`）預設 `3`（與之前相同）；`Alert` 標題預設仍是 `<p>`                                                                                                                                                                                                                                                                      | `CollapsibleSection`、`EmptyState`、`Alert`                                               |
+| 12  | 切換鈕的名稱只剩 `title`；`description` 仍在按鈕內、看得到，改為按鈕的 accessible description（`aria-describedby`）。按鈕內不再有 `<div>`／`<p>`                                                                                                                                                                                                                                                                                                                                       | `CollapsibleSection`                                                                      |
+| 13  | 標題由 `<h3>` 改為 `<h2>`（id、class 不變），與其他對話框標題一致                                                                                                                                                                                                                                                                                                                                                                                                                      | `ConfirmDialog`、`DeleteConfirmDialog`                                                    |
+| 14  | 新 locale 鍵：`steps.complete`／`warning`／`destructive`（「Completed」「Warning」「Error」／「已完成」「警告」「錯誤」）、`alert.dismiss`（「Dismiss」／「關閉」）、`emptyState.unexpectedError`（「An unexpected error occurred.」／「發生未預期的錯誤。」）。`Alert` 關閉鈕改讀 `alert.dismiss`，英文仍是「Dismiss」，不受 `toast.close` 覆寫影響；`ErrorBoundary` 預設備援畫面在錯誤沒有 `message` 時用 `emptyState.unexpectedError`                                               | `Steps`、`Alert`、`ErrorBoundary`、locale                                                 |
+| 15  | 新增 `id`、`aria-label`、`aria-labelledby`、`aria-describedby`、`aria-invalid`，都落在 trigger。trigger 名稱為「欄位標籤＋目前值」（`<label for>` 對應 `id` 也可以）；`aria-describedby` 排在錯誤訊息 id 之前；你給的 `aria-invalid` 優先於 `error`。可以放進 `FormControl`（名稱、`aria-invalid`、`FormMessage` 都接得上）。彈出內容以欄位標籤命名（沒有標籤時用 placeholder），搜尋框以 placeholder 命名。不傳這些 props 時 trigger 名稱不變                                         | `Combobox`                                                                                |
+| 16  | `multiple` 時選項的 `aria-selected` 表示「是否已選」，不再跟著醒目選項；單選不變                                                                                                                                                                                                                                                                                                                                                                                                       | `Combobox`                                                                                |
+| 17  | `id`、`aria-label`、`aria-labelledby`、`aria-describedby`、`aria-invalid` 從根 `div` 改落在 trigger，命名規則同 `Combobox`：**`aria-label` 現在得到「標籤＋顯示文字」**（日期範圍或目前租戶）。`className`、`style`、`data-*`、事件、`ref` 仍在根元素。calendar variant 可以放進 `FormControl`。`DateRangePicker` 輸入框版本不變                                                                                                                                                       | `DateRangePicker`（`variant="calendar"`）、`TenantSwitcher`                               |
+
+#### #22：DataTable 展開狀態由外部控制
+
+改寫前（以 `key` 重建表格來「全部收合」）：
+
+```tsx
+const [tableKey, setTableKey] = useState(0)
+
+<Button onClick={() => setTableKey((k) => k + 1)}>全部收合</Button>
+<DataTable key={tableKey} data={orders} columns={columns} renderExpandedRow={renderDetail} />
+```
+
+改寫後：
+
+```tsx
+const [expanded, setExpanded] = useState<Set<string | number>>(new Set())
+
+<Button onClick={() => setExpanded(new Set())}>全部收合</Button>
+<DataTable
+  data={orders}
+  columns={columns}
+  getRowKey={(order) => order.id}
+  renderExpandedRow={renderDetail}
+  expandedRows={expanded}
+  onExpandChange={setExpanded}
+  expandOnRowClick
+/>
+```
+
+#### #25：`Steps` 的 ref 與逐步狀態
+
+```tsx
+// 改寫前
+const ref = useRef<HTMLDivElement>(null)
+<Steps ref={ref} steps={[{ label: '資料' }, { label: '價格' }]} currentStep={1} />
+
+// 改寫後
+const ref = useRef<HTMLOListElement>(null)
+<Steps
+  ref={ref}
+  currentStep={1}
+  steps={[
+    { label: '資料', status: 'complete' },
+    { label: '價格', status: 'destructive', hint: '缺少售價', href: '/products/1/price' },
+  ]}
+/>
+```
+
+#### 需要你處理或確認的情況
+
+- **`Steps` 的 ref 與根元素事件型別**：`useRef<HTMLDivElement>` 或 `MouseEvent<HTMLDivElement>` 要改成 `HTMLOListElement`。CSS 或測試以 `div` 找 `Steps` 根元素的要改成 `ol`。
+- **窮舉 `StepsStatus` 的 `switch`** 要補 `warning`、`destructive` 兩個 case。
+- **自己寫完整 `ArkiteLocale` 物件的**（不是 `PartialArkiteLocale` 覆寫）要補 `steps`、`alert` 與 `emptyState.unexpectedError`，否則型別錯誤。只傳部分覆寫的不需要改。
+- **覆寫 `toast.close` 來改 `Alert` 關閉鈕文字的**，改覆寫 `alert.dismiss`。
+- **`TabsContent` 的 `forceMount`** 改成 `keepMounted`；不改仍可運作，開發模式會警告，v1.0 移除。
+- **`keepMounted` 依賴 Tailwind preflight 的 `[hidden] { display: none !important }`**：沒有載入 preflight 時自己加這條規則，否則內容上的 `display` class 會讓關閉的內容仍然顯示。對話框加 `keepMounted` 後，SSR 輸出與 hydration 那一輪不含對話框，mount 後才出現。`DataTable` 加 `keepMounted` 時，`renderExpandedRow` 很重的話留意成本。
+- **寬表格**：要讓鍵盤使用者捲動，自己傳 `wrapperProps={{ tabIndex: 0, role: 'region', 'aria-label': '…' }}`。
+- **用名稱找 `CollapsibleSection` 切換鈕的測試**，名稱裡如果含說明要改成只用標題；說明改用 `toHaveAccessibleDescription` 檢查。
+- **以 `getByRole('heading', { level: 3 })` 找確認框標題的測試**要改成 `level: 2`。
+- **`DateRangePicker`（calendar）與 `TenantSwitcher`**：以 `#id` 選根元素的 CSS 或測試要改選 trigger（`id` 現在在 trigger 上）；有 `aria-label` 時 trigger 名稱多了顯示文字，以完整名稱比對的測試要更新。
+- **`Combobox` 多選**的測試若以 `aria-selected` 判斷醒目選項，改看 `aria-activedescendant`；以 `aria-selected` 判斷已選的寫法現在才正確。
+- **新的開發模式警告**：`DataTable.expand-on-row-click-without-expandable`、`DataTable.wrapper-focus-without-scroll`、`Steps.multiple-current`，以及 `TabsContent` `forceMount` 的棄用警告。
+- **快照**：`Steps`、`CollapsibleSection`、`ConfirmDialog`、`Combobox`、`DateRangePicker`（calendar）、`TenantSwitcher` 的 DOM／SSR 快照，或這些元件內 `useId` 自動 id 的快照要更新。
+
 ---
 
 ## v0.24.x → v0.25.0
