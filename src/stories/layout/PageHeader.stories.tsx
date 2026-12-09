@@ -77,3 +77,27 @@ export const WithBreadcrumb: StoryFn = () => (
     actions={<Button variant="primary">Save Changes</Button>}
   />
 )
+
+/**
+ * `sticky` outside `AdminLayout`: the header sticks to the top of the nearest
+ * scroll container (here the page itself) with a bottom border and an opaque
+ * background. Inside `AdminLayout` it also stretches to main's edges and
+ * publishes its height as `--arkite-sticky-top`.
+ */
+export const Sticky: StoryFn = () => (
+  <div>
+    <PageHeader
+      sticky
+      title="Orders"
+      description="Scroll the page — the header stays put."
+      actions={<Button variant="primary">New Order</Button>}
+    />
+    <div className="space-y-3 pt-4">
+      {Array.from({ length: 40 }, (_, i) => (
+        <p key={i} className="text-muted-foreground text-sm">
+          Order #{1000 + i}
+        </p>
+      ))}
+    </div>
+  </div>
+)
