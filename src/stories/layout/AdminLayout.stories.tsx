@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
 import { TrendingUp, LineChart, FileText, Users } from 'lucide-react'
-import { AdminLayout, type AdminNavGroup } from '../../components/admin-layout'
+import { AdminLayout, useAdminLayout, type AdminNavGroup } from '../../components/admin-layout'
 import { Badge } from '../../components/badge'
 import { SegmentedControl } from '../../components/segmented-control'
 
@@ -292,3 +292,68 @@ const MobileBottomNavDemo = () => {
 
 export const MobileBottomNav: StoryFn = () => <MobileBottomNavDemo />
 MobileBottomNav.storyName = 'Mobile (hideSidebar + bottomNav)'
+
+const COLLAPSED_KEY = 'arkite-story-sidebar-collapsed'
+
+/** Rendered in main: reads and sets the collapsed state through the hook. */
+const CollapseReadout = () => {
+  const layout = useAdminLayout()
+  if (!layout) return null
+  return (
+    <div className="flex items-center gap-3">
+      <p className="text-muted-foreground">
+        Sidebar is {layout.sidebarCollapsed ? 'collapsed' : 'expanded'}.
+      </p>
+      <button
+        type="button"
+        className="rounded-md border px-3 py-1 text-sm"
+        onClick={() => layout.setSidebarCollapsed(!layout.sidebarCollapsed)}
+      >
+        {layout.sidebarCollapsed ? 'Expand' : 'Collapse'} from the page
+      </button>
+    </div>
+  )
+}
+
+const ControlledCollapseDemo = () => {
+  const [path, setPath] = useState('/dashboard')
+  // Controlled: the layout only requests; this state (persisted to
+  // localStorage, so a reload keeps it) decides.
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSED_KEY) === 'true'
+    } catch {
+      return false
+    }
+  })
+  const handleCollapsedChange = (next: boolean) => {
+    setCollapsed(next)
+    try {
+      localStorage.setItem(COLLAPSED_KEY, String(next))
+    } catch {
+      // Storage unavailable (private mode): the state still works for this visit.
+    }
+  }
+  return (
+    <AdminLayout
+      currentPath={path}
+      onNavigate={setPath}
+      navigation={navigation}
+      brand={{ name: 'Arkite', shortName: 'A' }}
+      sidebarCollapsed={collapsed}
+      onSidebarCollapsedChange={handleCollapsedChange}
+    >
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">Controlled collapse</h1>
+        <CollapseReadout />
+        <p className="text-muted-foreground text-sm">
+          `sidebarCollapsed` + `onSidebarCollapsedChange`, persisted to localStorage. The button
+          above uses `useAdminLayout().setSidebarCollapsed` — the same path as the sidebar toggle.
+        </p>
+      </div>
+    </AdminLayout>
+  )
+}
+
+export const ControlledCollapse: StoryFn = () => <ControlledCollapseDemo />
+ControlledCollapse.storyName = 'Controlled collapse (localStorage)'
