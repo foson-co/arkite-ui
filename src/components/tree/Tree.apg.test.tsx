@@ -14,6 +14,9 @@ import {
   visibleRows,
 } from './__fixtures__/tree-model'
 import { INTERACTIVE_SELECTOR } from '../../utils/interactive-target'
+import * as focusRecipes from '../../utils/focus'
+import { enUS } from '../../locale/en'
+import { zhTW } from '../../locale/zh-tw'
 
 // Builder unit spec for the WAI-ARIA APG tree view (0.27-structure S2,
 // Design 3.2, 3.3) in jsdom: keys through fireEvent, focus through
@@ -626,4 +629,16 @@ describe('Tree APG: operation sequences (AC-21, I-3, I-5)', () => {
     },
     PROPERTY_TIMEOUT
   )
+})
+
+describe('Tree APG: locale and focus helpers (AC-41)', () => {
+  it('the tree locale keeps expand, collapse and toggle', () => {
+    for (const locale of [enUS, zhTW]) {
+      expect(Object.keys(locale.tree).sort()).toEqual(['collapse', 'expand', 'toggle'])
+    }
+  })
+
+  it('focusRingOnAccent is gone', () => {
+    expect(focusRecipes).not.toHaveProperty('focusRingOnAccent')
+  })
 })
