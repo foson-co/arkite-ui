@@ -10,16 +10,31 @@ describe('resolveTriggerNaming: trigger', () => {
     expect(trigger).toEqual({ id: ':r1:-trigger', 'aria-labelledby': ':r1:-value' })
   })
 
-  it('references itself, then the value, for aria-label or id', () => {
+  it('references itself, then the value, for aria-label or an id with a <label>', () => {
     expect(resolveTriggerNaming({ ...base, ariaLabel: '國家' }).trigger).toEqual({
       id: ':r1:-trigger',
       'aria-label': '國家',
       'aria-labelledby': ':r1:-trigger :r1:-value',
     })
-    expect(resolveTriggerNaming({ ...base, id: 'country' }).trigger).toEqual({
+    expect(resolveTriggerNaming({ ...base, id: 'country', hasLabel: true }).trigger).toEqual({
       id: 'country',
       'aria-labelledby': 'country :r1:-value',
     })
+  })
+
+  it('keeps the value-only name for an id with no <label> (round-01 F1)', () => {
+    for (const hasLabel of [false, undefined]) {
+      expect(resolveTriggerNaming({ ...base, id: 'country', hasLabel }).trigger).toEqual({
+        id: 'country',
+        'aria-labelledby': ':r1:-value',
+      })
+    }
+    // aria-label still self-references without a <label>.
+    expect(
+      resolveTriggerNaming({ ...base, ariaLabel: '國家', hasLabel: false }).trigger[
+        'aria-labelledby'
+      ]
+    ).toBe(':r1:-trigger :r1:-value')
   })
 
   it('puts consumer aria-labelledby first and lets it win over aria-label', () => {

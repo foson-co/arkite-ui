@@ -7,11 +7,18 @@
 // span inside the trigger (`valueId`), the label comes from the consumer.
 //
 //   aria-labelledby given  → "<consumer ids> <valueId>"
-//   aria-label or id given → "<triggerId> <valueId>": a self reference. While
-//                            following its own id, accname skips
-//                            aria-labelledby and takes aria-label, else the
-//                            `<label for>` text (checked in Chromium over CDP).
-//   none                   → "<valueId>" (the name before this change)
+//   aria-label given, or id → "<triggerId> <valueId>": a self reference. While
+//   with a <label> (hasLabel)  following its own id, accname skips
+//                              aria-labelledby and takes aria-label, else the
+//                              `<label for>` text (checked in Chromium over CDP).
+//   none (an id alone, with  → "<valueId>" (the name before this change). A
+//   no <label>, included)      self reference with nothing else to name the
+//                              trigger makes Chromium fall back to its content
+//                              and read the value twice (round-01 F1).
+//
+// `hasLabel` is only known once the trigger is in the document
+// (`useHasLabel`); it is `false` on the server and the first client render,
+// so both write the value-only form and hydration matches.
 //
 // The popup is named after the field only, never the value. It must not point
 // at the trigger: Chromium names an element labelled by a combobox after the
@@ -28,6 +35,12 @@ export interface TriggerNamingInput {
   ariaLabel?: string
   /** Consumer `aria-labelledby`; wins over `aria-label`. */
   ariaLabelledBy?: string
+  /**
+   * Whether the trigger has an associated `<label>` (`trigger.labels`), from
+   * `useHasLabel`. With an `id` alone the trigger references itself only when
+   * this is `true`.
+   */
+  hasLabel?: boolean
   /** Consumer `aria-describedby`; its tokens come before `errorId`. */
   ariaDescribedBy?: string
   /** Consumer `aria-invalid`; wins over `error`, `false` included. */
@@ -85,7 +98,7 @@ export function resolveTriggerNaming(input: TriggerNamingInput): TriggerNaming {
   const triggerId = present(id) ? id : `${baseId}-trigger`
   const labelledBy = present(ariaLabelledBy)
     ? joinIdRefs(ariaLabelledBy, valueId)!
-    : present(ariaLabel) || present(id)
+    : present(ariaLabel) || (present(id) && input.hasLabel)
       ? `${triggerId} ${valueId}`
       : valueId
 

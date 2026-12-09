@@ -22,6 +22,7 @@ import { Spinner } from '../spinner/Spinner'
 import { useLocale } from '../../locale'
 import { warnDeprecated } from '../../utils/deprecate'
 import { resolveTriggerNaming } from '../../utils/trigger-naming'
+import { useHasLabel } from '../../utils/use-has-label'
 
 // --- Types ---
 
@@ -216,10 +217,14 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
     const triggerRef = useRef<HTMLButtonElement>(null)
     const panelId = useId()
     const valueId = `${panelId}-value`
+    // An id alone names the trigger after its <label> only if one exists
+    // (round-01 F1); known after mount, so SSR and hydration agree.
+    const triggerHasLabel = useHasLabel(triggerRef)
     const naming = resolveTriggerNaming({
       id,
       ariaLabel,
       ariaLabelledBy,
+      hasLabel: triggerHasLabel,
       ariaDescribedBy,
       ariaInvalid,
       baseId: panelId,
@@ -227,11 +232,14 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
     })
     // Without a label source the name is the shown tenant, as before; keep
     // the trigger's DOM as it was then (no generated id, no aria-labelledby).
+    // A consumer id stays on the trigger: it is how a <label for> finds it.
     const { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState } = naming.trigger
     const triggerNaming =
-      triggerLabelledBy === valueId
-        ? triggerState
-        : { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState }
+      triggerLabelledBy !== valueId
+        ? { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState }
+        : triggerId === id
+          ? { id: triggerId, ...triggerState }
+          : triggerState
 
     const setRootRef = useCallback(
       (node: HTMLDivElement | null) => {

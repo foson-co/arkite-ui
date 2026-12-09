@@ -67,8 +67,8 @@ describe('AC-47 keepMounted dialogs on the server', () => {
 // change D's round-01 established that components must not print
 // "useLayoutEffect does nothing on the server" during SSR (bcd5a21).
 describe('SSR console (review, Combobox)', () => {
-  // round-01 F2: `it.fails` documents the defect; flip to `it` with the fix.
-  it.fails('Combobox renders to a string with no console.error', () => {
+  // round-01 F2: fixed (useIsomorphicLayoutEffect); was `it.fails`.
+  it('Combobox renders to a string with no console.error', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     renderToString(<Combobox options={[{ value: 'tw', label: '台灣' }]} aria-label="國家" />)
     expect(error).not.toHaveBeenCalled()

@@ -12,6 +12,7 @@ import { cn } from '../../utils/cn'
 import { focusRing, focusRingTight } from '../../utils/focus'
 import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { resolveTriggerNaming } from '../../utils/trigger-naming'
+import { useHasLabel } from '../../utils/use-has-label'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
@@ -241,6 +242,11 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     )
     const [viewDate, setViewDate] = useState(currentStart || currentEnd || new Date())
     const containerRef = useRef<HTMLDivElement>(null)
+    // Calendar variant: an id alone names the trigger after its <label> only
+    // if one exists (round-01 F1); known after mount, so SSR and hydration
+    // agree. Stays false for the input variant (no trigger).
+    const calendarTriggerRef = useRef<HTMLButtonElement>(null)
+    const calendarTriggerHasLabel = useHasLabel(calendarTriggerRef)
 
     // Which field the input-variant dropdown targets; a controlled `open`
     // prop overrides whether the dropdown shows at all.
@@ -792,6 +798,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
         id: idProp,
         ariaLabel: ariaLabelProp,
         ariaLabelledBy: ariaLabelledByProp,
+        hasLabel: calendarTriggerHasLabel,
         ariaDescribedBy: ariaDescribedByProp,
         ariaInvalid: ariaInvalidProp,
         baseId: fieldId,
@@ -801,15 +808,18 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       })
       // Without a label source the name is the range text, as before; keep
       // the trigger's DOM as it was then (no generated id, no aria-labelledby).
+      // A consumer id stays on the trigger: it is how a <label for> finds it.
       const {
         id: triggerId,
         'aria-labelledby': triggerLabelledBy,
         ...triggerState
       } = naming.trigger
       const triggerNaming =
-        triggerLabelledBy === valueId
-          ? triggerState
-          : { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState }
+        triggerLabelledBy !== valueId
+          ? { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState }
+          : triggerId === idProp
+            ? { id: triggerId, ...triggerState }
+            : triggerState
 
       return (
         <div
@@ -829,6 +839,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               Storybook axe is the arbiter here (a11y-semantics D8). It arrives through the
               triggerNaming spread, which jsx-a11y does not inspect. */}
           <button
+            ref={calendarTriggerRef}
             type="button"
             onClick={handleCalendarToggle}
             disabled={disabled}
