@@ -23,6 +23,9 @@ export interface BulkActionBarProps extends Omit<HTMLAttributes<HTMLDivElement>,
  *
  * Renders nothing when `selectedCount` is 0.
  *
+ * Inside `AdminLayout` the bar centres on the content area (not the whole
+ * viewport) and sits above `bottomNav`; outside it, it centres on the viewport.
+ *
  * **In context:** [CRUD List Page](https://ui.foson.co/storybook/?path=/docs/recipes-crud-list-page--docs)
  *
  * @example
@@ -47,7 +50,13 @@ export const BulkActionBar = forwardRef<HTMLDivElement, BulkActionBarProps>(
         role="toolbar"
         aria-label={locale.bulkActionBar.selected(selectedCount)}
         className={cn(
-          'fixed bottom-6 left-1/2 z-50 -translate-x-1/2',
+          // Centred between the layout insets: `AdminLayout` writes them so the
+          // bar centres on the main area and clears `bottomNav`; outside it they
+          // are unset, fall back to 0, and the bar centres on the viewport as
+          // before. Classes, not inline style, so a consumer `className` still wins.
+          'fixed z-50 mx-auto w-max',
+          'right-[var(--arkite-layout-inset-right,0px)] left-[var(--arkite-layout-inset-left,0px)]',
+          'bottom-[calc(var(--arkite-layout-inset-bottom,0px)+1.5rem)]',
           'bg-card flex items-center gap-4 rounded-lg border px-4 py-3 shadow-lg',
           'animate-in fade-in slide-in-from-bottom-4 duration-200',
           className
