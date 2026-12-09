@@ -98,3 +98,56 @@ S6：
 ## 下一步
 
 交 orchestrator 合併 `feat/b-s6` 到 `feat/0.26`；README 狀態維持 `implementing`，由 orchestrator 推進到 Verify。
+
+## round-01 FIX 修正
+
+- 依據：`04-verify/round-01-fix.md`（F1、F2）
+- 分支：`fix/b-round01`，從 `9a50954`（`feat/0.26`，含 verify/b 的驗收測試與 C 的 round-01 修正）開出；worktree 為隔離的 agent worktree；未 push
+- Commit：`a20b544`（修正＋測試）、本段紀錄另一個 commit
+- Baseline（`9a50954`）：`lint`、`typecheck` 通過；`pnpm test` 148 檔通過（9 skipped），2479 通過、1 expected fail（即 F2 的 `it.fails`）、84 skipped
+
+### F1：只有 `id`、沒有 `<label>` 時不自我參照
+
+- `resolveTriggerNaming` 新增輸入 `hasLabel`：只有 `aria-label`，或「`id`＋`hasLabel`」才輸出 `"<triggerId> <valueId>"`；`id` 而沒有 label 時與「沒有標籤來源」同一格，輸出 `valueId`
+- 新增內部 hook `src/utils/use-has-label.ts`（`useHasLabel(ref)`，不從 entrypoint export）：state 初值 `false`，在 `useIsomorphicLayoutEffect`（無 deps，每次 commit 後）讀 `ref.current?.labels?.length`；值沒變時 setState 會 bail out。server 與 client 首次 render 都是 `false`，所以 SSR HTML 與 hydration 一致（值優先的基準形式），label 存在時在 hydration 後、paint 前升級為自我參照
+- `Combobox`、`DateRangePicker`（calendar；ref 與 hook 放在元件頂層，不在 `variant` 分支裡呼叫）、`TenantSwitcher` 傳入 `hasLabel`
+- 實作層決策：`DateRangePicker` calendar 與 `TenantSwitcher` 原本在 `aria-labelledby === valueId` 時連 `id` 一起拿掉（回到基準 DOM）。現在 consumer 的 `id` 一律留在 trigger：label 偵測靠 `<label for=id>` 找到 trigger，拿掉 id 就永遠偵測不到。因此「有 id、沒 label」的 trigger 是 `{ id }`、沒有 `aria-labelledby`，名稱仍是按鈕內容（基準行為）；`Combobox` 則是 `aria-labelledby={valueId}`（它本來就一直有 trigger id）
+- 已知限制：label 是在元件 commit 後檢查；若 consumer 之後才加入／移除 `<label for>` 而本元件沒有重新 render，名稱要到下一次 render 才更新（`Combobox` 開啟 popup 也會觸發）
+- 證據：`trigger-naming.acceptance.keyboard.test.tsx` 的三條 `review: id with no <label>` 由 `it.fails` 改為 `it`，在 `keyboard-browser`（CDP `getAXName`）通過；同檔與 `combobox/naming.acceptance.keyboard.test.tsx` 既有的 `<label for>`／`aria-label`／`aria-labelledby`／`FormControl`＋label 名稱測試全數仍通過。新增 `src/utils/use-has-label.test.tsx`（jsdom：有無 label 兩種屬性、三元件 `renderToString`→`hydrateRoot` 無 `console.error`／`onRecoverableError`，server HTML 不自我參照、hydration 後自我參照）；`trigger-naming.test.ts` 的 id 分支改帶 `hasLabel: true`，並補「id 無 label」一條
+
+### F2：`Combobox` 改用 `useIsomorphicLayoutEffect`
+
+- `Combobox` 讀 label 文字的 layout effect 改用 `src/utils/use-isomorphic-layout-effect.ts`
+- `keep-mounted.ssr.acceptance.test.tsx` 的 `SSR console (review, Combobox)` 由 `it.fails` 改為 `it`；`date-picker/ssr.test.tsx` 的 `cases` 加入 `Combobox`、`Combobox, id, open`、`TenantSwitcher, id`、`DateRangePicker calendar, id`
+- 全 `src/components` grep：產品碼已沒有直接呼叫 `useLayoutEffect`（剩下的都是註解）；其餘使用處（`nav-hint`、`use-layout-metrics`、`Table`、`PageHeader`、`DatePicker`）原本就用 isomorphic helper
+
+### 突變
+
+| 突變                                                             | 抓到的測試                                                                                                                                              |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trigger-naming.ts` 還原為 `present(ariaLabel) \|\| present(id)` | `keyboard-browser` 三條翻轉測試失敗（「台灣 台灣」「… ~ … … ~ …」「Acme Acme」）；`unit` 7 條（`use-has-label.test.tsx`、`trigger-naming.test.ts`）失敗 |
+| `Combobox` 改回直接 `useLayoutEffect`                            | `keep-mounted.ssr.acceptance.test.tsx` 翻轉的一條＋`ssr.test.tsx` 兩條 Combobox case 失敗                                                               |
+
+兩個突變都已還原（`git checkout`），工作樹乾淨。
+
+### 收尾檢查
+
+| 檢查                                                                 | 結果                                                                                                                        |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`、`pnpm typecheck`、`prettier --check src`                | 通過                                                                                                                        |
+| `pnpm test`（`unit`）                                                | 149 檔通過（9 skipped）：2493 通過、84 skipped、0 expected fail                                                             |
+| `pnpm vitest run --project keyboard-browser --project style-browser` | 48 檔、986 通過                                                                                                             |
+| `storybook`（全跑）                                                  | 90 檔、451 通過、0 失敗                                                                                                     |
+| `pnpm verify:treeshake`                                              | PASS。full 75,619 B（上限 77,000，98.2%；S6 時 75,544）；button-only 10,908；lazy-route 11,636；motion 13,950。生成檔無差異 |
+
+### 收斂比對
+
+| 項目 | 狀態   | 說明                                                                |
+| ---- | ------ | ------------------------------------------------------------------- |
+| F1   | 已實作 | 三元件；SSR／hydration 一致；三條 CDP 翻轉測試通過                  |
+| F2   | 已實作 | `Combobox` 改用 isomorphic helper；SSR 測試翻轉並加入 node SSR 測試 |
+
+### 回報上游
+
+- Design 3.6 的演算法表沒有「有 `id`、沒有 `<label>`」這一格（verifier 已指出）。本修正依 I-5／I-9 的意圖實作（退回值名稱），表格本身未改，交 orchestrator 決定是否回寫 Design
+- changeset／`MIGRATION.md` 文字（「`<label for>` 對應 `id` 也可以」「不傳這些 props 時名稱不變」）與新行為一致，未修改
