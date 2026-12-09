@@ -155,6 +155,108 @@ describe.skipIf(!realBrowser)('AC-10 / AC-38 collapse focus handoff (real keyboa
   })
 })
 
+describe.skipIf(!realBrowser)('round-02: focus handoff edge cases (real input)', () => {
+  it('AC-10: controlled accepted — Space and a real mouse click both hand focus over, both directions', async () => {
+    function Host() {
+      const [collapsed, setCollapsed] = useState(false)
+      return (
+        <AdminLayout
+          {...props}
+          sidebarCollapsed={collapsed}
+          onSidebarCollapsedChange={setCollapsed}
+        />
+      )
+    }
+    render(<Host />)
+    const user = await browser()
+    await tabTo(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    await user.keyboard(' ')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Expand menu' }))
+    await user.click(screen.getByRole('button', { name: 'Expand menu' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    await user.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Expand menu' }))
+  })
+
+  it('AC-10: controlled turned down by real click — focus stays, later prop change does not move it', async () => {
+    let set: ((c: boolean) => void) | undefined
+    function Host() {
+      const [collapsed, setCollapsed] = useState(false)
+      set = setCollapsed
+      return (
+        <AdminLayout {...props} sidebarCollapsed={collapsed} onSidebarCollapsedChange={() => {}} />
+      )
+    }
+    render(<Host />)
+    const user = await browser()
+    const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })
+    await tabTo(toggle)
+    await user.click(toggle)
+    expect(document.activeElement).toBe(toggle)
+    act(() => set!(true))
+    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Expand menu' }))
+  })
+
+  it('AC-38: rapid repeated presses (Enter×2, Space×2, Enter×3) — focus follows every committed change', async () => {
+    render(<AdminLayout {...props} />)
+    const user = await browser()
+    await tabTo(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    await user.keyboard('{Enter}{Enter}')
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toBeInTheDocument()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    // Space presses back to back (Space clicks on keyup). A mouse double
+    // click is not meaningful here: the second click lands where the toggle
+    // was, not on the expand button that replaced it.
+    await user.keyboard('  ')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    await user.keyboard('{Enter}{Enter}{Enter}')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Expand menu' }))
+  })
+
+  it('AC-08/AC-38: programmatic setSidebarCollapsed never moves focus, even right after a real press', async () => {
+    render(
+      <AdminLayout {...props}>
+        <Probe />
+        <input aria-label="field" />
+      </AdminLayout>
+    )
+    const user = await browser()
+    await tabTo(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    await user.keyboard('{Enter}')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Expand menu' }))
+    const field = screen.getByRole('textbox', { name: 'field' })
+    field.focus()
+    act(() => controls!.setSidebarCollapsed(false))
+    expect(document.activeElement).toBe(field)
+    act(() => controls!.setSidebarCollapsed(true))
+    expect(document.activeElement).toBe(field)
+    // Focus on the toggle itself, programmatic collapse: no handoff to expand.
+    act(() => controls!.setSidebarCollapsed(false))
+    screen.getByRole('button', { name: 'Toggle sidebar' }).focus()
+    act(() => controls!.setSidebarCollapsed(true))
+    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Expand menu' }))
+  })
+
+  it('AC-33 (rev 4): collapsed classic default logout item shows its label hint on keyboard focus', async () => {
+    render(<AdminLayout {...props} onLogout={vi.fn()} defaultSidebarCollapsed />)
+    await tabTo(screen.getByRole('button', { name: 'Logout' }), 30)
+    expect(popups()).toHaveLength(1)
+    expect(popups()[0].textContent).toBe('Logout')
+  })
+
+  it('AC-33 (rev 4): consumer sidebarFooter content gets no hint', async () => {
+    render(
+      <AdminLayout
+        {...props}
+        defaultSidebarCollapsed
+        sidebarFooter={<button type="button">Mine</button>}
+      />
+    )
+    await tabTo(screen.getByRole('button', { name: 'Mine' }), 30)
+    expect(popups()).toHaveLength(0)
+  })
+})
+
 describe.skipIf(!realBrowser)('AC-30 / AC-31 nav hint and the keyboard', () => {
   it('AC-30: Tab focus shows the popup immediately; leaving hides it', async () => {
     render(<AdminLayout {...props} />)
