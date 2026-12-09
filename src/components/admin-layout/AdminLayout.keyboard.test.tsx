@@ -149,3 +149,59 @@ describe('AdminLayout controlled collapse focus handoff', () => {
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Expand menu' }))
   })
 })
+
+describe('AdminLayout nav hint on keyboard focus', () => {
+  // Only a real browser decides `:focus-visible` the way users see it, so the
+  // click case runs in `keyboard-browser` only.
+  const realBrowser = !navigator.userAgent.includes('jsdom')
+
+  const described: AdminLayoutProps = {
+    ...props,
+    navigation: [
+      {
+        label: 'Main',
+        items: [
+          { path: '/dashboard', label: 'Dashboard', description: 'Overview of today' },
+          { path: '/users', label: 'Users' },
+        ],
+      },
+    ],
+  }
+  const popup = () => document.body.querySelector('[data-nav-hint]')
+
+  it('shows the hint when Tab reaches the item and hides it when focus leaves', async () => {
+    // jsdom's own `:focus-visible` guess fails on a second Tab in a row.
+    if (!realBrowser) {
+      const matches = Element.prototype.matches
+      vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+        this: Element,
+        selector: string
+      ) {
+        return selector === ':focus-visible'
+          ? this === document.activeElement
+          : matches.call(this, selector)
+      })
+    }
+    const user = userEvent.setup()
+    render(<AdminLayout {...described} />)
+    const item = screen.getByRole('button', { name: 'Dashboard' })
+    for (let i = 0; i < 20 && document.activeElement !== item; i++) await user.tab()
+    expect(item).toHaveFocus()
+    expect(popup()).toHaveTextContent('Overview of today')
+
+    await user.tab()
+    expect(popup()).toBeNull()
+    vi.restoreAllMocks()
+  })
+
+  it.skipIf(!realBrowser)('does not show the hint when a click focuses the item', async () => {
+    // A real pointer click through Playwright: user-event's synthetic click
+    // focuses by script, which Chromium may count as keyboard focus.
+    const { userEvent: browserUser } = await import('vitest/browser')
+    render(<AdminLayout {...described} />)
+    const item = screen.getByRole('button', { name: 'Dashboard' })
+    await browserUser.click(item)
+    expect(item).toHaveFocus()
+    expect(popup()).toBeNull()
+  })
+})

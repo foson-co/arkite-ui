@@ -1,13 +1,15 @@
-import { act, render, renderHook, screen } from '@testing-library/react'
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import {
   AdminLayout,
   useAdminLayout,
   type AdminLayoutProps,
+  type AdminLayoutSidebarHeaderState,
   type AdminLayoutState,
 } from './AdminLayout'
+import { __resetWarnings } from '../../utils/deprecate'
 
 const defaultProps: AdminLayoutProps = {
   currentPath: '/dashboard',
@@ -731,5 +733,178 @@ describe('AdminLayout layout state (useAdminLayout)', () => {
         'scroll-pt-[var(--arkite-sticky-top,0px)]',
       ].sort()
     )
+  })
+})
+
+/**
+ * jsdom guesses `:focus-visible` from the events before a focus, and guesses
+ * differently from a browser (a second Tab in a row does not match). Here a
+ * focused element is keyboard-focused; the keyboard/pointer distinction itself
+ * is checked in a real browser (`AdminLayout.keyboard.test.tsx`).
+ */
+function focusIsVisible() {
+  const matches = Element.prototype.matches
+  return vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+    this: Element,
+    selector: string
+  ) {
+    return selector === ':focus-visible'
+      ? this === document.activeElement
+      : matches.call(this, selector)
+  })
+}
+
+describe('AdminLayout sidebarHeader slot', () => {
+  it('renders between the brand and the navigation in classic, outside the scroll area', () => {
+    const { container } = renderLayout({
+      sidebarHeader: <input aria-label="Filter menu" />,
+      classNames: { sidebarHeader: 'x-test' },
+    })
+    const input = screen.getByRole('textbox', { name: 'Filter menu' })
+    const slot = input.parentElement!
+    expect(slot).toHaveClass('border-b', 'px-2', 'py-2', 'x-test')
+    const aside = container.querySelector('aside')!
+    const children = Array.from(aside.children)
+    expect(children.indexOf(slot)).toBe(1)
+    expect(children[2]).toContainElement(screen.getByText('Dashboard'))
+  })
+
+  it('renders between the brand and the scroll area in rail', () => {
+    const { container } = renderLayout({
+      sidebarVariant: 'rail',
+      sidebarHeader: <input aria-label="Filter menu" />,
+    })
+    const slot = screen.getByRole('textbox', { name: 'Filter menu' }).parentElement!
+    const children = Array.from(container.querySelector('aside')!.children)
+    expect(children.indexOf(slot)).toBe(1)
+    expect(children[2]).toHaveClass('overflow-y-auto')
+  })
+
+  it('calls a function with the collapsed state and variant, again after collapsing', async () => {
+    const sidebarHeader = vi.fn(({ collapsed }: AdminLayoutSidebarHeaderState) =>
+      collapsed ? <span>icon</span> : <span>full</span>
+    )
+    renderLayout({ sidebarHeader })
+    expect(sidebarHeader).toHaveBeenLastCalledWith({ collapsed: false, variant: 'classic' })
+    expect(screen.getByText('full')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    expect(sidebarHeader).toHaveBeenLastCalledWith({ collapsed: true, variant: 'classic' })
+    expect(screen.getByText('icon')).toBeInTheDocument()
+  })
+
+  it('calls it with collapsed false for the rail', () => {
+    const sidebarHeader = vi.fn(() => null)
+    renderLayout({ sidebarVariant: 'rail', sidebarHeader })
+    expect(sidebarHeader).toHaveBeenLastCalledWith({ collapsed: false, variant: 'rail' })
+  })
+
+  it.each([null, undefined, false])(
+    'renders no container when the function returns %s',
+    (value) => {
+      const plain = renderLayout().container.querySelector('aside')!.innerHTML
+      cleanup()
+      const html = renderLayout({ sidebarHeader: () => value }).container.querySelector(
+        'aside'
+      )!.innerHTML
+      const stripIds = (s: string) => s.replace(/:r[0-9a-z]+:/g, '')
+      expect(stripIds(html)).toBe(stripIds(plain))
+    }
+  )
+
+  it('neither renders nor calls it when the sidebar is hidden', () => {
+    const sidebarHeader = vi.fn(() => <span>slot</span>)
+    renderLayout({ hideSidebar: true, sidebarHeader })
+    expect(sidebarHeader).not.toHaveBeenCalled()
+    expect(screen.queryByText('slot')).not.toBeInTheDocument()
+  })
+})
+
+describe('AdminLayout nav item description', () => {
+  const describedNav: AdminLayoutProps['navigation'] = [
+    {
+      label: 'Main',
+      description: 'Group description',
+      items: [
+        { path: '/stores', label: 'Stores', description: '管理門市與營業時間' },
+        { path: '/users', label: 'Users' },
+      ],
+    },
+  ]
+
+  beforeEach(() => {
+    __resetWarnings()
+    focusIsVisible()
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('describes a classic item without changing its name; items without one get nothing', () => {
+    renderLayout({ navigation: describedNav })
+    const stores = screen.getByRole('button', { name: 'Stores' })
+    expect(stores).toHaveAccessibleDescription('管理門市與營業時間')
+    const target = document.getElementById(stores.getAttribute('aria-describedby')!)!
+    expect(target).toHaveAttribute('hidden')
+    expect(stores).toContainElement(target)
+    expect(screen.getByRole('button', { name: 'Users' })).not.toHaveAttribute('aria-describedby')
+    // The classic sidebar ignores the group description.
+    expect(screen.queryByText('Group description')).not.toBeInTheDocument()
+  })
+
+  it('merges into the aria-describedby of a renderLink element, consumer first', () => {
+    renderLayout({
+      navigation: describedNav,
+      renderLink: ({ href, children, className }) => (
+        <a href={href} className={className} aria-describedby="x x">
+          {children}
+        </a>
+      ),
+    })
+    const link = screen.getByRole('link', { name: 'Stores' })
+    const [first, second, ...rest] = link.getAttribute('aria-describedby')!.split(' ')
+    expect(first).toBe('x')
+    expect(document.getElementById(second)).toHaveTextContent('管理門市與營業時間')
+    expect(rest).toEqual([])
+    expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('aria-describedby', 'x x')
+  })
+
+  it('renders a Fragment from renderLink as returned, with one dev warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    renderLayout({
+      navigation: describedNav,
+      renderLink: ({ href, children }) => (
+        <>
+          <a href={href}>{children}</a>
+        </>
+      ),
+    })
+    expect(screen.getByRole('link', { name: 'Stores' })).not.toHaveAttribute('aria-describedby')
+    const calls = warn.mock.calls.filter(([m]) => String(m).includes('AdminLayout'))
+    expect(calls).toHaveLength(1)
+    warn.mockRestore()
+  })
+
+  it('describes a rail group with its description, name unchanged', () => {
+    renderLayout({ sidebarVariant: 'rail', navigation: describedNav })
+    expect(screen.getByRole('button', { name: 'Main' })).toHaveAccessibleDescription(
+      'Group description'
+    )
+  })
+
+  it('shows the label in a hint for a collapsed item on keyboard focus', async () => {
+    renderLayout()
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    act(() => screen.getByRole('button', { name: 'Users' }).focus())
+    const popup = document.body.querySelector('[data-nav-hint]')!
+    expect(popup).toHaveTextContent('Users')
+    expect(popup.closest('aside')).toBeNull()
+  })
+
+  it('shows no hint for an expanded item without a description', () => {
+    renderLayout({ navigation: describedNav })
+    act(() => screen.getByRole('button', { name: 'Users' }).focus())
+    expect(document.body.querySelector('[data-nav-hint]')).toBeNull()
+    act(() => screen.getByRole('button', { name: 'Stores' }).focus())
+    expect(document.body.querySelector('[data-nav-hint]')).toHaveTextContent('管理門市與營業時間')
   })
 })

@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
-import { TrendingUp, LineChart, FileText, Users } from 'lucide-react'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
+import { TrendingUp, LineChart, FileText, Users, Search } from 'lucide-react'
 import { AdminLayout, useAdminLayout, type AdminNavGroup } from '../../components/admin-layout'
+import { Button } from '../../components/button'
+import { Input } from '../../components/input'
 import { Badge } from '../../components/badge'
 import { SegmentedControl } from '../../components/segmented-control'
 
@@ -357,3 +360,122 @@ const ControlledCollapseDemo = () => {
 
 export const ControlledCollapse: StoryFn = () => <ControlledCollapseDemo />
 ControlledCollapse.storyName = 'Controlled collapse (localStorage)'
+
+/* ------------------------------------------------------------------ */
+/*  sidebarHeader — a slot between the brand and the navigation        */
+/*  Outside the navigation's scroll area, so a filter never scrolls   */
+/*  away. A function swaps the content when the sidebar collapses.     */
+/* ------------------------------------------------------------------ */
+
+const SidebarHeaderSlotDemo = ({ variant }: { variant: 'classic' | 'rail' }) => {
+  const [path, setPath] = useState(variant === 'rail' ? '/market/tw' : '/dashboard')
+  const [filter, setFilter] = useState('')
+  const source = variant === 'rail' ? railNavigation : navigation
+  const filtered = source
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        item.label.toLowerCase().includes(filter.trim().toLowerCase())
+      ),
+    }))
+    .filter((group) => group.items.length > 0)
+
+  return (
+    <AdminLayout
+      sidebarVariant={variant}
+      currentPath={path}
+      onNavigate={setPath}
+      navigation={filtered}
+      brand={{ name: 'Arkite', shortName: 'A' }}
+      hasPermission={() => true}
+      sidebarHeader={({ collapsed, variant: v }) =>
+        collapsed || v === 'rail' ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Filter menu"
+            className="mx-auto flex"
+            onClick={() => setFilter('')}
+          >
+            <Search className="h-4 w-4" />
+          </Button>
+        ) : (
+          <Input
+            aria-label="Filter menu"
+            placeholder="Filter menu…"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+          />
+        )
+      }
+    >
+      <div className="space-y-2">
+        <h1 className="text-2xl font-bold">sidebarHeader slot</h1>
+        <p className="text-muted-foreground">Current path: {path}</p>
+        <p className="text-muted-foreground text-sm">
+          {variant === 'rail'
+            ? 'rail 寬 72px:slot 放圖示鈕。'
+            : '展開時是篩選框;收合側欄後 render function 換成圖示鈕。'}
+        </p>
+      </div>
+    </AdminLayout>
+  )
+}
+
+export const SidebarHeaderSlot: StoryFn = () => <SidebarHeaderSlotDemo variant="classic" />
+SidebarHeaderSlot.storyName = 'sidebarHeader slot (classic)'
+
+export const SidebarHeaderSlotRail: StoryFn = () => <SidebarHeaderSlotDemo variant="rail" />
+SidebarHeaderSlotRail.storyName = 'sidebarHeader slot (rail)'
+
+/* ------------------------------------------------------------------ */
+/*  Nav item descriptions                                              */
+/*  `description` is the item's accessible description and shows in   */
+/*  a hint on hover (300ms) and keyboard focus. Collapsed, every item  */
+/*  shows its label in the hint.                                       */
+/* ------------------------------------------------------------------ */
+
+const describedNavigation: AdminNavGroup[] = [
+  {
+    label: 'Stores',
+    items: [
+      { path: '/stores', label: '門市', description: '管理門市資料與營業時間' },
+      { path: '/staff', label: '員工', description: '排班、權限與聯絡方式' },
+      { path: '/reports', label: '報表' },
+    ],
+  },
+]
+
+const NavDescriptionsDemo = () => {
+  const [path, setPath] = useState('/stores')
+  return (
+    <AdminLayout
+      currentPath={path}
+      onNavigate={setPath}
+      navigation={describedNavigation}
+      brand={{ name: 'Arkite', shortName: 'A' }}
+    >
+      <div className="space-y-2">
+        <h1 className="text-2xl font-bold">Nav item descriptions</h1>
+        <p className="text-muted-foreground text-sm">
+          以 Tab 或滑鼠停留在「門市」「員工」上看說明;收合側欄後每個項目都顯示標籤提示。
+        </p>
+      </div>
+    </AdminLayout>
+  )
+}
+
+export const NavDescriptions: StoryFn = () => <NavDescriptionsDemo />
+NavDescriptions.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement)
+  const item = canvas.getByRole('button', { name: '門市' })
+  await expect(item).toHaveAccessibleDescription('管理門市資料與營業時間')
+  for (let i = 0; i < 20 && document.activeElement !== item; i++) await userEvent.tab()
+  await expect(item).toHaveFocus()
+  // The hint is portalled to body, outside the canvas.
+  await waitFor(() =>
+    expect(document.body.querySelector('[data-nav-hint]')).toHaveTextContent(
+      '管理門市資料與營業時間'
+    )
+  )
+}
