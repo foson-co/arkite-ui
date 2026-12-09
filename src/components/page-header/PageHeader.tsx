@@ -67,7 +67,7 @@ function ArrowLeftIcon() {
  * inside a padded `<main>` would stop one padding below main's top; pulling it
  * up by `--arkite-main-padding-top` puts it on main's top edge. Outside
  * `AdminLayout` the variable is unset and this resolves to `0px`.
- * (layout-sticky-sidebar Design 3.5, pending revision 3.)
+ * (layout-sticky-sidebar Design 3.5, revision 3.)
  */
 const stickyTop = '-top-[var(--arkite-main-padding-top,0px)]'
 
