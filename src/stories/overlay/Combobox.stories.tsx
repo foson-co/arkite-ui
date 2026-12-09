@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import type { Meta, StoryFn } from '@storybook/react-vite'
+import type { Meta, StoryFn, StoryObj } from '@storybook/react-vite'
+import { expect, screen, userEvent, within } from 'storybook/test'
 import { Combobox } from '../../components/combobox'
+import { FormControl, FormField } from '../../components/form'
 
 const frameworks = [
   { value: 'react', label: 'React', description: 'A JavaScript library for building UIs' },
@@ -120,3 +122,41 @@ const DisabledDemo = () => (
 )
 
 export const Disabled: StoryFn = () => <DisabledDemo />
+
+// Named after its field: the trigger reads "<label> <value>" (here "Framework
+// React"), the popup reads the label alone. FormControl passes the id, so the
+// FormField label and the error message reach the trigger.
+const WithLabelDemo = () => {
+  const [value, setValue] = useState<string>('react')
+  return (
+    <div className="w-72">
+      <FormField label="Framework" required>
+        <FormControl>
+          <Combobox
+            options={frameworks}
+            value={value}
+            onChange={(v) => setValue(v as string)}
+            placeholder="Select framework..."
+            fullWidth
+          />
+        </FormControl>
+      </FormField>
+    </div>
+  )
+}
+
+export const WithLabel: StoryFn = () => <WithLabelDemo />
+
+export const Open: StoryObj = {
+  render: () => <WithLabelDemo />,
+  // Opens the popup so the axe run that follows sees the dialog, its search
+  // input and the listbox.
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('combobox', { name: 'Framework React' }))
+    // The popup portals to document.body, outside the story canvas
+    const dialog = await screen.findByRole('dialog', { name: 'Framework' })
+    // Let the open animation finish, so axe does not measure a half-faded panel
+    await Promise.all(dialog.getAnimations({ subtree: true }).map((a) => a.finished))
+    await expect(within(dialog).getByRole('textbox', { name: 'Search...' })).toHaveFocus()
+  },
+}
