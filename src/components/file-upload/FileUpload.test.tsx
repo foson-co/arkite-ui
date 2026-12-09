@@ -179,3 +179,26 @@ describe('FileUpload tab order', () => {
     expect(screen.getByRole('button')).toHaveFocus()
   })
 })
+
+describe('FileUpload interactive children (a11y-naming-click D11)', () => {
+  it('a click on a button inside children does not open the file picker', async () => {
+    const user = userEvent.setup()
+    const inputClick = vi.spyOn(HTMLInputElement.prototype, 'click')
+    const onInner = vi.fn()
+    render(
+      <FileUpload>
+        <span>Drop here</span>
+        <button type="button" onClick={onInner}>
+          Help
+        </button>
+      </FileUpload>
+    )
+    await user.click(screen.getByRole('button', { name: 'Help' }))
+    expect(onInner).toHaveBeenCalledTimes(1)
+    expect(inputClick).not.toHaveBeenCalled()
+
+    await user.click(screen.getByText('Drop here'))
+    expect(inputClick).toHaveBeenCalledTimes(1)
+    inputClick.mockRestore()
+  })
+})

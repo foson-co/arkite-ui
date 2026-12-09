@@ -353,3 +353,53 @@ describe('Tree', () => {
     )
   })
 })
+
+describe('Tree interactive descendants (a11y-naming-click D12)', () => {
+  it('a click on a button inside a label does not select the node', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const onInner = vi.fn()
+    render(
+      <Tree
+        data={[
+          {
+            key: 'a',
+            label: (
+              <>
+                Node A{' '}
+                <button type="button" onClick={onInner}>
+                  Details
+                </button>
+              </>
+            ),
+          },
+        ]}
+        onSelect={onSelect}
+      />
+    )
+    await user.click(screen.getByRole('button', { name: 'Details' }))
+    expect(onInner).toHaveBeenCalledTimes(1)
+    expect(onSelect).not.toHaveBeenCalled()
+
+    await user.click(screen.getByText(/Node A/))
+    expect(onSelect).toHaveBeenCalledTimes(1)
+  })
+
+  it('Enter on a focused checkbox toggles it instead of selecting the node', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const onSelectionChange = vi.fn()
+    render(
+      <Tree
+        data={[{ key: 'a', label: 'Node A' }]}
+        checkable
+        onSelect={onSelect}
+        onSelectionChange={onSelectionChange}
+      />
+    )
+    screen.getByRole('checkbox', { name: 'Node A' }).focus()
+    await user.keyboard('{Enter}')
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['a'])
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+})
