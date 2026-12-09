@@ -2,7 +2,7 @@
 
 ```yaml
 title: 整庫尺寸預算（tree-shaking 閘門新增逐 export 尺寸快照；full 上限依發版量測重訂為 87,000 gzip bytes 並寫明重訂規則）
-status: proposed
+status: planned
 revision: 1
 lifecycle: standard
 owner: arkite-ui
@@ -11,7 +11,7 @@ related_issues: []
 implementation_commits: []
 ```
 
-狀態：**proposed**，待閘門 A。規格分支 `spec/bundle-budget`（base：main `e58f2fc`，v0.26.0）。
+狀態：**閘門 A 已通過（2026-12-09，使用者全部採用建議值：full 87,000、逐 export 容差 max(1,000 B, 10%)）**。規格分支 `spec/bundle-budget`（base：main `e58f2fc`，v0.26.0）。
 
 來源：0.26.0 最終整合驗證的觀察 1（`changes/2026-12-09-a11y-naming-click/04-verify/final-integration-fix.md`）：`pnpm verify:treeshake` 的 `full` 情境為 75,619／77,000（98.2%），下一批（`Card` stretched link、`Tree` roving tabindex、`TabsTrigger` badge）很可能撞到上限。
 

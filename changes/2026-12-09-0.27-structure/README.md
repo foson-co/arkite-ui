@@ -2,7 +2,7 @@
 
 ```yaml
 title: 0.27 結構性無障礙修正（Card 巢狀互動改為主要動作連結、Tree 依 WAI-ARIA APG Tree View 改鍵盤與勾選語意、TabsTrigger badge；路由 tabs 評估）
-status: proposed
+status: planned
 revision: 1
 lifecycle: full
 owner: arkite-ui
@@ -11,7 +11,7 @@ related_issues: []
 implementation_commits: []
 ```
 
-狀態：**待閘門 A**。規格分支 `spec/0.27-structure`（自 main `e58f2fc`，v0.26.0）。
+狀態：**閘門 A 已通過（2026-12-09，使用者全部採用建議值）**。規格分支 `spec/0.27-structure`（自 main `e58f2fc`，v0.26.0）。
 
 來源：0.26.0 閘門 A 延後的三項——`2026-12-09-api-extensions` 的 D23（`Card` 結構性解法）與 D24（`Tree` 勾選框結構與 roving tabindex）、`2026-12-09-a11y-naming-click` 的 D10／D12（同兩項的第一批註記）、`2026-12-09-layout-sticky-sidebar` 的 D18（`TabsTrigger` 的 `badge` 與路由 tabs）。
 
