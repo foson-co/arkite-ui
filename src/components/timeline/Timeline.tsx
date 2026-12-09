@@ -1,6 +1,8 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { warnDeprecated } from '../../utils/deprecate'
+import { focusRing } from '../../utils/focus'
+import { renderItemAction } from '../../utils/item-action'
 
 export type TimelineVariant =
   | 'muted'
@@ -23,6 +25,17 @@ export interface TimelineItem {
   icon?: ReactNode
   /** Dot color variant (`'default'` is a deprecated alias for `'muted'`) */
   variant?: TimelineVariant
+  /**
+   * Makes the item's title a link: `renderLink`'s element when the `Timeline`
+   * has one, else an `<a>`. The date and description stay outside the link
+   * and become its description.
+   */
+  href?: string
+  /**
+   * Makes the item's title a button; with `href` and no `renderLink`, it
+   * is called when the link is clicked. Not passed to `renderLink`.
+   */
+  onClick?: () => void
 }
 
 export interface TimelineProps extends HTMLAttributes<HTMLDivElement> {
@@ -30,7 +43,23 @@ export interface TimelineProps extends HTMLAttributes<HTMLDivElement> {
   items: TimelineItem[]
   /** Size */
   size?: 'sm' | 'md'
+  /**
+   * Custom link renderer for framework integration (React Router, Next.js),
+   * with `Breadcrumb`'s signature. Called for every item that has an `href`
+   * with `{ href, children, className }` (no `active`: a timeline has no
+   * current item). When it returns one element, the item's
+   * `aria-describedby` is merged onto it; a Fragment, string or array is
+   * rendered as is.
+   */
+  renderLink?: (props: {
+    href: string
+    children: ReactNode
+    className?: string
+    active?: boolean
+  }) => ReactNode
 }
+
+const actionClassName = cn(focusRing, 'rounded-sm underline underline-offset-4 hover:decoration-2')
 
 const variantStyles: Record<string, string> = {
   muted: 'bg-muted-foreground',
@@ -43,7 +72,8 @@ const variantStyles: Record<string, string> = {
 
 /** Vertical timeline displaying a sequence of events with dots and connecting lines. */
 export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
-  ({ items, size = 'md', className, ...props }, ref) => {
+  ({ items, size = 'md', renderLink, className, ...props }, ref) => {
+    const baseId = useId()
     const dotSize = size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'
     const iconSize = size === 'sm' ? 'h-6 w-6' : 'h-8 w-8'
 
@@ -55,6 +85,17 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
             warnDeprecated('Timeline', 'variant="default"', 'variant="muted"')
           }
           const variant = item.variant === 'default' ? 'muted' : (item.variant ?? 'muted')
+          const interactive = Boolean(item.href || item.onClick)
+          const dateId = interactive && item.date ? `${baseId}-${index}-date` : undefined
+          const descId = interactive && item.description ? `${baseId}-${index}-desc` : undefined
+          const action = renderItemAction({
+            href: item.href,
+            onClick: item.onClick,
+            renderLink,
+            className: actionClassName,
+            children: item.title,
+            describedBy: [dateId, descId],
+          })
 
           return (
             <div key={index} className="flex gap-4">
@@ -80,17 +121,23 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
 
               {/* Right: content */}
               <div className={cn('pb-6', isLast && 'pb-0')}>
-                {item.date && <p className="text-muted-foreground mb-0.5 text-xs">{item.date}</p>}
+                {item.date && (
+                  <p id={dateId} className="text-muted-foreground mb-0.5 text-xs">
+                    {item.date}
+                  </p>
+                )}
                 <p
                   className={cn(
                     'leading-tight font-medium',
                     size === 'sm' ? 'text-sm' : 'text-base'
                   )}
                 >
-                  {item.title}
+                  {action ?? item.title}
                 </p>
                 {item.description && (
-                  <div className="text-muted-foreground mt-1 text-sm">{item.description}</div>
+                  <div id={descId} className="text-muted-foreground mt-1 text-sm">
+                    {item.description}
+                  </div>
                 )}
               </div>
             </div>

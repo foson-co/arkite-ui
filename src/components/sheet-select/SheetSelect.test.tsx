@@ -10,6 +10,14 @@ const options = [
 ]
 
 describe('SheetSelect', () => {
+  it('names the sheet and listbox from the locale when the placeholder is empty', async () => {
+    const user = userEvent.setup()
+    render(<SheetSelect options={options} placeholder="" />)
+    await user.click(screen.getByRole('button'))
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('Select…')
+    expect(screen.getByRole('listbox')).toHaveAccessibleName('Select…')
+  })
+
   it('renders placeholder when nothing is selected', () => {
     render(<SheetSelect options={options} placeholder="Pick a fruit" />)
     expect(screen.getByText('Pick a fruit')).toBeInTheDocument()

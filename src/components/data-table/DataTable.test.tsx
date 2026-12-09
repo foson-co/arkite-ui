@@ -86,6 +86,31 @@ describe('DataTable', () => {
     expect(onRowClick).toHaveBeenCalledWith(data[1], expect.any(Number))
   })
 
+  it('ignores row clicks that land on an interactive element in a cell', async () => {
+    const onRowClick = vi.fn()
+    const onButtonClick = vi.fn()
+    const cols: Column<TestRow>[] = [
+      { key: 'name', header: 'Name' },
+      {
+        key: 'action',
+        header: 'Action',
+        cell: (row) => (
+          <button type="button" onClick={onButtonClick}>
+            <span>Edit {row.name}</span>
+          </button>
+        ),
+      },
+    ]
+    render(<DataTable columns={cols} data={data} getRowKey={(r) => r.id} onRowClick={onRowClick} />)
+    await userEvent.click(screen.getByText('Edit Bob'))
+    expect(onButtonClick).toHaveBeenCalledTimes(1)
+    expect(onRowClick).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByText('Bob'))
+    expect(onRowClick).toHaveBeenCalledTimes(1)
+    expect(onRowClick).toHaveBeenCalledWith(data[1], 1)
+  })
+
   it('hides hidden columns', () => {
     const cols: Column<TestRow>[] = [
       { key: 'name', header: 'Name' },
@@ -291,6 +316,33 @@ describe('DataTable', () => {
     expect(screen.getByText('Details for Alice')).toBeInTheDocument()
     // The button should now say "Collapse row"
     expect(screen.getByLabelText('Collapse row')).toBeInTheDocument()
+  })
+
+  it('exposes the expanded state and points the button at the expanded row', async () => {
+    const user = userEvent.setup()
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        renderExpandedRow={(row) => <div>Details for {row.name}</div>}
+        pagination={false}
+      />
+    )
+
+    const button = screen.getAllByRole('button', { name: 'Expand row' })[0]
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).not.toHaveAttribute('aria-controls')
+
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    const controlled = document.getElementById(button.getAttribute('aria-controls')!)
+    expect(controlled?.tagName).toBe('TR')
+    expect(controlled).toHaveTextContent('Details for Alice')
+
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).not.toHaveAttribute('aria-controls')
   })
 
   it('collapses an expanded row when clicked again', async () => {
@@ -1453,6 +1505,232 @@ describe('DataTable card guard — no false positives', () => {
       </Card>
     )
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('two frames stack'))
+    warn.mockRestore()
+  })
+})
+
+describe('DataTable stickyHeader="page"', () => {
+  beforeEach(() => __resetWarnings())
+
+  it('passes "page" through to Table and keeps the sticky scroll container testid', () => {
+    const { container } = render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        stickyHeader="page"
+        pagination={false}
+      />
+    )
+    expect(container.querySelector('table')).toHaveAttribute('data-sticky-header', 'page')
+    const wrapper = screen.getByTestId('sticky-scroll-container')
+    expect(wrapper).toHaveAttribute('data-scroll-container')
+    expect(wrapper.className).not.toMatch(/overflow/)
+  })
+
+  it('ignores maxHeight in page mode', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        stickyHeader="page"
+        maxHeight="400px"
+        pagination={false}
+      />
+    )
+    expect(screen.getByTestId('sticky-scroll-container').style.maxHeight).toBe('')
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('ignores `maxHeight`'))
+    warn.mockRestore()
+  })
+})
+
+describe('DataTable expansion API', () => {
+  beforeEach(() => __resetWarnings())
+
+  const details = (r: TestRow) => <div>Details {r.name}</div>
+  const expandButtons = () => screen.getAllByRole('button', { name: /expand row|collapse row/i })
+
+  it('renders controlled expandedRows and reports a new Set without mutating the prop', async () => {
+    const user = userEvent.setup()
+    const onExpandChange = vi.fn()
+    const expanded = new Set<string | number>([1])
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        renderExpandedRow={details}
+        expandedRows={expanded}
+        onExpandChange={onExpandChange}
+        pagination={false}
+      />
+    )
+    expect(screen.getByText('Details Alice')).toBeInTheDocument()
+    await user.click(expandButtons()[1])
+    expect(onExpandChange).toHaveBeenCalledTimes(1)
+    const next = onExpandChange.mock.calls[0][0] as Set<string | number>
+    expect(next).not.toBe(expanded)
+    expect([...next].sort()).toEqual([1, 2])
+    expect([...expanded]).toEqual([1])
+    expect(screen.queryByText('Details Bob')).not.toBeInTheDocument()
+  })
+
+  it('starts from defaultExpandedRows and toggles uncontrolled', async () => {
+    const user = userEvent.setup()
+    const onExpandChange = vi.fn()
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        renderExpandedRow={details}
+        defaultExpandedRows={new Set([1])}
+        onExpandChange={onExpandChange}
+        pagination={false}
+      />
+    )
+    expect(screen.getByText('Details Alice')).toBeInTheDocument()
+    await user.click(expandButtons()[0])
+    expect(screen.queryByText('Details Alice')).not.toBeInTheDocument()
+    expect([...(onExpandChange.mock.calls[0][0] as Set<number>)]).toEqual([])
+  })
+
+  it('expandOnRowClick toggles on a row click, once on the chevron, and calls onRowClick after', async () => {
+    const user = userEvent.setup()
+    const order: string[] = []
+    const onRowClick = vi.fn(() => order.push('row'))
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        renderExpandedRow={details}
+        expandOnRowClick
+        onRowClick={onRowClick}
+        onExpandChange={() => order.push('expand')}
+        pagination={false}
+      />
+    )
+    await user.click(screen.getByText('Bob'))
+    expect(screen.getByText('Details Bob')).toBeInTheDocument()
+    expect(order).toEqual(['expand', 'row'])
+    await user.click(expandButtons()[1])
+    expect(screen.queryByText('Details Bob')).not.toBeInTheDocument()
+    expect(onRowClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('expandOnRowClick makes rows focusable and Enter toggles', async () => {
+    const user = userEvent.setup()
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        renderExpandedRow={details}
+        expandOnRowClick
+        pagination={false}
+      />
+    )
+    const row = screen.getByText('Alice').closest('tr')!
+    expect(row).toHaveAttribute('tabindex', '0')
+    expect(row).not.toHaveAttribute('role')
+    row.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Details Alice')).toBeInTheDocument()
+  })
+
+  it('warns and stays inert when expandOnRowClick has nothing to expand', async () => {
+    const user = userEvent.setup()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        expandOnRowClick
+        pagination={false}
+      />
+    )
+    expect(screen.getByText('Alice').closest('tr')).not.toHaveAttribute('tabindex')
+    await user.click(screen.getByText('Alice'))
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('`expandOnRowClick` has no effect'))
+    warn.mockRestore()
+  })
+
+  it('keepMounted renders hidden expanded rows with resolvable aria-controls', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        renderExpandedRow={() => <input aria-label="note" />}
+        keepMounted
+        pagination={false}
+      />
+    )
+    const buttons = expandButtons()
+    for (const button of buttons) {
+      const id = button.getAttribute('aria-controls')
+      expect(id).toBeTruthy()
+      expect(container.querySelector(`[id="${id}"]`)).toHaveAttribute('hidden')
+    }
+    await user.click(buttons[0])
+    await user.type(screen.getByRole('textbox', { name: 'note' }), 'kept')
+    await user.click(buttons[0])
+    expect(screen.queryByRole('textbox', { name: 'note' })).not.toBeInTheDocument()
+    await user.click(buttons[0])
+    expect(screen.getByRole('textbox', { name: 'note' })).toHaveValue('kept')
+  })
+
+  it('forwards wrapperProps to the scroll container, merged with maxHeight and the sticky testid', () => {
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        stickyHeader
+        maxHeight="300px"
+        wrapperProps={{
+          tabIndex: 0,
+          role: 'region',
+          'aria-label': '法人榜',
+          'data-x': '1',
+          style: { color: 'red' },
+        }}
+        pagination={false}
+      />
+    )
+    const region = screen.getByRole('region', { name: '法人榜' })
+    expect(region).toHaveAttribute('data-scroll-container')
+    expect(region).toHaveAttribute('tabindex', '0')
+    expect(region).toHaveAttribute('data-x', '1')
+    expect(region).toHaveAttribute('data-testid', 'sticky-scroll-container')
+    expect(region.style.maxHeight).toBe('300px')
+  })
+
+  it('drops focus/name keys from wrapperProps in page mode and warns once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        getRowKey={(r) => r.id}
+        stickyHeader="page"
+        wrapperProps={{ tabIndex: 0, role: 'region', 'aria-label': '法人榜', 'data-x': '1' }}
+        pagination={false}
+      />
+    )
+    const wrapper = screen.getByTestId('sticky-scroll-container')
+    expect(wrapper).not.toHaveAttribute('tabindex')
+    expect(wrapper).not.toHaveAttribute('role')
+    expect(wrapper).not.toHaveAttribute('aria-label')
+    expect(wrapper).toHaveAttribute('data-x', '1')
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('[arkite-ui] DataTable:'))
     warn.mockRestore()
   })
 })

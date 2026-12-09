@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import { DataTable, type Column } from '../../components/data-table'
 import { Badge } from '../../components/badge'
 import { BulkActionBar } from '../../components/bulk-action-bar'
@@ -157,6 +158,80 @@ export const ExpandableRows: StoryFn = () => (
   />
 )
 
+const userDetails = (row: User) => (
+  <div className="space-y-2 text-sm">
+    <p>
+      <strong>Full details for {row.name}</strong>
+    </p>
+    <p>Email: {row.email}</p>
+    <p>Role: {row.role}</p>
+  </div>
+)
+
+function ControlledExpansionDemo() {
+  const [expanded, setExpanded] = useState<Set<string | number>>(() => new Set([1]))
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3">
+        <Button variant="outline" size="sm" onClick={() => setExpanded(new Set())}>
+          Collapse all
+        </Button>
+        <span className="text-muted-foreground text-sm">{expanded.size} expanded</span>
+      </div>
+      <DataTable<User>
+        data={sampleData}
+        columns={columns}
+        getRowKey={(row) => row.id}
+        renderExpandedRow={userDetails}
+        expandedRows={expanded}
+        onExpandChange={setExpanded}
+        expandOnRowClick
+        pagination
+        defaultPageSize={5}
+      />
+    </div>
+  )
+}
+
+/**
+ * Expansion held in the parent (`expandedRows` + `onExpandChange`), so an
+ * outside control can collapse every row at once. `onExpandChange` always
+ * receives a new `Set`.
+ */
+export const ControlledExpansion: StoryFn = () => <ControlledExpansionDemo />
+ControlledExpansion.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement)
+  await userEvent.click(canvas.getByText('Bob Smith'))
+  await expect(canvas.getByText('Full details for Bob Smith')).toBeInTheDocument()
+  await userEvent.click(canvas.getByRole('button', { name: 'Collapse all' }))
+  await expect(canvas.queryByText('Full details for Alice Chen')).not.toBeInTheDocument()
+  await expect(canvas.queryByText('Full details for Bob Smith')).not.toBeInTheDocument()
+}
+
+/**
+ * `expandOnRowClick`: the whole row toggles its details, not only the chevron.
+ * Rows are focusable — Enter / Space on a focused row toggles it. Clicks on
+ * controls inside the row don't count.
+ */
+export const ExpandOnRowClick: StoryFn = () => (
+  <DataTable<User>
+    data={sampleData}
+    columns={columns}
+    getRowKey={(row) => row.id}
+    renderExpandedRow={userDetails}
+    expandOnRowClick
+    pagination
+    defaultPageSize={5}
+  />
+)
+ExpandOnRowClick.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement)
+  await userEvent.click(canvas.getByText('Carol Wu'))
+  await expect(canvas.getByText('Full details for Carol Wu')).toBeInTheDocument()
+  await userEvent.click(canvas.getByText('Carol Wu'))
+  await expect(canvas.queryByText('Full details for Carol Wu')).not.toBeInTheDocument()
+}
+
 export const ColumnToggle: StoryFn = () => (
   <DataTable<User>
     data={sampleData}
@@ -233,7 +308,8 @@ export const CompactDense: StoryFn = () => (
     columns={columns}
     getRowKey={(row) => row.id}
     compact
-    rowClassName={(row) => (row.status === 'inactive' ? 'opacity-60' : '')}
+    // Dim with a text token, not opacity — opacity drops body text below AA contrast
+    rowClassName={(row) => (row.status === 'inactive' ? 'text-muted-foreground' : '')}
     pagination={false}
   />
 )
@@ -338,7 +414,8 @@ const heatCell = (key: keyof HeatRow & string): Column<HeatRow> => ({
   header: key.toUpperCase(),
   align: 'right',
   headerStyle: { writingMode: 'vertical-rl' },
-  cellStyle: (row) => ({ backgroundColor: `rgba(106, 77, 255, ${row[key] as number})` }),
+  // Alpha capped at 0.75 so the dark cell text keeps AA contrast on the darkest cell
+  cellStyle: (row) => ({ backgroundColor: `rgba(106, 77, 255, ${(row[key] as number) * 0.75})` }),
   cell: (row) => `${Math.round((row[key] as number) * 100)}%`,
 })
 

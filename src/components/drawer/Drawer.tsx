@@ -10,6 +10,8 @@ import {
 import { createPortal } from 'react-dom'
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
+import { mergeDescribedBy } from '../../utils/field-a11y'
+import { useHasMounted } from '../../utils/use-has-mounted'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 import { drawerPositionStyles } from './position-styles'
@@ -38,6 +40,15 @@ export interface DrawerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
   closeOnEscape?: boolean
   /** Footer content */
   footer?: ReactNode
+  /**
+   * Keep the drawer mounted while closed: it renders (hidden, out of the
+   * accessibility tree) from the first client render on, so state inside it
+   * (input values, scroll position) survives closing and reopening. It is
+   * hidden once the slide-out transition ends. Not rendered on the server or
+   * before hydration. Relies on Tailwind preflight's
+   * `[hidden] { display: none !important }`.
+   */
+  keepMounted?: boolean
 }
 
 const sizeStyles: Record<DrawerPosition, Record<DrawerSize, string>> = {
@@ -102,6 +113,10 @@ const translateStyles: Record<DrawerPosition, { open: string; closed: string }> 
  * Sliding panel overlay that opens from any edge of the viewport.
  *
  * **In context:** [Detail + Drawer Edit](https://ui.foson.co/storybook/?path=/docs/recipes-detail-drawer-edit--docs)
+ *
+ * `aria-label`, `aria-labelledby`, `aria-describedby` and `role` land on the
+ * `role="dialog"` element; every other prop (`ref`, `className`, `id`,
+ * `style`, `data-*`, handlers) lands on the panel.
  */
 export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
   (
@@ -116,8 +131,13 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       closeOnBackdropClick = true,
       closeOnEscape = true,
       footer,
+      keepMounted = false,
       children,
       className,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      role,
       ...props
     },
     ref
@@ -128,6 +148,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     const descriptionId = useId()
     const [isVisible, setIsVisible] = useState(false)
     const [isAnimating, setIsAnimating] = useState(false)
+    const hasMounted = useHasMounted()
 
     // Handle mount/unmount with animation
     useEffect(() => {
@@ -218,15 +239,23 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       }
     }, [open, isVisible])
 
-    if (!isVisible) return null
+    if (!isVisible && !(keepMounted && hasMounted)) return null
 
     const drawerContent = (
       <div
         className="fixed inset-0 z-50"
-        role="dialog"
+        // Only reachable after the slide-out under `keepMounted`
+        hidden={!isVisible}
+        role={role ?? 'dialog'}
         aria-modal="true"
-        aria-labelledby={title ? titleId : undefined}
-        aria-describedby={description ? descriptionId : undefined}
+        aria-label={ariaLabel}
+        // A consumer name wins outright: `aria-labelledby` replaces the title
+        // id, and a bare `aria-label` suppresses it (labelledby would outrank it)
+        aria-labelledby={ariaLabelledBy ?? (ariaLabel || !title ? undefined : titleId)}
+        aria-describedby={mergeDescribedBy(
+          ariaDescribedBy,
+          description ? descriptionId : undefined
+        )}
       >
         {/* Backdrop */}
         <div
@@ -256,7 +285,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
           {...props}
         >
           {/* Header */}
-          {(title || showCloseButton) && (
+          {(title || description || showCloseButton) && (
             <div className="flex items-start justify-between gap-4 border-b p-4">
               <div className="space-y-1">
                 {title && (

@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
+import { isInteractiveTarget } from '../../utils/interactive-target'
 
 export type CardDensity = 'default' | 'compact'
 
@@ -128,7 +129,17 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
             ref={ref}
             role={isInteractive ? 'button' : undefined}
             tabIndex={isInteractive ? 0 : undefined}
-            onClick={onClick}
+            onClick={
+              onClick
+                ? (e) => {
+                    // A click meant for a button or link inside the card, or
+                    // one bubbling in through a portal opened from it (a
+                    // ConfirmDialog's confirm button), is not a card click.
+                    if (isInteractiveTarget(e.target, e.currentTarget)) return
+                    onClick(e)
+                  }
+                : undefined
+            }
             onKeyDown={
               isInteractive
                 ? (e) => {

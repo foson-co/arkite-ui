@@ -130,7 +130,11 @@ export const EmptyAndLoadingRows: Story = {
 export const FrozenColumns: Story = {
   render: () => (
     <div className="max-w-xl">
-      <Table compact>
+      <Table
+        compact
+        // A scroll region must be keyboard-reachable (axe scrollable-region-focusable)
+        wrapperProps={{ tabIndex: 0, role: 'region', 'aria-label': 'Stock quotes' }}
+      >
         <TableHeader>
           <TableRow>
             <TableHead stickyLead>Ticker</TableHead>

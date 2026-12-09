@@ -3,12 +3,13 @@ import { createRef } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
+import { LocaleProvider, zhTW } from '../../locale'
 import { Alert } from './Alert'
 
 describe('Alert', () => {
   it('renders with default variant', () => {
     render(<Alert>Something happened</Alert>)
-    const alert = screen.getByRole('alert')
+    const alert = screen.getByRole('status')
     expect(alert).toBeInTheDocument()
     expect(alert.className).toContain('bg-info-soft')
   })
@@ -21,14 +22,14 @@ describe('Alert', () => {
   describe('variant styles', () => {
     it('applies info variant styles', () => {
       render(<Alert variant="info">Info</Alert>)
-      const alert = screen.getByRole('alert')
+      const alert = screen.getByRole('status')
       expect(alert.className).toContain('bg-info-soft')
       expect(alert.className).toContain('border-info-border')
     })
 
     it('applies success variant styles', () => {
       render(<Alert variant="success">Success</Alert>)
-      const alert = screen.getByRole('alert')
+      const alert = screen.getByRole('status')
       expect(alert.className).toContain('bg-success-soft')
       expect(alert.className).toContain('border-success-border')
     })
@@ -76,14 +77,14 @@ describe('Alert', () => {
   describe('icon rendering', () => {
     it('renders default icon by default', () => {
       render(<Alert>With icon</Alert>)
-      const alert = screen.getByRole('alert')
+      const alert = screen.getByRole('status')
       const svg = alert.querySelector('svg')
       expect(svg).toBeInTheDocument()
     })
 
     it('hides icon when icon prop is false', () => {
       render(<Alert icon={false}>No icon</Alert>)
-      const alert = screen.getByRole('alert')
+      const alert = screen.getByRole('status')
       const svg = alert.querySelector('svg')
       expect(svg).not.toBeInTheDocument()
     })
@@ -149,7 +150,7 @@ describe('Alert', () => {
 
   it('applies custom className', () => {
     render(<Alert className="custom-class">Test</Alert>)
-    const alert = screen.getByRole('alert')
+    const alert = screen.getByRole('status')
     expect(alert.className).toContain('custom-class')
   })
 
@@ -165,5 +166,100 @@ describe('Alert', () => {
   it('passes through additional HTML attributes', () => {
     render(<Alert data-testid="my-alert">Attrs</Alert>)
     expect(screen.getByTestId('my-alert')).toBeInTheDocument()
+  })
+
+  describe('live role', () => {
+    it.each([
+      ['info', 'status'],
+      ['success', 'status'],
+      ['warning', 'alert'],
+      ['destructive', 'alert'],
+      ['error', 'alert'],
+      [undefined, 'status'],
+    ] as const)('variant %s renders role=%s', (variant, role) => {
+      render(<Alert variant={variant}>Message</Alert>)
+      expect(screen.getByText('Message').closest('[role]')).toHaveAttribute('role', role)
+    })
+
+    it("a consumer's role wins over the variant's", () => {
+      render(
+        <>
+          <Alert variant="success" role="alert">
+            Urgent success
+          </Alert>
+          <Alert variant="destructive" role="status">
+            Quiet error
+          </Alert>
+        </>
+      )
+      expect(screen.getByRole('alert')).toHaveTextContent('Urgent success')
+      expect(screen.getByRole('status')).toHaveTextContent('Quiet error')
+    })
+
+    it('an explicit role={undefined} keeps the variant role', () => {
+      // A wrapper forwarding an optional `role` passes undefined; that must
+      // not strip the live role.
+      render(
+        <>
+          <Alert variant="info" role={undefined}>
+            Info
+          </Alert>
+          <Alert variant="destructive" role={undefined}>
+            Error
+          </Alert>
+        </>
+      )
+      expect(screen.getByRole('status')).toHaveTextContent('Info')
+      expect(screen.getByRole('alert')).toHaveTextContent('Error')
+    })
+  })
+
+  describe('headingLevel', () => {
+    it('renders the title as a paragraph, not a heading, by default', () => {
+      const { container } = render(<Alert title="Heads up">Body</Alert>)
+      expect(screen.queryByRole('heading')).toBeNull()
+      expect(container.querySelector('p')).toHaveTextContent('Heads up')
+    })
+
+    it('renders the title at the given level with the same classes', () => {
+      const { container } = render(<Alert title="Base">Body</Alert>)
+      const baseClass = container.querySelector('p')!.className
+      render(
+        <Alert title="Saved" headingLevel={2}>
+          Body
+        </Alert>
+      )
+      expect(screen.getByRole('heading', { level: 2, name: 'Saved' }).className).toBe(baseClass)
+    })
+
+    it('accepts only levels 2 to 6', () => {
+      // @ts-expect-error -- 1 is not a valid heading level
+      void (<Alert headingLevel={1} />)
+      // @ts-expect-error -- 7 is not a valid heading level
+      void (<Alert headingLevel={7} />)
+    })
+  })
+
+  describe('dismiss label', () => {
+    it('reads "Dismiss" in English', () => {
+      render(<Alert dismissible>Body</Alert>)
+      expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument()
+    })
+
+    it('follows the locale and ignores toast.close overrides', () => {
+      const { unmount } = render(
+        <LocaleProvider locale={zhTW}>
+          <Alert dismissible>Body</Alert>
+        </LocaleProvider>
+      )
+      expect(screen.getByRole('button', { name: '關閉' })).toBeInTheDocument()
+      unmount()
+      render(
+        <LocaleProvider locale={{ alert: { dismiss: 'Hide' }, toast: { close: 'Shut' } }}>
+          <Alert dismissible>Body</Alert>
+        </LocaleProvider>
+      )
+      expect(screen.getByRole('button', { name: 'Hide' })).toBeInTheDocument()
+    })
   })
 })

@@ -10,7 +10,9 @@ import {
   useState,
   useRef,
   useEffect,
+  useId,
   type HTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
@@ -19,6 +21,8 @@ import { Badge, type BadgeVariant } from '../badge/Badge'
 import { Spinner } from '../spinner/Spinner'
 import { useLocale } from '../../locale'
 import { warnDeprecated } from '../../utils/deprecate'
+import { resolveTriggerNaming } from '../../utils/trigger-naming'
+import { useHasLabel } from '../../utils/use-has-label'
 
 // --- Types ---
 
@@ -183,6 +187,13 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
       searchPlaceholder,
       renderTenant,
       className,
+      // Naming attributes go to the trigger, not the root (api-extensions
+      // D26): the trigger is named "<label> <current tenant>".
+      id,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
       ...rest
     },
     ref
@@ -198,10 +209,37 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
 
     const locale = useLocale()
     const resolvedAllLabel = allLabel ?? locale.tenantSwitcher.allLabel
+    const resolvedSearchPlaceholder = searchPlaceholder ?? locale.tenantSwitcher.searchPlaceholder
     const [isOpen, setIsOpen] = useState(false)
     const [search, setSearch] = useState('')
     const dropdownRef = useRef<HTMLDivElement | null>(null)
     const searchInputRef = useRef<HTMLInputElement>(null)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const panelId = useId()
+    const valueId = `${panelId}-value`
+    // An id alone names the trigger after its <label> only if one exists
+    // (round-01 F1); known after mount, so SSR and hydration agree.
+    const triggerHasLabel = useHasLabel(triggerRef)
+    const naming = resolveTriggerNaming({
+      id,
+      ariaLabel,
+      ariaLabelledBy,
+      hasLabel: triggerHasLabel,
+      ariaDescribedBy,
+      ariaInvalid,
+      baseId: panelId,
+      valueId,
+    })
+    // Without a label source the name is the shown tenant, as before; keep
+    // the trigger's DOM as it was then (no generated id, no aria-labelledby).
+    // A consumer id stays on the trigger: it is how a <label for> finds it.
+    const { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState } = naming.trigger
+    const triggerNaming =
+      triggerLabelledBy !== valueId
+        ? { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState }
+        : triggerId === id
+          ? { id: triggerId, ...triggerState }
+          : triggerState
 
     const setRootRef = useCallback(
       (node: HTMLDivElement | null) => {
@@ -251,15 +289,29 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
       handleChange?.(tenant)
       setIsOpen(false)
       setSearch('')
+      // The option is about to unmount; keep keyboard users on the trigger.
+      triggerRef.current?.focus()
+    }
+
+    // Escape is scoped to the panel (not document) so it only fires while
+    // focus is inside, and stops there so an enclosing Modal stays open.
+    const handlePanelKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      setIsOpen(false)
+      setSearch('')
+      triggerRef.current?.focus()
     }
 
     return (
       <div ref={setRootRef} className={cn('relative', className)} {...rest}>
         {/* Trigger */}
         <button
+          ref={triggerRef}
           type="button"
           aria-expanded={isOpen}
-          aria-haspopup="listbox"
+          aria-controls={isOpen ? panelId : undefined}
+          {...triggerNaming}
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
             'flex items-center gap-2 rounded-md px-3 py-2',
@@ -275,12 +327,16 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
             {selectedTenant ? (
               <>
                 <BuildingIcon className="text-muted-foreground h-4 w-4 shrink-0" />
-                <span className="truncate">{selectedTenant.name}</span>
+                <span id={valueId} className="truncate">
+                  {selectedTenant.name}
+                </span>
               </>
             ) : (
               <>
                 <GlobeIcon className="text-primary h-4 w-4 shrink-0" />
-                <span className="text-primary">{resolvedAllLabel}</span>
+                <span id={valueId} className="text-primary">
+                  {resolvedAllLabel}
+                </span>
               </>
             )}
           </div>
@@ -294,7 +350,10 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
 
         {/* Dropdown */}
         {isOpen && (
+          // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape handler for focus inside the disclosure panel; the panel itself is not interactive
           <div
+            id={panelId}
+            onKeyDown={handlePanelKeyDown}
             className={cn(
               'absolute top-full left-0 z-50 mt-1',
               'max-h-[400px] w-[280px]',
@@ -309,7 +368,8 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder={searchPlaceholder ?? locale.tenantSwitcher.searchPlaceholder}
+                  aria-label={resolvedSearchPlaceholder}
+                  placeholder={resolvedSearchPlaceholder}
                   value={search}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   className={cn(
@@ -334,6 +394,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                     <>
                       <button
                         type="button"
+                        aria-current={!selectedTenant ? 'true' : undefined}
                         onClick={() => handleSelect(null)}
                         className={cn(
                           'flex w-full items-center gap-3 px-3 py-2.5',
@@ -371,6 +432,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                           <button
                             key={tenant.id}
                             type="button"
+                            aria-current={selected ? 'true' : undefined}
                             onClick={() => handleSelect(tenant)}
                             className={cn(
                               'hover:bg-muted w-full text-left transition-colors',
@@ -385,6 +447,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
                         <button
                           key={tenant.id}
                           type="button"
+                          aria-current={selected ? 'true' : undefined}
                           onClick={() => handleSelect(tenant)}
                           className={cn(
                             'flex w-full items-center gap-3 px-3 py-2.5',

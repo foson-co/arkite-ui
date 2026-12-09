@@ -133,6 +133,54 @@ describe('Sidebar collapsed state', () => {
   })
 })
 
+describe('SidebarToggle expanded state', () => {
+  it('reports the sidebar state and points at the aside', async () => {
+    render(
+      <Sidebar data-testid="sidebar">
+        <SidebarHeader>
+          <SidebarToggle />
+        </SidebarHeader>
+      </Sidebar>
+    )
+    const sidebar = screen.getByTestId('sidebar')
+    const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })
+
+    expect(sidebar.id).not.toBe('')
+    expect(toggle).toHaveAttribute('aria-controls', sidebar.id)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it("uses the consumer's id", () => {
+    render(
+      <Sidebar id="main-nav">
+        <SidebarToggle />
+      </Sidebar>
+    )
+    expect(screen.getByRole('complementary')).toHaveAttribute('id', 'main-nav')
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toHaveAttribute(
+      'aria-controls',
+      'main-nav'
+    )
+  })
+
+  it('falls back to a generated id when the consumer passes an empty id', () => {
+    render(
+      <Sidebar id="">
+        <SidebarToggle />
+      </Sidebar>
+    )
+    const aside = screen.getByRole('complementary')
+    expect(aside.id).not.toBe('')
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toHaveAttribute(
+      'aria-controls',
+      aside.id
+    )
+  })
+})
+
 describe('SidebarItem', () => {
   it('renders item text', () => {
     render(

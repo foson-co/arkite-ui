@@ -80,7 +80,9 @@ describe('story a11y overrides', () => {
       expect(text, f).not.toMatch(/label-title-only|enabled:\s*false|rules\s*:/)
     }
     const preview = readFileSync(resolve(STORYBOOK_DIR, 'preview.ts'), 'utf8')
-    expect(preview).toMatch(/a11y:\s*\{\s*test:\s*'error-based',?\s*\}/)
+    // 'error' is the addon's own value for "violations fail the test"; the
+    // former 'error-based' only worked by falling through to the default.
+    expect(preview).toMatch(/a11y:\s*\{[^}]*test:\s*'error',?\s*\}/)
   })
 
   it('each label-title-only disable says why, with the evidence path', () => {

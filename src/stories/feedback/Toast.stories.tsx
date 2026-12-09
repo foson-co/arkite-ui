@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import { toast, ToastContainer, useToast } from '../../components/toast'
 import { Button } from '../../components/button'
 
@@ -6,6 +7,8 @@ const meta = {
   title: 'Feedback/Toast',
   component: ToastContainer,
   parameters: { layout: 'padded' },
+  // The store is global: clear it once the story (and its axe run) is done
+  beforeEach: () => () => toast.dismissAll(),
 } satisfies Meta<typeof ToastContainer>
 
 export default meta
@@ -47,6 +50,14 @@ const ToastDemo = () => {
 
 export const Default: Story = {
   render: () => <ToastDemo />,
+  // Shows one status and one alert toast, so the axe run after the play sees both
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Success' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Error' }))
+    await expect(await canvas.findByRole('status')).toHaveTextContent('Saved successfully')
+    await expect(await canvas.findByRole('alert')).toHaveTextContent('Something went wrong')
+  },
 }
 
 // App-level wiring, done ONCE at startup — the error parser is app knowledge

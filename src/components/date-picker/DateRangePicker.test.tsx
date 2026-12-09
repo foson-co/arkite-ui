@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import fc from 'fast-check'
+import { createRef } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { DateRangePicker } from './DateRangePicker'
+import { FormControl, FormField, FormMessage } from '../form/Form'
 
 describe('DateRangePicker', () => {
   it('renders both labels with defaults', () => {
@@ -548,5 +551,198 @@ describe('DateRangePicker error semantics', () => {
       expect(input).not.toHaveAttribute('aria-invalid')
       expect(input).not.toHaveAttribute('aria-describedby')
     }
+  })
+})
+
+describe('DateRangePicker popup naming and trigger state', () => {
+  it('gives the two calendar buttons distinct names and tracks which one is open', async () => {
+    render(<DateRangePicker startLabel="Check-in" />)
+    const [startBtn, endBtn] = screen.getAllByLabelText('Open calendar')
+    expect(startBtn).toHaveAccessibleName('Open calendar Check-in')
+    expect(endBtn).toHaveAccessibleName('Open calendar End')
+
+    await userEvent.click(endBtn)
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveAccessibleName(/^End \S+ \d{4}$/)
+    expect(endBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(endBtn).toHaveAttribute('aria-controls', dialog.id)
+    expect(startBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(startBtn).not.toHaveAttribute('aria-controls')
+  })
+
+  it('makes the calendar variant popup a named dialog controlled by the trigger', async () => {
+    render(<DateRangePicker variant="calendar" />)
+    const trigger = screen.getByTestId('calendar-trigger')
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(trigger)
+    const popover = screen.getByTestId('calendar-popover')
+    expect(popover).toHaveAttribute('role', 'dialog')
+    expect(popover).toHaveAccessibleName('Select date range')
+    expect(trigger).toHaveAttribute('aria-controls', popover.id)
+  })
+})
+
+// api-extensions D26: the calendar variant names its trigger, not the root.
+describe('DateRangePicker calendar variant trigger naming', () => {
+  const range = { start: new Date(2026, 11, 1), end: new Date(2026, 11, 9) }
+  const rangeText = '2026-12-01 ~ 2026-12-09'
+  const NAMING_ATTRS = ['id', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid']
+
+  it('moves id to the trigger and names it "<label> <range>"', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <>
+        <label htmlFor="period">統計期間</label>
+        <DateRangePicker ref={ref} variant="calendar" id="period" value={range} />
+      </>
+    )
+    const trigger = screen.getByTestId('calendar-trigger')
+    expect(trigger).toHaveAttribute('id', 'period')
+    expect(trigger).toHaveAccessibleName(`統計期間 ${rangeText}`)
+    expect(ref.current).not.toHaveAttribute('id')
+  })
+
+  it('names the trigger from aria-label or aria-labelledby, not the root', () => {
+    const ref = createRef<HTMLDivElement>()
+    const { rerender } = render(
+      <DateRangePicker ref={ref} variant="calendar" aria-label="統計期間" value={range} />
+    )
+    expect(screen.getByTestId('calendar-trigger')).toHaveAccessibleName(`統計期間 ${rangeText}`)
+    expect(ref.current).not.toHaveAttribute('aria-label')
+
+    rerender(
+      <>
+        <span id="lbl">期間</span>
+        <DateRangePicker ref={ref} variant="calendar" aria-labelledby="lbl" value={range} />
+      </>
+    )
+    expect(screen.getByTestId('calendar-trigger')).toHaveAccessibleName(`期間 ${rangeText}`)
+    expect(ref.current).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('merges aria-describedby before the error id and lets aria-invalid win', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <>
+        <p id="hint">說明</p>
+        <DateRangePicker
+          ref={ref}
+          variant="calendar"
+          aria-describedby="hint"
+          aria-invalid={false}
+          error
+          errorMessage="必填"
+        />
+      </>
+    )
+    const trigger = screen.getByTestId('calendar-trigger')
+    const tokens = trigger.getAttribute('aria-describedby')!.split(' ')
+    expect(tokens).toHaveLength(2)
+    expect(tokens[0]).toBe('hint')
+    expect(document.getElementById(tokens[1])).toHaveTextContent('必填')
+    expect(trigger).toHaveAttribute('aria-invalid', 'false')
+    expect(ref.current).not.toHaveAttribute('aria-describedby')
+    expect(ref.current).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('keeps className, data-*, handlers and ref on the root', async () => {
+    const ref = createRef<HTMLDivElement>()
+    const onKeyDown = vi.fn()
+    render(
+      <DateRangePicker
+        ref={ref}
+        variant="calendar"
+        id="period"
+        className="custom"
+        data-x="1"
+        onKeyDown={onKeyDown}
+      />
+    )
+    expect(ref.current).toHaveClass('custom')
+    expect(ref.current).toHaveAttribute('data-x', '1')
+    expect(ref.current).toContainElement(screen.getByTestId('calendar-trigger'))
+    screen.getByTestId('calendar-trigger').focus()
+    await userEvent.keyboard('a')
+    expect(onKeyDown).toHaveBeenCalled()
+  })
+
+  it('without naming attributes the trigger is named by its text, as before', () => {
+    render(<DateRangePicker variant="calendar" value={range} />)
+    const trigger = screen.getByTestId('calendar-trigger')
+    expect(trigger).toHaveAccessibleName(rangeText)
+    expect(trigger).not.toHaveAttribute('id')
+    expect(trigger).not.toHaveAttribute('aria-labelledby')
+  })
+
+  it('input variant keeps id and aria-label on the root', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<DateRangePicker ref={ref} id="period" aria-label="統計期間" />)
+    expect(ref.current).toHaveAttribute('id', 'period')
+    expect(ref.current).toHaveAttribute('aria-label', '統計期間')
+  })
+
+  it('FormField + FormControl: name starts with the label, invalid, described by the error', () => {
+    render(
+      <FormField label="統計期間" errorMessage="請選擇期間">
+        <FormControl>
+          <DateRangePicker variant="calendar" value={range} />
+        </FormControl>
+        <FormMessage />
+      </FormField>
+    )
+    const trigger = screen.getByTestId('calendar-trigger')
+    expect(trigger).toHaveAccessibleName(`統計期間 ${rangeText}`)
+    expect(trigger).toHaveAttribute('aria-invalid', 'true')
+    expect(trigger).toHaveAccessibleDescription('請選擇期間')
+  })
+
+  it('[property] idrefs resolve, the name is non-empty, the root has none of the five', () => {
+    fc.assert(
+      fc.property(
+        fc.record(
+          {
+            id: fc.constantFrom('f-id', 'f-id2'),
+            'aria-label': fc.constantFrom('期間', 'Period'),
+            'aria-labelledby': fc.constantFrom('ext', 'ext ext2'),
+            'aria-describedby': fc.constantFrom('desc', 'desc ext'),
+            'aria-invalid': fc.constantFrom(true, false, 'grammar' as const),
+          },
+          { requiredKeys: [] }
+        ),
+        fc.boolean(),
+        fc.boolean(),
+        (attrs, withValue, withError) => {
+          const ref = createRef<HTMLDivElement>()
+          const { unmount } = render(
+            <>
+              <span id="ext">外部</span>
+              <span id="ext2">標籤</span>
+              <p id="desc">說明</p>
+              <DateRangePicker
+                ref={ref}
+                variant="calendar"
+                {...attrs}
+                value={withValue ? range : undefined}
+                errorMessage={withError ? '必填' : undefined}
+              />
+            </>
+          )
+          try {
+            const trigger = screen.getByTestId('calendar-trigger')
+            for (const attr of ['aria-labelledby', 'aria-describedby']) {
+              const tokens = (trigger.getAttribute(attr) ?? '').split(/\s+/).filter(Boolean)
+              for (const token of tokens) expect(document.getElementById(token)).not.toBeNull()
+            }
+            expect(trigger).toHaveAccessibleName(/\S/)
+            for (const attr of NAMING_ATTRS) expect(ref.current).not.toHaveAttribute(attr)
+          } finally {
+            unmount()
+          }
+        }
+      ),
+      { numRuns: 60 }
+    )
   })
 })

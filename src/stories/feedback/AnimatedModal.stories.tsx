@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
 import { AnimatedModal } from '../../components/motion'
 import { Button } from '../../components/button'
+import { openDialog } from '../play-open-dialog'
 
 const meta: Meta = {
   title: 'Feedback/AnimatedModal',
@@ -39,6 +40,8 @@ const DefaultDemo = () => {
 }
 
 export const Default: StoryFn = () => <DefaultDemo />
+Default.play = ({ canvasElement }) =>
+  openDialog({ canvasElement, trigger: 'Open Animated Modal', name: 'Animated Modal' })
 
 const SizesDemo = () => {
   const [size, setSize] = useState<'sm' | 'md' | 'lg' | 'xl' | null>(null)

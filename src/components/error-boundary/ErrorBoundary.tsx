@@ -74,7 +74,7 @@ function DefaultErrorFallback({
       <div className="space-y-1">
         <h3 className="text-lg font-semibold">{locale.emptyState.errorTitle}</h3>
         <p className="text-muted-foreground max-w-md text-sm">
-          {error.message || 'An unexpected error occurred.'}
+          {error.message || locale.emptyState.unexpectedError}
         </p>
       </div>
       <Button variant="outline" onClick={reset}>

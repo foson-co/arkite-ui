@@ -1,7 +1,19 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
+import {
+  forwardRef,
+  useCallback,
+  useContext,
+  useRef,
+  type ForwardedRef,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react'
 import { cn } from '../../utils/cn'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 import { focusRing } from '../../utils/focus'
 import { useLocale } from '../../locale'
+// Only the context file: importing `AdminLayout` would pull the sidebar,
+// navbar and toast into PageHeader's chunk (layout-sticky-sidebar Design I-8).
+import { AdminLayoutStateContext } from '../admin-layout/admin-layout-context'
 
 export type PageHeaderSize = 'sm' | 'md' | 'lg'
 
@@ -22,6 +34,17 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   onBack?: () => void
   /** Back button aria-label */
   backLabel?: string
+  /**
+   * Keeps the whole header — including any `children`, such as a tabs row — at
+   * the top of the scroll container, with a bottom border and an opaque
+   * background. Inside `AdminLayout` it sticks to the top of `<main>`, reaches
+   * main's edges, and publishes its height as `--arkite-sticky-top` on main so
+   * a table header or side rail can sit right below it. Use one per layout.
+   *
+   * Sticky only holds within the header's parent: when a `Tabs` root wraps the
+   * header, that root must span the whole page content.
+   */
+  sticky?: boolean
 }
 
 function ArrowLeftIcon() {
@@ -35,6 +58,78 @@ function ArrowLeftIcon() {
       />
     </svg>
   )
+}
+
+/**
+ * Where the stuck header's top edge sits. A sticky element's `top` is measured
+ * from the scroll container's padding edge inset by its padding, so `top: 0`
+ * inside a padded `<main>` would stop one padding below main's top; pulling it
+ * up by `--arkite-main-padding-top` puts it on main's top edge. Outside
+ * `AdminLayout` the variable is unset and this resolves to `0px`.
+ * (layout-sticky-sidebar Design 3.5, revision 3.)
+ */
+const stickyTop = '-top-[var(--arkite-main-padding-top,0px)]'
+
+/**
+ * Sticky root classes. The negative margins stretch the header over main's
+ * padding and the matching padding puts the content back where a non-sticky
+ * header would have it. All read `--arkite-main-padding-*`, unset (so `0px`)
+ * outside `AdminLayout`. Classes, not inline style, so a consumer
+ * `className` / `style` can still override them.
+ */
+const stickyStyles = cn(
+  'sticky z-30 border-b bg-background pb-4',
+  stickyTop,
+  '-mt-[var(--arkite-main-padding-top,0px)] pt-[var(--arkite-main-padding-top,0px)]',
+  '-ml-[var(--arkite-main-padding-left,0px)] pl-[var(--arkite-main-padding-left,0px)]',
+  '-mr-[var(--arkite-main-padding-right,0px)] pr-[var(--arkite-main-padding-right,0px)]'
+)
+
+/** Merges the internal root ref with a forwarded ref. */
+function useMergedRef(
+  localRef: { current: HTMLDivElement | null },
+  forwardedRef: ForwardedRef<HTMLDivElement>
+) {
+  return useCallback(
+    (node: HTMLDivElement | null) => {
+      localRef.current = node
+      if (typeof forwardedRef === 'function') {
+        forwardedRef(node)
+      } else if (forwardedRef) {
+        forwardedRef.current = node
+      }
+    },
+    [localRef, forwardedRef]
+  )
+}
+
+/**
+ * Reports a sticky header's border-box height to the enclosing `AdminLayout`,
+ * which writes it to `--arkite-sticky-top` on main. Does nothing when not
+ * sticky, outside `AdminLayout`, or without `ResizeObserver`. Heights go
+ * straight to the layout's registry — never through React state.
+ */
+function useStickyHeaderHeight(enabled: boolean, rootRef: { current: HTMLDivElement | null }) {
+  const layout = useContext(AdminLayoutStateContext)
+  const registerStickyHeader = layout?.registerStickyHeader
+
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current
+    // No `ResizeObserver`: the layout writes no variables either, so register
+    // nothing rather than publish a height that would never update (I-2).
+    if (!enabled || !registerStickyHeader || !root || typeof ResizeObserver === 'undefined') return
+    const registration = registerStickyHeader()
+    registration.setHeight(root.getBoundingClientRect().height)
+    const observer = new ResizeObserver((entries) => {
+      const size = entries[entries.length - 1]?.borderBoxSize?.[0]
+      registration.setHeight(size ? size.blockSize : root.getBoundingClientRect().height)
+    })
+    observer.observe(root, { box: 'border-box' })
+    return () => {
+      observer.disconnect()
+      registration.unregister()
+    }
+  }, [enabled, registerStickyHeader, rootRef])
 }
 
 const sizeStyles: Record<PageHeaderSize, { title: string; description: string }> = {
@@ -55,6 +150,7 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
       badge,
       onBack,
       backLabel,
+      sticky = false,
       className,
       children,
       ...props
@@ -62,8 +158,11 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
     ref
   ) => {
     const locale = useLocale()
+    const rootRef = useRef<HTMLDivElement | null>(null)
+    const setRefs = useMergedRef(rootRef, ref)
+    useStickyHeaderHeight(sticky, rootRef)
     return (
-      <div ref={ref} className={cn('space-y-1', className)} {...props}>
+      <div ref={setRefs} className={cn('space-y-1', sticky && stickyStyles, className)} {...props}>
         {breadcrumb && <div className="mb-2">{breadcrumb}</div>}
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">

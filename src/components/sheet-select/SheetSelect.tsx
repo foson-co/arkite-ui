@@ -104,6 +104,7 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
   ) => {
     const locale = useLocale()
     const errorId = useId()
+    const headingId = useId()
     const isValueControlled = value !== undefined
     const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue)
     const currentValue = isValueControlled ? value : internalValue
@@ -115,6 +116,19 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
       setInternalOpen(next)
       if (next !== open) onOpenChange?.(next)
     }
+
+    // The sheet and its listbox share one name: the heading when there is a
+    // title, else whatever names the trigger (its consumer aria-labelledby or
+    // aria-label — read here, still spread onto the trigger), else the
+    // placeholder. Never the trigger itself, whose name includes the value.
+    const sheetName = title
+      ? { 'aria-labelledby': headingId }
+      : props['aria-labelledby']
+        ? { 'aria-labelledby': props['aria-labelledby'] }
+        : props['aria-label']
+          ? { 'aria-label': props['aria-label'] }
+          : // `||`: an empty placeholder must not leave the sheet unnamed
+            { 'aria-label': placeholder || locale.sheetSelect.placeholder }
 
     const handleSelect = (option: SheetSelectOption) => {
       if (option.disabled) return
@@ -168,6 +182,7 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
           position="bottom"
           showCloseButton={false}
           className={cn('h-auto max-h-[85dvh] rounded-t-2xl', classNames?.sheet)}
+          {...sheetName}
         >
           {/* Grab handle */}
           <div
@@ -175,13 +190,11 @@ export const SheetSelect = forwardRef<HTMLButtonElement, SheetSelectProps>(
             aria-hidden="true"
           />
           {title && (
-            <div className="text-foreground mb-2 px-1 text-base font-semibold">{title}</div>
+            <div id={headingId} className="text-foreground mb-2 px-1 text-base font-semibold">
+              {title}
+            </div>
           )}
-          <div
-            role="listbox"
-            aria-label={typeof title === 'string' ? title : undefined}
-            className="space-y-1"
-          >
+          <div role="listbox" className="space-y-1" {...sheetName}>
             {options.map((option) => {
               const isSelected = option.value === currentValue
               return (

@@ -3,6 +3,12 @@ import type { Meta, StoryFn } from '@storybook/react-vite'
 import { DateRangePicker, type DateRangeValue } from '../../components/date-picker/DateRangePicker'
 import { FilterBar, FilterBarFilters } from '../../components/filter-bar/FilterBar'
 import { FilterSelect } from '../../components/filter-bar/FilterSelect'
+import { expect, within } from 'storybook/test'
+import { openDialog } from '../play-open-dialog'
+
+// Month the input variant's calendar shows when no date is set
+const currentMonth = () =>
+  new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
 const meta: Meta<typeof DateRangePicker> = {
   title: 'Form/DateRangePicker',
@@ -34,6 +40,12 @@ function DefaultDemo() {
 }
 
 export const Default: StoryFn = () => <DefaultDemo />
+Default.play = ({ canvasElement }) =>
+  openDialog({
+    canvasElement,
+    trigger: 'Open calendar Start',
+    name: `Start ${currentMonth()}`,
+  })
 
 // ── With Preset Dates ──
 
@@ -140,12 +152,19 @@ function CalendarRangeDemo() {
         setStartDate(null)
         setEndDate(null)
       }}
-      aria-label="Select date range"
+      aria-label="Stay"
     />
   )
 }
 
+// The calendar variant names its trigger "<label> <range text>"
+// (api-extensions D26); the popup keeps its own name (a11y-remaining AC-37).
 export const CalendarRange: StoryFn = () => <CalendarRangeDemo />
+CalendarRange.play = async ({ canvasElement }) => {
+  const trigger = within(canvasElement).getByRole('button', { name: /^Stay\b/ })
+  await expect(trigger).toHaveAccessibleName('Stay Select date range')
+  await openDialog({ canvasElement, trigger: 'Stay Select date range', name: 'Select date range' })
+}
 
 // ── Calendar Range with Preset Dates ──
 
@@ -166,7 +185,7 @@ function CalendarRangePresetDemo() {
         setStartDate(null)
         setEndDate(null)
       }}
-      aria-label="Select date range"
+      aria-label="Stay"
     />
   )
 }

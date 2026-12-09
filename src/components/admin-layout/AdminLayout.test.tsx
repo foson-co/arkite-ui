@@ -1,7 +1,16 @@
-import { render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi } from 'vitest'
-import { AdminLayout, type AdminLayoutProps } from './AdminLayout'
+import { useState } from 'react'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import {
+  AdminLayout,
+  useAdminLayout,
+  type AdminLayoutProps,
+  type AdminLayoutSidebarHeaderState,
+  type AdminLayoutState,
+} from './AdminLayout'
+import { NAV_HINT_OPEN_DELAY } from './nav-hint'
+import { __resetWarnings } from '../../utils/deprecate'
 
 const defaultProps: AdminLayoutProps = {
   currentPath: '/dashboard',
@@ -415,6 +424,34 @@ describe('AdminLayout', () => {
   })
 })
 
+describe('AdminLayout classic collapse controls', () => {
+  it('names the collapsed brand button by its action', async () => {
+    const user = userEvent.setup()
+    renderLayout()
+    const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })
+    const sidebarId = toggle.getAttribute('aria-controls')
+    expect(sidebarId).toBeTruthy()
+
+    await user.click(toggle)
+    const expand = screen.getByRole('button', { name: 'Expand menu' })
+    expect(expand).toHaveAttribute('aria-expanded', 'false')
+    expect(expand).toHaveAttribute('aria-controls', sidebarId)
+    expect(expand).toHaveAttribute('title', 'Expand menu')
+  })
+
+  it('moves focus to the button that replaces the one pressed', async () => {
+    const user = userEvent.setup()
+    renderLayout()
+    screen.getByRole('button', { name: 'Toggle sidebar' }).focus()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: 'Expand menu' })).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toHaveFocus()
+  })
+})
+
 describe('AdminLayout current location', () => {
   const railNavigation = [
     { label: 'Market', path: '/market', items: [{ path: '/market/tw', label: 'TW Stocks' }] },
@@ -526,5 +563,391 @@ describe('AdminLayout classic renderLink', () => {
       renderLink: linkTo,
     })
     expect(screen.getByRole('link', { name: /Market/ })).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+// layout-sticky-sidebar S1: implementer's basic tests. The AC acceptance
+// tests are written by the verifier.
+describe('AdminLayout layout state (useAdminLayout)', () => {
+  let seen: AdminLayoutState | null = null
+  function Reader() {
+    seen = useAdminLayout()
+    return <span data-testid="reader">{seen?.sidebarCollapsed ? 'collapsed' : 'expanded'}</span>
+  }
+
+  it('returns null outside an AdminLayout without warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { result } = renderHook(() => useAdminLayout())
+    expect(result.current).toBeNull()
+    expect(warn).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
+    warn.mockRestore()
+    error.mockRestore()
+  })
+
+  it('gives page content the main element and the collapsed state', () => {
+    renderLayout({ children: <Reader /> })
+    expect(seen).not.toBeNull()
+    expect(seen!.mainRef.current).toBe(screen.getByRole('main'))
+    expect(Object.keys(seen!).sort()).toEqual([
+      'mainRef',
+      'setSidebarCollapsed',
+      'sidebarCollapsed',
+    ])
+    expect(screen.getByTestId('reader')).toHaveTextContent('expanded')
+  })
+
+  it.each(['classic', 'rail'] as const)('reaches the same main from a slot (%s)', (variant) => {
+    renderLayout({ sidebarVariant: variant, navbarRight: <Reader />, children: <div /> })
+    expect(seen!.mainRef.current).toBe(screen.getByRole('main'))
+  })
+
+  it('defaultSidebarCollapsed renders collapsed first', () => {
+    const { container } = renderLayout({ defaultSidebarCollapsed: true })
+    expect(container.querySelector('aside')).toHaveStyle({ width: '64px' })
+    expect(screen.getByRole('button', { name: 'Expand menu' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Toggle sidebar' })).not.toBeInTheDocument()
+  })
+
+  it('uncontrolled: the toggle collapses and reports the new state once', async () => {
+    const onChange = vi.fn()
+    renderLayout({ onSidebarCollapsedChange: onChange, children: <Reader /> })
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(screen.getByTestId('reader')).toHaveTextContent('collapsed')
+  })
+
+  it('controlled: a press only requests; the prop decides', async () => {
+    const onChange = vi.fn()
+    const { rerender, container } = renderLayout({
+      sidebarCollapsed: false,
+      onSidebarCollapsedChange: onChange,
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(container.querySelector('aside')).toHaveStyle({ width: '240px' })
+
+    rerender(
+      <AdminLayout {...defaultProps} sidebarCollapsed={true} onSidebarCollapsedChange={onChange} />
+    )
+    expect(container.querySelector('aside')).toHaveStyle({ width: '64px' })
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('setSidebarCollapsed takes the same path and skips same-value requests', () => {
+    const onChange = vi.fn()
+    renderLayout({ onSidebarCollapsedChange: onChange, children: <Reader /> })
+    act(() => seen!.setSidebarCollapsed(false))
+    expect(onChange).not.toHaveBeenCalled()
+    act(() => seen!.setSidebarCollapsed(true))
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(screen.getByTestId('reader')).toHaveTextContent('collapsed')
+    expect(screen.getByRole('button', { name: 'Expand menu' })).toBeInTheDocument()
+    act(() => seen!.setSidebarCollapsed(true))
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('rail keeps its width; the state is still stored', () => {
+    const onChange = vi.fn()
+    const { container } = renderLayout({
+      sidebarVariant: 'rail',
+      defaultSidebarCollapsed: true,
+      onSidebarCollapsedChange: onChange,
+      children: <Reader />,
+    })
+    const rail = container.querySelector('aside')!
+    expect(rail).toHaveClass('w-[72px]')
+    expect(screen.getByTestId('reader')).toHaveTextContent('collapsed')
+    act(() => seen!.setSidebarCollapsed(false))
+    expect(onChange).toHaveBeenCalledWith(false)
+    expect(container.querySelector('aside')).toHaveClass('w-[72px]')
+    expect(screen.getByTestId('reader')).toHaveTextContent('expanded')
+  })
+
+  it('controlled + rejected press: focus stays on the toggle; a later prop change does not move it', async () => {
+    function Host() {
+      const [collapsed, setCollapsed] = useState(false)
+      return (
+        <AdminLayout
+          {...defaultProps}
+          sidebarCollapsed={collapsed}
+          onSidebarCollapsedChange={() => {}}
+        >
+          <button type="button" onClick={() => setCollapsed((c) => !c)}>
+            Flip from outside
+          </button>
+        </AdminLayout>
+      )
+    }
+    render(<Host />)
+    const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })
+    toggle.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(document.activeElement).toBe(toggle)
+
+    // A prop-driven change (not the toggle) must not run the stale handoff.
+    act(() => screen.getByRole('button', { name: 'Flip from outside' }).click())
+    expect(screen.getByRole('button', { name: 'Expand menu' })).toBeInTheDocument()
+    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Expand menu' }))
+  })
+
+  it('controlled + accepted press hands focus to the brand expand button', async () => {
+    function Host() {
+      const [collapsed, setCollapsed] = useState(false)
+      return (
+        <AdminLayout
+          {...defaultProps}
+          sidebarCollapsed={collapsed}
+          onSidebarCollapsedChange={setCollapsed}
+        />
+      )
+    }
+    render(<Host />)
+    screen.getByRole('button', { name: 'Toggle sidebar' }).focus()
+    await userEvent.keyboard('{Enter}')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Expand menu' }))
+    await userEvent.keyboard('{Enter}')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Toggle sidebar' }))
+  })
+
+  it('without ResizeObserver writes no --arkite-* variable', () => {
+    expect(typeof ResizeObserver).toBe('undefined')
+    const { container } = renderLayout({ bottomNav: <div>tabs</div> })
+    const root = container.firstElementChild as HTMLElement
+    const main = screen.getByRole('main')
+    expect(root.getAttribute('style')).toBeNull()
+    expect(main.getAttribute('style')).toBeNull()
+  })
+
+  it('main gets the scroll-padding class and keeps the base classes', () => {
+    renderLayout({ bottomNav: <div>tabs</div>, classNames: { main: 'p-4' } })
+    const main = screen.getByRole('main')
+    expect(main.className.split(' ').sort()).toEqual(
+      [
+        'flex-1',
+        'overflow-auto',
+        'max-md:pb-24',
+        'p-4',
+        'scroll-pt-[var(--arkite-sticky-top,0px)]',
+      ].sort()
+    )
+  })
+})
+
+/**
+ * jsdom guesses `:focus-visible` from the events before a focus, and guesses
+ * differently from a browser (a second Tab in a row does not match). Here a
+ * focused element is keyboard-focused; the keyboard/pointer distinction itself
+ * is checked in a real browser (`AdminLayout.keyboard.test.tsx`).
+ */
+function focusIsVisible() {
+  const matches = Element.prototype.matches
+  return vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+    this: Element,
+    selector: string
+  ) {
+    return selector === ':focus-visible'
+      ? this === document.activeElement
+      : matches.call(this, selector)
+  })
+}
+
+describe('AdminLayout sidebarHeader slot', () => {
+  it('renders between the brand and the navigation in classic, outside the scroll area', () => {
+    const { container } = renderLayout({
+      sidebarHeader: <input aria-label="Filter menu" />,
+      classNames: { sidebarHeader: 'x-test' },
+    })
+    const input = screen.getByRole('textbox', { name: 'Filter menu' })
+    const slot = input.parentElement!
+    expect(slot).toHaveClass('border-b', 'px-2', 'py-2', 'x-test')
+    const aside = container.querySelector('aside')!
+    const children = Array.from(aside.children)
+    expect(children.indexOf(slot)).toBe(1)
+    expect(children[2]).toContainElement(screen.getByText('Dashboard'))
+  })
+
+  it('renders between the brand and the scroll area in rail', () => {
+    const { container } = renderLayout({
+      sidebarVariant: 'rail',
+      sidebarHeader: <input aria-label="Filter menu" />,
+    })
+    const slot = screen.getByRole('textbox', { name: 'Filter menu' }).parentElement!
+    const children = Array.from(container.querySelector('aside')!.children)
+    expect(children.indexOf(slot)).toBe(1)
+    expect(children[2]).toHaveClass('overflow-y-auto')
+  })
+
+  it('calls a function with the collapsed state and variant, again after collapsing', async () => {
+    const sidebarHeader = vi.fn(({ collapsed }: AdminLayoutSidebarHeaderState) =>
+      collapsed ? <span>icon</span> : <span>full</span>
+    )
+    renderLayout({ sidebarHeader })
+    expect(sidebarHeader).toHaveBeenLastCalledWith({ collapsed: false, variant: 'classic' })
+    expect(screen.getByText('full')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    expect(sidebarHeader).toHaveBeenLastCalledWith({ collapsed: true, variant: 'classic' })
+    expect(screen.getByText('icon')).toBeInTheDocument()
+  })
+
+  it('calls it with collapsed false for the rail', () => {
+    const sidebarHeader = vi.fn(() => null)
+    renderLayout({ sidebarVariant: 'rail', sidebarHeader })
+    expect(sidebarHeader).toHaveBeenLastCalledWith({ collapsed: false, variant: 'rail' })
+  })
+
+  it.each([null, undefined, false])(
+    'renders no container when the function returns %s',
+    (value) => {
+      const plain = renderLayout().container.querySelector('aside')!.innerHTML
+      cleanup()
+      const html = renderLayout({ sidebarHeader: () => value }).container.querySelector(
+        'aside'
+      )!.innerHTML
+      // useId: React 18 `:r5:`, React 19.0–19.1 `«r5»`, React 19.2+ `_r_5_`
+      const stripIds = (s: string) =>
+        s
+          .replace(/:r[0-9a-z]+:/g, '')
+          .replace(/«r[0-9a-z]+»/g, '')
+          .replace(/_r_[0-9a-z]+_/g, '')
+      expect(stripIds(html)).toBe(stripIds(plain))
+    }
+  )
+
+  it('neither renders nor calls it when the sidebar is hidden', () => {
+    const sidebarHeader = vi.fn(() => <span>slot</span>)
+    renderLayout({ hideSidebar: true, sidebarHeader })
+    expect(sidebarHeader).not.toHaveBeenCalled()
+    expect(screen.queryByText('slot')).not.toBeInTheDocument()
+  })
+})
+
+describe('AdminLayout nav item description', () => {
+  const describedNav: AdminLayoutProps['navigation'] = [
+    {
+      label: 'Main',
+      description: 'Group description',
+      items: [
+        { path: '/stores', label: 'Stores', description: '管理門市與營業時間' },
+        { path: '/users', label: 'Users' },
+      ],
+    },
+  ]
+
+  beforeEach(() => {
+    __resetWarnings()
+    focusIsVisible()
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('describes a classic item without changing its name; items without one get nothing', () => {
+    renderLayout({ navigation: describedNav })
+    const stores = screen.getByRole('button', { name: 'Stores' })
+    expect(stores).toHaveAccessibleDescription('管理門市與營業時間')
+    const target = document.getElementById(stores.getAttribute('aria-describedby')!)!
+    expect(target).toHaveAttribute('hidden')
+    expect(stores).toContainElement(target)
+    expect(screen.getByRole('button', { name: 'Users' })).not.toHaveAttribute('aria-describedby')
+    // The classic sidebar ignores the group description.
+    expect(screen.queryByText('Group description')).not.toBeInTheDocument()
+  })
+
+  it('merges into the aria-describedby of a renderLink element, consumer first', () => {
+    renderLayout({
+      navigation: describedNav,
+      renderLink: ({ href, children, className }) => (
+        <a href={href} className={className} aria-describedby="x x">
+          {children}
+        </a>
+      ),
+    })
+    const link = screen.getByRole('link', { name: 'Stores' })
+    const [first, second, ...rest] = link.getAttribute('aria-describedby')!.split(' ')
+    expect(first).toBe('x')
+    expect(document.getElementById(second)).toHaveTextContent('管理門市與營業時間')
+    expect(rest).toEqual([])
+    expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('aria-describedby', 'x x')
+  })
+
+  it('renders a Fragment from renderLink as returned, with one dev warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    renderLayout({
+      navigation: describedNav,
+      renderLink: ({ href, children }) => (
+        <>
+          <a href={href}>{children}</a>
+        </>
+      ),
+    })
+    expect(screen.getByRole('link', { name: 'Stores' })).not.toHaveAttribute('aria-describedby')
+    const calls = warn.mock.calls.filter(([m]) => String(m).includes('AdminLayout'))
+    expect(calls).toHaveLength(1)
+    warn.mockRestore()
+  })
+
+  it('describes a rail group with its description, name unchanged', () => {
+    renderLayout({ sidebarVariant: 'rail', navigation: describedNav })
+    expect(screen.getByRole('button', { name: 'Main' })).toHaveAccessibleDescription(
+      'Group description'
+    )
+  })
+
+  it('shows the label in a hint for a collapsed item on keyboard focus', async () => {
+    renderLayout()
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    act(() => screen.getByRole('button', { name: 'Users' }).focus())
+    const popup = document.body.querySelector('[data-nav-hint]')!
+    expect(popup).toHaveTextContent('Users')
+    expect(popup.closest('aside')).toBeNull()
+  })
+
+  // AC-33 revision 4: the default logout (no `sidebarFooter`) is one of the
+  // collapsed sidebar's items; consumer `sidebarFooter` content is not.
+  it('shows the logout label in a hint when collapsed, on focus and on hover', async () => {
+    renderLayout({ onLogout: vi.fn() })
+    const hint = () => document.body.querySelector('[data-nav-hint]')
+    const logout = () => screen.getByRole('button', { name: 'Logout' })
+
+    act(() => logout().focus())
+    expect(hint()).toBeNull()
+    act(() => logout().blur())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    act(() => logout().focus())
+    expect(hint()).toHaveTextContent('Logout')
+    act(() => logout().blur())
+    expect(hint()).toBeNull()
+
+    vi.useFakeTimers()
+    try {
+      fireEvent.pointerEnter(logout(), { pointerType: 'mouse' })
+      act(() => vi.advanceTimersByTime(NAV_HINT_OPEN_DELAY))
+      expect(hint()).toHaveTextContent('Logout')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('gives consumer sidebarFooter content no hint when collapsed', async () => {
+    renderLayout({
+      onLogout: vi.fn(),
+      sidebarFooter: <button type="button">Sign out</button>,
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    act(() => screen.getByRole('button', { name: 'Sign out' }).focus())
+    expect(document.body.querySelector('[data-nav-hint]')).toBeNull()
+  })
+
+  it('shows no hint for an expanded item without a description', () => {
+    renderLayout({ navigation: describedNav })
+    act(() => screen.getByRole('button', { name: 'Users' }).focus())
+    expect(document.body.querySelector('[data-nav-hint]')).toBeNull()
+    act(() => screen.getByRole('button', { name: 'Stores' }).focus())
+    expect(document.body.querySelector('[data-nav-hint]')).toHaveTextContent('管理門市與營業時間')
   })
 })

@@ -13,6 +13,8 @@ import {
 } from '../../components/command-palette'
 import { Button } from '../../components/button'
 import { Kbd } from '../../components/kbd'
+import { expect, screen } from 'storybook/test'
+import { openDialog } from '../play-open-dialog'
 
 const meta: Meta = {
   component: CommandDialog,
@@ -98,3 +100,10 @@ const DialogDemo = () => {
 }
 
 export const Dialog: StoryFn = () => <DialogDemo />
+Dialog.play = async ({ canvasElement }) => {
+  await openDialog({ canvasElement, trigger: 'Open Command Palette', name: 'Command palette' })
+  await expect(screen.getByRole('dialog', { name: 'Command palette' })).toHaveAttribute(
+    'aria-modal',
+    'true'
+  )
+}

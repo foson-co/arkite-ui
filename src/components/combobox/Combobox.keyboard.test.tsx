@@ -175,3 +175,60 @@ describe('Combobox keyboard interaction (WAI-ARIA APG combobox pattern)', () => 
     })
   })
 })
+
+// Chromium's own names, read over CDP (src/test-commands.ax.ts): JavaScript
+// accname implementations disagree with Chromium about popups labelled by the
+// trigger, so they are not evidence here (api-extensions AC-78).
+const realBrowser = !navigator.userAgent.includes('jsdom')
+
+describe.skipIf(!realBrowser)('Combobox names in Chromium (CDP)', () => {
+  const countries: ComboboxOption[] = [
+    { value: 'tw', label: '台灣' },
+    { value: 'jp', label: '日本' },
+  ]
+
+  async function getAXName(selector: string) {
+    const { commands } = await import('vitest/browser')
+    return commands.getAXName(selector)
+  }
+
+  async function namesAfterOpening() {
+    const trigger = await getAXName('[role="combobox"][aria-haspopup]')
+    await userEvent.setup().click(screen.getByRole('combobox'))
+    await screen.findByRole('dialog')
+    const popup = await getAXName('[role="dialog"]')
+    return { trigger: trigger?.name, popup: popup?.name }
+  }
+
+  it('<label for> with a required asterisk: "國家 台灣", popup "國家"', async () => {
+    render(
+      <>
+        <label htmlFor="country">
+          國家<span aria-hidden="true"> *</span>
+        </label>
+        <Combobox id="country" options={countries} defaultValue="tw" />
+      </>
+    )
+    expect(await namesAfterOpening()).toEqual({ trigger: '國家 台灣', popup: '國家' })
+  })
+
+  it('aria-label: "國家 台灣", popup "國家"', async () => {
+    render(<Combobox aria-label="國家" options={countries} defaultValue="tw" />)
+    expect(await namesAfterOpening()).toEqual({ trigger: '國家 台灣', popup: '國家' })
+  })
+
+  it('aria-labelledby: "國家 台灣", popup "國家"', async () => {
+    render(
+      <>
+        <span id="lbl">國家</span>
+        <Combobox aria-labelledby="lbl" options={countries} defaultValue="tw" />
+      </>
+    )
+    expect(await namesAfterOpening()).toEqual({ trigger: '國家 台灣', popup: '國家' })
+  })
+
+  it('no label: popup named by the placeholder, never by the value', async () => {
+    render(<Combobox options={countries} defaultValue="tw" />)
+    expect(await namesAfterOpening()).toEqual({ trigger: '台灣', popup: 'Select...' })
+  })
+})

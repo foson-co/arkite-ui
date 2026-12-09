@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
 import { Modal } from '../../components/modal'
 import { Button } from '../../components/button'
+import { openDialog } from '../play-open-dialog'
 
 const meta = {
   title: 'Feedback/Modal',
@@ -47,6 +48,8 @@ const DefaultDemo = () => {
 }
 
 export const Default: StoryFn = () => <DefaultDemo />
+Default.play = ({ canvasElement }) =>
+  openDialog({ canvasElement, trigger: 'Open Modal', name: 'Confirm Action' })
 
 const LargeDemo = () => {
   const [open, setOpen] = useState(false)

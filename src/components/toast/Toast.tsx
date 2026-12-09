@@ -2,6 +2,7 @@ import { forwardRef, isValidElement, useEffect, useMemo, useState, type ReactNod
 import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
+import { useLocale } from '../../locale'
 import { X, CheckCircle2, AlertCircle, AlertTriangle, Info, Loader2 } from 'lucide-react'
 import { useToastStore } from './toast-store'
 import { toast as toastApi, type ToastFromErrorOptions, type ToastOptions } from './toast-api'
@@ -64,6 +65,29 @@ const iconMap: Record<ResolvedToastVariant, typeof Info | null> = {
   info: Info,
 }
 
+/**
+ * Live role per variant: the urgent ones interrupt (`alert`), the rest are
+ * polite status messages (`status`). `isLoading` does not change it.
+ */
+const liveRole: Record<ResolvedToastVariant, 'alert' | 'status'> = {
+  default: 'status',
+  success: 'status',
+  info: 'status',
+  warning: 'alert',
+  destructive: 'alert',
+}
+
+/**
+ * The container is a live region that stays on the page while toasts come and
+ * go: a polite `status` toast inserted with its text is often not announced on
+ * its own, so the container announces the addition.
+ */
+const toastRegionProps = {
+  'aria-live': 'polite',
+  'aria-relevant': 'additions text',
+  'aria-atomic': false,
+} as const
+
 const positionStyles: Record<ToastPosition, string> = {
   'top-right': 'top-4 right-4',
   'top-left': 'top-4 left-4',
@@ -90,6 +114,7 @@ export function Toast({
   onClose,
   className,
 }: ToastProps) {
+  const locale = useLocale()
   const [isExiting, setIsExiting] = useState(false)
   if (variant === 'error') {
     warnDeprecated('Toast', 'variant="error"', 'variant="destructive"')
@@ -114,7 +139,7 @@ export function Toast({
 
   return (
     <div
-      role="alert"
+      role={liveRole[resolvedVariant]}
       className={cn(
         'pointer-events-auto flex w-full max-w-sm gap-3 rounded-lg border p-4 shadow-lg transition-all duration-200',
         variantStyles[resolvedVariant],
@@ -153,7 +178,7 @@ export function Toast({
         )}
       >
         <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
+        <span className="sr-only">{locale.toast.close}</span>
       </button>
     </div>
   )
@@ -172,6 +197,7 @@ export const ToastContainer = forwardRef<HTMLDivElement, ToastContainerProps>(
     return (
       <div
         ref={ref}
+        {...toastRegionProps}
         className={cn(
           'pointer-events-none fixed z-50 flex flex-col gap-2',
           positionStyles[position],

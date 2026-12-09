@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { Spinner } from '../spinner/Spinner'
 import { warnDeprecated } from '../../utils/deprecate'
@@ -16,7 +16,11 @@ export interface LoadingOverlayProps extends HTMLAttributes<HTMLDivElement> {
   fullscreen?: boolean
   /** Spinner size */
   size?: 'sm' | 'md' | 'lg'
-  /** Loading text below spinner */
+  /**
+   * Loading text below spinner. It also becomes the spinner's accessible name
+   * (the status reads "Saving…" instead of the generic "Loading"); ignored
+   * when `children` replaces the default content.
+   */
   label?: string
 }
 
@@ -39,14 +43,21 @@ export const LoadingOverlay = forwardRef<HTMLDivElement, LoadingOverlayProps>(
     if (open === undefined && visible !== undefined) {
       warnDeprecated('LoadingOverlay', 'visible', 'open')
     }
+    // Called before the early return so the hook order never changes
+    const labelId = useId()
     const isOpen = open ?? visible ?? true
     if (!isOpen) return null
 
+    // The visible label names the status: aria-labelledby wins over the
+    // Spinner's own locale aria-label, so the text a sighted user sees is the
+    // text a screen reader announces — one source, nothing hidden.
     const content = children || (
       <>
-        <Spinner size={size} />
+        <Spinner size={size} aria-labelledby={label ? labelId : undefined} />
         {label && (
-          <p className={cn('text-muted-foreground text-sm', !fullscreen && 'mt-2')}>{label}</p>
+          <p id={labelId} className={cn('text-muted-foreground text-sm', !fullscreen && 'mt-2')}>
+            {label}
+          </p>
         )}
       </>
     )

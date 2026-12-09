@@ -10,6 +10,7 @@ import { playwright } from '@vitest/browser-playwright'
 import tailwindcss from '@tailwindcss/vite'
 
 import { emulateMedia, interactionBaselineSource } from './src/test-commands.style'
+import { getAXName } from './src/test-commands.ax'
 
 const dirname =
   typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url))
@@ -49,9 +50,18 @@ export default defineConfig({
       // must hold in both. Same files as the unit run, real DOM truth.
       {
         extends: true,
+        // Same as style-browser below: the keyboard specs import dependencies
+        // (fast-check, the CDP commands) a cached pre-bundle may not have seen,
+        // and a mid-run re-optimize reloads and fails whole files.
+        optimizeDeps: { force: true },
         test: {
           name: 'keyboard-browser',
           include: ['src/**/*.keyboard.test.tsx'],
+          // One file at a time: these specs drive real input and assert where
+          // focus lands. Files running side by side in the same browser steal
+          // focus from each other and fail at random under load (0.26.0:
+          // reproduced parallel, gone when serial).
+          fileParallelism: false,
           // Same runner, same reasoning as `unit` above.
           testTimeout: 20_000,
           browser: {
@@ -59,6 +69,8 @@ export default defineConfig({
             headless: true,
             provider: playwright({}),
             instances: [{ browser: 'chromium' }],
+            // Chromium's own accessible name, over CDP: src/test-commands.ax.ts.
+            commands: { getAXName },
           },
           setupFiles: ['./src/test-setup.ts'],
         },
@@ -85,9 +97,27 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({}),
-            instances: [{ browser: 'chromium' }],
+            instances: [
+              {
+                browser: 'chromium',
+                exclude: [...configDefaults.exclude, 'src/**/*.scrollbar.style.test.tsx'],
+              },
+              // Playwright launches headless Chromium with `--hide-scrollbars`:
+              // no scrollbar takes space, which hides any measurement that
+              // forgets one (layout-sticky-sidebar Design 3.4, R14). These
+              // files get a browser launched without the flag; everything
+              // else keeps it, so their widths do not depend on the platform.
+              {
+                browser: 'chromium',
+                name: 'style-browser (chromium, scrollbars)',
+                include: ['src/**/*.scrollbar.style.test.tsx'],
+                provider: playwright({
+                  launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
+                }),
+              },
+            ],
             // `forced-colors` can only be switched from outside the page.
-            commands: { emulateMedia },
+            commands: { emulateMedia, getAXName },
           },
           setupFiles: ['./src/test-setup.ts', './src/test-setup.style.ts'],
           // Empty unless UPDATE_INTERACTION_BASELINE=1: see

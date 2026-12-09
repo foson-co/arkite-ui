@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import { __resetWarnings } from '../../utils/deprecate'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
 
 function renderTabs(props: React.ComponentProps<typeof Tabs> = {}) {
@@ -222,5 +223,69 @@ describe('Tabs keyboard navigation', () => {
     expect(onChange).toHaveBeenLastCalledWith('d')
     await user.keyboard('{Home}')
     expect(onChange).toHaveBeenLastCalledWith('a')
+  })
+})
+
+describe('TabsContent keepMounted', () => {
+  function renderKept(contentProps: Partial<React.ComponentProps<typeof TabsContent>>) {
+    return render(
+      <Tabs defaultValue="tab1">
+        <TabsList>
+          <TabsTrigger value="tab1">Tab 1</TabsTrigger>
+          <TabsTrigger value="tab2">Tab 2</TabsTrigger>
+        </TabsList>
+        <TabsContent value="tab1">Content 1</TabsContent>
+        <TabsContent value="tab2" {...contentProps}>
+          <input aria-label="Name" />
+        </TabsContent>
+      </Tabs>
+    )
+  }
+
+  it('renders the inactive panel hidden and keeps its state', async () => {
+    __resetWarnings()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const user = userEvent.setup()
+    renderKept({ keepMounted: true })
+    const input = screen.getByLabelText('Name')
+    expect(input.closest('[role="tabpanel"]')).toHaveAttribute('hidden')
+
+    await user.click(screen.getByRole('tab', { name: 'Tab 2' }))
+    expect(input.closest('[role="tabpanel"]')).not.toHaveAttribute('hidden')
+    await user.type(input, 'Ada')
+    await user.click(screen.getByRole('tab', { name: 'Tab 1' }))
+    await user.click(screen.getByRole('tab', { name: 'Tab 2' }))
+    expect(screen.getByLabelText('Name')).toHaveValue('Ada')
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
+  it('forceMount still works, warns once as deprecated, and does not reach the DOM', () => {
+    __resetWarnings()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { rerender, unmount } = renderKept({ forceMount: true })
+    const panel = screen.getByLabelText('Name').closest('[role="tabpanel"]')
+    expect(panel).toHaveAttribute('hidden')
+    expect(panel).not.toHaveAttribute('forceMount')
+    rerender(
+      <Tabs defaultValue="tab1">
+        <TabsContent value="tab2" forceMount>
+          x
+        </TabsContent>
+      </Tabs>
+    )
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0][0]).toMatch(/^\[arkite-ui\] TabsContent: `forceMount`.*`keepMounted`/)
+    unmount()
+    warn.mockRestore()
+  })
+
+  it('keepMounted wins over forceMount', () => {
+    __resetWarnings()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    renderKept({ keepMounted: false, forceMount: true })
+    expect(screen.queryByLabelText('Name')).toBeNull()
+    expect(warn).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
   })
 })

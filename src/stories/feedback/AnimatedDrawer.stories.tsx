@@ -3,6 +3,7 @@ import type { Meta, StoryFn } from '@storybook/react-vite'
 import { AnimatedDrawer } from '../../components/motion'
 import { Button } from '../../components/button'
 import type { DrawerPosition } from '../../components/drawer'
+import { openDialog } from '../play-open-dialog'
 
 const meta: Meta = {
   title: 'Feedback/AnimatedDrawer',
@@ -45,6 +46,8 @@ const DefaultDemo = () => {
 }
 
 export const Default: StoryFn = () => <DefaultDemo />
+Default.play = ({ canvasElement }) =>
+  openDialog({ canvasElement, trigger: 'Open Animated Drawer', name: 'Animated Drawer' })
 
 const PositionsDemo = () => {
   const [position, setPosition] = useState<DrawerPosition | null>(null)

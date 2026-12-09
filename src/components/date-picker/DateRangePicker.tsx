@@ -11,6 +11,8 @@ import {
 import { cn } from '../../utils/cn'
 import { focusRing, focusRingTight } from '../../utils/focus'
 import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
+import { resolveTriggerNaming } from '../../utils/trigger-naming'
+import { useHasLabel } from '../../utils/use-has-label'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
@@ -196,6 +198,15 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     const locale = useLocale()
     const fieldId = useId()
     const errorId = `${fieldId}-error`
+    // Popup naming and trigger state (a11y-remaining Design 3.6). Both
+    // variants' popups are non-modal dialogs; every trigger says which popup
+    // it opens and whether it is open.
+    const popoverId = `${fieldId}-calendar`
+    const monthLabelId = `${fieldId}-month`
+    const startNameId = `${fieldId}-start-name`
+    const endNameId = `${fieldId}-end-name`
+    const startBtnId = `${fieldId}-start-btn`
+    const endBtnId = `${fieldId}-end-btn`
     const ariaInvalid = invalidAttr(error)
     const ariaDescribedBy = mergeDescribedBy(errorMessage && errorId)
     // Composition guard: a stacked label makes this control two lines tall, so
@@ -231,6 +242,11 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     )
     const [viewDate, setViewDate] = useState(currentStart || currentEnd || new Date())
     const containerRef = useRef<HTMLDivElement>(null)
+    // Calendar variant: an id alone names the trigger after its <label> only
+    // if one exists (round-01 F1); known after mount, so SSR and hydration
+    // agree. Stays false for the input variant (no trigger).
+    const calendarTriggerRef = useRef<HTMLButtonElement>(null)
+    const calendarTriggerHasLabel = useHasLabel(calendarTriggerRef)
 
     // Which field the input-variant dropdown targets; a controlled `open`
     // prop overrides whether the dropdown shows at all.
@@ -418,7 +434,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-sm font-medium">
+            <span id={monthLabelId} className="text-sm font-medium">
               {new Date(year, month).toLocaleDateString(locale.dateLocale, {
                 month: 'long',
                 year: 'numeric',
@@ -694,6 +710,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
 
       return (
         <div
+          role="dialog"
+          id={popoverId}
+          aria-label={locale.dateRangePicker.selectRange}
           className="bg-card absolute top-full left-0 z-50 mt-1 min-w-[540px] rounded-lg border shadow-lg"
           data-testid="calendar-popover"
         >
@@ -761,6 +780,47 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             ? `${formatDate(currentStart, format)} ~ ...`
             : locale.dateRangePicker.selectRange
 
+      // The calendar variant has one control, so the naming attributes the
+      // consumer passes (directly or through FormControl) belong on the
+      // trigger, not the wrapper div (api-extensions D26, Design 3.6): the
+      // trigger is named "<label> <range text>". Everything else stays on the
+      // root. The input variant has two inputs and keeps them on the root.
+      const {
+        id: idProp,
+        'aria-label': ariaLabelProp,
+        'aria-labelledby': ariaLabelledByProp,
+        'aria-describedby': ariaDescribedByProp,
+        'aria-invalid': ariaInvalidProp,
+        ...rootProps
+      } = props
+      const valueId = `${fieldId}-value`
+      const naming = resolveTriggerNaming({
+        id: idProp,
+        ariaLabel: ariaLabelProp,
+        ariaLabelledBy: ariaLabelledByProp,
+        hasLabel: calendarTriggerHasLabel,
+        ariaDescribedBy: ariaDescribedByProp,
+        ariaInvalid: ariaInvalidProp,
+        baseId: fieldId,
+        valueId,
+        errorId: errorMessage ? errorId : undefined,
+        error,
+      })
+      // Without a label source the name is the range text, as before; keep
+      // the trigger's DOM as it was then (no generated id, no aria-labelledby).
+      // A consumer id stays on the trigger: it is how a <label for> finds it.
+      const {
+        id: triggerId,
+        'aria-labelledby': triggerLabelledBy,
+        ...triggerState
+      } = naming.trigger
+      const triggerNaming =
+        triggerLabelledBy !== valueId
+          ? { id: triggerId, 'aria-labelledby': triggerLabelledBy, ...triggerState }
+          : triggerId === idProp
+            ? { id: triggerId, ...triggerState }
+            : triggerState
+
       return (
         <div
           ref={(node) => {
@@ -772,19 +832,22 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             }
           }}
           className={cn('relative inline-block', className)}
-          {...props}
+          {...rootProps}
         >
           {/* The trigger is the control the user focuses, so it carries aria-invalid. ARIA 1.2
               makes it global; aria-query follows the 1.3 draft that limits it by role.
-              Storybook axe is the arbiter here (a11y-semantics D8). */}
-          {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
+              Storybook axe is the arbiter here (a11y-semantics D8). It arrives through the
+              triggerNaming spread, which jsx-a11y does not inspect. */}
           <button
+            ref={calendarTriggerRef}
             type="button"
             onClick={handleCalendarToggle}
             disabled={disabled}
             data-testid="calendar-trigger"
-            aria-invalid={ariaInvalid}
-            aria-describedby={ariaDescribedBy}
+            aria-haspopup="dialog"
+            aria-expanded={calendarOpen}
+            aria-controls={calendarOpen ? popoverId : undefined}
+            {...triggerNaming}
             className={cn(
               'border-input bg-background inline-flex items-center gap-2 rounded-md border',
               triggerSizeStyles[size],
@@ -798,7 +861,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             )}
           >
             <CalendarIcon className={iconSizeStyles[size]} />
-            <span>{triggerText}</span>
+            <span id={valueId}>{triggerText}</span>
           </button>
 
           {calendarOpen && renderDualMonthCalendar()}
@@ -872,7 +935,12 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             />
             <button
               type="button"
+              id={startBtnId}
               aria-label={locale.datePicker.openCalendar}
+              aria-labelledby={`${startBtnId} ${startNameId}`}
+              aria-haspopup="dialog"
+              aria-expanded={effectiveActiveField === 'start'}
+              aria-controls={effectiveActiveField === 'start' ? popoverId : undefined}
               onClick={() =>
                 !disabled && setActiveField(effectiveActiveField === 'start' ? null : 'start')
               }
@@ -935,7 +1003,12 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             />
             <button
               type="button"
+              id={endBtnId}
               aria-label={locale.datePicker.openCalendar}
+              aria-labelledby={`${endBtnId} ${endNameId}`}
+              aria-haspopup="dialog"
+              aria-expanded={effectiveActiveField === 'end'}
+              aria-controls={effectiveActiveField === 'end' ? popoverId : undefined}
               onClick={() =>
                 !disabled && setActiveField(effectiveActiveField === 'end' ? null : 'end')
               }
@@ -968,9 +1041,22 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           </button>
         )}
 
+        {/* Field names for the calendar buttons and the popup, rendered in
+            every labelPlacement so all three take the same path. The name is
+            carried by title (accname step 2I), not by text or aria-label:
+            either of those would make getByText/getByLabelText on the
+            visible label match this span too. */}
+        <span id={startNameId} hidden title={resolvedStartLabel} />
+        <span id={endNameId} hidden title={resolvedEndLabel} />
+
         {/* Calendar dropdown */}
         {effectiveActiveField && (
-          <div className="bg-card absolute top-full left-0 z-50 mt-1 rounded-md border shadow-lg">
+          <div
+            role="dialog"
+            id={popoverId}
+            aria-labelledby={`${effectiveActiveField === 'start' ? startNameId : endNameId} ${monthLabelId}`}
+            className="bg-card absolute top-full left-0 z-50 mt-1 rounded-md border shadow-lg"
+          >
             {renderCalendar()}
           </div>
         )}

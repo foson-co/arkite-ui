@@ -56,7 +56,8 @@ const preview: Preview = {
       },
     },
     a11y: {
-      test: 'error-based',
+      // 'off' | 'todo' | 'error' — any axe violation fails the story's test
+      test: 'error',
     },
     docs: {
       theme: create({

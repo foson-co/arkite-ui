@@ -21,7 +21,24 @@ export interface PopoverContentProps extends ComponentPropsWithoutRef<
   showArrow?: boolean
 }
 
-/** Positioned popover content panel with optional arrow indicator. */
+/**
+ * Positioned popover content panel with optional arrow indicator.
+ *
+ * The panel is a `role="dialog"`, and a dialog needs an accessible name or a
+ * screen reader announces only "dialog". Name it with `aria-labelledby`
+ * pointing at a heading inside the content, or with `aria-label` when there
+ * is no visible heading. Nothing is added for you.
+ *
+ * @example
+ * ```tsx
+ * <PopoverContent aria-labelledby="filters-title">
+ *   <h3 id="filters-title">Filters</h3>
+ *   …
+ * </PopoverContent>
+ *
+ * <PopoverContent aria-label="Quick actions">…</PopoverContent>
+ * ```
+ */
 export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
   ({ className, align = 'center', sideOffset = 4, showArrow = false, children, ...props }, ref) => (
     <PopoverPrimitive.Portal>

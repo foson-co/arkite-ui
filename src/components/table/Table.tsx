@@ -1,6 +1,5 @@
 import {
   forwardRef,
-  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -9,6 +8,7 @@ import {
   type ThHTMLAttributes,
 } from 'react'
 import { cn } from '../../utils/cn'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
@@ -43,8 +43,17 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
    * Wrapping the table in your own `overflow-auto` box does NOT work — that
    * makes the wrapper the nearest scrollport, and the header sticks to a box
    * that never scrolls vertically, so it scrolls out of view.
+   *
+   * `"page"` sticks the header to the page's scroll container instead (e.g.
+   * `AdminLayout`'s main area), just below a sticky `PageHeader`: the header
+   * sits at `top: calc(var(--arkite-sticky-top, 0px) -
+   * var(--arkite-main-padding-top, 0px))`. The wrapper then owns no
+   * `overflow` and no height limit, so `maxHeight`, `fillHeight` and the
+   * scroll fades are ignored, and a wide table (`minWidth`) overflows the page
+   * itself. `tabIndex`, `role`, `aria-label` and `aria-labelledby` in
+   * `wrapperProps` are dropped — the wrapper is not a scroll region here.
    */
-  stickyHeader?: boolean
+  stickyHeader?: boolean | 'page'
   /**
    * Make the scroll wrapper fill its parent's height (`h-full`).
    * Use this when the table is inside a fixed-height flex container so the
@@ -112,14 +121,34 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
     },
     ref
   ) => {
+    const pageSticky = stickyHeader === 'page'
+
     // Composition guard: sticky positioning resolves against the nearest
     // scrollport. With no height limit the wrapper never scrolls vertically,
     // so the header has nothing to stick to and rides away with the rows.
-    if (stickyHeader && maxHeight == null && !fillHeight) {
+    if (stickyHeader === true && maxHeight == null && !fillHeight) {
       warnUsage(
         'Table',
         'sticky-without-height',
         '`stickyHeader` is set but neither `maxHeight` nor `fillHeight` is — the scroll wrapper has no height limit, so nothing scrolls vertically and the header does not stick. Wrapping the table in your own `overflow-auto` box does not work either; pass `maxHeight` here instead.'
+      )
+    }
+
+    // Page mode: the header sticks to the page's scrollport, so the wrapper
+    // must not become one. Any overflow or height limit here would capture the
+    // sticky thead again — those props lose, loudly.
+    if (pageSticky && (maxHeight != null || fillHeight)) {
+      warnUsage(
+        'Table',
+        'page-sticky-with-height',
+        '`stickyHeader="page"` ignores `maxHeight` and `fillHeight` — the header sticks to the page\'s scroll container, so the table wrapper gets no height limit. Use `stickyHeader` (boolean) with `maxHeight` for a table that scrolls on its own.'
+      )
+    }
+    if (pageSticky && minWidth != null) {
+      warnUsage(
+        'Table',
+        'page-sticky-with-min-width',
+        '`stickyHeader="page"` with `minWidth`: the wrapper does not scroll, so a table wider than its container overflows the page and the whole page scrolls sideways (scroll fades are off). Prefer `stickyHeader` (boolean) with `maxHeight` for wide tables.'
       )
     }
 
@@ -151,10 +180,46 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
     const scrollClass = cn(
       'relative w-full',
       focusRingTight,
-      fillHeight && 'h-full',
+      fillHeight && !pageSticky && 'h-full',
       wrapperClassName
     )
     const { style: wrapperStyle, ...restWrapperProps } = wrapperProps ?? {}
+
+    if (pageSticky) {
+      // Not a scroll region in page mode, so a focus stop or landmark name on
+      // the wrapper would promise keyboard/screen-reader users something that
+      // isn't there. Drop them; everything else passes through.
+      const {
+        tabIndex,
+        role,
+        'aria-label': ariaLabel,
+        'aria-labelledby': ariaLabelledBy,
+        ...pageWrapperProps
+      } = restWrapperProps
+      if (
+        tabIndex !== undefined ||
+        role !== undefined ||
+        ariaLabel !== undefined ||
+        ariaLabelledBy !== undefined
+      ) {
+        warnUsage(
+          'Table',
+          'page-sticky-with-focusable-wrapper',
+          '`stickyHeader="page"` drops `tabIndex`, `role`, `aria-label` and `aria-labelledby` from `wrapperProps` — the wrapper does not scroll in page mode, so making it a focusable named region would mislead keyboard and screen-reader users.'
+        )
+      }
+      return (
+        <div
+          className={scrollClass}
+          style={wrapperStyle}
+          data-scroll-container=""
+          {...pageWrapperProps}
+        >
+          {table}
+        </div>
+      )
+    }
+
     // Merged rather than spread-over, so wrapperProps.style can't drop maxHeight.
     const scrollStyle = maxHeight != null ? { maxHeight, ...wrapperStyle } : wrapperStyle
 
@@ -203,6 +268,13 @@ export const TableHeader = forwardRef<HTMLTableSectionElement, TableHeaderProps>
         '[&_th]:border-b',
         /* Sticky header: activated by parent table[data-sticky-header] */
         '[table[data-sticky-header]_&]:bg-background [table[data-sticky-header]_&]:shadow-sticky-header [table[data-sticky-header]_&]:sticky [table[data-sticky-header]_&]:top-0 [table[data-sticky-header]_&]:z-10',
+        // Page mode sticks below the page's sticky header (AdminLayout writes
+        // the offset). Chromium insets the sticky range by the scroller's
+        // padding, so main's top padding is taken back off. `[x=page]` alone
+        // has the same specificity as `[x]`, and Tailwind emits top-0 after
+        // it, so the attribute is doubled to win regardless of order —
+        // guarded by Table.style.test.tsx.
+        '[table[data-sticky-header][data-sticky-header=page]_&]:top-[calc(var(--arkite-sticky-top,0px)-var(--arkite-main-padding-top,0px))]',
         className
       )}
       {...props}
@@ -381,7 +453,7 @@ TableCaption.displayName = 'TableCaption'
 function useAutoColSpan(explicit?: number) {
   const ref = useRef<HTMLTableCellElement>(null)
   const [measured, setMeasured] = useState(1)
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (explicit != null) return
     const table = ref.current?.closest('table')
     const headerRow = table?.querySelector('thead tr')

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest'
+import { LocaleProvider, zhTW } from '../../locale'
 import { ErrorBoundary } from './ErrorBoundary'
 
 function ThrowingComponent({ shouldThrow }: { shouldThrow: boolean }) {
@@ -99,5 +100,40 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>
     )
     expect(screen.getByText('Normal content')).toBeInTheDocument()
+  })
+
+  describe('default fallback text for an error without a message', () => {
+    function ThrowEmpty(): never {
+      throw new Error('')
+    }
+
+    it('uses emptyState.unexpectedError in English', () => {
+      render(
+        <ErrorBoundary>
+          <ThrowEmpty />
+        </ErrorBoundary>
+      )
+      expect(screen.getByText('An unexpected error occurred.')).toBeInTheDocument()
+    })
+
+    it('follows the locale and its overrides', () => {
+      const { unmount } = render(
+        <LocaleProvider locale={zhTW}>
+          <ErrorBoundary>
+            <ThrowEmpty />
+          </ErrorBoundary>
+        </LocaleProvider>
+      )
+      expect(screen.getByText('發生未預期的錯誤。')).toBeInTheDocument()
+      unmount()
+      render(
+        <LocaleProvider locale={{ emptyState: { unexpectedError: 'Oops.' } }}>
+          <ErrorBoundary>
+            <ThrowEmpty />
+          </ErrorBoundary>
+        </LocaleProvider>
+      )
+      expect(screen.getByText('Oops.')).toBeInTheDocument()
+    })
   })
 })

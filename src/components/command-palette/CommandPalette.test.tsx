@@ -216,3 +216,34 @@ describe('CommandDialog', () => {
     expect(screen.getByRole('dialog')).toHaveClass('my-dialog')
   })
 })
+
+describe('CommandDialog focus restore', () => {
+  function Harness({ open, showOpener = true }: { open: boolean; showOpener?: boolean }) {
+    return (
+      <>
+        {showOpener && <button type="button">Opener</button>}
+        <CommandDialog open={open} onClose={() => {}}>
+          <CommandInput placeholder="Search..." />
+        </CommandDialog>
+      </>
+    )
+  }
+
+  it('returns focus to the element focused before opening when open turns false', () => {
+    const { rerender } = render(<Harness open={false} />)
+    const opener = screen.getByRole('button', { name: 'Opener' })
+    opener.focus()
+    rerender(<Harness open />)
+    expect(screen.getByPlaceholderText('Search...')).toHaveFocus()
+    rerender(<Harness open={false} />)
+    expect(opener).toHaveFocus()
+  })
+
+  it('does not throw when the previously focused element left the document', () => {
+    const { rerender } = render(<Harness open={false} />)
+    screen.getByRole('button', { name: 'Opener' }).focus()
+    rerender(<Harness open />)
+    rerender(<Harness open showOpener={false} />)
+    expect(() => rerender(<Harness open={false} showOpener={false} />)).not.toThrow()
+  })
+})

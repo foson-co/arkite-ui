@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { AnimatedToastContainer, useAnimatedToast } from '../../components/motion'
 import { Button } from '../../components/button'
-import type { ToastPosition } from '../../components/toast'
+import { toast as toastApi, type ToastPosition } from '../../components/toast'
 
 const meta: Meta = {
   component: AnimatedToastContainer,
   title: 'Feedback/AnimatedToast',
+  // The store is global: clear it once the story (and its axe run) is done
+  beforeEach: () => () => toastApi.dismissAll(),
 }
 
 export default meta
@@ -44,6 +47,21 @@ const DefaultDemo = () => {
 }
 
 export const Default: StoryFn = () => <DefaultDemo />
+// Shows one status and one alert toast, so the axe run after the play sees both
+Default.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement)
+  await userEvent.click(canvas.getByRole('button', { name: 'Success Toast' }))
+  await userEvent.click(canvas.getByRole('button', { name: 'Error Toast' }))
+  const status = await canvas.findByRole('status')
+  const alert = await canvas.findByRole('alert')
+  await expect(status).toHaveTextContent('Operation completed successfully')
+  await expect(alert).toHaveTextContent('Something went wrong')
+  // Let the slide-in finish, so axe measures contrast on the settled toasts
+  await waitFor(() => {
+    expect(getComputedStyle(status).opacity).toBe('1')
+    expect(getComputedStyle(alert).opacity).toBe('1')
+  })
+}
 
 const PositionsDemo = () => {
   const toast = useAnimatedToast()

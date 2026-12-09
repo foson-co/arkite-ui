@@ -1,0 +1,241 @@
+{
+  "verified_commit": "9875023",
+  "round": "round-02-ship.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-01: exactly one alertdialog…」；突變 M17（role 改回 dialog）轉紅（round-01）"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-02: description becomes the accessible description…」；突變 M8 轉紅（round-01）"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-03: ReactNode title/description…」＋「AC-03: DeleteConfirmDialog … en／zh-TW locale」（round-01）"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-04 [property]」fast-check 120 runs：variant×icon×description×loading×size×title，role／名稱／IDREF；突變 M8、M17 轉紅（round-01）"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-05 (unchanged)」兩條（初始焦點在 Cancel、className／ref 在面板、loading 擋 Escape 與遮罩、confirm／cancel 觸發）＋src/a11y-naming-click.structure.test.tsx（ConfirmDialog 三 variant 面板 tag＋className 樹與 54af28f 擷取基準逐字相同）（round-01）"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-06」× 4 元件；突變 M7（AnimatedModal aria-label 回面板）轉紅（round-01）"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-07」× 4 元件 × 有／無 title（round-01）"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-08」× 4 元件；突變 M5 轉紅（round-01）"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-09」× 4 元件（順序、去重、無 description 時只有 hint）；突變 M8b（順序顛倒）轉紅（round-01）"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-10」× 4 元件；突變 M7b（AnimatedDrawer role 不轉）轉紅（round-01）"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-11 [property]」fast-check 150 runs × 4 元件（7 個維度）；突變 M6、M7、M7b 轉紅（round-01）"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-12」× 4 元件（可見、在 header、為 description）；突變 M6 轉紅（round-01）"
+    },
+    {
+      "id": "AC-13",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-13 (unchanged)」× 4 元件＋src/a11y-naming-click.structure.test.tsx（4 元件 × 3 種 header 組合 tag＋className 樹與 0.25.0 相同）；Modal/Drawer/Motion 既有測試檔未修改且 unit 全綠（round-01）"
+    },
+    {
+      "id": "AC-14",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-14: string／ReactNode title」（round-01）"
+    },
+    {
+      "id": "AC-15",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-15 (1)～(4)」（(4) 含 en、zh-TW）；突變 M15 轉紅（round-01）；round-02：「AC-15 (round-02): empty placeholder and empty aria-label」en／zh-TW，突變 R2（|| 改回 ??）轉紅"
+    },
+    {
+      "id": "AC-16",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-16 (unchanged)」＋src/a11y-naming-click.structure.test.tsx（SheetSelect 面板含標題 className）；SheetSelect.test.tsx 未修改且通過（round-01）"
+    },
+    {
+      "id": "AC-17",
+      "passes": true,
+      "evidence": "pnpm vitest run --project storybook 六個 story 檔 6 檔 25 通過；play 斷言 role 與名稱；突變 M21（開啟中的 Modal 面板插入無名按鈕）只讓有 play 的 Modal Default 被 axe button-name 抓到，證明 axe 看到開啟狀態；a11y-overrides.test.ts 未修改且通過（round-01）"
+    },
+    {
+      "id": "AC-18",
+      "passes": true,
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-18: <story> starts closed, has a play, does not lock body scroll」× 7 story（composeStories，不跑 play）（round-01）"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "src/components/data-table/DataTable.acceptance.test.tsx「AC-20 [property]」fast-check 60 runs（15 種 E × self／span／svg 子孫 × 列）＋ label 包 checkbox 例；突變 M3、M18 轉紅（round-01）"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "src/components/data-table/DataTable.acceptance.test.tsx「AC-21」cell text／span／img／td、第 2 頁 globalIndex=11、停用按鈕 fireEvent；突變 M2 轉紅（round-01）"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "src/components/data-table/DataTable.acceptance.test.tsx「AC-22」Modal 內文字／按鈕／遮罩、ConfirmDialog 確認鈕、ActionButtons 下拉項目與其確認框；突變 M1 轉紅（round-01）"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "src/components/data-table/DataTable.acceptance.test.tsx「AC-23」三條＋src/components/tree/click-filtering.acceptance.keyboard.test.tsx「AC-23: Enter on a focused button in a DataTable row」（keyboard-browser）；DataTable 既有三檔未改斷言且通過（round-01）"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "src/components/data-table/DataTable.acceptance.test.tsx「AC-24」；突變 M11 轉紅（round-01）"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "src/components/data-table/DataTable.acceptance.test.tsx「AC-25」兩表各展開兩列、四個 id 唯一且各指向自己的列；突變 M12 轉紅（round-01）"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "src/components/data-table/DataTable.acceptance.test.tsx「AC-26 (unchanged)」en／zh-TW，點擊與 Enter／Space 切換（round-01）"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "src/utils/interactive-target.property.test.ts「AC-27 [property]」fast-check 500 runs 對獨立參考實作（含 portal 節點、容器本身符合 S）＋S 每項例舉、停用、非 Element、不匯出（src/index 與 api-report）；突變 M1、M2、M3 轉紅（round-01）"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "src/components/card/click-filtering.acceptance.test.tsx「AC-30」button／link／checkbox／按鈕內 svg；突變 M13 轉紅（round-01）"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "src/components/card/click-filtering.acceptance.test.tsx「AC-31」卡片內按鈕開 ConfirmDialog，點說明文字與確認鈕；突變 M1 轉紅（round-01）"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "src/components/card/click-filtering.acceptance.test.tsx「AC-32 (unchanged)」三條（收到同一 click 事件、Enter／Space、consumer onKeyDown 先、defaultPrevented、無 onClick 為純 div）＋src/components/tree/click-filtering.acceptance.keyboard.test.tsx「AC-32」（keyboard-browser）；Card.test.tsx 只改註解（round-01）"
+    },
+    {
+      "id": "AC-33",
+      "passes": true,
+      "evidence": "src/components/card/click-filtering.acceptance.test.tsx「AC-33」Enter／Space ＋ src/components/tree/click-filtering.acceptance.keyboard.test.tsx「AC-33」Enter／Space（unit 與 keyboard-browser）；突變 M4、M4b 轉紅（round-01）"
+    },
+    {
+      "id": "AC-34",
+      "passes": true,
+      "evidence": "src/components/card/click-filtering.acceptance.test.tsx「AC-34」＋src/components/tree/click-filtering.acceptance.keyboard.test.tsx「AC-34」（keyboard-browser）；突變 M19、M4b 轉紅（round-01）"
+    },
+    {
+      "id": "AC-35",
+      "passes": true,
+      "evidence": "src/components/card/click-filtering.acceptance.test.tsx「AC-35 (unchanged)」；Tree.test.tsx 既有斷言未改且通過（round-01）"
+    },
+    {
+      "id": "AC-36",
+      "passes": true,
+      "evidence": "src/components/card/click-filtering.acceptance.test.tsx「AC-36」點擊與 Enter／Space ＋ src/components/tree/click-filtering.acceptance.keyboard.test.tsx「AC-36」（keyboard-browser）；突變 M14（瀏覽器）、M14b 轉紅（round-01）"
+    },
+    {
+      "id": "AC-37",
+      "passes": true,
+      "evidence": "src/components/card/click-filtering.acceptance.test.tsx「AC-37 (unchanged)」兩條；FileUpload.test.tsx 既有斷言未改且通過（round-01）"
+    },
+    {
+      "id": "AC-38",
+      "passes": true,
+      "evidence": "人工核對 DESIGN.md 第 163 列「Whole card/row clickable」指向第 179–182 行「Clickable containers」段落：四個容器、互動後代與 portal、Card 不應內含互動元素（nested-interactive）與替代作法、FileUpload children 為展示內容（round-01）"
+    },
+    {
+      "id": "AC-50",
+      "passes": true,
+      "evidence": "src/components/sidebar/expand-controls.acceptance.test.tsx「AC-50」兩條（非受控與受控）；突變 M16 轉紅（round-01）；round-02：expand-controls.acceptance.test.tsx「AC-50: id=\"\" falls back to a generated, unique id…」，突變 R1（|| 改回 ??）轉紅"
+    },
+    {
+      "id": "AC-51",
+      "passes": true,
+      "evidence": "src/components/sidebar/expand-controls.acceptance.test.tsx「AC-51」consumer id 與兩個 Sidebar id 不同（round-01）"
+    },
+    {
+      "id": "AC-52",
+      "passes": true,
+      "evidence": "src/components/sidebar/expand-controls.acceptance.test.tsx「AC-52」en／zh-TW × collapsedLogo／shortName 四例；突變 M20 轉紅（round-01）"
+    },
+    {
+      "id": "AC-53",
+      "passes": true,
+      "evidence": "src/components/sidebar/expand-controls.acceptance.test.tsx「AC-53」（round-01）"
+    },
+    {
+      "id": "AC-54",
+      "passes": true,
+      "evidence": "src/components/admin-layout/AdminLayout.keyboard.test.tsx（unit＋keyboard-browser）Tab→Enter→Enter、Space、程式 setCollapsed 不移焦點、焦點不在鈕上時點擊不移焦點、殘留 pending 不誤觸；突變 M10、M10b（瀏覽器）、M10c 轉紅（round-01）"
+    },
+    {
+      "id": "AC-55",
+      "passes": true,
+      "evidence": "src/components/sidebar/expand-controls.acceptance.test.tsx「AC-55」三條；突變 M9 轉紅（round-01）"
+    },
+    {
+      "id": "AC-56",
+      "passes": true,
+      "evidence": "src/components/sidebar/expand-controls.acceptance.test.tsx「AC-56」三條（Object.keys(useSidebar())、collapsible=false、disabled）＋src/a11y-naming-click.structure.test.tsx（Sidebar、AdminLayout 展開／收合、CollapsibleSection 開／合 className 樹與 0.25.0 相同）（round-01）"
+    },
+    {
+      "id": "AC-60",
+      "passes": true,
+      "evidence": "pnpm test 的 api-surface.test.ts 通過；git diff 54af28f HEAD -- api-report.txt 無輸出（round-01）"
+    },
+    {
+      "id": "AC-61",
+      "passes": true,
+      "evidence": "pnpm build 後 git status 無變動；git diff 54af28f HEAD -- llms.txt bundle-isolation.txt 無輸出（llms-full.txt 差異只來自 DESIGN.md）；pnpm verify:treeshake PASS（round-01）"
+    },
+    {
+      "id": "AC-62",
+      "passes": true,
+      "evidence": "PASS（round-02）：.changeset/a11y-naming-click.md 第 11 行補上 #22 workaround（capture phase 攔截、只為不觸發 onRowClick 的 stopPropagation）可移除；第 7 行 #21 ref callback；pnpm verify-changesets Passed 6／Failed 0"
+    },
+    {
+      "id": "AC-63",
+      "passes": true,
+      "evidence": "人工核對 Accessibility.mdx「Enforced by CI」新增兩列含執行方式；MIGRATION.md「v0.25.x → v0.26.0」一節含 #21／#22 workaround 可移除（round-01）"
+    },
+    {
+      "id": "AC-64",
+      "passes": true,
+      "evidence": "pnpm test 的 src/theme/focus-source.test.ts 通過；git diff 54af28f HEAD -- src/theme/focus-source.test.ts 無輸出（round-01）"
+    }
+  ]
+}

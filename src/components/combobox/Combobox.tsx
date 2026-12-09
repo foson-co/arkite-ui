@@ -5,13 +5,17 @@ import {
   useEffect,
   useId,
   forwardRef,
+  type AriaAttributes,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { cn } from '../../utils/cn'
 import { activeItemRing, focusRingTight } from '../../utils/focus'
-import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
+import { labelText } from '../../utils/label-text'
+import { resolveTriggerNaming } from '../../utils/trigger-naming'
+import { useHasLabel } from '../../utils/use-has-label'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 import { useLocale } from '../../locale'
 
 export interface ComboboxOption {
@@ -64,6 +68,23 @@ export interface ComboboxProps {
   /** Full width */
   fullWidth?: boolean
   className?: string
+  /**
+   * Id of the trigger button. A `<label for>` pointing at it names the
+   * field: the trigger is announced as "<label> <current value>".
+   * `FormControl` passes it.
+   */
+  id?: string
+  /** Field name; the trigger is announced as "<aria-label> <current value>". */
+  'aria-label'?: string
+  /**
+   * Ids of the elements naming the field; the trigger is announced as their
+   * text followed by the current value. Wins over `aria-label`.
+   */
+  'aria-labelledby'?: string
+  /** Ids of describing elements; merged before the error message's id. */
+  'aria-describedby'?: string
+  /** Overrides the `aria-invalid` derived from `error`. `FormControl` passes it. */
+  'aria-invalid'?: AriaAttributes['aria-invalid']
 }
 
 const triggerSizeStyles: Record<ComboboxSize, string> = {
@@ -110,6 +131,11 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
       size = 'md',
       fullWidth = false,
       className,
+      id,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
     },
     ref
   ) => {
@@ -118,6 +144,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
     const listboxId = `${baseId}-listbox`
     const valueId = `${baseId}-value`
     const errorId = `${baseId}-error`
+    const triggerRef = useRef<HTMLButtonElement | null>(null)
     const isValueControlled = value !== undefined
     const [internalValue, setInternalValue] = useState<string | string[] | undefined>(defaultValue)
     const currentValue = isValueControlled ? value : internalValue
@@ -212,6 +239,37 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
       }
     }
 
+    // The popup is named after the field (api-extensions Design 3.6): the
+    // consumer's aria-labelledby, else a hidden title span holding their
+    // aria-label, the trigger's <label> text, or the placeholder. Never the
+    // trigger itself: Chromium would name the popup after the current value.
+    // The <label> text is read when the popup opens, before paint (the
+    // isomorphic helper keeps server rendering free of the useLayoutEffect
+    // warning, round-01 F2).
+    const [triggerLabelText, setTriggerLabelText] = useState('')
+    useIsomorphicLayoutEffect(() => {
+      if (!open || ariaLabelledBy || ariaLabel) return
+      setTriggerLabelText(labelText(triggerRef.current))
+    }, [open, ariaLabelledBy, ariaLabel])
+
+    // An id alone names the trigger after its <label> only if one exists
+    // (round-01 F1); known after mount, so SSR and hydration agree.
+    const triggerHasLabel = useHasLabel(triggerRef)
+    const naming = resolveTriggerNaming({
+      id,
+      ariaLabel,
+      ariaLabelledBy,
+      hasLabel: triggerHasLabel,
+      ariaDescribedBy,
+      ariaInvalid,
+      baseId,
+      valueId,
+      errorId: !!errorMessage && errorId,
+      error,
+      labelText: triggerLabelText,
+      fallbackName: placeholder ?? locale.combobox.placeholder,
+    })
+
     const displayLabel = useMemo(() => {
       if (selectedValues.size === 0) return null
       if (multiple) {
@@ -226,15 +284,17 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
       <PopoverPrimitive.Root open={open} onOpenChange={handleOpenChange}>
         <PopoverPrimitive.Trigger asChild>
           <button
-            ref={ref}
+            ref={(node) => {
+              triggerRef.current = node
+              if (typeof ref === 'function') ref(node)
+              else if (ref) ref.current = node
+            }}
             disabled={disabled}
             role="combobox"
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={open && showOptions ? listboxId : undefined}
-            aria-labelledby={valueId}
-            aria-invalid={invalidAttr(error)}
-            aria-describedby={mergeDescribedBy(errorMessage && errorId)}
+            {...naming.trigger}
             onKeyDown={(event) => {
               if (event.key === 'ArrowDown' && !open) {
                 event.preventDefault()
@@ -298,6 +358,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
               'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95'
             )}
             sideOffset={4}
+            {...naming.popup}
             onOpenAutoFocus={(e) => {
               e.preventDefault()
               inputRef.current?.focus()
@@ -308,6 +369,12 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
               }
             }}
           >
+            {/* Named by title (accname step 2I), not by text or aria-label:
+                either would make getByText/getByLabelText on the field's
+                label match this span too */}
+            {naming.nameSpan ? (
+              <span id={naming.nameSpan.id} hidden title={naming.nameSpan.title} />
+            ) : null}
             {/* Search input */}
             <div className="flex items-center border-b px-3">
               <svg
@@ -334,6 +401,7 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
                   highlightedOption ? `${baseId}-option-${highlightedIndex}` : undefined
                 }
                 aria-autocomplete="list"
+                aria-label={searchPlaceholder ?? locale.combobox.searchPlaceholder}
                 placeholder={searchPlaceholder ?? locale.combobox.searchPlaceholder}
                 className={cn(
                   'placeholder:text-muted-foreground flex w-full bg-transparent py-3 outline-none',
@@ -366,7 +434,10 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
                       key={option.value}
                       id={`${baseId}-option-${index}`}
                       role="option"
-                      aria-selected={isHighlighted}
+                      // Multi-select: whether it is chosen (the listbox is
+                      // aria-multiselectable). Single: the highlighted option,
+                      // as in the APG combobox examples.
+                      aria-selected={multiple ? isSelected : isHighlighted}
                       tabIndex={-1}
                       disabled={option.disabled}
                       onClick={() => handleSelect(option.value)}
