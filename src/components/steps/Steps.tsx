@@ -144,7 +144,13 @@ export const Steps = forwardRef<HTMLOListElement, StepsProps>(
           const labelContent = (
             <>
               {step.label}
-              {statusText && <span className="sr-only">{` ${statusText}`}</span>}
+              {/* The space is outside the span: a name computation trims each element's text. */}
+              {statusText && (
+                <>
+                  {' '}
+                  <span className="sr-only">{statusText}</span>
+                </>
+              )}
             </>
           )
           const action = renderItemAction({
