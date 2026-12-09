@@ -233,7 +233,8 @@ export const CompactDense: StoryFn = () => (
     columns={columns}
     getRowKey={(row) => row.id}
     compact
-    rowClassName={(row) => (row.status === 'inactive' ? 'opacity-60' : '')}
+    // Dim with a text token, not opacity — opacity drops body text below AA contrast
+    rowClassName={(row) => (row.status === 'inactive' ? 'text-muted-foreground' : '')}
     pagination={false}
   />
 )
@@ -338,7 +339,8 @@ const heatCell = (key: keyof HeatRow & string): Column<HeatRow> => ({
   header: key.toUpperCase(),
   align: 'right',
   headerStyle: { writingMode: 'vertical-rl' },
-  cellStyle: (row) => ({ backgroundColor: `rgba(106, 77, 255, ${row[key] as number})` }),
+  // Alpha capped at 0.75 so the dark cell text keeps AA contrast on the darkest cell
+  cellStyle: (row) => ({ backgroundColor: `rgba(106, 77, 255, ${(row[key] as number) * 0.75})` }),
   cell: (row) => `${Math.round((row[key] as number) * 100)}%`,
 })
 
