@@ -3,7 +3,7 @@
 ```yaml
 title: 第二批公開 API 擴充（#22 後半、#25：DataTable 受控展開／列點擊展開／wrapperProps、Steps 逐步狀態與可點、Timeline 可點、keepMounted、headingLevel、Combobox 命名）
 status: implementing
-revision: 3
+revision: 4
 lifecycle: full
 owner: arkite-ui
 depends_on: ['2026-12-09-a11y-naming-click']
@@ -25,15 +25,16 @@ Full path 的理由：本 change 在 shared package `@arkite-ui/core` 新增公�
 
 | 階段     | 文件             | 狀態       | 備註                                                                                                                                                                                                                            |
 | -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 3 | 現況與落差（含本機 consumer 盤點與 storybook 實測）、D1 到 D30、AC-01 到 AC-97（共 78 條）、待問 Q1 到 Q12                                                                                                                      |
-| Design   | `01-design.md`   | revision 3 | 各元件契約、`keepMounted` 語意、`Combobox` 命名演算法、不變量 I-1 到 I-10、failure semantics、測試策略                                                                                                                          |
-| Plan     | `02-plan.md`     | revision 3 | S1、S2、S3、S4a、S4b、S5、S6、S7 垂直切片（可平行 worktree）、檔案重疊表（含與 change C、D）、readiness check                                                                                                                   |
+| Proposal | `00-proposal.md` | revision 4 | 現況與落差（含本機 consumer 盤點與 storybook 實測）、D1 到 D30、AC-01 到 AC-97（共 78 條）、待問 Q1 到 Q12                                                                                                                      |
+| Design   | `01-design.md`   | revision 4 | 各元件契約、`keepMounted` 語意、`Combobox` 命名演算法、不變量 I-1 到 I-10、failure semantics、測試策略                                                                                                                          |
+| Plan     | `02-plan.md`     | revision 4 | S1、S2、S3、S4a、S4b、S5、S6、S7 垂直切片（可平行 worktree）、檔案重疊表（含與 change C、D）、readiness check                                                                                                                   |
 | Build    | `03-build.md`    | built      | 分支 `feat/0.26`；S1 到 S5、S7 worktree 以 `--no-ff` 合併（`1b1f366`、`64e06a2`、`c2ac5f9`、`e273805`、`f5ad8a3`），S6 在 `feat/b-s6`；baseline、偏離、跨 change 調整（change D AC-04 測試）、收斂比對（AC-80 到 AC-86 已實作） |
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                                                                            | 受影響下游                     |
-| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 1        | 2026-12-09 | 初版                                                                                                                                                                            | —                              |
-| 2        | 2026-12-09 | 閘門 A 通過（全採建議值）；D5 取消（story 對比已由 `580cdf5` 修好），AC-17、AC-86 改為 `storybook` 0 失敗；D28 確認（change D 不動 `Alert` 關閉鈕）；整合 base 改為 `feat/0.26` | Design、Plan 同步為 revision 2 |
-| 3        | 2026-12-09 | S5 spike 回修：彈出內容名稱改用隱藏 `title` span；新增 `getAXName`（CDP）量測工具與 AC-97；AC-76、AC-78 改寫，AC-90、AC-92 加 Chromium 驗證                                     | Design、Plan 同步為 revision 3 |
+| revision | 日期       | 內容                                                                                                                                                                                                                  | 受影響下游                     |
+| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                  | —                              |
+| 2        | 2026-12-09 | 閘門 A 通過（全採建議值）；D5 取消（story 對比已由 `580cdf5` 修好），AC-17、AC-86 改為 `storybook` 0 失敗；D28 確認（change D 不動 `Alert` 關閉鈕）；整合 base 改為 `feat/0.26`                                       | Design、Plan 同步為 revision 2 |
+| 3        | 2026-12-09 | S5 spike 回修：彈出內容名稱改用隱藏 `title` span；新增 `getAXName`（CDP）量測工具與 AC-97；AC-76、AC-78 改寫，AC-90、AC-92 加 Chromium 驗證                                                                           | Design、Plan 同步為 revision 3 |
+| 4        | 2026-12-09 | 寫回 round-01 FIX-1：只有 `id`、沒有關聯 label 時 trigger 不自我參照（`hasLabel`）；AC-76、AC-95 澄清；AC-16 project 改 `style-browser`。`03-build.md` 的 `based_on_*_revision` 仍為 3，待 builder／orchestrator 更新 | Design、Plan 同步為 revision 4 |

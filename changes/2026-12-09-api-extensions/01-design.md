@@ -1,7 +1,7 @@
 # 01 Design：第二批公開 API 擴充
 
-revision: 3
-based_on_proposal_revision: 3
+revision: 4
+based_on_proposal_revision: 4
 
 本檔依 Proposal 的建議選項（D1 到 D30）撰寫。閘門 A 若改選，回到對應小節修訂。路徑相對於 repo 根目錄，以 symbol 定位、不引用行號。
 
@@ -42,11 +42,11 @@ DateRangePicker calendar variant / TenantSwitcher：<div ref {...rest(含 id, ar
 - **I-2 列的啟動過濾**（延伸第一批 I-4、I-5）：對列 R 的 click 事件 e，展開切換或 `onRowClick` 被呼叫 ⇔ 該功能啟用 ∧ `!isInteractiveTarget(e.target, R)`；對 keydown，被呼叫 ⇒ `e.target === R`（AC-07 到 AC-10）。
 - **I-3 `aria-controls` 可解析**（延伸第一批 I-7）：每個 `aria-controls` token 都指向存在的元素；`keepMounted` 時被控制內容一直存在，所以一直輸出（AC-12、AC-13、AC-40）。
 - **I-4 保持掛載**：`keepMounted` 下，內容從第一次 client render 起掛載一次、直到外層卸載前不卸載；關閉時內容在 `hidden` 祖先內、不在無障礙樹、Tab 走不到；開啟時不在 `hidden` 祖先內（AC-12、AC-40、AC-44 到 AC-46、AC-49）。
-- **I-5 不加新 props 時 DOM 不變**：每個元件在沒有新 props 時的 `outerHTML`（去除 `useId` id）與基準相同；例外只有 Proposal 明列的行為改變（`Steps` 根 `<ol>`、`ConfirmDialog` `<h2>`、`CollapsibleSection` 說明的標籤與 `aria-*`、`Combobox` 多選 `aria-selected`、`Alert` 關閉鈕名稱）（AC-06、AC-21、AC-33、AC-41、AC-48、AC-73、AC-93）。
+- **I-5 不加新 props 時 DOM 不變**：每個元件在沒有新 props 時的 `outerHTML`（去除 `useId` id）與基準相同；伺服器端與第一次 client render 的 trigger 命名屬性也與基準相同（`useHasLabel` 初值 `false`，rev 4）；例外只有 Proposal 明列的行為改變（`Steps` 根 `<ol>`、`ConfirmDialog` `<h2>`、`CollapsibleSection` 說明的標籤與 `aria-*`、`Combobox` 多選 `aria-selected`、`Alert` 關閉鈕名稱）（AC-06、AC-21、AC-33、AC-41、AC-48、AC-73、AC-93）。
 - **I-6 SSR 安全**：portal 型元件在伺服器端與 hydration 前的首次 render 不呼叫 `createPortal`（AC-47）。
 - **I-7 `Steps` 狀態函數**：有效狀態 `eff(i) = steps[i].status ?? derive(i, currentStep)`；圓點樣式、圓點內容、連接線顏色、`aria-current`、狀態文字都只是 `eff` 的函數；沒有任何狀態只靠顏色區分（AC-21 到 AC-26）。
 - **I-8 一項一個互動元素**：可互動的 `Steps` 步驟與 `Timeline` 項目恰有一個互動元素（`a` 或 `button`），名稱只來自標籤（及狀態文字），說明類文字以 `aria-describedby` 關聯且 token 都可解析；不可互動者沒有互動元素（AC-26 到 AC-30、AC-32、AC-33）。
-- **I-9 trigger 命名**：`Combobox`、`DateRangePicker` calendar variant、`TenantSwitcher` 的 trigger：`aria-labelledby`／`aria-describedby` 的每個 token 可解析；名稱非空；有 consumer 標籤來源時名稱以標籤文字開頭、以目前值（或 placeholder）結尾；consumer 的五個命名相關屬性不出現在根元素；彈出內容的名稱只含欄位標籤（或 placeholder），**以 Chromium 實際計算（CDP）為準**（AC-70 到 AC-78、AC-90 到 AC-95、AC-97）。
+- **I-9 trigger 命名**：`Combobox`、`DateRangePicker` calendar variant、`TenantSwitcher` 的 trigger：`aria-labelledby`／`aria-describedby` 的每個 token 可解析；名稱非空；有 consumer 標籤來源時名稱以標籤文字開頭、以目前值（或 placeholder）結尾；名稱中目前值只出現一次（rev 4：只有 `id`、沒有關聯 label 時不自我參照，否則 Chromium 得到「值 值」）；consumer 的五個命名相關屬性不出現在根元素；彈出內容的名稱只含欄位標籤（或 placeholder），**以 Chromium 實際計算（CDP）為準**（AC-70 到 AC-78、AC-90 到 AC-95、AC-97）。
 - **I-10 公開面**：`api-report.txt` 的差異恰為 Proposal AC-80 所列；新增的內部 helper（`src/utils/item-action.tsx`、`src/utils/trigger-naming.ts`、`src/utils/use-has-mounted.ts`，以及由 `date-picker/` 搬來的 `src/utils/label-text.ts`）不經 `src/index.ts` 或任何元件 `index.ts` 匯出；`bundle-isolation.txt` 不變（AC-80、AC-81）。
 
 ## 3. 契約
@@ -207,11 +207,11 @@ row 內：headingLevel ? <Heading className="flex min-w-0 flex-1">{button}</Head
 共用內部 helper `src/utils/trigger-naming.ts`：
 
 ```text
-resolveTriggerNaming({ id, ariaLabel, ariaLabelledBy, ariaDescribedBy, ariaInvalid, baseId, valueId, errorId, error })
+resolveTriggerNaming({ id, ariaLabel, ariaLabelledBy, ariaDescribedBy, ariaInvalid, baseId, valueId, errorId, error, hasLabel })   // hasLabel：rev 4
   triggerId       = id ?? `${baseId}-trigger`
   aria-label      = ariaLabel
   aria-labelledby = ariaLabelledBy            ? `${ariaLabelledBy} ${valueId}`
-                  : (ariaLabel || id)          ? `${triggerId} ${valueId}`      // 自我參照：取 aria-label 或 <label for>
+                  : (ariaLabel || (id && hasLabel)) ? `${triggerId} ${valueId}` // 自我參照：取 aria-label 或 <label for>（rev 4：只有 id、沒有關聯 label 時不自我參照）
                   : valueId                                                    // 基準行為
   aria-describedby = mergeDescribedBy(ariaDescribedBy, errorId)               // consumer 在前
   aria-invalid    = ariaInvalid ?? invalidAttr(error)
@@ -219,6 +219,19 @@ resolveTriggerNaming({ id, ariaLabel, ariaLabelledBy, ariaDescribedBy, ariaInval
                   : { 'aria-labelledby': nameSpanId } + <span id={nameSpanId} hidden title={fieldName} />   // rev 3
   fieldName       = ariaLabel ?? labelText(trigger) ?? fallback        // labelText 於開啟時（useLayoutEffect）讀取；fallback：Combobox 為 placeholder ?? locale.combobox.placeholder
 ```
+
+名稱分支（revision 4 補齊）：
+
+| consumer 給的命名來源                      | trigger `aria-labelledby` | trigger 名稱（Chromium） | 備註                                                                                                                     |
+| ------------------------------------------ | ------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `aria-labelledby`                          | `<consumer> <valueId>`    | 標籤 值                  | —                                                                                                                        |
+| `aria-label`                               | `<triggerId> <valueId>`   | 標籤 值                  | 自我參照取 `aria-label`                                                                                                  |
+| `id`，且文件中有關聯的 `<label for>`       | `<triggerId> <valueId>`   | 標籤 值                  | 自我參照取原生 label（spike 證實）                                                                                       |
+| `id`，但沒有關聯的 `<label>`（rev 4 新增） | `<valueId>`               | 值                       | **不得自我參照**：沒有標籤時 Chromium 以內容命名自我參照的節點，名稱成為「值 值」（round-01 FIX-1）。`id` 仍落在 trigger |
+| 都沒有                                     | `<valueId>`               | 值或 placeholder         | 基準行為                                                                                                                 |
+
+- **`hasLabel` 的來源與 SSR／hydration（rev 4）**：`useHasLabel(triggerRef)` 初值為 `false`，所以伺服器端與第一次 client render 都輸出 `aria-labelledby={valueId}`（與基準相同，不會 hydration mismatch）；commit 後在 isomorphic layout effect 讀 `trigger.labels.length`，有 label 才升級為自我參照（在第一次 paint 前完成）。已知限制：label 在之後才加入或移除時，名稱到元件下一次 render 才更新。`DateRangePicker` calendar variant 與 `TenantSwitcher` 共用同一 hook；沒有任何命名來源時 consumer 的 `id` 仍落在 trigger（D26）。
+- 實作：`fix/b-round01` `a20b544`（已合併進 `feat/0.26`）。
 
 - **`Combobox`**：新 props `id?`、`'aria-label'?`、`'aria-labelledby'?`、`'aria-describedby'?`、`'aria-invalid'?: AriaAttributes['aria-invalid']`（不繼承整包 HTML 屬性，D20）。`popupName` 套在 `PopoverPrimitive.Content`，名稱 span 放在 Content 內第一個子元素；搜尋 `input` 加 `aria-label={searchPlaceholder ?? locale.combobox.searchPlaceholder}`；option 的 `aria-selected = multiple ? isSelected : isHighlighted`（D22）。
 - **`DateRangePicker` calendar variant**：從 `props` 解構出五個屬性，套在 trigger；trigger 內顯示範圍的文字包成 `<span id={valueId}>`（class 不變）；`aria-describedby` 與既有 `errorId` 合併，`aria-invalid` 與既有 `ariaInvalid` 合併（consumer 優先）。input variant 的解構與落點不變。`popupName` 不用（change D 已給彈出層 `aria-label`）。
@@ -329,7 +342,7 @@ Revision 3 的選擇以一次性 CDP 量測確認（`Accessibility.getFullAXTree
 | I-3、I-4／AC-12、AC-13                   | 例舉：`renderExpandedRow` spy 呼叫次數＝本頁列數、`hidden`、輸入值保留；fast-check：隨機切換後未隱藏的列＝展開集合 ∩ 本頁、`aria-controls` 可解析、兩表 id 唯一                                                                                | `unit`                                      |
 | AC-14、AC-15                             | 例舉：有／無 `minWidth`、`maxHeight` 合併、`data-testid` 合併                                                                                                                                                                                  | `unit`                                      |
 | AC-96                                    | 例舉：`stickyHeader="page"` 時四鍵被略過、其他鍵與 testid 保留、`warnUsage` spy；需 change C S5 已合併                                                                                                                                         | `unit`                                      |
-| AC-16                                    | 真實瀏覽器：Tab 到捲動容器、ArrowRight、`scrollLeft` 增加                                                                                                                                                                                      | `keyboard-browser`                          |
+| AC-16                                    | 真實瀏覽器：Tab 到捲動容器、ArrowRight、`scrollLeft` 增加（需要 CSS 才會橫向捲動，rev 4 改列 `style-browser`）                                                                                                                                 | `style-browser`                             |
 | AC-17、AC-18                             | story 與 play；axe                                                                                                                                                                                                                             | `storybook`                                 |
 | I-7／AC-20 到 AC-26                      | `Steps.test.tsx` 例舉；fast-check（AC-24）以 `eff` 參考實作比對連接線 class 與 `aria-current` 計數；`warnUsage` spy；en、zh-TW 狀態文字                                                                                                        | `unit`                                      |
 | I-8／AC-26 到 AC-30、AC-32               | 例舉：`<a>`、`<button>`、`renderLink`（回傳 React Router 風格元件、Fragment、已設 `aria-current`）、`toHaveAccessibleName`／`toHaveAccessibleDescription`；Enter／Space 於 `keyboard-browser`                                                  | `unit`、`keyboard-browser`                  |
@@ -364,3 +377,4 @@ Revision 3 的選擇以一次性 CDP 量測確認（`Accessibility.getFullAXTree
 | 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                                                                                                                     |
 | 2        | 2026-12-09 | 依 Proposal revision 2：3.1 的 `WideTable` story 只加 `wrapperProps`（D5 取消）；3.7 的 `Alert` 關閉鈕直接由寫死字面改為 `alert.dismiss`（change D 不動）                                                                                                                                                                                |
 | 3        | 2026-12-09 | S5 spike 部分失敗（彈出內容 `aria-labelledby={triggerId}` 在 Chromium 得到目前值）。3.6 改寫 `popupName`：彈出內容參照自己的 `<span hidden title>`（沿用 change D `DatePicker` 作法），`labelText` 搬到 `src/utils/`；新增 3.6.1 spike 與 CDP 量測、3.6.2 選擇理由、3.6.3 `getAXName` browser command；I-9、I-10、測試策略、突變建議同步 |
+| 4        | 2026-12-09 | 寫回 round-01 FIX-1（`a20b544`）：3.6 加名稱分支表與「`id` 無 label 不自我參照」列、`hasLabel`／`useHasLabel` 與 SSR／hydration 說明；I-5、I-9 補註；AC-16 測試列改 `style-browser`。行為與已合併實作一致                                                                                                                                |
