@@ -2,7 +2,7 @@
 
 ```yaml
 title: 第二批公開 API 擴充（#22 後半、#25：DataTable 受控展開／列點擊展開／wrapperProps、Steps 逐步狀態與可點、Timeline 可點、keepMounted、headingLevel、Combobox 命名）
-status: verifying
+status: implementing
 revision: 3
 lifecycle: full
 owner: arkite-ui
