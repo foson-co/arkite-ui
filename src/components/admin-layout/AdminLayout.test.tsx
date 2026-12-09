@@ -1,4 +1,4 @@
-import { act, cleanup, render, renderHook, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
@@ -9,6 +9,7 @@ import {
   type AdminLayoutSidebarHeaderState,
   type AdminLayoutState,
 } from './AdminLayout'
+import { NAV_HINT_OPEN_DELAY } from './nav-hint'
 import { __resetWarnings } from '../../utils/deprecate'
 
 const defaultProps: AdminLayoutProps = {
@@ -898,6 +899,43 @@ describe('AdminLayout nav item description', () => {
     const popup = document.body.querySelector('[data-nav-hint]')!
     expect(popup).toHaveTextContent('Users')
     expect(popup.closest('aside')).toBeNull()
+  })
+
+  // AC-33 revision 4: the default logout (no `sidebarFooter`) is one of the
+  // collapsed sidebar's items; consumer `sidebarFooter` content is not.
+  it('shows the logout label in a hint when collapsed, on focus and on hover', async () => {
+    renderLayout({ onLogout: vi.fn() })
+    const hint = () => document.body.querySelector('[data-nav-hint]')
+    const logout = () => screen.getByRole('button', { name: 'Logout' })
+
+    act(() => logout().focus())
+    expect(hint()).toBeNull()
+    act(() => logout().blur())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    act(() => logout().focus())
+    expect(hint()).toHaveTextContent('Logout')
+    act(() => logout().blur())
+    expect(hint()).toBeNull()
+
+    vi.useFakeTimers()
+    try {
+      fireEvent.pointerEnter(logout(), { pointerType: 'mouse' })
+      act(() => vi.advanceTimersByTime(NAV_HINT_OPEN_DELAY))
+      expect(hint()).toHaveTextContent('Logout')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('gives consumer sidebarFooter content no hint when collapsed', async () => {
+    renderLayout({
+      onLogout: vi.fn(),
+      sidebarFooter: <button type="button">Sign out</button>,
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }))
+    act(() => screen.getByRole('button', { name: 'Sign out' }).focus())
+    expect(document.body.querySelector('[data-nav-hint]')).toBeNull()
   })
 
   it('shows no hint for an expanded item without a description', () => {

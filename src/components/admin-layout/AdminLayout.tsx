@@ -632,6 +632,29 @@ function ClassicNavItem({
 }
 
 /**
+ * The default footer action (`onLogout` without `sidebarFooter`). Collapsed,
+ * it gets the same label hint as a nav item (layout-sticky-sidebar AC-33,
+ * revision 4); consumer `sidebarFooter` content gets none.
+ */
+function ClassicLogoutItem({ onLogout, hint }: { onLogout: () => void; hint: NavHintController }) {
+  const locale = useLocale()
+  const { collapsed } = useSidebar()
+  const token = useId()
+  const label = locale.adminLayout.logout
+
+  useEffect(() => () => hint.release(token), [hint, token, collapsed])
+
+  const triggers: Partial<NavHintTriggerProps> = collapsed
+    ? hint.triggerProps(token, { label })
+    : {}
+  return (
+    <SidebarItem onClick={onLogout} {...triggers}>
+      {label}
+    </SidebarItem>
+  )
+}
+
+/**
  * One group of the rail. The rail's 72px often truncates the label, so every
  * group gets a hint: the label, then `group.description`.
  */
@@ -945,9 +968,7 @@ export function AdminLayout({
 
           <SidebarFooter>
             {sidebarFooter ||
-              (onLogout && (
-                <SidebarItem onClick={onLogout}>{locale.adminLayout.logout}</SidebarItem>
-              ))}
+              (onLogout && <ClassicLogoutItem onLogout={onLogout} hint={navHint} />)}
           </SidebarFooter>
         </Sidebar>
       )}
