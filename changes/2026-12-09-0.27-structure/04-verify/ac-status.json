@@ -1,0 +1,266 @@
+{
+  "verified_commit": "925d483",
+  "round": "round-01-ship.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "src/components/card/CardLink.acceptance.test.tsx「AC-01」單一 <a href>、arkite-card-link、Card 根無 role/tabindex；src/components/card/CardLink.acceptance.keyboard.test.tsx「AC-01」CDP role=link、name=Batch 12、Card 根非 button/link"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-02」body/footer/卡片根/description × <a>/onClick-only <button type=button>/href+onClick/renderLink（router-like 元件 onClick 一次）/renderLink 回非互動元素（不重入）；[property] 80 runs 修飾鍵×按鍵×區域；keyboard「AC-02」真實點擊 body 與卡片 padding 各一次、外部先選取 input/頁面文字後點擊仍代理；突變 M01–M04 轉紅"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-03」<a>、<button>、link 內子元素各恰一次；keyboard「AC-03」真實點擊 link 一次；突變 M01 轉紅"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-04」CardHeader actions Button、內層 button/link/span-in-button、label/input/select/summary/role=button/tabindex=0、ConfirmDialog（portal）內文字與確認鈕皆 0 次；keyboard「AC-04」真實點擊含 ConfirmDialog 確認鈕；突變 M01 轉紅（unit 7、browser 3）"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-05」ctrl/meta/shift/alt/中鍵/右鍵與選取文字：0 次且 defaultPrevented=false；keyboard「AC-05」真實 Shift/Alt/Control/Meta 點擊、中鍵、拖曳選字（守門斷言選取非空）；突變 M02、M03、M04 轉紅"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "CardLink.acceptance.keyboard.test.tsx「AC-06」真實 Tab：Before→Batch 12→Conflicts 3→Deliverable→After，Card 根從未聚焦；Enter 恰一次；onClick-only 的 <button> Enter/Space 各一次"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "CardLink.acceptance.style.test.tsx「AC-07」href/onClick/renderLink 三形態：鍵盤聚焦後 Card outline solid/2px/offset 2px/顏色 = var(--color-ring) 的 computed 值，link 本身 none；滑鼠點 link 與點 body（代理）Card 無外框；突變 M05 轉紅"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "CardLink.acceptance.style.test.tsx「AC-08」三形態 cursor=pointer、hover 陰影等於 onClick Card、純 Card 非 pointer 且 hover 無陰影；突變 M06 轉紅"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "storybook project 90 檔 454 則通過（含 Card.stories LinkCard 的 axe 與 play）；src/stories/a11y-overrides.test.ts 對 e58f2fc 無差異；play function 驗內容文字代理、兩顆 actions 按鈕與 activity log 連結各自處理"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-10」renderLink 參數鍵恰為 {children,className,href}、無 active、className 含 arkite-card-link 與 consumer class；未套 className 時不代理不丟錯（R5）"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-11」卡外輸出含 focus-visible 外框 class、無 outline-none、dev 警告恰一次、production 不警告；CardLink.acceptance.style.test.tsx「AC-11」卡外鍵盤聚焦 outline-style solid"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-12」無 href/onClick：無 a/button/arkite-card-link、標題仍為 h3 文字、點擊不代理、警告一次；production 不警告"
+    },
+    {
+      "id": "AC-13",
+      "passes": true,
+      "evidence": "既有 Card.test.tsx「Card interactive」「Card click filtering」、card/click-filtering.acceptance.test.tsx Card 區塊、tree/click-filtering.acceptance.keyboard.test.tsx AC-32 相對 e58f2fc 未改且通過；CardLink.acceptance.test.tsx「AC-13」role/tabindex/Enter/Space/onKeyDown 先執行與 defaultPrevented；「I-2 / AC-13」class 集合 = v0.26.0 + Design 3.1"
+    },
+    {
+      "id": "AC-14",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-14」第一次點擊才警告、恰一次、訊息含 CardLink、行為同 AC-13；D7 onClick+CardLink：onClick 路徑、不代理、直接點 link 才觸發；production 不警告；突變 M07（拿掉警告）、M08（onClick 卡片也代理）轉紅"
+    },
+    {
+      "id": "AC-15",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-15」以 git show e58f2fc 的 Card.tsx 擷取基準：開標籤去除 Design 3.1 class 後與 v0.26.0 逐字相同（兩組 props）、內層 HTML 逐字相同、點擊不多派發；Card.test.tsx「has no shadow by default」依 revision 2 例外收窄（已核准）"
+    },
+    {
+      "id": "AC-16",
+      "passes": true,
+      "evidence": "CardLink.acceptance.test.tsx「AC-16」href 與 renderLink：renderToString 含 <a class=\"… arkite-card-link …\">、根無 role/tabindex；hydrateRoot 無 console.error 與 recoverable error；hydrate 後點 body 代理一次"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "src/components/tree/Tree.acceptance.test.tsx「AC-20」初始停點：第一根、可見被選取、被選取隱藏時回第一根（非祖先）、disabled 被選取可為停點、tree 本身無 tabindex；突變 M20 轉紅"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「[property] AC-21」自建參考模型（非 builder fixture），200 runs：隨機樹（深 1–4、每層 1–5、隨機 disabled）×checkable×方向鍵/Home/End/Enter/Space/點 label/點展開符號/外部改 expandedKeys/移出焦點，每步驗恰一停點、可見、焦點在 treeitem 即停點、DOM 順序與停點等於 D13 模型；Tree.acceptance.keyboard.test.tsx「[property] AC-21」真實輸入 12 runs；突變 M10、M16、M20 轉紅"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-22」逐步 ArrowDown/Up、preventDefault、兩端不循環；keyboard「AC-22 / AC-23」真實鍵；突變 M15 轉紅"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-23」與 keyboard「AC-22 / AC-23」Home/End"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-24」非受控展開焦點不動、onExpandChange 一次、已展開進第一子、葉不動；受控：回呼含下一集合、畫面依 prop；keyboard「AC-24 / AC-25」真實鍵"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-25」葉→父、展開→收合焦點不動、收合→父、收合根不動且不回呼、葉根不動；keyboard「AC-24 / AC-25」"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-26」Enter 與非勾選 Space 以 (key,node) 呼叫 onSelect 一次並更新選取；keyboard「AC-26」真實 Space"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-27」4 個節點 Space 與點勾選框的 onSelectionChange 參數逐一相等、不呼叫 onSelect、keydown 被取消；只有 onCheckChange 時呼叫並警告；Enter 選取不勾選；keyboard「AC-26 / AC-27」真實 Space 於 3000px 頁面 scrollY 維持 0；突變 M09、M19 轉紅"
+    },
+    {
+      "id": "AC-28",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-28」disabled：Enter/Space 被取消但不選不勾、ArrowRight/Left 展開收合、上下移動；非勾選 disabled 同；keyboard 真實鍵；突變 M14 轉紅"
+    },
+    {
+      "id": "AC-29",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-29」label 內按鈕上 7 種鍵皆未取消、焦點不動、不選不展開；keyboard「AC-29 / AC-34 / D17」真實 Tab 到 label 按鈕、Enter/Space 點按鈕、方向鍵無作用；突變 M13 轉紅"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「[property] AC-30」150 runs 隨機樹×隨機展開×checkable，aria-level/setsize/posinset 等於參考模型、DOM 順序等於可見清單；keyboard CDP level 1/2/3；突變 M11 轉紅"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-31」只有被選取節點 aria-selected=\"true\"、無選取時全樹無 aria-selected、aria-expanded 只在父節點、aria-disabled；keyboard CDP selected 只在被選取節點、expanded 屬性；突變 M12 轉紅"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「[property] AC-32」120 runs 隨機 Space/點勾選框後 aria-checked 等於依回報 key 計算的三態、無 role=checkbox；勾選框 aria-hidden；非勾選無 aria-checked；keyboard CDP checked true/false/mixed；突變 M17 轉紅"
+    },
+    {
+      "id": "AC-33",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-33」Tree 產生的後代（排除 label 子樹）皆不符 INTERACTIVE_SELECTOR、無 role、無 tabindex；keyboard CDP 名稱等於 label、不含 Expand/Collapse/Toggle、樹內無 checkbox/button；storybook axe（含 nested-interactive）通過；突變 M18 轉紅"
+    },
+    {
+      "id": "AC-34",
+      "passes": true,
+      "evidence": "Tree.acceptance.keyboard.test.tsx「AC-34」checkable 兩種：Tab→停點、Tab→after、Shift+Tab→停點；方向鍵移動後 Tab 出入回到上次節點"
+    },
+    {
+      "id": "AC-35",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-35」label 選取、disabled 不選、展開符號只切換、勾選框只勾選、label 內連結不選取；keyboard「AC-35」真實點擊聚焦＋選取＋成為停點、disabled 聚焦不選、真實點展開符號與勾選框"
+    },
+    {
+      "id": "AC-36",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-36」外部收合停點移到最近可見祖先且 HTMLElement.focus 未被呼叫、ArrowLeft 收合焦點留在祖先；keyboard「AC-36」真實點祖先展開符號焦點到祖先、外部收合只移停點（focus spy 0 次）、Tab 回到後備停點；突變 M10 轉紅"
+    },
+    {
+      "id": "AC-37",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-37」刪除停點 key → 可見被選取、再 → 第一根、空資料無 treeitem，皆不丟錯；keyboard「AC-37」真實聚焦後刪除，Tab 到後備停點、無 console.error"
+    },
+    {
+      "id": "AC-38",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-38」縮排 8/32/56px、選取列 class、showLines class、受控 checkedKeys/selectedKey 只回報不改畫面；既有 Tree.test.tsx 連動/受控/棄用別名/marker 斷言（Plan「不得改」欄）通過"
+    },
+    {
+      "id": "AC-39",
+      "passes": true,
+      "evidence": "storybook project 90 檔 454 則通過：Tree.stories Default/WithSelection/Checkable/DisabledNodes/KeyboardNavigation 的 axe 與 play；a11y-overrides 無差異"
+    },
+    {
+      "id": "AC-40",
+      "passes": true,
+      "evidence": "src/components/tree/Tree.acceptance.style.test.tsx「AC-40」checkable 兩種、含選取列：鍵盤聚焦 outline solid/2px/offset 0/--color-ring，內部無第二個外框；滑鼠點 label/展開符號/勾選框聚焦但無外框；focus-composite 與 link-selected 的改寫符合 Plan S2 改寫清單"
+    },
+    {
+      "id": "AC-41",
+      "passes": true,
+      "evidence": "Tree.acceptance.test.tsx「AC-41」en/zh-TW tree 仍為 collapse/expand/toggle、focus.ts 無 focusRingOnAccent；types.ts JSDoc「Not read since 0.27 — removed in v1.0」；focus-source-scan 名單已移除"
+    },
+    {
+      "id": "AC-50",
+      "passes": true,
+      "evidence": "src/components/tabs/Tabs.acceptance.test.tsx「AC-50」aria-hidden span 在 children 後、describedby 含其 id、tabpanel aria-labelledby 指 trigger；src/components/tabs/Tabs.acceptance.keyboard.test.tsx CDP name=衝突、description=3、tabpanel name=衝突、加 icon 時名稱不變；突變 M21 轉紅（browser 6 則）"
+    },
+    {
+      "id": "AC-51",
+      "passes": true,
+      "evidence": "Tabs.acceptance.test.tsx「AC-51」describedby 單一 id 指向 badgeLabel 文字、圓點仍在 aria-hidden 內；CDP description=有新項目、名稱不變；badgeLabel 也取代有文字的 badge；突變 M25 轉紅"
+    },
+    {
+      "id": "AC-52",
+      "passes": true,
+      "evidence": "Tabs.acceptance.test.tsx「AC-52」hint 在前、多個 consumer id 保序、badge 最後；CDP description「Needs review 3」；突變 M22 轉紅"
+    },
+    {
+      "id": "AC-53",
+      "passes": true,
+      "evidence": "Tabs.acceptance.test.tsx「AC-53」undefined/null/false 無 span、無 describedby、badgeLabel 忽略；0 渲染並為描述；CDP 0 與 false；突變 M24 轉紅"
+    },
+    {
+      "id": "AC-54",
+      "passes": true,
+      "evidence": "Tabs.acceptance.test.tsx「AC-54」三個 Tabs 同 value 的描述 id 互異、各指向自己、全頁 id 唯一；CDP 各自描述；突變 M23 轉紅"
+    },
+    {
+      "id": "AC-55",
+      "passes": true,
+      "evidence": "Tabs.acceptance.test.tsx「AC-55」以 git show e58f2fc 的 Tabs.tsx 擷取 4 種 variant/orientation 基準（__fixtures__/v0.26-tabs-baseline.json）：plain/icon/disabled/className+data+aria-describedby(最後) 的 trigger 與 panel 逐字相同；整個場景屬性集合與值相同；點 badge 切換分頁；方向鍵 roving 不變；既有 Tabs.test.tsx 通過。觀察 O1：consumer 的 aria-describedby 後面還有其他 props 時屬性順序不同、空字串被移除、重複 token 被去重"
+    },
+    {
+      "id": "AC-56",
+      "passes": true,
+      "evidence": "storybook project 通過（Tabs.stories WithBadges axe 0 violation）"
+    },
+    {
+      "id": "AC-60",
+      "passes": true,
+      "evidence": "DESIGN.md diff 審閱：選型表「Whole card/row clickable」改寫、「Count or dot on a tab」新列、Clickable containers 的 CardLink 代理範圍（D6）與巢狀卡片不支援、Tree APG 鍵盤段落與「label 內不建議放控制項」、focus 一節「One other color」改寫 Tree 展開鈕、「CardLink: the Card draws the frame」"
+    },
+    {
+      "id": "AC-61",
+      "passes": true,
+      "evidence": "Card.tsx 審閱：Card JSDoc 選用規則（CardLink vs onClick）；CardLink JSDoc 代理範圍（主鍵、無修飾、無選取）、renderLink 必須套 className（CardLinkProps.renderLink）、卡外行為、一卡一個、巢狀不支援"
+    },
+    {
+      "id": "AC-62",
+      "passes": true,
+      "evidence": "pnpm build 後工作樹乾淨；git diff e58f2fc -- api-report.txt 只有 12 行新增：type CardLinkProps、value CardLink、TabsTriggerProps.badge/badgeLabel，0 刪除；bundle-isolation.txt 無差異"
+    },
+    {
+      "id": "AC-63",
+      "passes": true,
+      "evidence": ".changeset/structure-0-27.md：@arkite-ui/core minor，列新增 API 與 D22 行為變更；pnpm changeset status minor；./scripts/verify-changesets.sh 6 過 0 失敗 3 環境警告"
+    },
+    {
+      "id": "AC-64",
+      "passes": true,
+      "evidence": "MIGRATION.md「v0.26.x → v0.27.0」審閱：Tree 9 列行為變更表（Tab 停點、Space、role=checkbox 消失改看 aria-checked、展開鈕非 button、aria-selected=false 不再輸出）、測試改寫範例（checkbox→treeitem＋aria-checked）、導覽卡片＋右上角深連結按鈕改 CardLink 範例、Badge 移到 badge 範例"
+    },
+    {
+      "id": "AC-65",
+      "passes": true,
+      "evidence": "pnpm verify:treeshake PASS：full 76,439（≤ 原 AC 的 77,000，也 ≤ bundle-budget 新上限 87,000）、button-only 10,908、lazy-route 11,636、motion 14,020；bundle-isolation.txt 對 e58f2fc 無差異"
+    },
+    {
+      "id": "AC-66",
+      "passes": true,
+      "evidence": "lint、typecheck、prettier 通過；unit 159 檔 2680 則、keyboard-browser 32 檔 297 則、style-browser 28 檔 824 則、storybook 90 檔 454 則全過；pnpm build 通過；pnpm ci:react19 見 round-01-ship.md；a11y-overrides EXPECTED 未改；focus-source.test.ts 例外表只多 card/Card.tsx（OUTLINE_ON_WRAPPER），Tree 無例外"
+    }
+  ]
+}
