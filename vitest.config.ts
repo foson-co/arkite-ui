@@ -10,6 +10,7 @@ import { playwright } from '@vitest/browser-playwright'
 import tailwindcss from '@tailwindcss/vite'
 
 import { emulateMedia, interactionBaselineSource } from './src/test-commands.style'
+import { getAXName } from './src/test-commands.ax'
 
 const dirname =
   typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url))
@@ -59,6 +60,8 @@ export default defineConfig({
             headless: true,
             provider: playwright({}),
             instances: [{ browser: 'chromium' }],
+            // Chromium's own accessible name, over CDP: src/test-commands.ax.ts.
+            commands: { getAXName },
           },
           setupFiles: ['./src/test-setup.ts'],
         },
@@ -87,7 +90,7 @@ export default defineConfig({
             provider: playwright({}),
             instances: [{ browser: 'chromium' }],
             // `forced-colors` can only be switched from outside the page.
-            commands: { emulateMedia },
+            commands: { emulateMedia, getAXName },
           },
           setupFiles: ['./src/test-setup.ts', './src/test-setup.style.ts'],
           // Empty unless UPDATE_INTERACTION_BASELINE=1: see
