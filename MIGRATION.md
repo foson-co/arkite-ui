@@ -89,6 +89,138 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 ---
 
+## v0.26.x → v0.27.0
+
+### 結構性無障礙修正：`CardLink`、`Tree` 鍵盤模型、`TabsTrigger` badge
+
+只新增 export 與 props（`CardLink`、`CardLinkProps`、`TabsTriggerProps.badge`／`badgeLabel`），沒有移除或改名任何 export、prop、型別或 locale 鍵，程式碼不需要修改就能編譯與執行。`Card` 與 `TabsTrigger` 不用新 API 時行為不變；`Tree` 的鍵盤操作、Tab 順序與 role／`aria-*` 改依 WAI-ARIA APG Tree View。
+
+#### `Tree` 的行為變更
+
+| #   | 改變                                                                                                                                                                     | 0.26.x                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| 1   | **一棵樹只有一個 Tab 停點**：最後聚焦的節點，沒有時是被選取的節點，再沒有時是第一個節點。其他節點 `tabindex="-1"`，以方向鍵移動                                          | 每個節點、勾選框都是 Tab 停點                         |
+| 2   | 方向鍵：Down／Up 下一個／上一個可見節點，Home／End 第一個／最後一個；Right 展開收合中的節點、已展開時進入第一個子節點；Left 收合已展開的節點、否則移到父節點             | 沒有方向鍵                                            |
+| 3   | Enter 選取節點。**`checkable` 時 Space 切換節點的勾選**（與點勾選框相同的 `onSelectionChange`）；沒有 `checkable` 時 Space 照舊選取                                      | Space 一律選取                                        |
+| 4   | **勾選框不再是 `role="checkbox"`**：勾選狀態在 `treeitem` 本身的 `aria-checked`（`true`／`false`／`mixed`），勾選框是 `aria-hidden` 的 `span`，只供滑鼠點擊              | 每個勾選框是 `<button role="checkbox">`，有自己的名稱 |
+| 5   | **展開鈕不再是按鈕**：改為 `aria-hidden` 的 `span`（點它照舊展開／收合），鍵盤用 Right／Left。`locale.tree.expand`／`collapse`／`toggle` 不再被讀取（鍵保留，v1.0 移除） | `<button tabindex="-1">`，以 locale 命名              |
+| 6   | **未選取的節點不再輸出 `aria-selected="false"`**；被選取的節點照舊 `aria-selected="true"`                                                                                | 每個節點都有 `aria-selected`                          |
+| 7   | 每個節點新增 `aria-level`（1 起算）、`aria-setsize`、`aria-posinset`                                                                                                     | 沒有                                                  |
+| 8   | 外部收合使聚焦中的節點被藏起時，Tab 停點移到最近的可見祖先                                                                                                               | —                                                     |
+| 9   | 選取列在聚焦時的外框改由 `treeitem` 本身畫（`ring`）；選取列內展開鈕的 `accent-foreground` 外框不再存在                                                                  | 展開鈕在選取列上以 `accent-foreground` 畫框           |
+
+`label` 內不建議放控制項：它們會在節點內多出 Tab 停點，焦點在它們身上時 Tree 的按鍵不作用（點擊照舊不會選取節點）。
+
+測試改寫範例：
+
+```tsx
+// 0.26.x
+await user.click(screen.getByRole('checkbox', { name: '文件' }))
+expect(screen.getByRole('checkbox', { name: '文件' })).toHaveAttribute('aria-checked', 'true')
+
+// 0.27.0：找 treeitem、讀它的 aria-checked；鍵盤用 Space
+const item = screen.getByRole('treeitem', { name: '文件' })
+item.focus()
+await user.keyboard(' ')
+expect(item).toHaveAttribute('aria-checked', 'true')
+
+// 未選取節點：不要再斷言 aria-selected="false"
+expect(screen.getByRole('treeitem', { name: '圖片' })).not.toHaveAttribute('aria-selected')
+
+// 展開：getByRole('button', { name: /Expand/ }) 找不到了，改用鍵盤
+screen.getByRole('treeitem', { name: '文件' }).focus()
+await user.keyboard('{ArrowRight}')
+```
+
+要用滑鼠點勾選框或展開符號的測試，在 `treeitem` 內以 `container.querySelector` 或自己的 `data-testid` 定位那個 `aria-hidden` 的 `span`。以 Tab 逐一走過節點的測試要改成 Tab 到停點後用方向鍵。
+
+#### `Card`：導覽卡片、卡片內有自己的按鈕 → `CardLink`
+
+`Card onClick` 照舊（不棄用），適合「整卡一個動作、裡面沒有控制項」。卡片要導覽，或卡片內有自己的按鈕／連結時，改用 `CardLink`：卡片本身不設 `onClick`，把標題包進 `CardLink`。點卡片的非互動區域會轉給 `CardLink`（只有主鍵、沒有 Ctrl／Meta／Shift／Alt、沒有選取文字時），卡片照舊有手指游標、hover 浮起，鍵盤聚焦 `CardLink` 時外框畫在整張卡片上；其他按鈕各自是 Tab 停點。開發模式下，可點 `Card` 第一次被點時若內含互動元素會警告一次。
+
+```tsx
+// 0.26.x：整張卡片是 role="button"，裡面又有按鈕（axe nested-interactive）
+<Card onClick={() => navigate(`/projects/${p.id}`)}>
+  <CardHeader
+    title={p.name}
+    action={
+      <Button variant="ghost" size="sm" onClick={() => navigate(`/projects/${p.id}/settings`)}>
+        設定
+      </Button>
+    }
+  />
+  <CardContent>{p.summary}</CardContent>
+</Card>
+
+// 0.27.0：標題是主要動作連結；右上角的深連結按鈕是自己的停點
+<Card>
+  <CardHeader
+    title={
+      <CardLink
+        href={`/projects/${p.id}`}
+        renderLink={({ href, children, className }) => (
+          <Link to={href} className={className}>
+            {children}
+          </Link>
+        )}
+      >
+        {p.name}
+      </CardLink>
+    }
+    action={
+      <Button variant="ghost" size="sm" onClick={() => navigate(`/projects/${p.id}/settings`)}>
+        設定
+      </Button>
+    }
+  />
+  <CardContent>{p.summary}</CardContent>
+</Card>
+```
+
+- `renderLink` 必須把收到的 `className` 套在回傳的元素上，卡片才找得到主要動作。
+- 一張卡片一個 `CardLink`；不支援巢狀卡片；有 `onClick` 的卡片不轉送給內部的 `CardLink`。`CardLink` 不在 `Card` 裡時是一般連結，開發模式下警告。
+- 想在新分頁開啟：對標題連結本身按 Cmd／Ctrl／中鍵（卡片其他區域的修飾鍵點擊不轉送）。
+- 所有 `Card` 根元素多了三組 `has-[.arkite-card-link]:…` class（沒有 `CardLink` 時不作用）；比對 `className` 或 DOM 快照的測試要更新。
+
+#### `TabsTrigger`：把 children 裡的 `Badge` 移到 `badge`
+
+```tsx
+// 0.26.x：數字是名稱的一部分（tab 與 panel 都被念成「訂單 3」）
+<TabsTrigger value="orders">
+  訂單 <Badge variant="count">3</Badge>
+</TabsTrigger>
+
+// 0.27.0：名稱是「訂單」，數字是描述
+<TabsTrigger value="orders" badge={<Badge variant="count">3</Badge>}>
+  訂單
+</TabsTrigger>
+
+// 沒有文字的 badge（圓點）要給 badgeLabel
+<TabsTrigger value="inbox" badge={<span className="bg-primary h-2 w-2 rounded-full" />} badgeLabel="有新項目">
+  收件匣
+</TabsTrigger>
+```
+
+`badge` 為 `null`／`undefined`／`false` 時不渲染，`0` 會渲染。用了 `badge` 時，你傳的 `aria-describedby` 排在 badge 的描述之前。
+
+**字串快照**：你給 `TabsTrigger` 傳 `aria-describedby`、但沒有 `badge` 時，屬性值不變，但它在 `outerHTML` 裡的位置移到屬性最後（語意相同）；做 `outerHTML`／SSR 字串快照的測試要更新。
+
+### 缺陷修正：`DateRangePicker` 日曆彈出層名稱、對話框 SSR
+
+沒有新增、移除或改名任何 export、prop、型別或 locale 鍵。
+
+| #   | 改變                                                                                                                                                                                                                                                                     | 影響元件                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 1   | `variant="calendar"` 的彈出層名稱改為「欄位名稱 Select date range」（例：「統計期間 Select date range」／「統計期間 選擇日期範圍」），欄位名稱依序取你的 `aria-labelledby`、`aria-label`、`<label>`（含 `FormField label`）；沒有欄位名稱時照舊只有「Select date range」 | `DateRangePicker`                                                                                           |
+| 2   | 伺服器端渲染不再丟 `ReferenceError: document is not defined`：開啟中、`keepMounted` 都一樣，伺服器端不輸出對話框，hydration 後下一個 commit 才出現（焦點、捲動鎖定照舊），沒有 hydration 警告。純 client 端 render 的時序不變                                            | `Modal`、`ConfirmDialog`、`DeleteConfirmDialog`、`AnimatedModal`、`AnimatedDrawer`（`Drawer` 原本就不丟錯） |
+
+#### 需要你處理或確認的情況
+
+- **以 `getByRole('dialog', { name: 'Select date range' })` 找「有欄位名稱」的 calendar 彈出層的測試要改**：改成新名稱，或用正規式 `{ name: /Select date range$/ }`。沒有欄位名稱者不受影響。
+- **為 SSR 加的 workaround 可以移除**：例如 Next.js 的 `dynamic(() => import(…), { ssr: false })`、自己包 `useEffect` 才渲染對話框（保留也無害）。
+
+---
+
 ## v0.25.x → v0.26.0
 
 ### 無障礙第一批修正：對話框命名、互動後代點擊、展開／收合 ARIA（#21、#22）
@@ -121,19 +253,19 @@ pnpm codemod:from-error ~/workspace/work/<專案> --dry-run  # 只列報告
 
 沒有移除或改名任何 export、prop、型別或 locale 鍵，程式碼不需要修改就能編譯與執行；改變的是 role、`aria-*` 屬性與焦點處理。
 
-| #   | 改變                                                                                                                                                                                                                                                                                                                                                                     | 影響元件                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| 1   | `info`（預設）與 `success` 改為 `role="status"`；`warning`、`destructive`、已棄用的 `error` 仍是 `role="alert"`。你傳的 `role` 優先。關閉鈕文字不在本列；同版改讀新的 `alert.dismiss`（英文「Dismiss」、zh-TW「關閉」），見下方 API 擴充小節第 14 列                                                                                                                     | `Alert`                                    |
-| 2   | `default`、`success`、`info`（含 `toast.loading()`）改為 `role="status"`；`warning`、`destructive`、`error` 仍是 `role="alert"`。不提供覆寫                                                                                                                                                                                                                              | `Toast`、`AnimatedToast`                   |
-| 3   | 容器是常駐的 polite live region（`aria-live="polite"`、`aria-relevant="additions text"`、`aria-atomic="false"`），沒有 toast 時也渲染，新 toast 會被念出、不搶焦點                                                                                                                                                                                                       | `ToastContainer`、`AnimatedToastContainer` |
-| 4   | 關閉鈕名稱走 locale 的 `toast.close`（「Close」／「關閉」），與 `AnimatedToast` 一致                                                                                                                                                                                                                                                                                     | `Toast`                                    |
-| 5   | 加 `aria-modal="true"`；Tab／Shift+Tab 在對話框內循環；關閉後焦點回到開啟前的元素（該元素已離開頁面時略過）                                                                                                                                                                                                                                                              | `CommandDialog`                            |
-| 6   | 改為 disclosure：trigger 拿掉 `aria-haspopup="listbox"`，開啟時帶指向面板的 `aria-controls`；搜尋框以 placeholder（`searchPlaceholder` 或 locale）命名；目前選取的租戶（或「全部租戶」）帶 `aria-current="true"`，`renderTenant` 的按鈕也是；面板內按 Escape 關閉、清空搜尋、焦點回 trigger（外層 `Modal` 不關）；選取後焦點回 trigger。外點關閉不移動焦點（與之前相同） | `TenantSwitcher`                           |
-| 7   | 彈出層（`role="dialog"`）名稱為「欄位名稱 月份」，欄位名稱依序取你的 `aria-labelledby`、`aria-label`、input 的 `<label>`，都沒有時只有月份（與之前相同）；名稱放在彈出層內的隱藏 `<span>`。日曆鈕加 `aria-haspopup="dialog"`、`aria-expanded`，開啟時加 `aria-controls`                                                                                                  | `DatePicker`                               |
-| 8   | 彈出層改為 `role="dialog"`。輸入框版本：名稱為「目前欄位標籤 月份」，兩顆日曆鈕名稱為「Open calendar 標籤」（例：「Open calendar Start」／「開啟日曆 開始」），各自帶 `aria-haspopup`、`aria-expanded`、`aria-controls`。`variant="calendar"`：名稱為 locale 的「Select date range」，trigger 帶同樣三個屬性。另有兩個隱藏 `<span>` 放欄位標籤                           | `DateRangePicker`                          |
-| 9   | 有 `label`、沒有 `children` 時，狀態以可見的 `label` 命名（「Saving…」），不再是通用的「Loading」                                                                                                                                                                                                                                                                        | `LoadingOverlay`                           |
-| 10  | `label` 不是字串（圖示加文字等節點）時，群組以 `aria-labelledby` 指向可見標籤命名；字串照舊用 `aria-label`；你傳的 `aria-label`／`aria-labelledby` 優先                                                                                                                                                                                                                  | `FilterBarGroup`                           |
-| 11  | 內容是 `role="dialog"`，應該命名：以 `aria-labelledby` 指向內容中的標題，沒有標題時用 `aria-label`。元件不替你加任何屬性、不警告；JSDoc 與 story 有範例                                                                                                                                                                                                                  | `PopoverContent`（只有文件）               |
+| #   | 改變                                                                                                                                                                                                                                                                                                                                                                                        | 影響元件                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| 1   | `info`（預設）與 `success` 改為 `role="status"`；`warning`、`destructive`、已棄用的 `error` 仍是 `role="alert"`。你傳的 `role` 優先。關閉鈕文字不在本列；同版改讀新的 `alert.dismiss`（英文「Dismiss」、zh-TW「關閉」），見下方 API 擴充小節第 14 列                                                                                                                                        | `Alert`                                    |
+| 2   | `default`、`success`、`info`（含 `toast.loading()`）改為 `role="status"`；`warning`、`destructive`、`error` 仍是 `role="alert"`。不提供覆寫                                                                                                                                                                                                                                                 | `Toast`、`AnimatedToast`                   |
+| 3   | 容器是常駐的 polite live region（`aria-live="polite"`、`aria-relevant="additions text"`、`aria-atomic="false"`），沒有 toast 時也渲染，新 toast 會被念出、不搶焦點                                                                                                                                                                                                                          | `ToastContainer`、`AnimatedToastContainer` |
+| 4   | 關閉鈕名稱走 locale 的 `toast.close`（「Close」／「關閉」），與 `AnimatedToast` 一致                                                                                                                                                                                                                                                                                                        | `Toast`                                    |
+| 5   | 加 `aria-modal="true"`；Tab／Shift+Tab 在對話框內循環；關閉後焦點回到開啟前的元素（該元素已離開頁面時略過）                                                                                                                                                                                                                                                                                 | `CommandDialog`                            |
+| 6   | 改為 disclosure：trigger 拿掉 `aria-haspopup="listbox"`，開啟時帶指向面板的 `aria-controls`；搜尋框以 placeholder（`searchPlaceholder` 或 locale）命名；目前選取的租戶（或「全部租戶」）帶 `aria-current="true"`，`renderTenant` 的按鈕也是；面板內按 Escape 關閉、清空搜尋、焦點回 trigger（外層 `Modal` 不關）；選取後焦點回 trigger。外點關閉不移動焦點（與之前相同）                    | `TenantSwitcher`                           |
+| 7   | 彈出層（`role="dialog"`）名稱為「欄位名稱 月份」，欄位名稱依序取你的 `aria-labelledby`、`aria-label`、input 的 `<label>`，都沒有時只有月份（與之前相同）；名稱放在彈出層內的隱藏 `<span>`。日曆鈕加 `aria-haspopup="dialog"`、`aria-expanded`，開啟時加 `aria-controls`                                                                                                                     | `DatePicker`                               |
+| 8   | 彈出層改為 `role="dialog"`。輸入框版本：名稱為「目前欄位標籤 月份」，兩顆日曆鈕名稱為「Open calendar 標籤」（例：「Open calendar Start」／「開啟日曆 開始」），各自帶 `aria-haspopup`、`aria-expanded`、`aria-controls`。`variant="calendar"`：名稱為 locale 的「Select date range」（0.27.0 起帶欄位名稱，見 v0.26.x → v0.27.0），trigger 帶同樣三個屬性。另有兩個隱藏 `<span>` 放欄位標籤 | `DateRangePicker`                          |
+| 9   | 有 `label`、沒有 `children` 時，狀態以可見的 `label` 命名（「Saving…」），不再是通用的「Loading」                                                                                                                                                                                                                                                                                           | `LoadingOverlay`                           |
+| 10  | `label` 不是字串（圖示加文字等節點）時，群組以 `aria-labelledby` 指向可見標籤命名；字串照舊用 `aria-label`；你傳的 `aria-label`／`aria-labelledby` 優先                                                                                                                                                                                                                                     | `FilterBarGroup`                           |
+| 11  | 內容是 `role="dialog"`，應該命名：以 `aria-labelledby` 指向內容中的標題，沒有標題時用 `aria-label`。元件不替你加任何屬性、不警告；JSDoc 與 story 有範例                                                                                                                                                                                                                                     | `PopoverContent`（只有文件）               |
 
 #### 需要你處理或確認的情況
 
