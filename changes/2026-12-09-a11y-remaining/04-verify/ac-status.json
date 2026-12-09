@@ -1,11 +1,11 @@
 {
-  "verified_commit": "635bacf",
-  "round": "round-01-fix.md",
+  "verified_commit": "5fd20fe",
+  "round": "round-02-ship.md",
   "criteria": [
     {
       "id": "AC-01",
       "passes": true,
-      "evidence": "src/components/toast/live-region.acceptance.test.tsx「AC-01 [property]」fast-check 120 runs（variant×dismissible×icon×title），根元素 role 與 live 元素恰一個；突變 M02 轉紅（round-01）"
+      "evidence": "src/components/toast/live-region.acceptance.test.tsx「AC-01 [property]」fast-check 120 runs（variant×dismissible×icon×title），根元素 role 與 live 元素恰一個；突變 M02 轉紅（round-01）；round-02：bf2d4bf 之後 role={undefined} 也回退到 variant role（Alert.test.tsx 新測試；M35 轉紅）"
     },
     {
       "id": "AC-02",
@@ -21,7 +21,7 @@
     {
       "id": "AC-04",
       "passes": true,
-      "evidence": "既有 Alert.test.tsx 只改 6 處 default/info/success 的 getByRole('alert')→'status'，其餘未動且通過；live-region.acceptance.test.tsx「AC-04」zh-TW 下關閉鈕仍為 Dismiss（round-01）"
+      "evidence": "既有 Alert.test.tsx 只改 6 處 default/info/success 的 getByRole('alert')→'status'，其餘未動且通過；live-region.acceptance.test.tsx「AC-04」zh-TW 下關閉鈕仍為 Dismiss（round-01）；round-02：live-region.acceptance.test.tsx「AC-04」在 5fd20fe 失敗，是 change B 以 alert.dismiss 取代 Dismiss 的預期結果（跨 change，由 B-S6 調整），不屬 D；Alert role={undefined} 的修正 bf2d4bf 由突變 M35 驗證"
     },
     {
       "id": "AC-05",
@@ -55,8 +55,8 @@
     },
     {
       "id": "AC-11",
-      "passes": false,
-      "evidence": "round-01 F2：守門測試的 stripComments 把字串裡的 '/*'（ImageUpload 的 accept = 'image/*'、FileUpload 的 type.endsWith('/*')）當成區塊註解起點，之後到下一個 '*/' 的程式碼都不掃；在這兩段加 title=\"Upload image\"／sr-only「Remove image」／aria-label=\"Remove file\"，守門測試仍通過。其他突變 M07–M10 均被抓到"
+      "passes": true,
+      "evidence": "round-02：F2 已修（c924c3d，stripComments 逐字元追蹤字串／template）。round-01 三個重現（ImageUpload title、ImageUpload sr-only、FileUpload aria-label）都被抓到；對抗字串 '*/'、JSX 屬性 \"/*\" 與 {'/*'}、regex /\\/\\*/、巢狀 template ${'/*'}、template 內 /*、JSX 撇號後 /* 都被抓到；突變 M07、M10、M37（退回 regex 版）、M38（Alert 寫回 Dismiss）、M39（過期 ALLOWED）轉紅。殘留：含未跳脫 /* 或引號的 regex literal（現有原始碼沒有）列觀察"
     },
     {
       "id": "AC-20",
@@ -180,8 +180,8 @@
     },
     {
       "id": "AC-53",
-      "passes": false,
-      "evidence": "round-01 F1：consumer 以 aria-labelledby={undefined}／aria-label={undefined} 傳入（包裝元件轉傳選填 prop 的常見寫法）時，{...props} 把內部命名蓋成 undefined，群組沒有名稱，違反「名稱永遠非空」。group-naming.acceptance.test.tsx 兩條 it.fails（FINDING）。key 不存在的組合由「AC-53 [property]」60 runs 通過；突變 M32、M33 轉紅"
+      "passes": true,
+      "evidence": "round-02：F1 已修（2148eeb，命名 prop 先解構、以 ?? 合併）。group-naming.acceptance.test.tsx 兩條 explicit-undefined 測試由 it.fails 改 it（內容未改）；「AC-53 [property]」加入 explicit undefined 維度（60 runs）；突變 M32、M33、M34（退回 round-01 寫法）轉紅"
     },
     {
       "id": "AC-54",
@@ -201,7 +201,7 @@
     {
       "id": "AC-60",
       "passes": true,
-      "evidence": "api-surface.test.ts 在 635bacf 失敗，但差異全是 change C 的 AdminLayout／useAdminLayout／PageHeader sticky／Table stickyHeader=\"page\"；沒有任何 D 元件（Alert、Toast、AnimatedToast、CommandDialog、TenantSwitcher、DatePicker、DateRangePicker、LoadingOverlay、FilterBarGroup、Popover）或 locale 鍵的差異（round-01）"
+      "evidence": "api-surface.test.ts 在 635bacf 失敗，但差異全是 change C 的 AdminLayout／useAdminLayout／PageHeader sticky／Table stickyHeader=\"page\"；沒有任何 D 元件（Alert、Toast、AnimatedToast、CommandDialog、TenantSwitcher、DatePicker、DateRangePicker、LoadingOverlay、FilterBarGroup、Popover）或 locale 鍵的差異（round-01）；round-02：5fd20fe 的 api-surface 差異另含 change B 的 locale alert 鍵，仍無 D 元件差異"
     },
     {
       "id": "AC-61",
