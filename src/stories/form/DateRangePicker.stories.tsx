@@ -163,7 +163,11 @@ export const CalendarRange: StoryFn = () => <CalendarRangeDemo />
 CalendarRange.play = async ({ canvasElement }) => {
   const trigger = within(canvasElement).getByRole('button', { name: /^Stay\b/ })
   await expect(trigger).toHaveAccessibleName('Stay Select date range')
-  await openDialog({ canvasElement, trigger: 'Stay Select date range', name: 'Select date range' })
+  await openDialog({
+    canvasElement,
+    trigger: 'Stay Select date range',
+    name: 'Stay Select date range',
+  })
 }
 
 // ── Calendar Range with Preset Dates ──
