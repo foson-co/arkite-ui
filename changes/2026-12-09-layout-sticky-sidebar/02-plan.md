@@ -1,7 +1,7 @@
 # 02 Plan：AdminLayout 版面契約
 
-revision: 3
-based_on_design_revision: 3
+revision: 4
+based_on_design_revision: 4
 
 所有路徑相對於 repo 根目錄。不引用行號，以 symbol 定位。測試檔命名沿用 repo 慣例：`*.test.tsx`（`unit`）、`*.keyboard.test.tsx`（`keyboard-browser`）、`*.style.test.tsx`（`style-browser`，唯一載入真實 stylesheet 的 project，所有版面 AC 放這裡）。
 
@@ -15,9 +15,9 @@ based_on_design_revision: 3
 
 - **檔案與 symbol**
   - `src/components/admin-layout/admin-layout-context.ts`（新，內部）：`AdminLayoutStateContext`、`AdminLayoutContextValue`、`StickyHeaderRegistration`（Design 3.1）。**本 slice 第一個 commit 只放這個檔案**（契約 commit），S3 從它開分支。
-  - `src/components/admin-layout/use-layout-metrics.ts`（新，內部）：`useLayoutMetrics`、isomorphic layout effect（Design 3.4）。
+  - `src/components/admin-layout/use-layout-metrics.ts`（新，內部）：`useLayoutMetrics`、isomorphic layout effect（Design 3.4；revision 4：inset 取 main 可視區邊緣，佔寬捲軸由 CDP project 守門，見 S1 測試）。
   - `src/components/admin-layout/AdminLayout.tsx`：`AdminNavVisibilityContext`、`AdminLayoutContext` alias（`@deprecated`）、`AdminNavGroup.visibleWhen` 型別；`AdminLayoutProps` 新增 `sidebarCollapsed`／`defaultSidebarCollapsed`／`onSidebarCollapsedChange`；`AdminLayoutState`、`useAdminLayout`；`AdminLayout` 內的收合狀態與 `request`（Design 3.2）、Provider、root／main／bottomNav 的 ref、sticky 頁首註冊表與 `--arkite-sticky-top` 寫入（Design 3.5 的 `AdminLayout` 端）、main 的 `scroll-padding-top` class；`<Sidebar>` 改為受控；`SidebarBrand` 的拒絕清除 effect（Design 3.2 焦點移交）。
-  - 測試：`AdminLayout.test.tsx` 新增（AC-01 到 AC-11、AC-14、AC-15、AC-17、AC-18）；新 `src/components/admin-layout/AdminLayout.style.test.tsx`（AC-12、AC-13、AC-16、I-3）；新 `AdminLayout.keyboard.test.tsx`（AC-10 的真實焦點）；新 `src/components/admin-layout/admin-layout.types.test.ts`（AC-19）。
+  - 測試：`AdminLayout.test.tsx` 新增（AC-01 到 AC-11、AC-14、AC-15、AC-17、AC-18）；新 `src/components/admin-layout/AdminLayout.style.test.tsx`（AC-12、AC-13、AC-16、I-3）；新 `AdminLayout.keyboard.test.tsx`（AC-10 的真實焦點；revision 4：以 `vitest/browser` 的 `userEvent` 或 CDP Input 驅動，不用 `@testing-library/user-event`）；佔寬捲軸下的 AC-16／AC-53 由 `04-verify/cdp/` 的 CDP project 守門，S1 回修時移入正式測試或接上 CI（revision 4）；新 `src/components/admin-layout/admin-layout.types.test.ts`（AC-19）。
   - Story：`src/stories/layout/AdminLayout.stories.tsx` 新增 `ControlledCollapse`（受控＋`localStorage` 示範）。
 - **相依**：無。
 - **完成定義**：AC-01 到 AC-19 綠；既有 `AdminLayout.test.tsx`、`Sidebar.test.tsx` 不改即通過；`verify:treeshake` 不變。
@@ -30,7 +30,7 @@ based_on_design_revision: 3
   - `src/components/admin-layout/nav-hint.tsx`（新，內部）：popup 狀態機、定位、portal、觸發 props、`NavHintProvider`／`useNavHint`（Design 3.7）。
   - `src/components/admin-layout/AdminLayout.tsx`：`AdminNavItem.description`、`AdminNavGroup.description`、`AdminLayoutSidebarHeaderState`、`AdminLayoutProps.sidebarHeader`、`classNames.sidebarHeader`；slot 容器（classic 在 `SidebarBrand` 與 `SidebarContent` 之間、rail 在品牌 `div` 與捲動區之間，Design 3.6）；`NavItemContent`／`SidebarRenderedLink`／classic 項目 map／rail 項目 map 的說明元素、`aria-describedby`（含 `cloneElement` 與 `mergeDescribedBy`）、觸發 props。
   - `src/utils/field-a11y.ts`：只 import `mergeDescribedBy`，不修改。
-  - 測試：新 `nav-hint.test.tsx`（fake timers 狀態機，AC-29、AC-31、AC-32、AC-36、AC-37）；`AdminLayout.test.tsx` 新增（AC-20、AC-22 到 AC-28、AC-33、AC-34、AC-38；AC-28 用 fast-check）；`AdminLayout.style.test.tsx` 新增（AC-20、AC-21 的捲動、AC-29 與 AC-35 的位置）；`AdminLayout.keyboard.test.tsx` 新增（AC-30）。
+  - 測試：新 `nav-hint.test.tsx`（fake timers 狀態機，AC-29、AC-31、AC-32、AC-36、AC-37）；`AdminLayout.test.tsx` 新增（AC-20、AC-22 到 AC-28、AC-33（revision 4：含收合時的預設登出項目）、AC-34、AC-38；AC-28 用 fast-check）；`AdminLayout.style.test.tsx` 新增（AC-20、AC-21 的捲動、AC-29 與 AC-35 的位置）；`AdminLayout.keyboard.test.tsx` 新增（AC-30）。
   - Story：`AdminLayout.stories.tsx` 新增 `SidebarHeaderSlot`（classic、rail、收合時 render function 換成圖示鈕）、`NavDescriptions`（play：Tab 到項目、斷言 popup 出現）。
 - **相依**：無程式相依。與 S1 同改 `AdminLayout.tsx` 與 `AdminLayout.stories.tsx`，合併規則見「檔案重疊」。
 - **完成定義**：AC-20 到 AC-39 綠；`verify:treeshake` 快照不變（AC-39）；storybook axe 通過、`a11y-overrides.test.ts` 不改。
@@ -161,3 +161,4 @@ S5 ──(AC-61 待 S1、S3)─────────────────�
 | 1        | 2026-12-09 | 初版                                                                                                                                        | —          |
 | 2        | 2026-12-09 | 閘門 A 通過；依 Design revision 2 把 AC-69 併入 S5；base 改為整合分支 `feat/0.26`，記錄跨 change 合併順序（A → storybook 清理 → D → C → B） | —          |
 | 3        | 2026-12-09 | 依 Design revision 3：S3 頁首 `top`、S5 thead `top` 公式與選擇器；切片、相依、AC 對應不變                                                   | —          |
+| 4        | 2026-12-09 | 依 Design revision 4：S1 的 inset 量測與捲軸守門、焦點測試改用真實輸入；S2 的 AC-33 涵蓋預設登出。切片與 AC 對應不變                        | —          |
