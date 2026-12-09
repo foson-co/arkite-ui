@@ -218,6 +218,14 @@ pnpm build && node scripts/verify-tree-shaking.mjs --update-snapshot
 
 An unexpected line in that diff means a shared module started importing the peer, and every consumer of the listed exports now ships it. Fix the import instead of accepting the snapshot.
 
+It also records what each export costs on its own, in `bundle-sizes.txt` (scenario `export-sizes`). Every runtime export in `api-report.txt` gets an entry `export { X } from '@arkite-ui/core'`; all of them are bundled in one build with everything but `@arkite-ui/core`, `clsx` and `tailwind-merge` external, and the recorded number is the gzip size of that entry's static closure — what a consumer who imports only `X` pays for the library's own code. The gate fails when an export moves by more than max(1,000 B, 10% of its recorded size), in either direction: growth needs review, and a shrink means the snapshot is stale. When the change is intended, regenerate the snapshot and explain the diff in the merge request — never edit the file by hand:
+
+```bash
+pnpm build && node scripts/verify-tree-shaking.mjs --scenario export-sizes --update-snapshot
+```
+
+`--update-snapshot` without `--scenario` rewrites both `bundle-isolation.txt` and `bundle-sizes.txt`. A large unexpected increase in the `bundle-sizes.txt` diff means a new import pulled something heavy into the export (often through a shared module, so several exports move together). Fix the import instead of accepting the snapshot. A merge request that upgrades Vite or Rollup should expect to regenerate the snapshot, since chunk splitting may change. When verifying an older tarball with `--source`, the snapshots and `api-report.txt` come from the working tree, not the tarball, so select only the scenarios you need with `--scenario`.
+
 The same gate has one scenario that is not about size, `cjs-shared-state`. CommonJS output cannot be code-split, so a module bundled into both `dist/index.cjs` and `dist/motion.cjs` exists twice at run time — for a React context or a store that means two instances, and `toast()` from `@arkite-ui/core` never showing in `AnimatedToastContainer` from `@arkite-ui/core/motion`. The scenario `require`s both entries in plain Node (jsdom) and fails when that happens. If you add a module with module-level state (`createContext`, a zustand store, a module-level `let`) that both `src/index.ts` and `src/motion.ts` reach, add it to `cjsSharedState` in `tsup.config.ts` so it is built once under `dist/shared/`.
 
 **size-limit** — `pnpm size`, for the single-file pure-data entries:

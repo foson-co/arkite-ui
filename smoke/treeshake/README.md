@@ -16,9 +16,13 @@ is not bundled: the gate runs it in plain Node against the same tarball.
 | `src/motion.js`                                  | `motion`           | `export *` of `@arkite-ui/core/motion` ≤ 16,600 B                                                                                                                                                                                                                                                                                                                                          |
 | `src/cjs-shared-state.cjs`                       | `cjs-shared-state` | CommonJS: `toast()` from `require('@arkite-ui/core')` shows in `AnimatedToastContainer` from `require('@arkite-ui/core/motion')` and `LocaleProvider` reaches it; `./motion` loads neither `index.cjs` nor a Radix/cmdk/react-virtual peer; `motion.cjs` creates no context or store of its own; `require()` and `import()` expose the same export names, and `.` matches `api-report.txt` |
 
-Three scenarios have no file here. `isolation` writes one entry per runtime
+Four scenarios have no file here. `isolation` writes one entry per runtime
 export (from `api-report.txt`) into the throwaway app and compares which
 optional peers each pulls in with `bundle-isolation.txt` at the repo root.
+`export-sizes` writes the same one-entry-per-export set, bundles it with every
+dependency but `clsx` and `tailwind-merge` external, and compares the gzip size
+of each entry's static closure with `bundle-sizes.txt` at the repo root; an
+export that moves by more than max(1,000 B, 10%) either way fails.
 `tarball-shape` inspects the unpacked tarball without bundling.
 `reverse-control` reruns `button-only` on a copy of the package with
 `sideEffects` removed and requires the gate to fail.
