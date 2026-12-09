@@ -1,0 +1,232 @@
+{
+  "verified_commit": "635bacf",
+  "round": "round-01-fix.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "src/components/toast/live-region.acceptance.test.tsx「AC-01 [property]」fast-check 120 runs（variant×dismissible×icon×title），根元素 role 與 live 元素恰一個；突變 M02 轉紅（round-01）"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "live-region.acceptance.test.tsx「AC-02 [property]」100 runs（variant×alert/status/note/region）；突變 M01（role 移到 {...props} 之後）轉紅（round-01）"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "removed": true,
+      "evidence": "N/A：proposal revision 2 已標 removed（D2 移到 change B）；Alert 關閉鈕名稱維持「Dismiss」由 AC-04 守住（round-01）"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "既有 Alert.test.tsx 只改 6 處 default/info/success 的 getByRole('alert')→'status'，其餘未動且通過；live-region.acceptance.test.tsx「AC-04」zh-TW 下關閉鈕仍為 Dismiss（round-01）"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "live-region.acceptance.test.tsx「AC-05 [property]」100 runs（variant×isLoading×action）；突變 M03 轉紅（round-01）"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "live-region.acceptance.test.tsx「AC-06」toast.success/info/show/loading/error/warning/fromError 7 條＋useAnimatedToast success/info/error/warning/addToast(error) 5 條；突變 M03、M04 轉紅（round-01）"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "live-region.acceptance.test.tsx「AC-07」ToastContainer／ImperativeToastContainer／AnimatedToastContainer：空 store 屬性、無 role、新增兩筆關閉一筆後同一節點、toast 皆為後代、forwarded ref；突變 M05、M06 轉紅（round-01）"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "live-region.acceptance.test.tsx「AC-08」Toast 與 AnimatedToast 項目 × en／zh-TW／覆寫值；突變 M07 轉紅（round-01）"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "既有 Toast.test.tsx 只改 AC-09 指定的 3 處、elevation.style.test.tsx 1 處，其餘通過；live-region.acceptance.test.tsx「AC-09」關閉鈕呼叫 onClose 一次（round-01）"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "storybook project：Alert、Toast、AnimatedToast stories 0 violation；臨時在 toast 內塞無名按鈕，Toast／AnimatedToast Default 皆因 axe button-name 失敗（axe 確實看到開啟的 toast）；a11y-overrides.test.ts 未改且通過（round-01）"
+    },
+    {
+      "id": "AC-11",
+      "passes": false,
+      "evidence": "round-01 F2：守門測試的 stripComments 把字串裡的 '/*'（ImageUpload 的 accept = 'image/*'、FileUpload 的 type.endsWith('/*')）當成區塊註解起點，之後到下一個 '*/' 的程式碼都不掃；在這兩段加 title=\"Upload image\"／sr-only「Remove image」／aria-label=\"Remove file\"，守門測試仍通過。其他突變 M07–M10 均被抓到"
+    },
+    {
+      "id": "AC-20",
+      "passes": true,
+      "evidence": "src/components/command-palette/CommandDialog.acceptance.keyboard.test.tsx「AC-20」aria-modal＋en／zh-TW 名稱；突變 M13 轉紅（round-01）"
+    },
+    {
+      "id": "AC-21",
+      "passes": true,
+      "evidence": "CommandDialog.acceptance.keyboard.test.tsx「AC-21」user-event 兩條（unit＋keyboard-browser）＋「AC-21 (real keys)」Playwright 真實按鍵（keyboard-browser）；突變 M11 轉紅（round-01）"
+    },
+    {
+      "id": "AC-22",
+      "passes": true,
+      "evidence": "CommandDialog.acceptance.keyboard.test.tsx「AC-22」Escape、點遮罩、consumer open=false、開啟中移除 opener、開啟中卸載；另 real keys Escape；突變 M12 轉紅（M14 拿掉 isConnected 為等價突變，見 round-01）"
+    },
+    {
+      "id": "AC-23",
+      "passes": true,
+      "evidence": "既有 CommandPalette.test.tsx／CommandPalette.keyboard.test.tsx 無刪改斷言且通過；CommandDialog.acceptance.keyboard.test.tsx「AC-23」closeOnEscape=false、非 portal、焦點在 cmdk-input（round-01）"
+    },
+    {
+      "id": "AC-24",
+      "passes": true,
+      "evidence": "src/components/tenant-switcher/disclosure.acceptance.keyboard.test.tsx「AC-24」屬性有無、aria-controls 指向面板、兩實例 id 不同；突變 M19 轉紅（round-01）"
+    },
+    {
+      "id": "AC-25",
+      "passes": true,
+      "evidence": "disclosure.acceptance.keyboard.test.tsx「AC-25」預設 en、searchPlaceholder、zh-TW：無 listbox/option、搜尋框名稱＝placeholder（round-01）"
+    },
+    {
+      "id": "AC-26",
+      "passes": true,
+      "evidence": "disclosure.acceptance.keyboard.test.tsx「AC-26 [property]」80 runs（0–6 租戶×value 三種×showAllOption×renderTenant×搜尋字串），並核對 renderTenant 的 selected 與 aria-current 一致；突變 M15 轉紅（round-01）"
+    },
+    {
+      "id": "AC-27",
+      "passes": true,
+      "evidence": "disclosure.acceptance.keyboard.test.tsx「AC-27」Escape（搜尋框、選項）、點擊與 Enter 選取、外點不移焦點、Modal 內 Escape 只關切換器；real keys 版本於 keyboard-browser；突變 M16、M17、M18、M20 轉紅（round-01）"
+    },
+    {
+      "id": "AC-28",
+      "passes": true,
+      "evidence": "既有 TenantSwitcher.test.tsx 無刪改斷言且通過（round-01）"
+    },
+    {
+      "id": "AC-29",
+      "passes": true,
+      "evidence": "storybook project：TenantSwitcher（WithSelected play）、CommandPalette（Dialog play）0 violation；a11y-overrides.test.ts EXPECTED 未改（round-01）"
+    },
+    {
+      "id": "AC-30",
+      "passes": true,
+      "evidence": "src/components/date-picker/popup-naming.acceptance.test.tsx「AC-30」日曆鈕開啟與 input focus 開啟兩種、input 無 popup 屬性、zh-TW aria-label；突變 M25 轉紅（round-01）"
+    },
+    {
+      "id": "AC-31",
+      "passes": true,
+      "evidence": "popup-naming.acceptance.test.tsx「AC-31」required 有／無 → 「到期日 December 2026」；真實 Chromium AX tree（CDP getFullAXTree）「Due date December 2026」：04-verify/ax/date-pickers.ax.test.tsx；突變 M21 轉紅（round-01）"
+    },
+    {
+      "id": "AC-32",
+      "passes": true,
+      "evidence": "popup-naming.acceptance.test.tsx「AC-32 (1)–(4)」＋包覆式 label；CDP AX tree 驗 aria-labelledby／aria-label／無來源三種；突變 M22、M23 轉紅（round-01）"
+    },
+    {
+      "id": "AC-33",
+      "passes": true,
+      "evidence": "popup-naming.acceptance.test.tsx「AC-33 [property]」64 runs（labelledby／label／for／星號／value／開啟方式）＋popup-naming.acceptance.style.test.tsx（style-browser：hidden、offsetHeight 0、display none）；突變 M24 轉紅（round-01）"
+    },
+    {
+      "id": "AC-34",
+      "passes": true,
+      "evidence": "既有 DatePicker.test.tsx（只新增）與 DatePicker.keyboard.test.tsx（未改）在 unit 與 keyboard-browser 通過；dialog 無 aria-modal（round-01）"
+    },
+    {
+      "id": "AC-35",
+      "passes": true,
+      "evidence": "popup-naming.acceptance.test.tsx「AC-35/36」三種 labelPlacement × 開始／結束、自訂 startLabel/endLabel、input focus 開啟；CDP AX tree 三種 labelPlacement「Start December 2026」；突變 M27 轉紅（round-01）"
+    },
+    {
+      "id": "AC-36",
+      "passes": true,
+      "evidence": "popup-naming.acceptance.test.tsx「AC-35/36」「AC-36 zh-TW」；CDP AX tree「Open calendar Start/End」「開啟日曆 開始/結束」；突變 M26、M28 轉紅（round-01）"
+    },
+    {
+      "id": "AC-37",
+      "passes": true,
+      "evidence": "popup-naming.acceptance.test.tsx「AC-37」en／zh-TW；CDP AX tree role=dialog、名稱「Select date range」；突變 M29 轉紅（round-01）"
+    },
+    {
+      "id": "AC-38",
+      "passes": true,
+      "evidence": "popup-naming.acceptance.test.tsx「AC-38 [property]」60 runs（variant×labelPlacement×開啟欄位×受控／非受控，兩實例同頁）：IDREF 全可解析、恰一個具名 dialog、id 不重複；突變 M28、M29 轉紅（round-01）"
+    },
+    {
+      "id": "AC-39",
+      "passes": true,
+      "evidence": "既有 DateRangePicker.test.tsx 無刪改斷言且通過；calendar popover 無 aria-modal（popup-naming.acceptance.test.tsx「AC-37」）（round-01）"
+    },
+    {
+      "id": "AC-40",
+      "passes": true,
+      "evidence": "storybook project：DatePicker InFormField、DateRangePicker Default／CalendarRange play 開啟並斷言名稱，0 violation（round-01）"
+    },
+    {
+      "id": "AC-50",
+      "passes": true,
+      "evidence": "src/components/filter-bar/group-naming.acceptance.test.tsx「AC-50」fullscreen 兩種：恰一個 status、名稱「儲存中」、aria-labelledby 指向可見文字；兩實例 id 不同；突變 M30、M31 轉紅（round-01）"
+    },
+    {
+      "id": "AC-51",
+      "passes": true,
+      "evidence": "group-naming.acceptance.test.tsx「AC-51」無 label 時 en／zh-TW spinner.loading、children 取代、open=false 不渲染；既有 LoadingOverlay.test.tsx 無刪改（round-01）"
+    },
+    {
+      "id": "AC-52",
+      "passes": true,
+      "evidence": "group-naming.acceptance.test.tsx「AC-52」ReactNode 與字串兩條；突變 M33 轉紅（round-01）"
+    },
+    {
+      "id": "AC-53",
+      "passes": false,
+      "evidence": "round-01 F1：consumer 以 aria-labelledby={undefined}／aria-label={undefined} 傳入（包裝元件轉傳選填 prop 的常見寫法）時，{...props} 把內部命名蓋成 undefined，群組沒有名稱，違反「名稱永遠非空」。group-naming.acceptance.test.tsx 兩條 it.fails（FINDING）。key 不存在的組合由「AC-53 [property]」60 runs 通過；突變 M32、M33 轉紅"
+    },
+    {
+      "id": "AC-54",
+      "passes": true,
+      "evidence": "既有 FilterBar.test.tsx（含 omits aria-label when the label is not plain text）無刪改斷言且通過（round-01）"
+    },
+    {
+      "id": "AC-55",
+      "passes": true,
+      "evidence": "PopoverContent JSDoc 與 DESIGN.md Overlay panels 列有說明與範例；Popover.stories.tsx 4 個 PopoverContent 皆具名，Open story play 斷言 getByRole('dialog', { name: 'Filters' })；storybook 0 violation（round-01）"
+    },
+    {
+      "id": "AC-56",
+      "passes": true,
+      "evidence": "Popover.tsx 相對 a19be69 只改 JSDoc（git diff 無執行期變更）；group-naming.acceptance.test.tsx「AC-56」未命名時無 aria-label/aria-labelledby、無 console.warn/error（round-01）"
+    },
+    {
+      "id": "AC-60",
+      "passes": true,
+      "evidence": "api-surface.test.ts 在 635bacf 失敗，但差異全是 change C 的 AdminLayout／useAdminLayout／PageHeader sticky／Table stickyHeader=\"page\"；沒有任何 D 元件（Alert、Toast、AnimatedToast、CommandDialog、TenantSwitcher、DatePicker、DateRangePicker、LoadingOverlay、FilterBarGroup、Popover）或 locale 鍵的差異（round-01）"
+    },
+    {
+      "id": "AC-61",
+      "passes": true,
+      "evidence": "pnpm build 後 git diff --exit-code llms.txt llms-full.txt bundle-isolation.txt 無差異（round-01）"
+    },
+    {
+      "id": "AC-62",
+      "passes": true,
+      "evidence": ".changeset/a11y-remaining.md（minor）逐項涵蓋 AC-62 清單；pnpm verify-changesets 通過（round-01）"
+    },
+    {
+      "id": "AC-63",
+      "passes": true,
+      "evidence": "Accessibility.mdx「Enforced by CI」新增兩列且寫執行方式；MIGRATION.md v0.25.x → v0.26.0 新小節 11 列＋需要處理清單，與 changeset 一致（round-01）"
+    },
+    {
+      "id": "AC-64",
+      "passes": true,
+      "evidence": "focus-source.test.ts（unit）通過且未改；focus-composite.style.test.tsx（style-browser）未改且通過（round-01）"
+    },
+    {
+      "id": "AC-65",
+      "passes": true,
+      "evidence": "src/stories/a11y-overrides.test.ts 相對 a19be69 未改且通過（round-01）"
+    }
+  ]
+}
