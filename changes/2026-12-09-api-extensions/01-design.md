@@ -1,7 +1,7 @@
 # 01 Design：第二批公開 API 擴充
 
-revision: 1
-based_on_proposal_revision: 1
+revision: 2
+based_on_proposal_revision: 2
 
 本檔依 Proposal 的建議選項（D1 到 D30）撰寫。閘門 A 若改選，回到對應小節修訂。路徑相對於 repo 根目錄，以 symbol 定位、不引用行號。
 
@@ -103,7 +103,7 @@ dev：expandOnRowClick && !isExpandable → warnUsage('DataTable', 'expand-on-ro
 - 展開列 id 沿用第一批的 `${tableId}-expanded-${globalIndex}`。
 - `stickyHeader` 的型別（`boolean | 'page'`）由 change C 的 S5 提供；S1 在其合併後實作（D30）。`Table.tsx` 不動。
 
-`WideTable` story（D5）：`money()` 改為 `text-foreground font-mono tabular-nums`、正數前加 `+`、負數用 `toLocaleString()` 的 `-`（數值不變）；兩個有 `minWidth` 的 story 傳 `wrapperProps={{ tabIndex: 0, role: 'region', 'aria-label': '台股法人榜' }}`；story 頂端註解說明這是寬表格的鍵盤可達作法。`DataTable.stories.tsx` 新增 `ControlledExpansion`、`ExpandOnRowClick`（含 play）。
+`WideTable` story：兩個有 `minWidth` 的 story 傳 `wrapperProps={{ tabIndex: 0, role: 'region', 'aria-label': '台股法人榜' }}`，story 頂端註解說明這是寬表格的鍵盤可達作法；`money()` 維持 `580cdf5` 的寫法不動（D5 於 revision 2 取消）。`DataTable.stories.tsx` 新增 `ControlledExpansion`、`ExpandOnRowClick`（含 play）。
 
 ### 3.2 `Steps`（S2，D9 到 D13）
 
@@ -232,7 +232,7 @@ resolveTriggerNaming({ id, ariaLabel, ariaLabelledBy, ariaDescribedBy, ariaInval
 ### 3.7 標題層級與 locale（S4、S2，D17 到 D19、D27、D28）
 
 - `EmptyState`：`headingLevel = 3`，`` const Heading = `h${headingLevel}` ``，class 不變；`EmptyStatePresetProps` 繼承後自動支援。
-- `Alert`：`headingLevel` 未給 → `<p>`；給了 → `<hN>`，class 相同。關閉鈕 `sr-only` 文字改 `locale.alert.dismiss`（以 change D 合併後的程式為準，取代其 `toast.close`）。
+- `Alert`：`headingLevel` 未給 → `<p>`；給了 → `<hN>`，class 相同。關閉鈕 `sr-only` 文字由寫死的「Dismiss」改為 `locale.alert.dismiss`（change D 不動此處，revision 2）；change D 的 `i18n-literals.test.ts` 若為它留了待處理例外，一併移除。
 - `ConfirmDialog`：`<h3 id={titleId}>` → `<h2 id={titleId}>`，class 不變。
 - `ErrorBoundary`：`error.message || locale.emptyState.unexpectedError`。
 - locale（`src/locale/types.ts`、`en.ts`、`zh-tw.ts`）：
@@ -326,3 +326,10 @@ resolveTriggerNaming({ id, ariaLabel, ariaLabelledBy, ariaDescribedBy, ariaInval
 
 - `Animated*` 在 `keepMounted` 下不經 `AnimatePresence`，exit 結束的判斷改由 `onAnimationComplete`；framer-motion 10 到 12（peer 範圍）的 callback 時機需在 `Motion.test.tsx` 以 reduced motion 與一般 duration 各驗一次。
 - `DataTable` 的 `wrapperProps` 原樣交給 `Table`，`Table` 把 `className` 灑在 `scrollClass` 之後（會取代捲動容器 class）。這是 `Table` 的既有行為、屬 change C 範圍；`DataTable` JSDoc 建議用 `Table` 的 `wrapperClassName` 語意（`DataTable` 不另開 prop）。
+
+## 修訂紀錄
+
+| revision | 日期       | 內容                                                                                                                                                      |
+| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1        | 2026-12-09 | 初版                                                                                                                                                      |
+| 2        | 2026-12-09 | 依 Proposal revision 2：3.1 的 `WideTable` story 只加 `wrapperProps`（D5 取消）；3.7 的 `Alert` 關閉鈕直接由寫死字面改為 `alert.dismiss`（change D 不動） |

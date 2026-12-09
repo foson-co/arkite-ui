@@ -1,13 +1,15 @@
 # 02 Plan：第二批公開 API 擴充
 
-revision: 1
-based_on_design_revision: 1
+revision: 2
+based_on_design_revision: 2
 
 所有路徑相對於 repo 根目錄。不引用行號，以 symbol 定位。
 
 ## Baseline（實作者開工前記錄於 `03-build.md`）
 
-在工作分支（自 `335d9b8`）跑一次並記錄：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm vitest run --project keyboard-browser`、`pnpm vitest run --project style-browser`、`pnpm vitest run --project storybook`、`pnpm build`、`pnpm verify:treeshake`。計時型測試若列為既有失敗，依 change-lifecycle 附原驗收數值。`storybook` 的既有失敗應為第一批記錄的 7 個（AC-86 以此為基準）。
+整合 base：所有 slice 從整合分支 `feat/0.26` 開分支（含批次 A、storybook axe 清理 `580cdf5`、四份規格），合併順序 A → storybook 清理 → D → C → B。下文寫「自 `335d9b8`」者，revision 2 起一律改讀為「自 `feat/0.26`（C、D 合併前的狀態）」；基準擷取仍以 `335d9b8` 的元件程式為準（storybook 清理只改 story）。
+
+在工作分支跑一次並記錄：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm vitest run --project keyboard-browser`、`pnpm vitest run --project style-browser`、`pnpm vitest run --project storybook`、`pnpm build`、`pnpm verify:treeshake`。計時型測試若列為既有失敗，依 change-lifecycle 附原驗收數值。`storybook` 的既有失敗在 `feat/0.26` 上應只剩 `WideTable` 的兩個 `scrollable-region-focusable`（`580cdf5` 已修其餘）；本 change 完成後須為 0（AC-86）。
 
 另在 `335d9b8` 擷取基準（去除 `useId` 產生的 id）：`DataTable` 數種 props 組合的 `outerHTML`（AC-06）；`Steps` 在 `currentStep` 0、1、n 的圓點／標籤／連接線 class（AC-21）；`Timeline` 無互動項目的 `outerHTML`（AC-33）；`CollapsibleSection` 標題與說明 class（AC-43）；`EmptyState`、`Alert`、`ConfirmDialog` 標題 class（AC-60 到 AC-62）；`api-report.txt`（AC-80）。
 
@@ -20,10 +22,10 @@ based_on_design_revision: 1
 - **檔案與 symbol**
   - `src/components/data-table/DataTable.tsx`：`DataTableProps`（六個新 props 與 JSDoc，AC-19）；`DataTable` 內「Expand helpers」（`isExpandControlled`、`uncontrolledExpandedRows`、`updateExpanded`、`toggleExpand`）、body `TableRow` 的 `onClick`／`onKeyDown`／`tabIndex`／`className`（`rowActivatable`、`activateRow`）、展開鈕 `aria-controls`、展開列的渲染條件與 `hidden`、`<Table wrapperProps>` 合併與 `'page'` 分支（Design 3.1、D30）。
   - 測試：`DataTable.test.tsx`（AC-01 到 AC-15、AC-96；新 `describe` 區塊）、`DataTable.keyboard.test.tsx`（AC-09、AC-10、AC-16）。
-  - Story：`src/stories/data-display/WideTable.stories.tsx`（`money()`、兩個 story 的 `wrapperProps`、註解，AC-17）；`src/stories/data-display/DataTable.stories.tsx`（`ControlledExpansion`、`ExpandOnRowClick`，AC-18）。
+  - Story：`src/stories/data-display/WideTable.stories.tsx`（只加兩個 story 的 `wrapperProps` 與註解，`money()` 不動，AC-17）；`src/stories/data-display/DataTable.stories.tsx`（`ControlledExpansion`、`ExpandOnRowClick`，AC-18）。
 - **相依**：change C 的 S5（`stickyHeader` 型別含 `'page'`）先合併（D30）。C 未就緒時可先在 `335d9b8` 上完成 AC-96 以外的部分，最後一個 commit 在 rebase 到 C S5 之後補 `'page'` 分支與 AC-96。
 - **完成定義**：AC-01 到 AC-19、AC-96 綠；`DataTable.style.test.tsx` 既有斷言不改即通過；`api-report.txt` 已以 `-u` 重產並只含 `DataTableProps` 的差異。
-- **Rollout／rollback**：隨 0.26.0；revert 本 slice commits（`WideTable` story 回到既有失敗）。
+- **Rollout／rollback**：隨 0.26.0；revert 本 slice commits（`WideTable` 兩個 story 回到 `scrollable-region-focusable` 失敗）。
 - **可並行**：與 S2、S3、S4a、S5 並行。
 
 ### S2 — `Steps`、`Timeline`、`item-action` helper、`steps` locale
@@ -66,10 +68,10 @@ based_on_design_revision: 1
 
 ### S4b — `Alert` 標題層級與 `alert.dismiss`、`ErrorBoundary` 備援文字
 
-- **檔案與 symbol**：`src/components/alert/Alert.tsx`（`AlertProps.headingLevel`、標題元素、關閉鈕文字改 `locale.alert.dismiss`）；`src/components/error-boundary/ErrorBoundary.tsx`（`DefaultErrorFallback`）；`src/locale/types.ts`、`en.ts`、`zh-tw.ts`（`emptyState.unexpectedError`、`alert` namespace 插在 `toast` 之後）；`Alert.test.tsx`、`ErrorBoundary.test.tsx`；change D 改過的 `focus-composite.style.test.tsx` 與 D 的 `Alert` 關閉鈕測試（期望值改回「Dismiss」，D28）；change D 的 `src/components/i18n-literals.test.ts`（涵蓋範圍，AC-66）。
-- **相依**：**change D 合併後**（`Alert.tsx`、`i18n-literals.test.ts` 由 D 建立或修改）。D28 不採用時，本 slice 不動關閉鈕與 `alert` namespace，AC-65 標 removed。
+- **檔案與 symbol**：`src/components/alert/Alert.tsx`（`AlertProps.headingLevel`、標題元素、關閉鈕文字改 `locale.alert.dismiss`）；`src/components/error-boundary/ErrorBoundary.tsx`（`DefaultErrorFallback`）；`src/locale/types.ts`、`en.ts`、`zh-tw.ts`（`emptyState.unexpectedError`、`alert` namespace 插在 `toast` 之後）；`Alert.test.tsx`、`ErrorBoundary.test.tsx`；change D 的 `src/components/i18n-literals.test.ts`（涵蓋範圍；移除 D 為 `Alert`「Dismiss」或 `ErrorBoundary` 留的待處理例外，AC-66）。英文名稱仍是「Dismiss」，`focus-composite.style.test.tsx` 不必改。
+- **相依**：**change D 合併後**（`Alert.tsx` 的 role、`i18n-literals.test.ts` 由 D 建立或修改）。D28 已於閘門 A 確認。
 - **完成定義**：AC-61、AC-64、AC-65、AC-66 綠；AC-63 的 `Alert` 部分；change D 的 `Alert` 其他測試（role）不改即通過。
-- **Rollout／rollback**：隨 0.26.0；revert（`Alert` 回到 D 的 `toast.close`）。
+- **Rollout／rollback**：隨 0.26.0；revert（`Alert` 關閉鈕回到寫死的「Dismiss」）。
 - **可並行**：D 合併後與其他 slice 並行；與 S2 同改 locale 三檔不同段。
 
 ### S5 — `Combobox` 命名與 `trigger-naming` helper
@@ -145,17 +147,19 @@ based_on_design_revision: 1
 
 **與 change D（`2026-12-09-a11y-remaining`，`spec/a11y-remaining` @ `5b00142`）**
 
-| 檔案                                                                                           | D                                               | 本 change                                     | 處理                                                              |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------- |
-| `src/components/alert/Alert.tsx`                                                               | role、關閉鈕改 `toast.close`                    | S4b：`headingLevel`、關閉鈕改 `alert.dismiss` | **D 先合併**，S4b 以其為 base，並改寫 D 的關閉鈕測試期望值（D28） |
-| `src/components/date-picker/DateRangePicker.tsx`                                               | 彈出層 role／名稱、日曆鈕與 trigger 的 `aria-*` | S7：calendar variant trigger 屬性落點         | **D 先合併**，S7 以其為 base                                      |
-| `src/components/tenant-switcher/TenantSwitcher.tsx`                                            | disclosure、Escape、焦點、`aria-current`        | S7：trigger 屬性落點                          | **D 先合併**，S7 以其為 base                                      |
-| `src/components/i18n-literals.test.ts`                                                         | 新建                                            | S4b：擴大涵蓋範圍（AC-66）                    | D 先合併                                                          |
-| `focus-composite.style.test.tsx`（`Alert` 關閉鈕名稱兩處）                                     | 改成「Close」                                   | S4b：改回「Dismiss」（D28）                   | D 先合併；D28 不採用時本 change 不動                              |
-| `DateRangePicker.test.tsx`、`TenantSwitcher.test.tsx`、兩者的 story                            | 追加                                            | S7 追加測試（story 不改）                     | D 先合併                                                          |
-| `Toast`、`CommandPalette`、`DatePicker`、`LoadingOverlay`、`FilterBar`、`Popover`              | 有                                              | 不改                                          | 無重疊                                                            |
-| `src/locale/*`                                                                                 | 不改（D 為 Standard，不新增鍵）                 | S2、S4b                                       | 無重疊                                                            |
-| `DESIGN.md`、`MIGRATION.md`、`.changeset/`、`Accessibility.mdx`、`api-report.txt`、`llms*.txt` | 有                                              | S6                                            | 段落各自獨立；後合併者保留全部段落；生成檔重產                    |
+| 檔案                                                                                           | D                                               | 本 change                                     | 處理                                           |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------- | ---------------------------------------------- |
+| `src/components/alert/Alert.tsx`                                                               | role（關閉鈕不動，revision 2）                  | S4b：`headingLevel`、關閉鈕改 `alert.dismiss` | **D 先合併**，S4b 以其為 base                  |
+| `src/components/date-picker/DateRangePicker.tsx`                                               | 彈出層 role／名稱、日曆鈕與 trigger 的 `aria-*` | S7：calendar variant trigger 屬性落點         | **D 先合併**，S7 以其為 base                   |
+| `src/components/tenant-switcher/TenantSwitcher.tsx`                                            | disclosure、Escape、焦點、`aria-current`        | S7：trigger 屬性落點                          | **D 先合併**，S7 以其為 base                   |
+| `src/components/i18n-literals.test.ts`                                                         | 新建（可能為 `Alert`「Dismiss」留待處理例外）   | S4b：擴大涵蓋範圍、移除該例外（AC-66）        | D 先合併                                       |
+| `focus-composite.style.test.tsx`（`Alert` 關閉鈕名稱兩處）                                     | 不改（revision 2）                              | 不改（英文仍為「Dismiss」）                   | 無重疊                                         |
+| `DateRangePicker.test.tsx`、`TenantSwitcher.test.tsx`、兩者的 story                            | 追加                                            | S7 追加測試（story 不改）                     | D 先合併                                       |
+| `Toast`、`CommandPalette`、`DatePicker`、`LoadingOverlay`、`FilterBar`、`Popover`              | 有                                              | 不改                                          | 無重疊                                         |
+| `src/locale/*`                                                                                 | 不改（D 為 Standard，不新增鍵）                 | S2、S4b                                       | 無重疊                                         |
+| `DESIGN.md`、`MIGRATION.md`、`.changeset/`、`Accessibility.mdx`、`api-report.txt`、`llms*.txt` | 有                                              | S6                                            | 段落各自獨立；後合併者保留全部段落；生成檔重產 |
+
+**與 storybook axe 清理（`fix/storybook-axe-baseline` `580cdf5`）**：它改過 `WideTable.stories.tsx`（金額 class）與 `DataTable.stories.tsx`（Compact、heatmap），S1 也改這兩檔（`wrapperProps`、新 story）。清理先合併進 `feat/0.26`，S1 以其為 base，不同段落。
 
 **與第一批**：本 change 以 `335d9b8` 為 base。第一批 Gate B 若回修 `DataTable.tsx`、`CollapsibleSection.tsx`、`ConfirmDialog.tsx`、對話框家族，對應 slice rebase（Proposal R11）。
 
@@ -189,5 +193,12 @@ based_on_design_revision: 1
 - Storybook a11y 守門：不新增 override（AC-17、AC-34、AC-50、AC-79、AC-86）。
 - 元件庫邊界（shared memory `library-boundaries.md`）：不引入路由、權限或業務邏輯；`href` 原樣輸出、導覽交給 consumer 的 `renderLink`。
 - 生成檔：`api-report.txt`、`llms*.txt`、`bundle-isolation.txt` 由生成流程產生，不手改。
-- 跨 change：與 C、D 的合併順序已定（C S5 → S1；D → S4b、S7）；D28 會推翻 D 的 D2 測試期望值，需要 D 的作者知情（Proposal Q11）。
-- 尚未解決：Proposal Q1 到 Q12 需閘門 A 裁決；S5 的 spike 結果可能觸發 Design revision 2（Design 3.6）。裁決與建議不同時，回修 Proposal／Design 後重做本檢查。
+- 跨 change：整合順序 A → storybook 清理 → D → C → B；B 內 C S5 → S1、D → S4b／S7。D28 已確認，change D 不動 `Alert` 關閉鈕。
+- 閘門 A：已通過（revision 2），Q1 到 Q12 全照建議。尚未解決的只有 S5 的 spike；結果不成立時觸發 Design revision 3（Design 3.6）與 AC-70／AC-71／AC-90／AC-92 的回修，屆時重做本檢查。
+
+## 修訂紀錄
+
+| revision | 日期       | 內容                                                                                                                                                                |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                |
+| 2        | 2026-12-09 | 閘門 A 通過；base 改為 `feat/0.26` 與整合順序；S1 的 `WideTable` 只加 `wrapperProps`；S4b 不改 D 的測試期望值、改為移除 D 的待處理例外；與 storybook 清理的檔案重疊 |
