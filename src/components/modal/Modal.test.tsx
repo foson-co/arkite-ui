@@ -168,3 +168,52 @@ describe('Modal', () => {
     expect(document.querySelector('[role="dialog"] form')).toBeNull()
   })
 })
+
+describe('Modal keepMounted', () => {
+  it('renders the dialog hidden while closed, with the ref on the panel', () => {
+    const ref = { current: null as HTMLDivElement | null }
+    render(
+      <Modal ref={ref} open={false} onClose={() => {}} title="Edit" keepMounted>
+        <input aria-label="Name" />
+      </Modal>
+    )
+    expect(document.body.querySelector('[role="dialog"]')).toHaveAttribute('hidden')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(ref.current).not.toBeNull()
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('shows on open and keeps input state across close and reopen', async () => {
+    const user = userEvent.setup()
+    const ui = (open: boolean) => (
+      <Modal open={open} onClose={() => {}} title="Edit" keepMounted>
+        <input aria-label="Name" />
+      </Modal>
+    )
+    const { rerender } = render(ui(false))
+    rerender(ui(true))
+    const dialog = screen.getByRole('dialog', { name: 'Edit' })
+    expect(dialog).not.toHaveAttribute('hidden')
+    await user.type(screen.getByLabelText('Name'), 'Ada')
+
+    rerender(ui(false))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(dialog).toHaveAttribute('hidden')
+
+    rerender(ui(true))
+    expect(screen.getByRole('dialog')).toBe(dialog)
+    expect(screen.getByLabelText('Name')).toHaveValue('Ada')
+  })
+
+  it('does not call onClose on Escape while closed', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(
+      <Modal open={false} onClose={onClose} keepMounted>
+        content
+      </Modal>
+    )
+    await user.keyboard('{Escape}')
+    expect(onClose).not.toHaveBeenCalled()
+  })
+})

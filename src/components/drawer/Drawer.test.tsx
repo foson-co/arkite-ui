@@ -1,4 +1,4 @@
-import { render, screen, act } from '@testing-library/react'
+import { render, screen, act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import { Drawer, DrawerHeader, DrawerBody, DrawerFooter } from './Drawer'
@@ -258,5 +258,44 @@ describe('DrawerFooter', () => {
   it('applies custom className', () => {
     const { container } = render(<DrawerFooter className="custom-class">Footer</DrawerFooter>)
     expect(container.firstChild).toHaveClass('custom-class')
+  })
+})
+
+describe('Drawer keepMounted', () => {
+  it('renders the dialog hidden while closed, with the ref on the panel', () => {
+    const ref = { current: null as HTMLDivElement | null }
+    render(
+      <Drawer ref={ref} open={false} onClose={() => {}} title="Edit" keepMounted>
+        <input aria-label="Name" />
+      </Drawer>
+    )
+    expect(document.body.querySelector('[role="dialog"]')).toHaveAttribute('hidden')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(ref.current).not.toBeNull()
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('hides after the slide-out transition and keeps input state', async () => {
+    const user = userEvent.setup()
+    const ui = (open: boolean) => (
+      <Drawer open={open} onClose={() => {}} title="Edit" keepMounted>
+        <input aria-label="Name" />
+      </Drawer>
+    )
+    const { rerender } = render(ui(false))
+    rerender(ui(true))
+    const dialog = screen.getByRole('dialog', { name: 'Edit' })
+    await user.type(screen.getByLabelText('Name'), 'Ada')
+
+    rerender(ui(false))
+    // Still visible while the slide-out runs
+    expect(dialog).not.toHaveAttribute('hidden')
+    fireEvent.transitionEnd(dialog.querySelector('.bg-card')!)
+    expect(dialog).toHaveAttribute('hidden')
+    expect(dialog).toBeInTheDocument()
+
+    rerender(ui(true))
+    expect(screen.getByRole('dialog')).toBe(dialog)
+    expect(screen.getByLabelText('Name')).toHaveValue('Ada')
   })
 })

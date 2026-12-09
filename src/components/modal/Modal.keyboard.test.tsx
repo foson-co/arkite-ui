@@ -112,3 +112,34 @@ describe('Modal keyboard interaction (APG dialog pattern)', () => {
     expect(trigger).toHaveFocus()
   })
 })
+
+function KeepMountedHarness() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>Open modal</button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Kept" keepMounted>
+        <input placeholder="Name" />
+      </Modal>
+    </>
+  )
+}
+
+describe('Modal keyboard interaction with keepMounted', () => {
+  it('moves focus in on open, locks scroll, and returns focus to the trigger on close', async () => {
+    const user = userEvent.setup()
+    render(<KeepMountedHarness />)
+    const trigger = screen.getByRole('button', { name: 'Open modal' })
+
+    await user.click(trigger)
+    const dialog = screen.getByRole('dialog', { name: 'Kept' })
+    expect(dialog.contains(document.activeElement)).toBe(true)
+    expect(document.body.style.overflow).toBe('hidden')
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(dialog).toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(document.body.style.overflow).toBe('')
+  })
+})
