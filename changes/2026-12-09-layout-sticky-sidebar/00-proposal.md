@@ -1,6 +1,6 @@
 # 00 Proposal：AdminLayout 版面契約（#23、#24）
 
-revision: 3
+revision: 4
 
 來源：公開 issue foson-co/arkite-ui#23（`PageHeader` 沒有 sticky 模式，也拿不到 `AdminLayout` 的捲動容器與間距）、#24（側欄品牌與導覽之間沒有 slot；導覽項沒有說明）。稽核時發現同一版面的相關缺口（側欄收合狀態無法受控、main 區讀不到收合狀態、`BulkActionBar` 不避開側欄與 `bottomNav`、表格 sticky 表頭無法黏在頁首下方、收合側欄的標籤沒有視覺提示），一併列入並各附證據；每一項都有閘門 A 可以切掉的獨立決策。base：`335d9b8`（第一批無障礙修正 `changes/2026-12-09-a11y-naming-click/`，含 `SidebarIdContext` 與收合焦點移交）。
 
@@ -153,7 +153,7 @@ revision: 3
 - 頁首「黏住後才出現陰影」、黏住時縮小（compact）模式（D7）。
 - `Table`／`DataTable` 在 `'page'` 模式下的橫向捲動（D15，CSS 上不可能同時成立）。
 - `ToastContainer` 避開側欄與 `bottomNav`（同類問題，沒有回報，之後可用同一組 `--arkite-layout-inset-*` 處理）。
-- classic 收合時，沒有 `icon` 的項目（例如預設登出）看不到任何東西：收合提示會讓它在 hover／focus 時可辨識，但「靜止時看不到」本身另開 issue 或併入 change D。
+- classic 收合時，沒有 `icon` 的項目（例如預設登出）靜止時看不到任何東西：收合提示（AC-33，revision 4 明確涵蓋預設登出）讓它在 hover／focus 時可辨識，但「靜止時看不到」本身另開 issue 或併入 change D。
 - 修改 recipes（`src/stories/recipes/`、`registry.json`）：例如把 `TenantAdminShell` 的 `TenantSwitcher` 移到 `sidebarHeader`。recipe 是 consumer 會照抄的組合，等本 change 發版且 change D 修完 `TenantSwitcher` 再更新。
 - **change B**（#22 後半、#25）：`DataTable` 受控展開、`expandOnRowClick`、`wrapperProps` 相關擴充、`Steps` 狀態、`CollapsibleSection` 的 `keepMounted`／標題層級。
 - **change D**：`Alert`、`Toast`、`CommandPalette`、`DatePicker`、`TenantSwitcher` 的無障礙缺陷。
@@ -186,7 +186,7 @@ revision: 3
 - **AC-13** WHEN `classNames.main="p-4"` THE SYSTEM SHALL 使四個變數為 `16px`；WHEN `classNames.main="px-0"` THE SYSTEM SHALL 使 left／right 為 `0px`、top／bottom 為 `24px`；WHEN 有 `bottomNav` 且 viewport 由 1280px 寬改為 375px THE SYSTEM SHALL 使 `--arkite-main-padding-bottom` 由 `24px` 變為 `96px`（全部為版面測試）。
 - **AC-14** （不得改變）WHEN 渲染 `AdminLayout` THE SYSTEM SHALL 使 main 的 className 等於 base 的 className 再加上一個設定 `scroll-padding-top: var(--arkite-sticky-top, 0px)` 的 class（base 為 `flex-1 overflow-auto p-6`，有 `bottomNav` 時加 `max-md:pb-24`，`classNames.main` 以 `cn` 合併），computed padding 與 base 相同；navbar、`subNav`、bottomNav、`<aside>` 的 DOM 與 class 與 base 相同（S2 新增的 slot 容器除外）。
 - **AC-15** WHEN 沒有 sticky 頁首註冊 THE SYSTEM SHALL 不在 main 上設定 `--arkite-sticky-top`（`main.style.getPropertyValue('--arkite-sticky-top') === ''`），且 main 的 computed `scroll-padding-top` 為 `0px`。
-- **AC-16** WHEN `AdminLayout` mount 於版面測試 THE SYSTEM SHALL 在根元素 inline style 設定 `--arkite-layout-inset-left`（main 左緣到 viewport 左緣）、`--arkite-layout-inset-right`（main 右緣到 viewport 右緣）、`--arkite-layout-inset-bottom`（可見 bottomNav 的 `getBoundingClientRect().height`，沒有或隱藏時 `0px`），且：1280px 寬時 classic 展開 left 為 `240px`、收合（transition 結束後）`64px`、rail `72px`、`hideSidebar={true}` 為 `0px`，right 皆為 `0px`、bottom 皆為 `0px`；375px 寬、`hideSidebar="mobile"`、有 `bottomNav` 時 left 為 `0px`、bottom 等於 bottomNav 高度且大於 0。
+- **AC-16**（revision 4） WHEN `AdminLayout` mount 於版面測試 THE SYSTEM SHALL 在根元素 inline style 設定 `--arkite-layout-inset-left`（main 可視區左緣到 viewport 左緣）、`--arkite-layout-inset-right`（main 可視區右緣到 viewport 右緣；可視區扣掉佔寬的垂直捲軸，定義見第 4 節用語）、`--arkite-layout-inset-bottom`（可見 bottomNav 的 `getBoundingClientRect().height`，沒有或隱藏時 `0px`），且：1280px 寬時 classic 展開 left 為 `240px`、收合（transition 結束後）`64px`、rail `72px`、`hideSidebar={true}` 為 `0px`，right 等於 main 垂直捲軸佔用的寬度（捲軸不佔寬或不存在時為 `0px`）、bottom 皆為 `0px`；375px 寬、`hideSidebar="mobile"`、有 `bottomNav` 時 left 為 `0px`、bottom 等於 bottomNav 高度且大於 0。
 - **AC-17** IF 執行環境沒有 `ResizeObserver`（jsdom）THEN THE SYSTEM SHALL 不 throw，且不設定任何 `--arkite-*` 變數。
 - **AC-18** WHEN 以 `renderToString` 渲染 `AdminLayout` 後以 `hydrateRoot` hydrate THE SYSTEM SHALL 不 throw、不出現 hydration mismatch 警告，且 SSR 輸出的 main 與根元素不帶 `--arkite-*` inline style。
 - **AC-19** WHEN 執行型別檢查 THE SYSTEM SHALL 滿足：`AdminNavVisibilityContext` 由套件匯出，欄位與 base 的 `AdminLayoutContext` 相同；`AdminLayoutContext` 仍可 import、可互相指派，宣告帶 `@deprecated` JSDoc；`AdminNavGroup.visibleWhen` 的參數型別為 `AdminNavVisibilityContext`；以 `AdminLayoutContext` 標註參數的既有程式碼通過 typecheck（type-level 測試）。
@@ -206,7 +206,7 @@ revision: 3
 - **AC-30** WHEN 項目以鍵盤（Tab）取得焦點（`:focus-visible` 成立）THE SYSTEM SHALL 立即顯示 popup；WHEN 項目失焦 THE SYSTEM SHALL 隱藏 popup；WHEN 項目因滑鼠點擊取得焦點（`:focus-visible` 不成立）THE SYSTEM SHALL 不因 focus 顯示 popup（`keyboard-browser`）。
 - **AC-31** WHEN popup 顯示中按 Escape THE SYSTEM SHALL 隱藏 popup、焦點留在項目上、不呼叫該事件的 `preventDefault`／`stopPropagation`；在焦點離開再回來、或滑鼠移出再移入之前 THE SYSTEM SHALL 不再顯示。
 - **AC-32** WHEN 滑鼠從項目移到 popup 上 THE SYSTEM SHALL 保持顯示；WHEN 滑鼠離開項目與 popup 兩者 THE SYSTEM SHALL 在 100ms 內隱藏（WCAG 1.4.13）。
-- **AC-33** WHEN classic 收合 THE SYSTEM SHALL 對每個非 disabled 項目（含 `renderLink`、`external` 項目）在 hover 或鍵盤焦點時顯示 popup，第一行為 label，有 `description` 時第二行為 description；WHEN classic 展開且項目沒有 `description` THE SYSTEM SHALL 不顯示 popup。
+- **AC-33**（revision 4） WHEN classic 收合 THE SYSTEM SHALL 對每個非 disabled 項目（含 `renderLink`、`external` 項目，以及 `AdminLayout` 自己渲染的側欄 footer 動作，即沒有傳 `sidebarFooter` 時的預設登出項目；consumer 以 `sidebarFooter` 傳入的內容不在此列）在 hover 或鍵盤焦點時顯示 popup，第一行為 label，有 `description` 時第二行為 description；WHEN classic 展開且項目沒有 `description` THE SYSTEM SHALL 不顯示 popup。
 - **AC-34** WHEN `sidebarVariant="rail"` THE SYSTEM SHALL 對每個群組項目在 hover 或鍵盤焦點時顯示 popup，第一行為 `group.label`，有 `AdminNavGroup.description` 時第二行為它；有 `description` 時該群組按鈕（或 renderLink 元素）的 accessible description 等於它，accessible name 與 base 相同。WHEN classic THE SYSTEM SHALL 忽略 `AdminNavGroup.description`（不產生說明元素）。
 - **AC-35** WHEN popup 顯示 THE SYSTEM SHALL 使 popup 不是 `<aside>` 的後代；WHEN 項目位於 viewport 底部（項目 rect.bottom 距 viewport 底 < popup 高度）THE SYSTEM SHALL 使 popup 的 rect 完全在 viewport 內（版面測試）。
 - **AC-36** WHEN popup 顯示中發生側欄收合／展開、導覽捲動區捲動、項目卸載或 window resize THE SYSTEM SHALL 隱藏 popup，且文件中不留下 popup 節點；任何時刻文件中最多一個 popup。
@@ -301,8 +301,9 @@ revision: 3
 
 ## 修訂紀錄
 
-| revision | 日期       | 內容                                                                                                                                                                                                                                                          | 受影響下游   |
-| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                                          | —            |
-| 2        | 2026-12-09 | 閘門 A 通過（全採建議值）。新增 AC-69：`stickyHeader="page"` 時 `Table` 不套用 `wrapperProps` 的 `tabIndex`／`role`／`aria-label`／`aria-labelledby` 並發 dev 警告（應 change B D30 要求，與 B 的 `DataTable` 同一規則）。Q7 定案為不做 render prop。行為改變 | Design、Plan |
-| 3        | 2026-12-09 | 契約修正（需求與產品行為不變）：Build C-S5 實測 Chromium 的 sticky 範圍以捲動容器 padding 內縮，`top: 0` 黏在 main 頂端下方 24px。D7、D10、D15、坑 15、AC-41（註記）、AC-45、AC-47、AC-48、AC-60、AC-62（註記）、AC-72 改寫 `top` 公式。ID 不變               | Design、Plan |
+| revision | 日期       | 內容                                                                                                                                                                                                                                                                                                                            | 受影響下游   |
+| -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1        | 2026-12-09 | 初版                                                                                                                                                                                                                                                                                                                            | —            |
+| 2        | 2026-12-09 | 閘門 A 通過（全採建議值）。新增 AC-69：`stickyHeader="page"` 時 `Table` 不套用 `wrapperProps` 的 `tabIndex`／`role`／`aria-label`／`aria-labelledby` 並發 dev 警告（應 change B D30 要求，與 B 的 `DataTable` 同一規則）。Q7 定案為不做 render prop。行為改變                                                                   | Design、Plan |
+| 3        | 2026-12-09 | 契約修正（需求與產品行為不變）：Build C-S5 實測 Chromium 的 sticky 範圍以捲動容器 padding 內縮，`top: 0` 黏在 main 頂端下方 24px。D7、D10、D15、坑 15、AC-41（註記）、AC-45、AC-47、AC-48、AC-60、AC-62（註記）、AC-72 改寫 `top` 公式。ID 不變                                                                                 | Design、Plan |
+| 4        | 2026-12-09 | Verify round-01 回修：AC-16 的 inset 改以 main 可視區（扣掉垂直捲軸）定義，right 不再固定為 `0px`（FIX-2，修實作、不收窄 AC-53）；AC-33 明確涵蓋 `AdminLayout` 內建的側欄 footer 動作（預設登出，O-3）；3.1 對應句。FIX-1（真實輸入下 capture／bubble 之間的 microtask 清掉待移交焦點）是 Build 缺陷，不改契約，僅記錄。ID 不變 | Design、Plan |
