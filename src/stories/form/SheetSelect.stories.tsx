@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
 import { SheetSelect } from '../../components/sheet-select'
+import { openDialog } from '../play-open-dialog'
 
 const meta: Meta<typeof SheetSelect> = {
   title: 'Form/SheetSelect',
@@ -36,6 +37,8 @@ function DefaultDemo() {
 }
 
 export const Default: StoryFn = () => <DefaultDemo />
+Default.play = ({ canvasElement }) =>
+  openDialog({ canvasElement, trigger: 'Pick a fruit', name: 'Fruit' })
 
 // ── With Descriptions ──
 

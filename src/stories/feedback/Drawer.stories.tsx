@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
 import { Drawer } from '../../components/drawer'
 import { Button } from '../../components/button'
+import { openDialog } from '../play-open-dialog'
 
 const meta = {
   title: 'Feedback/Drawer',
@@ -38,6 +39,8 @@ const RightDemo = () => {
 }
 
 export const Right: StoryFn = () => <RightDemo />
+Right.play = ({ canvasElement }) =>
+  openDialog({ canvasElement, trigger: 'Open Drawer', name: 'Drawer Title' })
 
 const LeftDemo = () => {
   const [open, setOpen] = useState(false)

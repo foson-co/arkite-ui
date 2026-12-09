@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
 import { ConfirmDialog, DeleteConfirmDialog } from '../../components/confirm-dialog'
 import { Button } from '../../components/button'
+import { openDialog } from '../play-open-dialog'
 
 const meta = {
   title: 'Feedback/ConfirmDialog',
@@ -27,6 +28,13 @@ const DefaultDemo = () => {
 }
 
 export const Default: StoryFn = () => <DefaultDemo />
+Default.play = ({ canvasElement }) =>
+  openDialog({
+    canvasElement,
+    trigger: 'Open Confirm',
+    name: 'Confirm action',
+    role: 'alertdialog',
+  })
 
 const DestructiveDemo = () => {
   const [open, setOpen] = useState(false)
@@ -49,6 +57,13 @@ const DestructiveDemo = () => {
 }
 
 export const Destructive: StoryFn = () => <DestructiveDemo />
+Destructive.play = ({ canvasElement }) =>
+  openDialog({
+    canvasElement,
+    trigger: 'Delete Item',
+    name: 'Delete this item?',
+    role: 'alertdialog',
+  })
 
 const AsyncDemo = () => {
   const [open, setOpen] = useState(false)
