@@ -1,4 +1,4 @@
-import { createContext, forwardRef, type HTMLAttributes, type ReactNode } from 'react'
+import { createContext, forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
@@ -147,8 +147,10 @@ FilterBarFilters.displayName = 'FilterBarFilters'
 
 export interface FilterBarGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /**
-   * Visible label for the group (e.g. "Period", "時間範圍"). When it is a
-   * plain string it also becomes the group's accessible name.
+   * Visible label for the group (e.g. "Period", "時間範圍"). It is always the
+   * group's accessible name: a plain string via `aria-label`, any other node
+   * (e.g. an icon plus text) via `aria-labelledby` pointing at the visible
+   * label. An `aria-label` or `aria-labelledby` you pass takes precedence.
    */
   label: ReactNode
   children: ReactNode
@@ -177,29 +179,41 @@ export interface FilterBarGroupProps extends Omit<HTMLAttributes<HTMLDivElement>
  * ```
  */
 export const FilterBarGroup = forwardRef<HTMLDivElement, FilterBarGroupProps>(
-  ({ className, label, children, ...props }, ref) => (
-    <div
-      ref={ref}
-      role="group"
-      aria-label={typeof label === 'string' ? label : undefined}
-      className={cn(
-        'flex min-w-0 flex-wrap items-center gap-2',
-        // Trailing inset so adjacent groups read as separate clusters: the
-        // parent's 8px gap plus this 8px doubles the space *between* groups
-        // while the label↔control gap inside one stays 8px. Kept here rather
-        // than as a wider gap on FilterBarFilters so bars of plain selects
-        // keep their existing rhythm.
-        'pe-2 last:pe-0',
-        className
-      )}
-      {...props}
-    >
-      <span className="text-2xs text-muted-foreground font-medium tracking-wider uppercase">
-        {label}
-      </span>
-      <div className="flex min-w-0 flex-wrap items-center gap-1">{children}</div>
-    </div>
-  )
+  ({ className, label, children, ...props }, ref) => {
+    const labelId = useId()
+    const isText = typeof label === 'string'
+    // In accname aria-labelledby beats aria-label, so an internal reference
+    // would silently override a name the consumer gave — only emit it when
+    // the consumer named nothing. Consumer values still win via {...props}.
+    const consumerNamed = props['aria-label'] != null || props['aria-labelledby'] != null
+    return (
+      <div
+        ref={ref}
+        role="group"
+        aria-label={isText ? label : undefined}
+        aria-labelledby={!isText && !consumerNamed ? labelId : undefined}
+        className={cn(
+          'flex min-w-0 flex-wrap items-center gap-2',
+          // Trailing inset so adjacent groups read as separate clusters: the
+          // parent's 8px gap plus this 8px doubles the space *between* groups
+          // while the label↔control gap inside one stays 8px. Kept here rather
+          // than as a wider gap on FilterBarFilters so bars of plain selects
+          // keep their existing rhythm.
+          'pe-2 last:pe-0',
+          className
+        )}
+        {...props}
+      >
+        <span
+          id={labelId}
+          className="text-2xs text-muted-foreground font-medium tracking-wider uppercase"
+        >
+          {label}
+        </span>
+        <div className="flex min-w-0 flex-wrap items-center gap-1">{children}</div>
+      </div>
+    )
+  }
 )
 
 FilterBarGroup.displayName = 'FilterBarGroup'

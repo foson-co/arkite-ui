@@ -23,6 +23,17 @@ describe('LoadingOverlay', () => {
     expect(screen.getByText('Loading data...')).toBeInTheDocument()
   })
 
+  it('names the status after the visible label', () => {
+    render(<LoadingOverlay label="Saving..." />)
+    const status = screen.getByRole('status', { name: 'Saving...' })
+    expect(status).toHaveAttribute('aria-labelledby', screen.getByText('Saving...').id)
+  })
+
+  it('keeps the locale name when there is no label', () => {
+    render(<LoadingOverlay />)
+    expect(screen.getByRole('status', { name: 'Loading' })).not.toHaveAttribute('aria-labelledby')
+  })
+
   it('renders custom children instead of spinner', () => {
     render(
       <LoadingOverlay>

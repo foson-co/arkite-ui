@@ -13,6 +13,18 @@ describe('Popover', () => {
     expect(screen.getByText('Open popover')).toBeInTheDocument()
   })
 
+  it('passes a consumer aria-labelledby through to the dialog', () => {
+    render(
+      <Popover open>
+        <PopoverTrigger>Open popover</PopoverTrigger>
+        <PopoverContent aria-labelledby="popover-test-title">
+          <h3 id="popover-test-title">Filters</h3>
+        </PopoverContent>
+      </Popover>
+    )
+    expect(screen.getByRole('dialog', { name: 'Filters' })).toBeInTheDocument()
+  })
+
   it('exports all compound component parts', () => {
     expect(Popover).toBeDefined()
     expect(PopoverTrigger).toBeDefined()
