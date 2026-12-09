@@ -261,21 +261,7 @@ function moveFocus(event: ReactKeyboardEvent<HTMLButtonElement>, orientation: Ta
 
 /** Clickable tab button that activates its associated content panel. */
 export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
-  (
-    {
-      className,
-      value,
-      disabled,
-      icon,
-      badge,
-      badgeLabel,
-      children,
-      onKeyDown,
-      'aria-describedby': describedBy,
-      ...props
-    },
-    ref
-  ) => {
+  ({ className, value, disabled, icon, badge, badgeLabel, children, onKeyDown, ...props }, ref) => {
     const {
       value: selectedValue,
       onChange,
@@ -317,10 +303,14 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
         {...props}
         // The badge is the description, not part of the name: the name is
         // also the tabpanel's (aria-labelledby). The consumer's ids come first.
-        aria-describedby={mergeDescribedBy(
-          describedBy,
-          hasBadge && (badgeLabel ? labelId : badgeId)
-        )}
+        // Without a badge the consumer's aria-describedby passes through
+        // untouched (same position and value as 0.26).
+        {...(hasBadge && {
+          'aria-describedby': mergeDescribedBy(
+            props['aria-describedby'],
+            badgeLabel ? labelId : badgeId
+          ),
+        })}
         onKeyDown={(e) => {
           moveFocus(e, orientation)
           onKeyDown?.(e)

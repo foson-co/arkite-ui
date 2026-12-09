@@ -220,7 +220,7 @@
     {
       "id": "AC-55",
       "passes": true,
-      "evidence": "Tabs.acceptance.test.tsx「AC-55」以 git show e58f2fc 的 Tabs.tsx 擷取 4 種 variant/orientation 基準（__fixtures__/v0.26-tabs-baseline.json）：plain/icon/disabled/className+data+aria-describedby(最後) 的 trigger 與 panel 逐字相同；整個場景屬性集合與值相同；點 badge 切換分頁；方向鍵 roving 不變；既有 Tabs.test.tsx 通過。觀察 O1：consumer 的 aria-describedby 後面還有其他 props 時屬性順序不同、空字串被移除、重複 token 被去重"
+      "evidence": "Tabs.acceptance.test.tsx「AC-55」以 git show e58f2fc 的 Tabs.tsx 擷取 4 種 variant/orientation 基準（__fixtures__/v0.26-tabs-baseline.json）：plain/icon/disabled/className+data+aria-describedby(最後) 的 trigger 與 panel 逐字相同；整個場景屬性集合與值相同；點 badge 切換分頁；方向鍵 roving 不變；既有 Tabs.test.tsx 通過。round-02：O1 已修，沒有 badge 時整個場景與 v0.26.0 逐字相同（含 aria-describedby 空字串與重複 token）"
     },
     {
       "id": "AC-56",

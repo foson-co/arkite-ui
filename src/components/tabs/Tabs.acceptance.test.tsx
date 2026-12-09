@@ -241,37 +241,17 @@ describe('AC-55 (unchanged) no badge', () => {
     }
   )
 
-  // Observation O1 (round 01): v0.27 destructures `aria-describedby` and
-  // re-adds it after `{...props}`. Without a badge the trigger is therefore
-  // not byte-identical to v0.26.0 when the consumer passes
-  // `aria-describedby` before other props (attribute order only). Plan's
-  // baseline covers plain/icon/disabled triggers; the build record, MIGRATION
-  // and the changeset document the order change. Asserted here: the same
-  // attributes and values, in any order.
-  const attrsOf = (html: string) => {
-    const host = document.createElement('div')
-    host.innerHTML = html
-    return Array.from(host.querySelectorAll('*'), (el) =>
-      Array.from(el.attributes, (attr) => `${attr.name}=${attr.value}`)
-        .sort()
-        .join(' ')
-    )
-  }
-  it.each(variants)(
-    'AC-55 %s: the whole scene has the same attributes and values as v0.26.0 (order aside)',
-    (name, props) => {
-      const { container } = render(<Scene {...props} />)
-      const now = normalizeIds(container.innerHTML)
-      expect(attrsOf(now)).toEqual(attrsOf(BASELINE[name]))
-      // Only the order differs (documented in MIGRATION.md).
-      expect(now).not.toBe(BASELINE[name])
-    }
-  )
+  // Regression for observation O1 (round 01): without a badge the consumer's
+  // `aria-describedby` passes through untouched, so the whole scene is
+  // byte-identical to v0.26.0 — attribute order included.
+  it.each(variants)('AC-55 %s: the whole scene is byte-identical to v0.26.0', (name, props) => {
+    const { container } = render(<Scene {...props} />)
+    expect(normalizeIds(container.innerHTML)).toBe(BASELINE[name])
+  })
 
-  // Observation O1, edge: an empty `aria-describedby` is dropped and repeated
-  // tokens are de-duplicated (mergeDescribedBy). v0.26.0 passed both through.
-  // The changeset says "its value is unchanged", which is not true here.
-  it('AC-55 edge: aria-describedby="" is dropped and "x  x" becomes "x" (v0.26.0 kept both as given)', () => {
+  // O1 edge: an empty `aria-describedby` and repeated tokens are kept as given
+  // when there is no badge, as in v0.26.0.
+  it('AC-55 edge: without a badge aria-describedby="" and "x  x" are kept as given (v0.26.0)', () => {
     const { container } = render(
       <Tabs value="a" onChange={() => {}}>
         <TabsList>
@@ -288,12 +268,10 @@ describe('AC-55 (unchanged) no badge', () => {
       </Tabs>
     )
     const [a, b, c] = screen.getAllByRole('tab')
-    expect(BASELINE.edge).toContain('aria-describedby=""')
-    expect(BASELINE.edge).toContain('aria-describedby="x  x"')
-    expect(a).not.toHaveAttribute('aria-describedby')
-    expect(b).toHaveAttribute('aria-describedby', 'x')
+    expect(a).toHaveAttribute('aria-describedby', '')
+    expect(b).toHaveAttribute('aria-describedby', 'x  x')
     expect(c).toHaveAttribute('aria-describedby', 'hint')
-    expect(normalizeIds(container.innerHTML)).not.toBe(BASELINE.edge)
+    expect(normalizeIds(container.innerHTML)).toBe(BASELINE.edge)
   })
 
   it('AC-55: a click on the badge switches the tab like a click elsewhere on the trigger', () => {

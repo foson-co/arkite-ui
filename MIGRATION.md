@@ -203,7 +203,7 @@ await user.keyboard('{ArrowRight}')
 
 `badge` 為 `null`／`undefined`／`false` 時不渲染，`0` 會渲染。用了 `badge` 時，你傳的 `aria-describedby` 排在 badge 的描述之前。
 
-**字串快照**：你給 `TabsTrigger` 傳 `aria-describedby`、但沒有 `badge` 時，屬性值不變，但它在 `outerHTML` 裡的位置移到屬性最後（語意相同）；做 `outerHTML`／SSR 字串快照的測試要更新。
+沒有 `badge` 時，`TabsTrigger` 的輸出與 0.26 逐字相同（包括你傳的 `aria-describedby`）。
 
 ### 缺陷修正：`DateRangePicker` 日曆彈出層名稱、對話框 SSR
 
