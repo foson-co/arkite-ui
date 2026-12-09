@@ -195,6 +195,23 @@ describe('Alert', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Urgent success')
       expect(screen.getByRole('status')).toHaveTextContent('Quiet error')
     })
+
+    it('an explicit role={undefined} keeps the variant role', () => {
+      // A wrapper forwarding an optional `role` passes undefined; that must
+      // not strip the live role.
+      render(
+        <>
+          <Alert variant="info" role={undefined}>
+            Info
+          </Alert>
+          <Alert variant="destructive" role={undefined}>
+            Error
+          </Alert>
+        </>
+      )
+      expect(screen.getByRole('status')).toHaveTextContent('Info')
+      expect(screen.getByRole('alert')).toHaveTextContent('Error')
+    })
   })
 
   describe('headingLevel', () => {

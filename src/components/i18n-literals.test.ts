@@ -74,10 +74,76 @@ function ignored(lines: string[], line: number) {
  * Blank out block comments and whole-line `//` comments, keeping every newline
  * so line numbers still match. JSDoc `@example` code is documentation, not a
  * rendered string — `aria-label="Quick actions"` in an example must not count.
+ *
+ * Walks the text once and tracks `'…'`, `"…"` and `` `…` `` (with escapes and
+ * `${…}` expressions), so a `/*` or `//` inside a string — `accept =
+ * 'image/*'`, `'https://…'` — never starts a comment. A regex cannot do this:
+ * it would blank everything from `'image/*'` to the next comment close and
+ * the scan would silently skip that code.
+ *
+ * A `'` or `"` string ends at the end of its line at the latest (a JS string
+ * cannot cross one), so a stray apostrophe in JSX text (`<p>Don't</p>`) only
+ * affects its own line.
  */
 function stripComments(text: string): string {
   const blank = (s: string) => s.replace(/[^\n]/g, ' ')
-  return text.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/^[ \t]*\/\/.*$/gm, blank)
+  const startsLine = (index: number) =>
+    /^[ \t]*$/.test(text.slice(text.lastIndexOf('\n', index - 1) + 1, index))
+  let out = ''
+  let quote: "'" | '"' | '`' | null = null
+  // One entry per open `${`: the `{` depth inside that expression.
+  const expressions: number[] = []
+  let i = 0
+  while (i < text.length) {
+    const c = text[i]
+    const next = text[i + 1]
+    if (quote === null) {
+      if (c === '/' && next === '*') {
+        const close = text.indexOf('*/', i + 2)
+        const end = close === -1 ? text.length : close + 2
+        out += blank(text.slice(i, end))
+        i = end
+        continue
+      }
+      if (c === '/' && next === '/') {
+        // Skipped either way so its quotes are not tracked; only blanked when
+        // it is the whole line (`//` in JSX text, e.g. a URL, is not a comment).
+        const newline = text.indexOf('\n', i)
+        const end = newline === -1 ? text.length : newline
+        const comment = text.slice(i, end)
+        out += startsLine(i) ? blank(comment) : comment
+        i = end
+        continue
+      }
+      if (c === "'" || c === '"' || c === '`') quote = c
+      else if (expressions.length > 0 && c === '{') expressions[expressions.length - 1]++
+      else if (expressions.length > 0 && c === '}') {
+        if (expressions[expressions.length - 1] === 0) {
+          expressions.pop()
+          quote = '`'
+        } else expressions[expressions.length - 1]--
+      }
+      out += c
+      i++
+      continue
+    }
+    if (c === '\\') {
+      out += text.slice(i, i + 2)
+      i += 2
+      continue
+    }
+    if (c === quote || (c === '\n' && quote !== '`')) quote = null
+    else if (quote === '`' && c === '$' && next === '{') {
+      expressions.push(0)
+      quote = null
+      out += '${'
+      i += 2
+      continue
+    }
+    out += c
+    i++
+  }
+  return out
 }
 
 /** Every hard-coded English accessibility string in one component source. */
@@ -181,6 +247,40 @@ describe('i18n literals (a11y-remaining AC-11)', () => {
         ['aria-label', 5, 'Remove'],
         ['title', 6, 'Shown'],
       ])
+    })
+
+    it('does not start a comment at /* or // inside a string (round-01 F2)', () => {
+      expect(
+        scan(
+          [
+            "const accept = 'image/*'",
+            '<button aria-label="Remove">',
+            "const docs = 'https://example.com'",
+            '<button title="Copy">',
+            "const glob = \"*/*\" + `${a}/*${b}` + 'it\\'s /*'",
+            '<span className="sr-only">Close</span>',
+            '/* aria-label="Inside a real comment" */',
+            '<button aria-label="Next page">',
+          ].join('\n')
+        ).map((f) => [f.rule, f.line, f.literal])
+      ).toEqual([
+        ['aria-label', 2, 'Remove'],
+        ['title', 4, 'Copy'],
+        ['sr-only', 6, 'Close'],
+        ['aria-label', 8, 'Next page'],
+      ])
+    })
+
+    it('still skips comments after a stray apostrophe in JSX text', () => {
+      expect(
+        scan(
+          [
+            "<p>Don't panic</p>",
+            '/* <button aria-label="Hidden"> */',
+            '<button aria-label="Shown">',
+          ].join('\n')
+        ).map((f) => [f.rule, f.line, f.literal])
+      ).toEqual([['aria-label', 3, 'Shown']])
     })
   })
 })

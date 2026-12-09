@@ -165,21 +165,18 @@ describe('FilterBarGroup with explicitly-undefined naming props (AC-53, round-01
   // `aria-label={undefined}` — what a wrapper forwarding optional props passes —
   // is spread after the internal name and erases it, so the group has no name.
   // The component itself treats undefined as "consumer named nothing"
-  // (`!= null`), and AC-53 requires a non-empty name. `it.fails` pins the
-  // current gap; once fixed, drop `.fails` so these become regression guards.
-  it.fails(
-    'AC-53: ReactNode label + aria-labelledby={undefined} keeps the label as the name',
-    () => {
-      render(
-        <FilterBarGroup label={<strong>Node label</strong>} aria-labelledby={undefined}>
-          <button type="button">x</button>
-        </FilterBarGroup>
-      )
-      expect(screen.getByRole('group')).toHaveAccessibleName('Node label')
-    }
-  )
+  // (`!= null`), and AC-53 requires a non-empty name. Fixed in round-01 FIX;
+  // these are now regression guards.
+  it('AC-53: ReactNode label + aria-labelledby={undefined} keeps the label as the name', () => {
+    render(
+      <FilterBarGroup label={<strong>Node label</strong>} aria-labelledby={undefined}>
+        <button type="button">x</button>
+      </FilterBarGroup>
+    )
+    expect(screen.getByRole('group')).toHaveAccessibleName('Node label')
+  })
 
-  it.fails('AC-53: string label + aria-label={undefined} keeps aria-label="Period"', () => {
+  it('AC-53: string label + aria-label={undefined} keeps aria-label="Period"', () => {
     render(
       <FilterBarGroup label="Period" aria-label={undefined}>
         <button type="button">x</button>
