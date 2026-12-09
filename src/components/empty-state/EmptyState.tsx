@@ -19,6 +19,12 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   action?: ReactNode
   /** Size */
   size?: 'sm' | 'md' | 'lg'
+  /**
+   * Heading level of the `title` element (visual style is unchanged).
+   * Defaults to 3; set to match the document outline — e.g. `2` when the
+   * empty state sits directly under a PageHeader's `h1`.
+   */
+  headingLevel?: 2 | 3 | 4 | 5 | 6
 }
 
 const variantIcons: Record<EmptyStateVariant, typeof Inbox> = {
@@ -52,11 +58,22 @@ const sizeStyles = {
 /** Placeholder display for empty views with an icon, message, and optional action. */
 export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
   (
-    { className, variant = 'default', icon, title, description, action, size = 'md', ...props },
+    {
+      className,
+      variant = 'default',
+      icon,
+      title,
+      description,
+      action,
+      size = 'md',
+      headingLevel = 3,
+      ...props
+    },
     ref
   ) => {
     const IconComponent = variantIcons[variant]
     const styles = sizeStyles[size]
+    const Heading = `h${headingLevel}` as const
 
     return (
       <div
@@ -71,7 +88,9 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
         <div className="text-muted-foreground mb-4">
           {icon || <IconComponent className={styles.icon} />}
         </div>
-        {title && <h3 className={cn('text-foreground font-semibold', styles.title)}>{title}</h3>}
+        {title && (
+          <Heading className={cn('text-foreground font-semibold', styles.title)}>{title}</Heading>
+        )}
         {description && (
           <p className={cn('text-muted-foreground mt-1 max-w-sm', styles.description)}>
             {description}

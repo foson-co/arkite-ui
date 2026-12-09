@@ -31,15 +31,7 @@ interface AllowedLiteral {
  * something to add here quietly (same rule as `a11y-overrides.test.ts`). The
  * last test fails once the literal is gone, so an entry cannot outlive the fix.
  */
-const ALLOWED: AllowedLiteral[] = [
-  // Delete this entry in change B when Alert's dismiss button moves to
-  // `locale.alert.dismiss`.
-  {
-    file: 'src/components/alert/Alert.tsx',
-    literal: 'Dismiss',
-    reason: 'pending change B: alert.dismiss',
-  },
-]
+const ALLOWED: AllowedLiteral[] = []
 
 type LiteralRule = 'sr-only' | 'aria-label' | 'title'
 

@@ -88,6 +88,8 @@ export interface ArkiteLocale {
     errorTitle: string
     errorDescription: string
     retryLabel: string
+    /** `ErrorBoundary` default fallback text when the error has no message */
+    unexpectedError: string
   }
   confirmDialog: {
     cancelLabel: string
@@ -129,6 +131,10 @@ export interface ArkiteLocale {
   }
   toast: {
     close: string
+  }
+  alert: {
+    /** Name of a dismissible `Alert`'s close button */
+    dismiss: string
   }
   spinner: {
     loading: string

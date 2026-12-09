@@ -121,3 +121,31 @@ describe('ErrorState', () => {
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
   })
 })
+
+describe('EmptyState headingLevel', () => {
+  it('renders the title as h3 by default', () => {
+    render(<EmptyState title="Nothing here" />)
+    expect(screen.getByRole('heading', { level: 3, name: 'Nothing here' })).toBeInTheDocument()
+  })
+
+  it('renders the title at the given level with the same classes', () => {
+    const { container: base } = render(<EmptyState title="A" size="sm" />)
+    const baseClass = base.querySelector('h3')!.className
+    render(<EmptyState title="B" size="sm" headingLevel={2} />)
+    const h2 = screen.getByRole('heading', { level: 2, name: 'B' })
+    expect(h2.tagName).toBe('H2')
+    expect(h2.className).toBe(baseClass)
+  })
+
+  it('passes headingLevel through presets', () => {
+    render(<NoResults headingLevel={4} />)
+    expect(screen.getByRole('heading', { level: 4 })).toBeInTheDocument()
+  })
+
+  it('accepts only levels 2 to 6', () => {
+    // @ts-expect-error -- 1 is not a valid heading level
+    void (<EmptyState headingLevel={1} />)
+    // @ts-expect-error -- 7 is not a valid heading level
+    void (<EmptyState headingLevel={7} />)
+  })
+})

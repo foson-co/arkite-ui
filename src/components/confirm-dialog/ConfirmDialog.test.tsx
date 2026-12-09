@@ -95,6 +95,21 @@ describe('ConfirmDialog', () => {
     expect(content).not.toBeNull()
     expect(content).toContainElement(screen.getByText('Confirm?'))
   })
+
+  it('renders the title as h2 and names the alertdialog with it', () => {
+    render(<ConfirmDialog open onClose={vi.fn()} title="Confirm?" onConfirm={vi.fn()} />)
+    const heading = screen.getByRole('heading', { level: 2, name: 'Confirm?' })
+    expect(heading.className).toBe('text-lg leading-none font-semibold')
+    expect(screen.getByRole('alertdialog', { name: 'Confirm?' })).toHaveAttribute(
+      'aria-labelledby',
+      heading.id
+    )
+  })
+
+  it('has no headingLevel prop', () => {
+    // @ts-expect-error -- the ConfirmDialog title level is fixed at h2
+    void (<ConfirmDialog open onClose={vi.fn()} title="T" onConfirm={vi.fn()} headingLevel={3} />)
+  })
 })
 
 describe('DeleteConfirmDialog', () => {
