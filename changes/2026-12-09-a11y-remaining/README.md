@@ -2,7 +2,7 @@
 
 ```yaml
 title: 無障礙其餘缺陷（Alert／Toast live region、Toast 關閉鈕在地化、CommandDialog modal、TenantSwitcher 假 listbox、日期選擇器彈出層命名、LoadingOverlay／FilterBarGroup 標籤、Popover 命名文件；只修缺陷，不新增功能 API）
-status: verifying
+status: verified
 revision: 2
 lifecycle: standard
 owner: arkite-ui
@@ -23,6 +23,8 @@ implementation_commits: []
 - Q5：D7、D9 焦點處理建議納入。
 
 Standard path 的理由：全部是既有缺陷的修正，**不新增、也不改動任何匯出的 symbol、型別與 locale 鍵**，`api-report.txt` 應逐字不變（AC-60）。`Alert`／`Toast` 的 role、`TenantSwitcher` 拿掉 `aria-haspopup`、日期選擇器名稱都是 consumer 看得到的行為改變，所以不走 Fast。稽核建議的兩個 API 方向（`Alert` 可設定 politeness 的新 prop、`Popover` 的 Title 匯出）都有不改 API 的作法；唯一需要新鍵的 `alert.dismiss` 已移到 change B。
+
+閘門 B：**SHIP**（Wilson，2026-12-09：「依照你建議處理」）。round-02 SHIP（驗證 `5fd20fe`，紀錄 `d13cd97`）；與 A、B、C 一起發 0.26.0；開 MR 前須通過跨 change 最終檢查（Chromium `getAXName` 名稱、keyboard＋style-browser 合跑兩次、treeshake）。
 
 ## 階段文件
 
