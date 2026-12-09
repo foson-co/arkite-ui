@@ -28,6 +28,11 @@
 | AC-05 | WideTable 三個 story 有 color-contrast 違規          | WideTable 三個 story 沒有 color-contrast 違規                                                                                      | 正負值仍以綠／紅區分     |
 | AC-06 | —                                                    | `src/components/**`、`api-report.txt`、`a11y-overrides.test.ts` 的 EXPECTED 都不變；unit、keyboard-browser、style-browser 照樣全過 | —                        |
 
-## 未解項（需使用者決定）
+## 延後項（Wilson，2026-12-09 裁決：採建議 1）
 
-WideTable `Wide table (minWidth + pinned)` 與 `With a card header` 的 scrollable-region-focusable：`DataTable` 加了 `minWidth` 就會水平捲動，但沒有像 `Table` 那樣的 `wrapperProps`，consumer 無法讓捲動區可鍵盤聚焦。這是元件缺口，story 層修不了。選項見本 change README 後續紀錄。
+WideTable `Wide table (minWidth + pinned)` 與 `With a card header` 的 scrollable-region-focusable 不在本 change 修：`DataTable` 設了 `minWidth` 就會水平捲動，但沒有像 `Table` 那樣的 `wrapperProps`，consumer 無法讓捲動區可鍵盤聚焦，鍵盤使用者實際上捲不動。這是元件缺口，解法是 `DataTable` 新增 `wrapperProps`（轉傳給捲動 wrapper，與 `Table` 一致），屬公開 API 變更，歸第二批（Full）change；屆時 story 一併示範，這 2 個失敗才會消失。被否決：DataTable 在 `minWidth` 時自動加 `tabIndex`（改行為、多一個 Tab 停點）、加 a11y override（只是隱藏問題）。
+
+## 驗證（orchestrator，`580cdf5`）
+
+- `pnpm vitest run --project storybook` 跑四個 story 檔：30 個測試中 28 個通過，失敗只剩上述 2 個延後項（只有 scrollable-region-focusable，color-contrast 0 個）。AC-01 到 AC-05 達成。
+- AC-06：`git diff --stat main` 只有 4 個 story 檔與本 change 文件；unit 1717 通過／15 skipped（與 base 相同）；keyboard-browser＋style-browser 761 通過；lint、typecheck 乾淨。
