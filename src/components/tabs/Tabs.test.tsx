@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { __resetWarnings } from '../../utils/deprecate'
+import { Badge } from '../badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
 
 function renderTabs(props: React.ComponentProps<typeof Tabs> = {}) {
@@ -287,5 +288,198 @@ describe('TabsContent keepMounted', () => {
     expect(screen.queryByLabelText('Name')).toBeNull()
     expect(warn).toHaveBeenCalledTimes(1)
     warn.mockRestore()
+  })
+})
+
+describe('TabsTrigger badge', () => {
+  // useId: React 18 `:r5:`, React 19.0–19.1 `«r5»`, React 19.2+ `_r_5_`
+  const stripIds = (s: string) =>
+    s
+      .replace(/:r[0-9a-z]+:/g, '')
+      .replace(/«r[0-9a-z]+»/g, '')
+      .replace(/_r_[0-9a-z]+_/g, '')
+
+  function renderBadged(trigger: React.ReactNode) {
+    return render(
+      <Tabs defaultValue="conflicts">
+        <TabsList>
+          {trigger}
+          <TabsTrigger value="other">Other</TabsTrigger>
+        </TabsList>
+        <TabsContent value="conflicts">Conflicts panel</TabsContent>
+        <TabsContent value="other">Other panel</TabsContent>
+      </Tabs>
+    )
+  }
+
+  it('wraps the badge in an aria-hidden span after the label and points aria-describedby at it', () => {
+    renderBadged(
+      <TabsTrigger value="conflicts" badge={<Badge variant="count">3</Badge>}>
+        衝突
+      </TabsTrigger>
+    )
+    const tab = screen.getByRole('tab', { name: '衝突' })
+    const wrapper = tab.lastElementChild as HTMLElement
+    expect(wrapper.tagName).toBe('SPAN')
+    expect(wrapper).toHaveAttribute('aria-hidden', 'true')
+    expect(wrapper).toHaveTextContent('3')
+    expect(tab.firstChild).toHaveProperty('nodeValue', '衝突')
+    expect(tab.getAttribute('aria-describedby')).toBe(wrapper.id)
+    expect(wrapper.id).toBe(`${tab.id}-badge`)
+    expect(screen.getByRole('tabpanel', { name: '衝突' })).toBeInTheDocument()
+  })
+
+  it('badgeLabel becomes the description target; the visual stays aria-hidden without an id', () => {
+    renderBadged(
+      <TabsTrigger
+        value="conflicts"
+        badge={<span className="size-2 rounded-full" />}
+        badgeLabel="有新項目"
+      >
+        待審
+      </TabsTrigger>
+    )
+    const tab = screen.getByRole('tab', { name: '待審' })
+    const [visual, label] = Array.from(tab.querySelectorAll('span:not(.size-2)'))
+    expect(visual).toHaveAttribute('aria-hidden', 'true')
+    expect(visual).not.toHaveAttribute('id')
+    expect(label).toHaveAttribute('hidden')
+    expect(label).toHaveTextContent('有新項目')
+    expect(tab.getAttribute('aria-describedby')).toBe(label.id)
+    expect(label.id).toBe(`${tab.id}-badge-label`)
+  })
+
+  it("the consumer's aria-describedby comes first, the badge id after", () => {
+    renderBadged(
+      <TabsTrigger value="conflicts" aria-describedby="hint" badge="12">
+        衝突
+      </TabsTrigger>
+    )
+    const tab = screen.getByRole('tab', { name: '衝突' })
+    expect(tab.getAttribute('aria-describedby')).toBe(`hint ${tab.id}-badge`)
+  })
+
+  it("keeps the consumer's aria-describedby as is without a badge", () => {
+    renderBadged(
+      <TabsTrigger value="conflicts" aria-describedby="hint">
+        衝突
+      </TabsTrigger>
+    )
+    expect(screen.getByRole('tab', { name: '衝突' })).toHaveAttribute('aria-describedby', 'hint')
+  })
+
+  it.each([
+    ['undefined', undefined],
+    ['null', null],
+    ['false', false],
+  ])('badge=%s renders nothing and ignores badgeLabel', (_, badge) => {
+    renderBadged(
+      <TabsTrigger value="conflicts" badge={badge} badgeLabel="ignored">
+        衝突
+      </TabsTrigger>
+    )
+    const tab = screen.getByRole('tab', { name: '衝突' })
+    expect(tab.querySelector('span')).toBeNull()
+    expect(tab).not.toHaveAttribute('aria-describedby')
+    expect(tab).toHaveTextContent(/^衝突$/)
+  })
+
+  it('badge={0} renders "0" and describes the tab with it', () => {
+    renderBadged(
+      <TabsTrigger value="conflicts" badge={0}>
+        衝突
+      </TabsTrigger>
+    )
+    const tab = screen.getByRole('tab', { name: '衝突' })
+    const wrapper = tab.querySelector('span[aria-hidden="true"]')!
+    expect(wrapper).toHaveTextContent(/^0$/)
+    expect(tab.getAttribute('aria-describedby')).toBe(wrapper.id)
+  })
+
+  it('badge ids stay unique across two Tabs with the same trigger value', () => {
+    const one = () => (
+      <Tabs defaultValue="x">
+        <TabsList>
+          <TabsTrigger value="x" badge="1">
+            X
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    render(
+      <>
+        {one()}
+        {one()}
+      </>
+    )
+    const [a, b] = screen.getAllByRole('tab')
+    const idA = a.getAttribute('aria-describedby')!
+    const idB = b.getAttribute('aria-describedby')!
+    expect(idA).not.toBe(idB)
+    expect(a.querySelector(`[id="${idA}"]`)).not.toBeNull()
+    expect(b.querySelector(`[id="${idB}"]`)).not.toBeNull()
+    expect(document.querySelectorAll(`[id="${idA}"]`)).toHaveLength(1)
+  })
+
+  it('clicking the badge selects the tab', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <Tabs defaultValue="a" onChange={onChange}>
+        <TabsList>
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="b" badge={<Badge variant="count">5</Badge>}>
+            B
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    await user.click(screen.getByText('5'))
+    expect(onChange).toHaveBeenCalledWith('b')
+    expect(screen.getByRole('tab', { name: 'B' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('arrow keys still rove across badged triggers', async () => {
+    const user = userEvent.setup()
+    render(
+      <Tabs defaultValue="a">
+        <TabsList>
+          <TabsTrigger value="a" badge="1">
+            A
+          </TabsTrigger>
+          <TabsTrigger value="b" badge="2">
+            B
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    screen.getByRole('tab', { name: 'A' }).focus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: 'B' })).toHaveFocus()
+    expect(screen.getByRole('tab', { name: 'B' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  // outerHTML captured from v0.26.0 (feat/0.27 at 717a747) before the badge props existed
+  it('without a badge the trigger markup matches the v0.26.0 baseline', () => {
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabsList>
+          <TabsTrigger value="a">Alpha</TabsTrigger>
+          <TabsTrigger value="b" icon={<svg data-icon="" />}>
+            Beta
+          </TabsTrigger>
+          <TabsTrigger value="c" disabled>
+            Gamma
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    const baseline = [
+      '<button type="button" role="tab" id=":r0:tab-a" aria-selected="true" aria-controls=":r0:tabpanel-a" tabindex="0" class="inline-flex items-center gap-2 font-medium transition justify-center outline-ring focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-0 disabled:pointer-events-none disabled:opacity-50 px-3 py-1.5 text-sm rounded-md hover:text-foreground bg-background text-foreground shadow-sm">Alpha</button>',
+      '<button type="button" role="tab" id=":r0:tab-b" aria-selected="false" aria-controls=":r0:tabpanel-b" tabindex="-1" class="inline-flex items-center gap-2 font-medium transition justify-center outline-ring focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-0 disabled:pointer-events-none disabled:opacity-50 px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:text-foreground"><svg data-icon=""></svg>Beta</button>',
+      '<button type="button" role="tab" id=":r0:tab-c" aria-selected="false" aria-controls=":r0:tabpanel-c" tabindex="-1" disabled="" class="inline-flex items-center gap-2 font-medium transition justify-center outline-ring focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-0 disabled:pointer-events-none disabled:opacity-50 px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:text-foreground">Gamma</button>',
+    ]
+    const html = Array.from(container.querySelectorAll('[role="tab"]'), (t) => t.outerHTML)
+    expect(html.map(stripIds)).toEqual(baseline.map(stripIds))
   })
 })

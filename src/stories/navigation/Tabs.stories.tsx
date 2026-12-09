@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Badge } from '../../components/badge'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/tabs'
 
 const meta = {
@@ -100,5 +101,34 @@ export const VerticalOnLandscapePhone: Story = {
         <TabsContent value="holdings">Holdings panel</TabsContent>
       </Tabs>
     </div>
+  ),
+}
+
+/**
+ * Counts and "new" indicators go in `badge`, not in the children: the tab's
+ * name is also its panel's name, so the badge is exposed as the tab's
+ * description instead ("Conflicts", described as "3"). A badge with no text —
+ * a dot — needs `badgeLabel` as its text alternative.
+ */
+export const WithBadges: Story = {
+  render: () => (
+    <Tabs defaultValue="conflicts">
+      <TabsList>
+        <TabsTrigger value="conflicts" badge={<Badge variant="count">3</Badge>}>
+          Conflicts
+        </TabsTrigger>
+        <TabsTrigger
+          value="review"
+          badge={<span className="bg-primary size-2 rounded-full" />}
+          badgeLabel="New items"
+        >
+          Review
+        </TabsTrigger>
+        <TabsTrigger value="done">Done</TabsTrigger>
+      </TabsList>
+      <TabsContent value="conflicts">Conflicts panel</TabsContent>
+      <TabsContent value="review">Review panel</TabsContent>
+      <TabsContent value="done">Done panel</TabsContent>
+    </Tabs>
   ),
 }
