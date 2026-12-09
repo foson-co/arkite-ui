@@ -2,7 +2,7 @@
 
 ```yaml
 title: 無障礙第一批修正（#21 對話框未命名、#22 列／卡片點擊誤觸發，以及展開／收合控制項缺 ARIA；只修缺陷，不新增功能 API）
-status: implementing
+status: verifying
 revision: 1
 lifecycle: standard
 owner: arkite-ui
