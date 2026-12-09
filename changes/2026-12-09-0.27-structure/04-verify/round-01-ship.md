@@ -102,7 +102,7 @@ verdict: SHIP
 | `./scripts/verify-changesets.sh`        | 6 過、0 失敗、3 個環境警告                                                             |
 | `pnpm ci:react19`                       | 在 `925d483` 與驗證 commit 上都通過（typecheck/test/keyboard:browser:react19，見下方） |
 
-`ci:react19` 會把 HEAD commit 放到暫存 worktree 執行，所以第一次（`925d483`，本輪測試尚未提交）沒有包含驗收測試：test:react19 156 檔 2581 則、keyboard:browser:react19 55 檔 1072 則，全過。提交本輪測試之後重跑的結果，記錄在 commit 訊息與回報中。
+`ci:react19` 會把 HEAD commit 放到暫存 worktree 執行，所以第一次（`925d483`，本輪測試尚未提交）沒有包含驗收測試：test:react19 156 檔 2581 則、keyboard:browser:react19 55 檔 1072 則，全過。提交本輪測試（`89ff18a`）之後重跑，有包含驗收測試：typecheck:react19 ✓；test:react19 159 檔 2680 則通過；keyboard:browser:react19 60 檔 1121 則通過。
 
 ## 未驗證範圍
 
