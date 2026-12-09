@@ -12,6 +12,7 @@ import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
 import { mergeDescribedBy } from '../../utils/field-a11y'
 import { useHasMounted } from '../../utils/use-has-mounted'
+import { useIsClient } from '../../utils/use-is-client'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 
@@ -100,6 +101,9 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
     const titleId = useId()
     const descriptionId = useId()
     const hasMounted = useHasMounted()
+    // False on the server and in the hydration pass: no portal (and no scroll
+    // lock or focus) until the dialog can actually be in the DOM
+    const isClient = useIsClient()
 
     // Handle escape key
     useEffect(() => {
@@ -117,14 +121,14 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
 
     // Lock body scroll when modal is open
     useEffect(() => {
-      if (open) {
+      if (open && isClient) {
         const originalOverflow = document.body.style.overflow
         document.body.style.overflow = 'hidden'
         return () => {
           document.body.style.overflow = originalOverflow
         }
       }
-    }, [open])
+    }, [open, isClient])
 
     // Focus trap
     useEffect(() => {
@@ -164,8 +168,12 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
         modal.removeEventListener('keydown', handleTab)
         previouslyFocused?.focus?.()
       }
-    }, [open])
+      // `isClient`: after hydration the dialog first appears on a re-render
+      // with `open` unchanged, so the effect must run again then
+    }, [open, isClient])
 
+    // Never on the server or in the hydration pass (`document` / no portal)
+    if (!isClient) return null
     if (!open && !(keepMounted && hasMounted)) return null
 
     const modalContent = (

@@ -13,6 +13,7 @@ import { cn } from '../../utils/cn'
 import { focusRing } from '../../utils/focus'
 import { mergeDescribedBy } from '../../utils/field-a11y'
 import { useHasMounted } from '../../utils/use-has-mounted'
+import { useIsClient } from '../../utils/use-is-client'
 import { useLocale } from '../../locale'
 import { X } from 'lucide-react'
 import { useReducedMotion } from './use-reduced-motion'
@@ -93,6 +94,9 @@ export const AnimatedModal = forwardRef<HTMLDivElement, AnimatedModalProps>(
     const descriptionId = useId()
     const prefersReducedMotion = useReducedMotion()
     const hasMounted = useHasMounted()
+    // False on the server and in the hydration pass: no portal (and no scroll
+    // lock or focus) until the dialog can actually be in the DOM
+    const isClient = useIsClient()
     // `keepMounted` bypasses AnimatePresence: the panel animates between its
     // open and exit targets, and the dialog is hidden once the exit completes
     const [exited, setExited] = useState(!open)
@@ -115,14 +119,14 @@ export const AnimatedModal = forwardRef<HTMLDivElement, AnimatedModalProps>(
     }, [open, closeOnEscape, onClose])
 
     useEffect(() => {
-      if (open) {
+      if (open && isClient) {
         const originalOverflow = document.body.style.overflow
         document.body.style.overflow = 'hidden'
         return () => {
           document.body.style.overflow = originalOverflow
         }
       }
-    }, [open])
+    }, [open, isClient])
 
     useEffect(() => {
       if (!open) return
@@ -158,7 +162,9 @@ export const AnimatedModal = forwardRef<HTMLDivElement, AnimatedModalProps>(
         modal.removeEventListener('keydown', handleTab)
         previouslyFocused?.focus?.()
       }
-    }, [open])
+      // `isClient`: after hydration the dialog first appears on a re-render
+      // with `open` unchanged, so the effect must run again then
+    }, [open, isClient])
 
     const duration = prefersReducedMotion ? 0 : 0.2
 
@@ -248,8 +254,11 @@ export const AnimatedModal = forwardRef<HTMLDivElement, AnimatedModalProps>(
       </div>
     )
 
+    // Never on the server or in the hydration pass (`document` / no portal)
+    if (!isClient) return null
+
     if (keepMounted) {
-      // Not on the server, and not in the hydration pass (it has no portal)
+      // Closed: not before mount either (`keepMounted` mount timing, unchanged)
       if (!open && !hasMounted) return null
       return createPortal(dialog, document.body)
     }

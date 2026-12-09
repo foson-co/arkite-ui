@@ -7,9 +7,9 @@ import { describe, it, expect } from 'vitest'
 // to ask.
 const realBrowser = !navigator.userAgent.includes('jsdom')
 
-async function getAXName(selector: string) {
+async function getAXName(selector: string, options?: { properties?: boolean }) {
   const { commands } = await import('vitest/browser')
-  return commands.getAXName(selector)
+  return commands.getAXName(selector, options)
 }
 
 describe.skipIf(!realBrowser)('getAXName (Chromium accessibility tree over CDP)', () => {
@@ -46,5 +46,57 @@ describe.skipIf(!realBrowser)('getAXName (Chromium accessibility tree over CDP)'
     render(<div />)
 
     expect(await getAXName('#does-not-exist')).toBeNull()
+  })
+
+  it('with { properties: true }, reads tree item states: level, checked, expanded, selected (0.27-structure Design 8)', async () => {
+    // Static markup of the 0.27 Tree: flat tree items, the state on the item,
+    // the chevron and the check box visual-only.
+    render(
+      <div role="tree" aria-label="t">
+        <div
+          id="p"
+          role="treeitem"
+          aria-level={1}
+          aria-setsize={1}
+          aria-posinset={1}
+          aria-expanded
+          aria-checked="mixed"
+          aria-selected
+          tabIndex={0}
+        >
+          <span aria-hidden="true">&gt;</span>
+          <span aria-hidden="true" />
+          <span>Parent</span>
+        </div>
+        <div
+          id="c"
+          // eslint-disable-next-line jsx-a11y/role-has-required-aria-props -- APG single-select tree: only the selected item carries aria-selected (ARIA 1.2 does not require it)
+          role="treeitem"
+          aria-level={2}
+          aria-setsize={1}
+          aria-posinset={1}
+          aria-checked="true"
+          tabIndex={-1}
+        >
+          <span>Child</span>
+        </div>
+      </div>
+    )
+
+    const parent = await getAXName('#p', { properties: true })
+    expect(parent).toMatchObject({ role: 'treeitem', name: 'Parent' })
+    expect(parent!.properties).toMatchObject({
+      level: 1,
+      checked: 'mixed',
+      expanded: true,
+      selected: true,
+    })
+    const child = await getAXName('#c', { properties: true })
+    expect(child).toMatchObject({ role: 'treeitem', name: 'Child' })
+    expect(child!.properties).toMatchObject({ level: 2, checked: 'true' })
+    expect(child!.properties).not.toHaveProperty('selected')
+    expect(child!.properties).not.toHaveProperty('expanded')
+    // Without the option the result keeps its three fields.
+    expect(await getAXName('#c')).toEqual({ role: 'treeitem', name: 'Child', description: '' })
   })
 })

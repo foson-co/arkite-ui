@@ -9,10 +9,9 @@ import {
 import { Check, ChevronRight, Minus } from 'lucide-react'
 import { cn } from '../../utils/cn'
 import { selectedMarkerStart } from '../../utils/current-marker'
-import { focusRing, focusRingOnAccent, focusRingTight } from '../../utils/focus'
+import { focusRingTight } from '../../utils/focus'
 import { warnDeprecated } from '../../utils/deprecate'
 import { isInteractiveTarget } from '../../utils/interactive-target'
-import { useLocale } from '../../locale'
 
 /* ─── Types ─── */
 
@@ -109,32 +108,22 @@ function buildNodeMap(nodes: TreeNode[]): Map<string, TreeNode> {
 
 type CheckState = 'checked' | 'indeterminate' | 'unchecked'
 
-function TreeCheckbox({
-  state,
-  onChange,
-  disabled,
-  'aria-label': ariaLabel,
-}: {
-  state: CheckState
-  onChange: () => void
-  disabled?: boolean
-  'aria-label'?: string
-}) {
+/**
+ * The check box drawn in a row. Visual only: the state is the tree item's
+ * `aria-checked`, and the keyboard toggles it with Space on the item
+ * (0.27-structure D9, D10). A pointer click on it still toggles the check.
+ */
+function TreeCheckbox({ state, onChange }: { state: CheckState; onChange: () => void }) {
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={state === 'indeterminate' ? 'mixed' : state === 'checked'}
-      aria-label={ariaLabel}
-      disabled={disabled}
+    // Pointer only (aria-hidden): the keyboard path is Space on the tree item.
+    <span
+      aria-hidden="true"
       onClick={(e) => {
         e.stopPropagation()
         onChange()
       }}
       className={cn(
         'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border transition-colors',
-        focusRing,
-        'disabled:cursor-not-allowed disabled:opacity-50',
         state !== 'unchecked'
           ? 'border-primary bg-primary text-primary-foreground'
           : 'border-input bg-background'
@@ -142,15 +131,23 @@ function TreeCheckbox({
     >
       {state === 'checked' && <Check className="h-3 w-3" />}
       {state === 'indeterminate' && <Minus className="h-3 w-3" />}
-    </button>
+    </span>
   )
 }
 
 /* ─── Tree Node Renderer ─── */
 
-interface TreeNodeRowProps {
+/** A visible node, in display order (0.27-structure Design 3.2). */
+interface TreeRow {
   node: TreeNode
+  /** 0 for a root node. */
   level: number
+  setsize: number
+  posinset: number
+}
+
+interface TreeNodeRowProps {
+  row: TreeRow
   expanded: boolean
   onToggleExpand: (key: string) => void
   checkable: boolean
@@ -159,11 +156,13 @@ interface TreeNodeRowProps {
   selectedKey?: string
   onSelect?: (key: string, node: TreeNode) => void
   showLines: boolean
+  /** This item is the tree's one Tab stop. */
+  tabStop: boolean
+  onFocusItem: (key: string) => void
 }
 
 function TreeNodeRow({
-  node,
-  level,
+  row: { node, level, setsize, posinset },
   expanded,
   onToggleExpand,
   checkable,
@@ -172,18 +171,30 @@ function TreeNodeRow({
   selectedKey,
   onSelect,
   showLines,
+  tabStop,
+  onFocusItem,
 }: TreeNodeRowProps) {
-  const locale = useLocale()
   const hasChildren = (node.children?.length ?? 0) > 0
   const isSelected = selectedKey === node.key
 
   return (
     <div
       role="treeitem"
+      aria-level={level + 1}
+      aria-setsize={setsize}
+      aria-posinset={posinset}
       aria-expanded={hasChildren ? expanded : undefined}
-      aria-selected={isSelected}
+      // Single-select tree (APG): only the selected item says so.
+      aria-selected={isSelected || undefined}
+      aria-checked={
+        checkable
+          ? checkState === 'indeterminate'
+            ? 'mixed'
+            : checkState === 'checked'
+          : undefined
+      }
       aria-disabled={node.disabled}
-      tabIndex={0}
+      tabIndex={tabStop ? 0 : -1}
       className={cn(
         'flex h-8 items-center gap-1 px-2 text-sm select-none',
         focusRingTight,
@@ -194,6 +205,9 @@ function TreeNodeRow({
         showLines && 'border-border border-l'
       )}
       style={{ paddingLeft: level * 24 + 8 }}
+      onFocus={(e) => {
+        if (e.target === e.currentTarget) onFocusItem(node.key)
+      }}
       onClick={(e) => {
         // A link or button inside `label` (or a portal opened from one) takes
         // its own click; it does not select the node.
@@ -202,33 +216,70 @@ function TreeNodeRow({
         onSelect?.(node.key, node)
       }}
       onKeyDown={(e) => {
-        // Only when the tree item itself is focused. Enter/Space on the
-        // checkbox (a Tab stop inside the item) or on a link in `label` must
-        // reach that control: preventDefault here would cancel its native
-        // click, so the check comes first.
+        // Only when the tree item itself is focused: a link or button in
+        // `label` handles its own keys, and preventDefault here would cancel
+        // its native click.
         if (e.target !== e.currentTarget) return
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          if (node.disabled) return
-          onSelect?.(node.key, node)
+        // Display order is DOM order: the rows are flat (Design 3.2).
+        const items = Array.from(
+          e.currentTarget
+            .closest('[role="tree"]')!
+            .querySelectorAll<HTMLElement>('[role="treeitem"]')
+        )
+        const index = items.indexOf(e.currentTarget)
+        let next: HTMLElement | undefined
+        switch (e.key) {
+          case 'ArrowDown':
+            next = items[index + 1]
+            break
+          case 'ArrowUp':
+            next = items[index - 1]
+            break
+          case 'Home':
+            next = items[0]
+            break
+          case 'End':
+            next = items[items.length - 1]
+            break
+          case 'ArrowRight':
+            // Expanded: the next item is its first child.
+            if (hasChildren) {
+              if (expanded) next = items[index + 1]
+              else onToggleExpand(node.key)
+            }
+            break
+          case 'ArrowLeft':
+            if (hasChildren && expanded) onToggleExpand(node.key)
+            else {
+              // The parent is the nearest item above, one level up.
+              for (let i = index; i-- > 0 && !next; ) {
+                if (items[i].getAttribute('aria-level') === String(level)) next = items[i]
+              }
+            }
+            break
+          case 'Enter':
+          case ' ':
+            // Disabled items stay focusable but neither select nor check.
+            if (node.disabled) break
+            if (checkable && e.key === ' ') onCheck(node.key)
+            else onSelect?.(node.key, node)
+            break
+          default:
+            return
         }
+        e.preventDefault()
+        next?.focus()
       }}
     >
-      {/* Expand toggle */}
+      {/* Expand toggle: pointer only; the keyboard uses ArrowRight/ArrowLeft. */}
       {hasChildren ? (
-        <button
-          type="button"
-          aria-label={`${expanded ? locale.tree.collapse : locale.tree.expand} ${typeof node.label === 'string' ? node.label : node.key}`}
-          className={cn(
-            'hover:bg-accent inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm',
-            // Inside a selected row the fill is accent, where ring is under 3:1.
-            isSelected ? focusRingOnAccent : focusRing
-          )}
+        <span
+          aria-hidden="true"
+          className="hover:bg-accent inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm"
           onClick={(e) => {
             e.stopPropagation()
             onToggleExpand(node.key)
           }}
-          tabIndex={-1}
         >
           <ChevronRight
             className={cn(
@@ -236,20 +287,13 @@ function TreeNodeRow({
               expanded && 'rotate-90'
             )}
           />
-        </button>
+        </span>
       ) : (
         <span className="inline-flex h-5 w-5 shrink-0" />
       )}
 
       {/* Checkbox */}
-      {checkable && (
-        <TreeCheckbox
-          state={checkState}
-          onChange={() => onCheck(node.key)}
-          disabled={node.disabled}
-          aria-label={typeof node.label === 'string' ? node.label : locale.tree.toggle}
-        />
-      )}
+      {checkable && <TreeCheckbox state={checkState} onChange={() => onCheck(node.key)} />}
 
       {/* Icon */}
       {node.icon && (
@@ -410,34 +454,48 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(
     [isSelectControlled, onSelect]
   )
 
+  /* ── Tab stop (roving tabindex, 0.27-structure D13) ── */
+  // Written only when a tree item itself receives focus; may point at a key
+  // that is now hidden or gone, which the fallback below absorbs.
+  const [activeKey, setActiveKey] = useState<string>()
+
   /* ── Render ── */
-  const renderNodes = (nodes: TreeNode[], level: number): ReactNode[] =>
-    nodes.flatMap((node) => {
-      const isExpanded = expandedSet.has(node.key)
-      const elements: ReactNode[] = [
+  const rows: TreeRow[] = []
+  const collectRows = (nodes: TreeNode[], level: number) =>
+    nodes.forEach((node, index) => {
+      rows.push({ node, level, setsize: nodes.length, posinset: index + 1 })
+      if (expandedSet.has(node.key) && node.children?.length) collectRows(node.children, level + 1)
+    })
+  collectRows(data, 0)
+
+  // The last focused item if visible, else its nearest visible ancestor, else
+  // the selected item if visible, else the first root.
+  const visible = new Set(rows.map((r) => r.node.key))
+  let tabStopKey = activeKey
+  while (tabStopKey !== undefined && !visible.has(tabStopKey)) {
+    tabStopKey = parentMap.get(tabStopKey)
+  }
+  tabStopKey ??=
+    selectedKey !== undefined && visible.has(selectedKey) ? selectedKey : rows[0]?.node.key
+
+  return (
+    <div ref={ref} role="tree" className={cn('text-foreground', className)} {...rest}>
+      {rows.map((row) => (
         <TreeNodeRow
-          key={node.key}
-          node={node}
-          level={level}
-          expanded={isExpanded}
+          key={row.node.key}
+          row={row}
+          expanded={expandedSet.has(row.node.key)}
           onToggleExpand={toggleExpand}
           checkable={checkable}
-          checkState={checkable ? getCheckState(node) : 'unchecked'}
+          checkState={checkable ? getCheckState(row.node) : 'unchecked'}
           onCheck={handleCheck}
           selectedKey={selectedKey}
           onSelect={handleSelect}
           showLines={showLines}
-        />,
-      ]
-      if (isExpanded && node.children?.length) {
-        elements.push(...renderNodes(node.children, level + 1))
-      }
-      return elements
-    })
-
-  return (
-    <div ref={ref} role="tree" className={cn('text-foreground', className)} {...rest}>
-      {renderNodes(data, 0)}
+          tabStop={row.node.key === tabStopKey}
+          onFocusItem={setActiveKey}
+        />
+      ))}
     </div>
   )
 })

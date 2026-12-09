@@ -354,7 +354,10 @@ size:
 #
 # No id_tokens, no secrets, never on tags. It must stay a hard gate: if it
 # goes red, fix the layout or — for an intended change — update
-# bundle-isolation.txt in the same MR. Do not add allow_failure.
+# bundle-isolation.txt in the same MR, and bundle-sizes.txt too when an
+# export's size moves (`node scripts/verify-tree-shaking.mjs --scenario
+# export-sizes --update-snapshot`, explain the diff in the MR). Do not add
+# allow_failure.
 #
 # Node script on purpose: node:22-alpine has neither bash nor git.
 treeshake:

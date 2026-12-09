@@ -207,7 +207,7 @@ Two gates run on every merge request.
 | --------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Entry imports only `Button`                         | ≤ 15,000, and no Radix / floating-ui / cmdk / TanStack / framer-motion / zustand module |
 | Same entry plus a `React.lazy` route using overlays | ≤ 16,000, with the route's Radix outside the entry                                      |
-| The whole library                                   | ≤ 77,000                                                                                |
+| The whole library                                   | ≤ 87,000                                                                                |
 | `@arkite-ui/core/motion`                            | ≤ 16,600                                                                                |
 
 It also records which optional peer each export pulls in, in `bundle-isolation.txt`. If your change makes an export depend on an optional peer on purpose (a new component built on `Popover`, say), the gate fails until you regenerate the snapshot and commit the diff — never edit the file by hand:
@@ -217,6 +217,14 @@ pnpm build && node scripts/verify-tree-shaking.mjs --update-snapshot
 ```
 
 An unexpected line in that diff means a shared module started importing the peer, and every consumer of the listed exports now ships it. Fix the import instead of accepting the snapshot.
+
+It also records what each export costs on its own, in `bundle-sizes.txt` (scenario `export-sizes`). Every runtime export in `api-report.txt` gets an entry `export { X } from '@arkite-ui/core'`; all of them are bundled in one build with everything but `@arkite-ui/core`, `clsx` and `tailwind-merge` external, and the recorded number is the gzip size of that entry's static closure — what a consumer who imports only `X` pays for the library's own code. The gate fails when an export moves by more than max(1,000 B, 10% of its recorded size), in either direction: growth needs review, and a shrink means the snapshot is stale. When the change is intended, regenerate the snapshot and explain the diff in the merge request — never edit the file by hand:
+
+```bash
+pnpm build && node scripts/verify-tree-shaking.mjs --scenario export-sizes --update-snapshot
+```
+
+`--update-snapshot` without `--scenario` rewrites both `bundle-isolation.txt` and `bundle-sizes.txt`. A large unexpected increase in the `bundle-sizes.txt` diff means a new import pulled something heavy into the export (often through a shared module, so several exports move together). Fix the import instead of accepting the snapshot. A merge request that upgrades Vite or Rollup should expect to regenerate the snapshot, since chunk splitting may change. When verifying an older tarball with `--source`, the snapshots and `api-report.txt` come from the working tree, not the tarball, so select only the scenarios you need with `--scenario`.
 
 The same gate has one scenario that is not about size, `cjs-shared-state`. CommonJS output cannot be code-split, so a module bundled into both `dist/index.cjs` and `dist/motion.cjs` exists twice at run time — for a React context or a store that means two instances, and `toast()` from `@arkite-ui/core` never showing in `AnimatedToastContainer` from `@arkite-ui/core/motion`. The scenario `require`s both entries in plain Node (jsdom) and fails when that happens. If you add a module with module-level state (`createContext`, a zustand store, a module-level `let`) that both `src/index.ts` and `src/motion.ts` reach, add it to `cjsSharedState` in `tsup.config.ts` so it is built once under `dist/shared/`.
 
@@ -233,6 +241,21 @@ If your changes exceed a budget, consider:
 - Keeping optional-peer imports inside the component that needs them, not in shared utilities
 - Lazy-loading heavy components
 - Moving optional features behind peer dependencies
+
+### What the whole-library budget is for
+
+The whole-library scenario (`full`, `export * from '@arkite-ui/core'`, everything but `clsx` and `tailwind-merge` external) bundles every export at once. It protects two things:
+
+- **The cost when tree-shaking fails** — a consumer whose bundler cannot drop unused modules (or who really uses everything) pays this number. It is the worst case the README promises.
+- **The library's growth trend** — it moves with every component and feature added, so it shows how fast the library is getting heavier across releases.
+
+It is **not** what catches one component getting heavier: an export growing by a few kilobytes barely moves the total while there is headroom. That is the job of the per-export snapshot (`bundle-sizes.txt`, described above), whatever the remaining headroom.
+
+The limit is re-set by a rule, not when a feature hits it:
+
+- Before each release, compare the gate's `full` measurement with the limit. If it is above 90% of the limit, the next minor's planning opens a dedicated change that sets the new limit to `ceil(measured × 1.15 / 1000) × 1000` gzip bytes (for example, 75,619 → 87,000).
+- A feature merge request never changes `LIMITS` in `scripts/verify-tree-shaking.mjs`. If it does not fit, slim it down or wait for the dedicated change.
+- The same rule applies to `motion` (`@arkite-ui/core/motion`). It does not apply to the `Button`-only and lazy-route budgets: those are what a consumer's entry costs, and must not grow with the number of components.
 
 ## License
 

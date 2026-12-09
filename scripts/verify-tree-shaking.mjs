@@ -33,12 +33,15 @@
  *                    placement, index.js is re-exports only, no deep imports
  *   button-only      `import { Button }` pulls in no heavy peer, ≤ 15,000 B
  *   lazy-route       a React.lazy route keeps its Radix out of the entry
- *   full             the whole library, ≤ 77,000 B
+ *   full             the whole library, ≤ 87,000 B
  *   motion           the whole ./motion entry, ≤ 16,600 B
  *   isolation        every runtime export × every optional peer, compared
  *                    with the committed snapshot (bundle-isolation.txt);
  *                    PageHeader, Table, DataTable, BulkActionBar do not pull
  *                    in AdminLayout
+ *   export-sizes     every runtime export's own static closure size, compared
+ *                    with the committed snapshot (bundle-sizes.txt) within
+ *                    max(1,000 B, 10%) either way
  *   reverse-control  the gate must fail once `sideEffects` is removed
  *   cjs-shared-state require('.') and require('./motion') share one toast
  *                    store and one locale context (plain Node, no bundler)
@@ -51,6 +54,9 @@
  *   node scripts/verify-tree-shaking.mjs --source <tgz|dir> # verify another package
  *   node scripts/verify-tree-shaking.mjs --scenario button-only
  *   node scripts/verify-tree-shaking.mjs --update-snapshot  # rewrite bundle-isolation.txt
+ *                                                           # and/or bundle-sizes.txt, for
+ *                                                           # whichever of isolation and
+ *                                                           # export-sizes is selected
  *   node scripts/verify-tree-shaking.mjs --keep             # keep the throwaway app
  *
  * Exit code: 0 pass, 1 a check failed or the run errored, 2 bad arguments.
@@ -72,15 +78,26 @@ const REPO = path.resolve(path.dirname(SELF), '..')
 const FIXTURES = path.join(REPO, 'smoke', 'treeshake', 'src')
 const API_REPORT = path.join(REPO, 'api-report.txt')
 const SNAPSHOT = path.join(REPO, 'bundle-isolation.txt')
+const SIZE_SNAPSHOT = path.join(REPO, 'bundle-sizes.txt')
 const PACKAGE_NAME = '@arkite-ui/core'
 
 // gzip bytes. Changing any of these is a scope decision, not a tuning knob.
+// `full` and `motion` are re-set only by a dedicated change, by the rule in
+// CONTRIBUTING.md (Bundle Size Budget); never in a feature MR. `full` was last
+// re-set in changes/2026-12-09-bundle-budget.
 const LIMITS = {
   buttonOnly: 15_000,
   lazyRoute: 16_000,
-  full: 77_000,
+  full: 87_000,
   motion: 16_600,
 }
+
+// export-sizes: how far an export's closure may move from bundle-sizes.txt, in
+// either direction, before the snapshot has to be updated and reviewed. The
+// floor keeps chunk re-splitting and zlib differences between platforms (well
+// under 1 kB) from failing exports nobody touched.
+const SIZE_TOLERANCE = { floor: 1000, ratio: 0.1 }
+const tolerance = (bytes) => Math.max(SIZE_TOLERANCE.floor, Math.ceil(bytes * SIZE_TOLERANCE.ratio))
 
 // React is the consumer's own copy in every scenario; measuring it would only
 // add a constant that hides the library's share.
@@ -232,6 +249,11 @@ const SCENARIOS = {
   isolation: {
     describe: 'one entry per runtime export; which optional peers does each one pull in?',
     run: checkIsolation,
+  },
+
+  'export-sizes': {
+    describe: 'one entry per runtime export; library-own static closure size vs bundle-sizes.txt',
+    run: checkExportSizes,
   },
 
   'reverse-control': {
@@ -487,9 +509,12 @@ function parseSnapshot(text) {
   return matrix
 }
 
-async function checkIsolation(ctx) {
-  const names = runtimeExports()
-  const dir = fixture(ctx, 'isolation')
+/**
+ * One entry file per export under the fixture directory `dirName`: the
+ * Rollup `input` and the map from entry file back to export name.
+ */
+function writeExportEntries(ctx, dirName, names) {
+  const dir = fixture(ctx, dirName)
   fs.mkdirSync(dir, { recursive: true })
 
   // Entry files are numbered, never named after the export: `Toast` and
@@ -503,6 +528,12 @@ async function checkIsolation(ctx) {
     input[key] = file
     exportOf.set(file, name)
   })
+  return { input, exportOf }
+}
+
+async function checkIsolation(ctx) {
+  const names = runtimeExports()
+  const { input, exportOf } = writeExportEntries(ctx, 'isolation', names)
 
   const bundle = await bundleFixture(ctx.app, {
     input,
@@ -587,6 +618,146 @@ async function checkIsolation(ctx) {
         drift.length === 0
           ? `${names.length} exports checked, ${pairs} (peer, export) pairs, all as recorded`
           : `${drift.join('; ')} — if intended, rerun with --update-snapshot and commit the diff`,
+    },
+  ]
+}
+
+// ---------------------------------------------------------------------------
+// Per-export sizes (changes/2026-12-09-bundle-budget)
+// ---------------------------------------------------------------------------
+
+function formatSizeSnapshot(sizes) {
+  const lines = [
+    `# Per-export size snapshot for ${PACKAGE_NAME}.`,
+    '#',
+    '# One line per runtime export in api-report.txt: gzip bytes (level 9) of the',
+    '# static closure of',
+    `#   export { <export> } from '${PACKAGE_NAME}'`,
+    '# with everything but @arkite-ui/core, clsx and tailwind-merge external, all',
+    '# exports bundled in one Rollup build (experimentalMinChunkSize: 0).',
+    '#',
+    `# The gate fails when an export moves by more than max(${SIZE_TOLERANCE.floor}, ceil(${SIZE_TOLERANCE.ratio * 100}%)) of`,
+    '# its recorded size, in either direction. If the change is intended, run',
+    '#   pnpm build && node scripts/verify-tree-shaking.mjs --scenario export-sizes --update-snapshot',
+    '# and explain the diff in the merge request. An unexpected jump means a new',
+    '# import pulled something heavy into that export: fix the import instead.',
+    '',
+  ]
+  // Default sort: UTF-16 code units, i.e. code point order for these names.
+  for (const name of [...sizes.keys()].sort()) lines.push(`${name} ${sizes.get(name)}`)
+  return `${lines.join('\n')}\n`
+}
+
+function parseSizeSnapshot(text) {
+  const sizes = new Map()
+  for (const raw of text.split('\n')) {
+    const line = raw.trim()
+    if (line === '' || line.startsWith('#')) continue
+    const fields = line.split(/\s+/)
+    if (fields.length !== 2 || !/^\d+$/.test(fields[1]))
+      throw new Error(`bundle-sizes.txt: cannot parse line "${line}"`)
+    if (sizes.has(fields[0]))
+      throw new Error(`bundle-sizes.txt: ${fields[0]} is listed twice (line "${line}")`)
+    sizes.set(fields[0], Number(fields[1]))
+  }
+  return sizes
+}
+
+const signed = (n) => (n < 0 ? `−${fmt(-n)}` : `+${fmt(n)}`)
+
+/**
+ * What a consumer pays for one export: the static closure of its entry in a
+ * build with every runtime export as an entry. Unlike `isolation`, peers stay
+ * external — a lockfile bump of Radix must not move dozens of lines — so this
+ * is the library's own code only, measured the way `full` is.
+ */
+async function checkExportSizes(ctx) {
+  const names = runtimeExports()
+  const { input, exportOf } = writeExportEntries(ctx, 'export-sizes', names)
+
+  const bundle = await bundleFixture(ctx.app, {
+    input,
+    external: externalExceptBundled,
+    keepExports: true,
+    // As in isolation: a folded chunk would add bytes to a closure that does
+    // not depend on them.
+    output: { experimentalMinChunkSize: 0 },
+  })
+
+  const measured = new Map()
+  for (const entry of chunksOf(bundle).filter((c) => c.isEntry)) {
+    const name = exportOf.get(entry.facadeModuleId)
+    if (!name) throw new Error(`entry chunk ${entry.fileName} maps to no runtime export`)
+    if (!entry.exports.includes(name))
+      throw new Error(`entry for ${name} does not export it — the measurement is vacuous`)
+    measured.set(name, gzipBytes(staticClosure(bundle, entry)))
+  }
+  if (measured.size !== names.length)
+    throw new Error(`measured ${measured.size} of ${names.length} runtime exports`)
+
+  const bySize = [...measured].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+  console.log(`  ${names.length} runtime exports, ${chunksOf(bundle).length} chunks; largest:`)
+  for (const [name, bytes] of bySize.slice(0, 10))
+    console.log(`    ${fmt(bytes).padStart(9)} B  ${name}`)
+
+  const rel = path.relative(REPO, SIZE_SNAPSHOT)
+  if (ctx.updateSnapshot) {
+    fs.writeFileSync(SIZE_SNAPSHOT, formatSizeSnapshot(measured))
+    console.log(`  wrote ${rel}`)
+  }
+  if (!fs.existsSync(SIZE_SNAPSHOT))
+    throw new Error(`${rel} not found — create it with --update-snapshot and review it`)
+  const snapshot = parseSizeSnapshot(fs.readFileSync(SIZE_SNAPSHOT, 'utf8'))
+
+  const missing = names.filter((name) => !snapshot.has(name)).sort()
+  const unknown = [...snapshot.keys()].filter((name) => !measured.has(name)).sort()
+
+  // Only names on both sides are compared; SZ-1 reports the rest.
+  const grew = []
+  const shrank = []
+  let drift = null
+  for (const [name, bytes] of measured) {
+    if (!snapshot.has(name)) continue
+    const recorded = snapshot.get(name)
+    const delta = bytes - recorded
+    if (drift === null || Math.abs(delta) > Math.abs(drift.delta)) drift = { name, delta }
+    const t = tolerance(recorded)
+    const line = `${name} ${fmt(recorded)} → ${fmt(bytes)} (${signed(delta)}, tolerance ${fmt(t)})`
+    if (delta > t) grew.push(line)
+    else if (-delta > t) shrank.push(line)
+  }
+  if (grew.length + shrank.length > 0) {
+    console.log('  outside tolerance:')
+    for (const line of [...grew, ...shrank]) console.log(`    ${line}`)
+  }
+
+  const hint = ' — if intended, rerun with --update-snapshot and explain the diff in the MR'
+  const listed = missing.length === 0 && unknown.length === 0
+  const within = grew.length === 0 && shrank.length === 0
+  return [
+    {
+      ac: 'SZ-1',
+      title: `every runtime export has exactly one line in ${rel}`,
+      pass: listed,
+      detail: listed
+        ? `${names.length} exports, ${snapshot.size} lines`
+        : [
+            ...(missing.length > 0 ? [`no line for ${missing.join(', ')}`] : []),
+            ...(unknown.length > 0 ? [`not a runtime export: ${unknown.join(', ')}`] : []),
+          ].join('; ') + hint,
+    },
+    {
+      ac: 'SZ-2',
+      title: `per-export closure size within tolerance of ${rel}`,
+      pass: within,
+      detail: within
+        ? `${names.length - missing.length} exports checked, largest ${bySize[0][0]} ${fmt(
+            bySize[0][1]
+          )}, max drift ${drift ? `${drift.name} ${signed(drift.delta)}` : '(none)'}`
+        : [
+            ...(grew.length > 0 ? [`grew: ${grew.join('; ')}`] : []),
+            ...(shrank.length > 0 ? [`shrank (snapshot stale): ${shrank.join('; ')}`] : []),
+          ].join('; ') + hint,
     },
   ]
 }
@@ -1388,8 +1559,12 @@ for (const name of selected) {
     process.exit(2)
   }
 }
-if (args['update-snapshot'] && !selected.includes('isolation')) {
-  console.error('✗ --update-snapshot needs the "isolation" scenario')
+if (
+  args['update-snapshot'] &&
+  !selected.includes('isolation') &&
+  !selected.includes('export-sizes')
+) {
+  console.error('✗ --update-snapshot needs the "isolation" or "export-sizes" scenario')
   process.exit(2)
 }
 

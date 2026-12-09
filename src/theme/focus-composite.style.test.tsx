@@ -265,10 +265,12 @@ describe('focus frame: structure, geometry and clipping', () => {
       offset: 2,
     },
     {
-      name: 'Tree checkbox',
+      // Since 0.27 the check box is visual only; the checkable tree item is
+      // the Tab stop and draws the frame (0.27-structure AC-40).
+      name: 'Tree item (checkable)',
       ui: <Tree data={NODES} checkable defaultExpandedKeys={['docs']} />,
-      focused: () => screen.getAllByRole('checkbox')[1],
-      offset: 2,
+      focused: () => screen.getAllByRole('treeitem')[0],
+      offset: 0,
     },
     {
       name: 'Calendar day',
@@ -469,13 +471,19 @@ describe('focus frame: only for keyboard focus', () => {
     await expectPointerClicksDrawNoFrame(screen.getAllByRole('checkbox'))
   })
 
-  it('a pointer click on a Tree checkbox draws no frame', async () => {
+  it('a pointer click on a Tree check box draws no frame on its tree item', async () => {
     render(
       <SurfaceBlock surface="background">
         <Tree data={NODES} checkable />
       </SurfaceBlock>
     )
-    await expectPointerClicksDrawNoFrame(screen.getAllByRole('checkbox'))
+    // The check box is a visual-only span (0.27-structure D9): the click
+    // focuses the tree item around it, which must not draw the keyboard frame.
+    for (const item of screen.getAllByRole('treeitem')) {
+      await clickAndPark(item.children[1])
+      expect(document.activeElement).toBe(item)
+      expectNoFocusFrame(item)
+    }
   })
 
   it('a pointer click on an overlay close button draws no frame', async () => {

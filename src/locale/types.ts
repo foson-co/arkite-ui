@@ -204,6 +204,12 @@ export interface ArkiteLocale {
   tagInput: {
     remove: (tag: string) => string
   }
+  /**
+   * Not read since 0.27 — removed in v1.0. The Tree's chevron and check box
+   * are visual only; expansion and check state are on the tree item
+   * (`aria-expanded`, `aria-checked`). Kept so a complete locale written as
+   * an object literal still type-checks.
+   */
   tree: {
     collapse: string
     expand: string

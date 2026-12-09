@@ -1,0 +1,86 @@
+{
+  "verified_commit": "925d483",
+  "round": "round-01-ship.md",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "passes": true,
+      "evidence": "04-verify/acceptance/run-acceptance.mjs「AC-01 boundary」：預設 `--scenario full` 印出「76,439 gzip bytes (limit 87,000)」exit 0；在 shadow 副本把 LIMITS.full 設為實測 76,439 → exit 0、76,438 → exit 1 且訊息含量測值與上限。突變 M24（<= 改 <）、M25（上限留 77,000）被抓到（round-01）"
+    },
+    {
+      "id": "AC-02",
+      "passes": true,
+      "evidence": "run-acceptance.mjs「AC-02 oracle」：以獨立實作（自寫 external 規則、自寫 static closure 走訪、gzip level 9）對 --keep 保留的 212 個 entry 重量，與閘門 --update-snapshot 寫出的值及提交的 bundle-sizes.txt 逐一相等；印出的最大 10 個與 oracle 前 10 名一致；超出容差時印出 `outside tolerance:` 區塊（AC-03/04 案例）。突變 M21（gzip level 6）、M22（只量 entry chunk）、M23（peers 一起打包）被抓到（round-01）"
+    },
+    {
+      "id": "AC-03",
+      "passes": true,
+      "evidence": "run-acceptance.mjs「AC-03/AC-04 boundaries」4 輪輪替：212 個 export 每個都輪到 增長剛好在容差／超 1 B／縮小剛好在容差／超 1 B 四種角色（容差以整數公式 max(1000, ⌈S/10⌉) 從快照值算），grew 清單與預期集合完全相等；訊息含名稱、快照、量測、差值與 --update-snapshot／MR 提示。「pass side alone」exit 0；fast-check 4 runs 隨機快照與規格公式一致。突變 M01–M08（下限、比例、ceil→floor、> 改 >=、方向反轉、拿掉縮小分支、容差改用量測值）全被抓到（round-01）"
+    },
+    {
+      "id": "AC-04",
+      "passes": true,
+      "evidence": "同 AC-03 的 4 輪邊界測試：shrank 清單與預期集合完全相等，訊息標「shrank (snapshot stale)」並附 --update-snapshot 提示；M05（縮小 off-by-one）、M06（只擋增長）、M07（方向反轉）被抓到（round-01）"
+    },
+    {
+      "id": "AC-05",
+      "passes": true,
+      "evidence": "run-acceptance.mjs「AC-05」：刪 Badge、useToast 並加 NotAnExport、badge（大小寫變體）→ SZ-1 失敗且四個名稱都列出，SZ-2 對交集照常通過；只多一個名稱也失敗。突變 M09（拿掉名單檢查）、M10（只查缺少不查多餘）被抓到（round-01）"
+    },
+    {
+      "id": "AC-06",
+      "passes": true,
+      "evidence": "run-acceptance.mjs「AC-06 [property]」：無快照時連兩次 --update-snapshot byte-identical，且與提交的 bundle-sizes.txt 完全相同；格式（# 註解開頭、`<name> <bytes>`、code point 排序、恰好 212 行）檢查通過；fast-check 3 runs 打亂 api-report.txt 的 value 行順序，名稱集合與排序不變（數值漂移 ≤ 10 B，見觀察）。突變 M17（不排序）被抓到（round-01）"
+    },
+    {
+      "id": "AC-07",
+      "passes": true,
+      "evidence": "run-acceptance.mjs「AC-07」：--update-snapshot 搭配 full、button-only+lazy-route、motion+tarball-shape 皆 exit 2；對過期且含壞行的快照 --scenario export-sizes --update-snapshot → exit 0 且重寫為量測值；只選 isolation 的 update 不動 bundle-sizes.txt；不帶旗標且失敗的執行後 shadow repo 檔案內容與 mtime 全不變；實 repo 完整閘門後 git status 乾淨。突變 M14、M15、M16 被抓到（round-01）"
+    },
+    {
+      "id": "AC-08",
+      "passes": true,
+      "evidence": "run-acceptance.mjs「AC-08」：缺檔 → could not run 並提示 --update-snapshot，同次的 full 情境照常執行；7 種壞行（`Badge abc`、`Badge -5`、`Badge 1.5`、`Badge`、`Badge 1 2`、`Badge 1,000`、`Badge 0x10`）皆 exit 1 並印出該行；重複名稱 could not run。突變 M18、M19、M20 被抓到（round-01）"
+    },
+    {
+      "id": "AC-09",
+      "passes": true,
+      "evidence": "run-acceptance.mjs「AC-09」：api-report 多一個套件沒有的 GhostExport → could not run；api-report 無 value 行 → exit 1；故障注入 entry 寫成 `export {}` → could not run …vacuous；少寫一個 entry → could not run measured 211 of 212。突變 M11、M12 被抓到；M13（拿掉 0 個 export 的 guard）為等價突變：Rollup 以「You must supply options.input」拒絕，仍判 could not run（round-01）"
+    },
+    {
+      "id": "AC-10",
+      "passes": true,
+      "evidence": "run-acceptance.mjs「AC-10」：git archive HEAD 副本中 Badge.tsx 加 2,000 字元 base64 常數並用於 render 後重 build：full 78,400 ≤ 87,000 通過；SZ-2 只列 `Badge 9,084 → 10,737 (+1,653, tolerance 1,000)`；所有列出者的 closure 都含突變字串（含突變的只有 AdminLayout、Badge、TenantSwitcher、useAdminLayout）（round-01）"
+    },
+    {
+      "id": "AC-11",
+      "passes": true,
+      "evidence": "run-acceptance.mjs「AC-11」：副本 src/utils/cn.ts 加 24,000 字元 base64 常數並在 cn() 引用：full 90,099 > 87,000 失敗，SZ-2 失敗（193 個 export 超出容差）（round-01）"
+    },
+    {
+      "id": "AC-12",
+      "passes": true,
+      "evidence": "不帶參數的閘門包含 export-sizes，在 925d483 全過（212 exports，max drift +0）；docker node:22-alpine（zlib 1.3.1）對同一批 closure gzip，最大差 Spinner +125 B（容差 1,238 的 10%）；時間：acceptance/cpu-gate.sh 同一棵 head 樹有無 export-sizes 差約 1.7–2.2 s CPU，同輪 head 對 base 牆鐘無增加（12.83→11.58、12.19→11.36 s）；time-gate.sh 牆鐘因 load 7–32 波動（base 12.5–96.2 s）僅供參考。判定增量遠小於 15 s；正式牆鐘須在空閒機器重跑（round-01）"
+    },
+    {
+      "id": "AC-13",
+      "passes": true,
+      "evidence": "`git grep -nE '77,000|77_000|77 kB' -- ':!changes' ':!CHANGELOG.md'` 無結果（含 77kB/77000/77 KB 變體的寬鬆搜尋亦無）；87,000/87_000/87 kB 命中 scripts/verify-tree-shaking.mjs（檔頭第 36 行與 LIMITS 第 91 行）、ARCHITECTURE.md、CONTRIBUTING.md、DESIGN.md、README.md、smoke/treeshake/README.md、llms.txt、llms-full.txt（另有 .changeset/bundle-budget.md）；`pnpm generate:llms` 後無 diff（round-01）"
+    },
+    {
+      "id": "AC-14",
+      "passes": true,
+      "evidence": "人工比對 CONTRIBUTING.md「Bundle Size Budget」：full 保護什麼／不負責單一元件（What the whole-library budget is for）、重訂規則（90% 觸發、ceil(實測×1.15/1000)×1000、feature MR 不得改 LIMITS、motion 適用）、export-sizes 口徑與 max(1,000 B, 10%) 雙向容差、更新指令、「Fix the import instead of accepting the snapshot」；腳本檔頭 SCENARIOS 與 smoke/treeshake/README.md 皆列 export-sizes（round-01）"
+    },
+    {
+      "id": "AC-15",
+      "passes": true,
+      "evidence": ".changeset/bundle-budget.md 為 '@arkite-ui/core': patch 並說明 87 kB 預算與逐 export 快照；`pnpm changeset status --since=origin/main` 通過（整合分支上因另兩個 change 的 minor changeset，彙總為 minor）；`./scripts/verify-changesets.sh` Passed 6、Failed 0、3 個環境警告（round-01）"
+    },
+    {
+      "id": "AC-16",
+      "passes": true,
+      "evidence": "本 change 自己的 commit（39d25d8、d8ba0a9、61144bc）與 build 分支合併 `git diff 717a747 3206af1` 都不含 src/、api-report.txt、bundle-isolation.txt、package.json；I-4：checkTotal、externalExceptBundled、full.js 未改，只改 LIMITS.full；925d483 完整閘門 tarball-shape、isolation（212 exports、39 pairs）、reverse-control、cjs-shared-state 全過。整合 HEAD 對 e58f2fc 的 src/、api-report.txt 差異來自另兩個 0.27 change（round-01）"
+    }
+  ]
+}

@@ -40,10 +40,14 @@ const NO_OUTLINE_BY_DESIGN: Record<string, { count: number; why: string }> = {
   },
 }
 
-/** Inner inputs whose indicator is drawn by the wrapper around them (appendix C). */
+/** Inner elements whose indicator is drawn by the wrapper around them (appendix C; Card: 0.27-structure D4). */
 const OUTLINE_ON_WRAPPER: Record<string, { count: number; why: string }> = {
   'tag-input/TagInput.tsx': { count: 1, why: 'the text input inside the tag box' },
   'color-picker/ColorPicker.tsx': { count: 1, why: 'the hex field inside its bordered row' },
+  'card/Card.tsx': {
+    count: 1,
+    why: 'CardLink inside a Card: the Card draws the frame around the whole clickable surface',
+  },
 }
 
 /**
@@ -224,11 +228,11 @@ describe('focus indicators in component source', () => {
     expect(stale).toEqual([])
   })
 
-  it('the exception tables are fixed: 3 without an outline (AC-21), 2 drawn by a wrapper, 1 drawn inside', () => {
+  it('the exception tables are fixed: 3 without an outline (AC-21), 3 drawn by a wrapper, 1 drawn inside', () => {
     const total = (table: Record<string, { count: number }>) =>
       Object.values(table).reduce((sum, { count }) => sum + count, 0)
     expect(total(NO_OUTLINE_BY_DESIGN)).toBe(3)
-    expect(total(OUTLINE_ON_WRAPPER)).toBe(2)
+    expect(total(OUTLINE_ON_WRAPPER)).toBe(3)
     expect(total(OUTLINE_ON_CONTENT)).toBe(1)
     const files = new Set(sources.map((source) => source.file))
     expect(
