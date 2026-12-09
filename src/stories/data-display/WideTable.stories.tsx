@@ -85,7 +85,9 @@ const holdings: Holding[] = [
 ]
 
 const money = (v: number) => (
-  <span className={`font-mono ${v >= 0 ? 'text-success' : 'text-destructive'}`}>
+  <span
+    className={`font-mono ${v >= 0 ? 'text-success-soft-foreground' : 'text-destructive-soft-foreground'}`}
+  >
     {v.toLocaleString()}
   </span>
 )

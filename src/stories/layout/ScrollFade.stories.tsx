@@ -62,7 +62,14 @@ export const FullBleed: Story = {
   render: () => (
     <div className="max-w-[420px] rounded-lg border px-6 py-4">
       <p className="text-muted-foreground mb-3 text-sm">Padded content sits at 24px.</p>
-      <ScrollFade className="-mx-6" scrollClassName="px-6">
+      <ScrollFade
+        className="-mx-6"
+        scrollClassName="px-6"
+        // Badges are not focusable, so the scroll region itself must be
+        tabIndex={0}
+        role="region"
+        aria-label="Sections"
+      >
         <div className="flex w-max gap-2">
           {SECTIONS.map((s) => (
             <Badge key={s} variant="secondary" className="whitespace-nowrap">
