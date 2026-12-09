@@ -282,7 +282,7 @@ The ESM build ships one module per component, so a consumer's bundler drops ever
 
 The table says what a chunk will contain, not what may be left uninstalled: anything that loads the package without a bundler (plain Node ESM, some test runners) still resolves every module, so keep the peers installed.
 
-The library holds itself to this in CI, measured by bundling the packed tarball with Vite (gzip, React excluded): an entry importing only `Button` stays under 15 kB and contains no Radix, floating-ui, cmdk, TanStack, framer-motion or zustand module; adding a `React.lazy` route that uses `Popover`, `DropdownMenu`, `Tooltip`, `Modal` and `Tabs` keeps the entry under 16 kB; the whole library stays under 77 kB and `@arkite-ui/core/motion` under 16.6 kB.
+The library holds itself to this in CI, measured by bundling the packed tarball with Vite (gzip, React excluded): an entry importing only `Button` stays under 15 kB and contains no Radix, floating-ui, cmdk, TanStack, framer-motion or zustand module; adding a `React.lazy` route that uses `Popover`, `DropdownMenu`, `Tooltip`, `Modal` and `Tabs` keeps the entry under 16 kB; the whole library stays under 87 kB and `@arkite-ui/core/motion` under 16.6 kB.
 
 ## Theming
 
