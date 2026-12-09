@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
+import { FormControl, FormField, FormMessage } from '../form'
 import { Combobox, type ComboboxOption } from './Combobox'
 
 const options: ComboboxOption[] = [
@@ -332,5 +333,176 @@ describe('Combobox error semantics', () => {
     const trigger = screen.getByRole('combobox')
     expect(trigger).not.toHaveAttribute('aria-invalid')
     expect(trigger).not.toHaveAttribute('aria-describedby')
+  })
+})
+
+describe('Combobox naming (api-extensions D20–D22)', () => {
+  const countries: ComboboxOption[] = [
+    { value: 'tw', label: '台灣' },
+    { value: 'jp', label: '日本' },
+  ]
+
+  it('takes its id and names itself "<label for> <value>"', () => {
+    render(
+      <>
+        <label htmlFor="country">國家</label>
+        <Combobox id="country" options={countries} defaultValue="tw" />
+      </>
+    )
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveAttribute('id', 'country')
+    expect(trigger).toHaveAccessibleName('國家 台灣')
+  })
+
+  it('falls back to the placeholder after the label when there is no value', () => {
+    render(
+      <>
+        <label htmlFor="country">國家</label>
+        <Combobox id="country" options={countries} />
+      </>
+    )
+    expect(screen.getByRole('combobox')).toHaveAccessibleName('國家 Select...')
+  })
+
+  it('names itself "<aria-label> <value>"', () => {
+    render(<Combobox aria-label="國家" options={countries} defaultValue="tw" />)
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveAttribute('aria-label', '國家')
+    expect(trigger).toHaveAccessibleName('國家 台灣')
+  })
+
+  it('puts consumer aria-labelledby before the value, over aria-label', () => {
+    render(
+      <>
+        <span id="lbl">國家</span>
+        <Combobox aria-labelledby="lbl" aria-label="X" options={countries} defaultValue="tw" />
+      </>
+    )
+    const trigger = screen.getByRole('combobox')
+    const tokens = trigger.getAttribute('aria-labelledby')!.split(' ')
+    expect(tokens[0]).toBe('lbl')
+    expect(tokens).toHaveLength(2)
+    expect(trigger).toHaveAccessibleName('國家 台灣')
+  })
+
+  it('keeps the value-only name without a label source', () => {
+    render(<Combobox options={countries} defaultValue="tw" />)
+    const trigger = screen.getByRole('combobox')
+    expect(trigger.getAttribute('aria-labelledby')!.split(' ')).toHaveLength(1)
+    expect(trigger).toHaveAccessibleName('台灣')
+  })
+
+  it('is wired by FormField and FormControl', () => {
+    const { rerender } = render(
+      <FormField label="國家" errorMessage="必填">
+        <FormControl>
+          <Combobox options={countries} defaultValue="tw" />
+        </FormControl>
+        <FormMessage />
+      </FormField>
+    )
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveAccessibleName('國家 台灣')
+    expect(trigger).toHaveAttribute('aria-invalid', 'true')
+    expect(trigger).toHaveAccessibleDescription(expect.stringContaining('必填'))
+
+    rerender(
+      <FormField label="國家">
+        <FormControl>
+          <Combobox options={countries} defaultValue="tw" />
+        </FormControl>
+        <FormMessage />
+      </FormField>
+    )
+    expect(screen.getByRole('combobox')).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('merges aria-describedby before its error and lets aria-invalid win', () => {
+    render(
+      <Combobox
+        options={countries}
+        aria-describedby="hint"
+        aria-invalid={false}
+        error
+        errorMessage="必填"
+      />
+    )
+    const trigger = screen.getByRole('combobox')
+    const tokens = trigger.getAttribute('aria-describedby')!.split(' ')
+    expect(tokens[0]).toBe('hint')
+    expect(document.getElementById(tokens[1])).toHaveTextContent('必填')
+    expect(trigger).toHaveAttribute('aria-invalid', 'false')
+  })
+
+  describe('popup and search input names', () => {
+    async function openPopup() {
+      await userEvent.setup().click(screen.getByRole('combobox'))
+      return screen.getByRole('dialog')
+    }
+
+    it('names the popup after the <label for> text, leaving out aria-hidden parts', async () => {
+      render(
+        <>
+          <label htmlFor="country">
+            國家<span aria-hidden="true"> *</span>
+          </label>
+          <Combobox id="country" options={countries} defaultValue="tw" />
+        </>
+      )
+      const dialog = await openPopup()
+      const [nameId] = dialog.getAttribute('aria-labelledby')!.split(' ')
+      expect(nameId).not.toBe('country')
+      const nameSpan = document.getElementById(nameId)!
+      expect(nameSpan).toHaveAttribute('title', '國家')
+      expect(nameSpan).toBeEmptyDOMElement()
+      expect(dialog).toHaveAccessibleName('國家')
+      expect(screen.getByText('國家')).toBeInstanceOf(HTMLLabelElement)
+    })
+
+    it('uses aria-label, consumer aria-labelledby, or the placeholder', async () => {
+      const { unmount } = render(<Combobox aria-label="國家" options={countries} />)
+      expect(await openPopup()).toHaveAccessibleName('國家')
+      unmount()
+
+      const second = render(
+        <>
+          <span id="lbl">國家</span>
+          <Combobox aria-labelledby="lbl" options={countries} />
+        </>
+      )
+      expect(await openPopup()).toHaveAttribute('aria-labelledby', 'lbl')
+      second.unmount()
+
+      render(<Combobox options={countries} placeholder="選擇國家" />)
+      expect(await openPopup()).toHaveAccessibleName('選擇國家')
+    })
+
+    it('names the search input', async () => {
+      render(<Combobox options={countries} searchPlaceholder="搜尋國家" />)
+      await openPopup()
+      expect(screen.getByRole('textbox', { name: '搜尋國家' })).toBeInTheDocument()
+    })
+  })
+
+  describe('aria-selected', () => {
+    it('reflects the selection in multi-select, not the highlight', async () => {
+      const user = userEvent.setup()
+      render(<Combobox multiple options={countries} defaultValue={['jp']} />)
+      await user.click(screen.getByRole('combobox'))
+      await user.keyboard('{ArrowDown}')
+      const [tw, jp] = screen.getAllByRole('option')
+      expect(tw).toHaveAttribute('aria-selected', 'false')
+      expect(jp).toHaveAttribute('aria-selected', 'true')
+    })
+
+    it('follows the highlight in single select', async () => {
+      const user = userEvent.setup()
+      render(<Combobox options={countries} defaultValue="jp" />)
+      await user.click(screen.getByRole('combobox'))
+      await user.keyboard('{ArrowUp}')
+      const [tw, jp] = screen.getAllByRole('option')
+      expect(tw).toHaveAttribute('aria-selected', 'true')
+      expect(jp).toHaveAttribute('aria-selected', 'false')
+    })
   })
 })

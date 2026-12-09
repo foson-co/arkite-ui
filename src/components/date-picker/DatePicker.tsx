@@ -14,7 +14,7 @@ import { invalidAttr, mergeDescribedBy } from '../../utils/field-a11y'
 import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { useGridKeyboard, toDayKey } from '../calendar/use-grid-keyboard'
-import { labelText } from './label-text'
+import { labelText } from '../../utils/label-text'
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 function getDaysInMonth(year: number, month: number): number {
