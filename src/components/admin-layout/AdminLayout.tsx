@@ -2,11 +2,15 @@ import {
   Fragment,
   cloneElement,
   isValidElement,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
+  useState,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from 'react'
 import {
   Sidebar,
@@ -28,6 +32,13 @@ import { cn } from '../../utils/cn'
 import { currentMarkerStart } from '../../utils/current-marker'
 import { focusRing, focusRingTight } from '../../utils/focus'
 import { useLocale } from '../../locale'
+import { warnUsage } from '../../utils/deprecate'
+import {
+  AdminLayoutStateContext,
+  type AdminLayoutContextValue,
+  type StickyHeaderRegistration,
+} from './admin-layout-context'
+import { useLayoutMetrics, writeLayoutVariable } from './use-layout-metrics'
 
 // --- Types ---
 
@@ -56,7 +67,7 @@ export interface AdminNavGroup {
   /** Navigation items in this group */
   items: AdminNavItem[]
   /** Only visible when `visibleWhen` returns true */
-  visibleWhen?: (context: AdminLayoutContext) => boolean
+  visibleWhen?: (context: AdminNavVisibilityContext) => boolean
   /** Group icon (used by `sidebarVariant="rail"`; ignored in classic) */
   icon?: ReactNode
   /** Optional group-level route (used by `sidebarVariant="rail"` when the rail item is clicked; falls back to the first visible item's path) */
@@ -89,11 +100,25 @@ export interface AdminUserConfig {
   roleBadgeVariant?: BadgeVariant
 }
 
-export interface AdminLayoutContext {
+/** What `AdminNavGroup.visibleWhen` is called with. */
+export interface AdminNavVisibilityContext {
   /** Current path */
   currentPath: string
   /** Check if user has any of the given permissions */
   hasPermission?: (permissions: string[]) => boolean
+}
+
+/** @deprecated Renamed to `AdminNavVisibilityContext`; removed in v1.0. */
+export type AdminLayoutContext = AdminNavVisibilityContext
+
+/** What `useAdminLayout()` returns inside an `AdminLayout`. */
+export interface AdminLayoutState {
+  /** The `<main>` element — the layout's only scroll container. */
+  mainRef: RefObject<HTMLElement | null>
+  /** Whether the sidebar is collapsed (for `sidebarVariant="rail"`, the stored value; the rail itself does not change). */
+  sidebarCollapsed: boolean
+  /** Requests a collapsed state — the same path as the sidebar's own buttons: uncontrolled, it updates the state and calls `onSidebarCollapsedChange`; controlled, it only calls `onSidebarCollapsedChange`. */
+  setSidebarCollapsed: (collapsed: boolean) => void
 }
 
 export interface AdminLayoutProps {
@@ -126,6 +151,17 @@ export interface AdminLayoutProps {
   navbarRight?: ReactNode
   /** Sidebar footer content (replaces default logout button) */
   sidebarFooter?: ReactNode
+  /**
+   * Controlled collapsed state of the classic sidebar. Pair with
+   * `onSidebarCollapsedChange`; the sidebar's buttons and
+   * `useAdminLayout().setSidebarCollapsed` only request a change. Ignored by
+   * `sidebarVariant="rail"`, which keeps its width.
+   */
+  sidebarCollapsed?: boolean
+  /** Initial collapsed state when uncontrolled (default `false`). */
+  defaultSidebarCollapsed?: boolean
+  /** Called with the requested state, only when it differs from the current one. */
+  onSidebarCollapsedChange?: (collapsed: boolean) => void
   /** Sidebar visual variant: `"classic"` (default, 240/64px collapsible with labels) or `"rail"` (72px fixed icon rail where each nav group becomes one item). */
   sidebarVariant?: 'classic' | 'rail'
   /** Optional sub-navigation slot rendered between the navbar and main content. Intended for the rail variant's "sub pill" row, but works with any variant. */
@@ -179,6 +215,11 @@ export interface AdminLayoutProps {
  * collapsed brand button and back, so the button just pressed unmounts. When
  * it held focus, focus moves to the button that replaced it instead of falling
  * to `body`. A programmatic `setCollapsed` leaves focus where it is.
+ *
+ * Controlled (`sidebarCollapsed`), a press is only a request. When the
+ * consumer turns it down the button stays mounted and keeps focus, and the
+ * pending handoff is dropped at the next commit, so a later prop-driven change
+ * does not move focus (layout-sticky-sidebar Design 3.2, I-5).
  */
 function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
   const locale = useLocale()
@@ -188,17 +229,30 @@ function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
   const expandRef = useRef<HTMLButtonElement>(null)
   // Lives here, not in either branch: `SidebarBrand` stays mounted, only the
   // subtree it returns is swapped.
-  const pendingFocus = useRef<'toggle' | 'expand' | null>(null)
+  // `from`: the collapsed state the press was made in.
+  const pendingFocus = useRef<{ target: 'toggle' | 'expand'; from: boolean } | null>(null)
+  // Bumped on every recorded press, so the press always ends in a commit of
+  // this component — even a turned-down request, where nothing else changes.
+  const [, setPresses] = useState(0)
 
   useEffect(() => {
     const pending = pendingFocus.current
     pendingFocus.current = null
-    if (pending === 'expand' && collapsed) expandRef.current?.focus()
-    if (pending === 'toggle' && !collapsed) toggleRef.current?.focus()
+    if (pending?.target === 'expand' && collapsed) expandRef.current?.focus()
+    if (pending?.target === 'toggle' && !collapsed) toggleRef.current?.focus()
   }, [collapsed])
 
-  const isFocused = (event: MouseEvent<HTMLButtonElement>) =>
-    document.activeElement === event.currentTarget
+  // Every commit, after the one above: a handoff still pending while the state
+  // is the one it was recorded in belongs to a request that was turned down.
+  useEffect(() => {
+    if (pendingFocus.current?.from === collapsed) pendingFocus.current = null
+  })
+
+  const recordPress = (event: MouseEvent<HTMLButtonElement>, target: 'toggle' | 'expand') => {
+    if (document.activeElement !== event.currentTarget) return
+    pendingFocus.current = { target, from: collapsed }
+    setPresses((count) => count + 1)
+  }
 
   if (collapsed) {
     return (
@@ -207,7 +261,7 @@ function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
           ref={expandRef}
           type="button"
           onClick={(event) => {
-            if (isFocused(event)) pendingFocus.current = 'toggle'
+            recordPress(event, 'toggle')
             setCollapsed(false)
           }}
           aria-label={locale.adminLayout.expandMenu}
@@ -240,7 +294,7 @@ function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
       <SidebarToggle
         ref={toggleRef}
         onClickCapture={(event) => {
-          if (isFocused(event)) pendingFocus.current = 'expand'
+          recordPress(event, 'expand')
         }}
       />
     </SidebarHeader>
@@ -308,6 +362,70 @@ function SidebarRenderedLink({
   )
 }
 
+// --- Layout state ---
+
+/**
+ * The enclosing `AdminLayout`'s main scroll container and sidebar state, or
+ * `null` outside one. Works anywhere the layout renders: page content and
+ * every slot (navbar, sub-navigation, sidebar footer, bottom navigation).
+ */
+export function useAdminLayout(): AdminLayoutState | null {
+  const context = useContext(AdminLayoutStateContext)
+  // Only the three public keys; `registerStickyHeader` stays internal.
+  return useMemo(
+    () =>
+      context && {
+        mainRef: context.mainRef,
+        sidebarCollapsed: context.sidebarCollapsed,
+        setSidebarCollapsed: context.setSidebarCollapsed,
+      },
+    [context]
+  )
+}
+
+/**
+ * Sticky `PageHeader` registry: the first registered header is the active
+ * one and its height is `--arkite-sticky-top` on main. Kept in a ref and
+ * written straight to the DOM — registering and reporting render nothing
+ * (Design 3.5, I-3).
+ */
+function useStickyHeaderRegistry(mainRef: RefObject<HTMLElement | null>) {
+  const headers = useRef<{ height: number | null }[]>([])
+
+  return useCallback((): StickyHeaderRegistration => {
+    const writeActive = () => {
+      const main = mainRef.current
+      if (!main) return
+      const height = headers.current[0]?.height
+      if (height == null) main.style.removeProperty('--arkite-sticky-top')
+      else writeLayoutVariable(main, '--arkite-sticky-top', height)
+    }
+
+    const entry: { height: number | null } = { height: null }
+    headers.current.push(entry)
+    if (headers.current.length > 1) {
+      warnUsage(
+        'PageHeader',
+        'multiple-sticky',
+        'more than one `sticky` PageHeader in the same AdminLayout — only the first one sets `--arkite-sticky-top`; the others overlap it.'
+      )
+    }
+
+    return {
+      setHeight(px) {
+        entry.height = px
+        if (headers.current[0] === entry) writeActive()
+      },
+      unregister() {
+        const index = headers.current.indexOf(entry)
+        if (index === -1) return
+        headers.current.splice(index, 1)
+        if (index === 0) writeActive()
+      },
+    }
+  }, [mainRef])
+}
+
 // --- Main component ---
 
 /**
@@ -330,6 +448,9 @@ export function AdminLayout({
   navbarRight,
   sidebarFooter,
   sidebarVariant = 'classic',
+  sidebarCollapsed,
+  defaultSidebarCollapsed = false,
+  onSidebarCollapsedChange,
   subNav,
   toastPosition = 'top-right',
   hideToast = false,
@@ -341,7 +462,49 @@ export function AdminLayout({
   className,
 }: AdminLayoutProps) {
   const locale = useLocale()
-  const context: AdminLayoutContext = { currentPath, hasPermission }
+  const context: AdminNavVisibilityContext = { currentPath, hasPermission }
+
+  // Collapsed state, lifted here from `Sidebar` so main and every slot can
+  // read it (Design 3.2). The classic `Sidebar` is always controlled by it.
+  const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(defaultSidebarCollapsed)
+  const collapsed = sidebarCollapsed ?? uncontrolledCollapsed
+  // Latest values for the stable `requestCollapsed` below. Refreshed during
+  // render rather than in an effect: a request from a child's effect in the
+  // same commit then already compares against this render's state, and the
+  // layout gets no second layout effect to trip React 18's server warning.
+  const latest = useRef({ collapsed: false, controlled: false, onChange: onSidebarCollapsedChange })
+  latest.current = {
+    collapsed,
+    controlled: sidebarCollapsed !== undefined,
+    onChange: onSidebarCollapsedChange,
+  }
+  const requestCollapsed = useCallback((next: boolean) => {
+    const current = latest.current
+    // Same value: no state change and no callback (Design I-4).
+    if (next === current.collapsed) return
+    if (!current.controlled) {
+      setUncontrolledCollapsed(next)
+      // A second request before the re-render compares against this one.
+      current.collapsed = next
+    }
+    current.onChange?.(next)
+  }, [])
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const bottomNavRef = useRef<HTMLElement>(null)
+  useLayoutMetrics(rootRef, mainRef, bottomNavRef, bottomNav != null)
+  const registerStickyHeader = useStickyHeaderRegistry(mainRef)
+
+  const layoutState = useMemo<AdminLayoutContextValue>(
+    () => ({
+      mainRef,
+      sidebarCollapsed: collapsed,
+      setSidebarCollapsed: requestCollapsed,
+      registerStickyHeader,
+    }),
+    [collapsed, requestCollapsed, registerStickyHeader]
+  )
 
   // Filter navigation based on permissions and visibility
   const visibleGroups = navigation
@@ -410,8 +573,10 @@ export function AdminLayout({
     onNavigate(resolvePath(target))
   }
 
-  return (
-    <div className={cn('bg-background flex h-screen', classNames?.root, className)}>
+  // Assigned, not returned directly: the provider wraps it below, so every
+  // slot (sidebar, navbar, sub-navigation, main, bottom navigation) reads it.
+  const shell = (
+    <div ref={rootRef} className={cn('bg-background flex h-screen', classNames?.root, className)}>
       {/* Sidebar */}
       {hideSidebar === true ? null : sidebarVariant === 'rail' ? (
         <aside
@@ -504,7 +669,8 @@ export function AdminLayout({
       ) : (
         <Sidebar
           collapsible
-          defaultCollapsed={false}
+          collapsed={collapsed}
+          onCollapsedChange={requestCollapsed}
           className={cn(hideSidebar === 'mobile' && 'hidden md:flex', classNames?.sidebar)}
         >
           <SidebarBrand brand={brand} />
@@ -623,8 +789,11 @@ export function AdminLayout({
 
         {/* Page Content */}
         <main
+          ref={mainRef}
           className={cn(
-            'flex-1 overflow-auto p-6',
+            // `scroll-padding-top`: focus and `scrollIntoView` stop below a
+            // sticky PageHeader (0 when there is none).
+            'flex-1 scroll-pt-[var(--arkite-sticky-top,0px)] overflow-auto p-6',
             bottomNav != null && 'max-md:pb-24',
             classNames?.main
           )}
@@ -636,6 +805,7 @@ export function AdminLayout({
       {/* Mobile bottom navigation */}
       {bottomNav != null && (
         <nav
+          ref={bottomNavRef}
           aria-label={locale.adminLayout.bottomNavigation}
           className={cn(
             'bg-card fixed inset-x-0 bottom-0 z-40 border-t md:hidden',
@@ -650,5 +820,9 @@ export function AdminLayout({
       {/* Toast Container */}
       {!hideToast && <ToastContainer position={toastPosition} />}
     </div>
+  )
+
+  return (
+    <AdminLayoutStateContext.Provider value={layoutState}>{shell}</AdminLayoutStateContext.Provider>
   )
 }
