@@ -128,15 +128,37 @@ describe('Alert live role (AC-01, AC-02)', () => {
     PROPERTY_TIMEOUT
   )
 
-  it('AC-04: the Alert close button keeps "Dismiss" under en and zh-TW (left to change B)', () => {
-    render(
+  // Superseded in part by change B (2026-12-09-api-extensions D28, AC-65): the
+  // button reads `alert.dismiss` instead of a hard-coded "Dismiss". English is
+  // still "Dismiss" (this change's guarantee); zh-TW and overrides follow the
+  // locale key, and a `toast.close` override does not reach it.
+  it('AC-04: the Alert close button is "Dismiss" in English and follows alert.dismiss (change B D28)', () => {
+    const { unmount } = render(
+      <Alert dismissible onClose={() => {}}>
+        x
+      </Alert>
+    )
+    expect(screen.getByRole('button')).toHaveAccessibleName('Dismiss')
+    unmount()
+
+    const { unmount: unmountZh } = render(
       <LocaleProvider locale={zhTW}>
         <Alert dismissible onClose={() => {}}>
           x
         </Alert>
       </LocaleProvider>
     )
-    expect(screen.getByRole('button')).toHaveAccessibleName('Dismiss')
+    expect(screen.getByRole('button')).toHaveAccessibleName(zhTW.alert.dismiss)
+    unmountZh()
+
+    render(
+      <LocaleProvider locale={{ alert: { dismiss: 'Hide' }, toast: { close: 'Shut' } }}>
+        <Alert dismissible onClose={() => {}}>
+          x
+        </Alert>
+      </LocaleProvider>
+    )
+    expect(screen.getByRole('button')).toHaveAccessibleName('Hide')
   })
 })
 
