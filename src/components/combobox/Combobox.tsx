@@ -4,7 +4,6 @@ import {
   useMemo,
   useEffect,
   useId,
-  useLayoutEffect,
   forwardRef,
   type AriaAttributes,
   type KeyboardEvent,
@@ -15,6 +14,8 @@ import { cn } from '../../utils/cn'
 import { activeItemRing, focusRingTight } from '../../utils/focus'
 import { labelText } from '../../utils/label-text'
 import { resolveTriggerNaming } from '../../utils/trigger-naming'
+import { useHasLabel } from '../../utils/use-has-label'
+import { useIsomorphicLayoutEffect } from '../../utils/use-isomorphic-layout-effect'
 import { useLocale } from '../../locale'
 
 export interface ComboboxOption {
@@ -242,17 +243,23 @@ export const Combobox = forwardRef<HTMLButtonElement, ComboboxProps>(
     // consumer's aria-labelledby, else a hidden title span holding their
     // aria-label, the trigger's <label> text, or the placeholder. Never the
     // trigger itself: Chromium would name the popup after the current value.
-    // The <label> text is read when the popup opens, before paint.
+    // The <label> text is read when the popup opens, before paint (the
+    // isomorphic helper keeps server rendering free of the useLayoutEffect
+    // warning, round-01 F2).
     const [triggerLabelText, setTriggerLabelText] = useState('')
-    useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       if (!open || ariaLabelledBy || ariaLabel) return
       setTriggerLabelText(labelText(triggerRef.current))
     }, [open, ariaLabelledBy, ariaLabel])
 
+    // An id alone names the trigger after its <label> only if one exists
+    // (round-01 F1); known after mount, so SSR and hydration agree.
+    const triggerHasLabel = useHasLabel(triggerRef)
     const naming = resolveTriggerNaming({
       id,
       ariaLabel,
       ariaLabelledBy,
+      hasLabel: triggerHasLabel,
       ariaDescribedBy,
       ariaInvalid,
       baseId,

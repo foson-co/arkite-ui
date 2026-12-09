@@ -107,7 +107,7 @@ describe.skipIf(!realBrowser)('AC-90 / AC-92 trigger names in Chromium (CDP)', (
 // Chromium reads the trigger's own value twice. Before this change the
 // Combobox dropped the injected id and was named by its value alone.
 describe.skipIf(!realBrowser)('review: id with no <label> (FormField without label)', () => {
-  it.fails('Combobox inside a label-less FormField keeps the baseline name "台灣"', async () => {
+  it('Combobox inside a label-less FormField keeps the baseline name "台灣"', async () => {
     render(
       <FormField>
         <FormControl>
@@ -118,21 +118,18 @@ describe.skipIf(!realBrowser)('review: id with no <label> (FormField without lab
     expect((await ax('button[role="combobox"]'))!.name).toBe('台灣')
   })
 
-  it.fails(
-    'DateRangePicker calendar inside a label-less FormField keeps the baseline name',
-    async () => {
-      render(
-        <FormField>
-          <FormControl>
-            <DateRangePicker variant="calendar" value={RANGE} />
-          </FormControl>
-        </FormField>
-      )
-      expect((await ax('[data-testid="calendar-trigger"]'))!.name).toBe(RANGE_TEXT)
-    }
-  )
+  it('DateRangePicker calendar inside a label-less FormField keeps the baseline name', async () => {
+    render(
+      <FormField>
+        <FormControl>
+          <DateRangePicker variant="calendar" value={RANGE} />
+        </FormControl>
+      </FormField>
+    )
+    expect((await ax('[data-testid="calendar-trigger"]'))!.name).toBe(RANGE_TEXT)
+  })
 
-  it.fails('TenantSwitcher with an id and no <label> keeps the baseline name', async () => {
+  it('TenantSwitcher with an id and no <label> keeps the baseline name', async () => {
     render(<TenantSwitcher tenants={TENANTS} value={TENANTS[0]} id="ts-alone" />)
     expect((await ax('#ts-alone'))!.name).toBe('Acme')
   })

@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server'
 import type { ReactElement } from 'react'
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import { Alert } from '../alert'
+import { Combobox } from '../combobox'
 import { CommandDialog } from '../command-palette'
 import { FilterBarGroup } from '../filter-bar'
 import { LoadingOverlay } from '../loading-overlay'
@@ -37,6 +38,17 @@ const cases: [string, ReactElement][] = [
     </CommandDialog>,
   ],
   ['TenantSwitcher', <TenantSwitcher key="ts" tenants={[{ id: '1', name: 'Acme' }]} />],
+  // api-extensions round-01 F1 / F2: Combobox, and the id-only trigger naming.
+  [
+    'TenantSwitcher, id',
+    <TenantSwitcher key="tsi" id="ts" tenants={[{ id: '1', name: 'Acme' }]} />,
+  ],
+  ['DateRangePicker calendar, id', <DateRangePicker key="drpi" variant="calendar" id="p" />],
+  ['Combobox', <Combobox key="cb" options={[{ value: 'tw', label: '台灣' }]} value="tw" />],
+  [
+    'Combobox, id, open',
+    <Combobox key="cbo" id="c" options={[{ value: 'tw', label: '台灣' }]} defaultOpen />,
+  ],
   ['LoadingOverlay', <LoadingOverlay key="lo" open />],
   [
     'FilterBarGroup',
