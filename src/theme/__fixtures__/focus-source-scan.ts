@@ -149,6 +149,7 @@ const FOCUS_RECIPES = [
   'focusRingPeer',
   'focusRingWithin',
   'focusRingWithinTight',
+  'focusRingCardLink',
   'focusRingInGroupTight',
   'focusRingInset',
   'focusRingOnImage',

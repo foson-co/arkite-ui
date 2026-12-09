@@ -7,8 +7,13 @@ import {
   type ReactNode,
 } from 'react'
 import { cn } from '../../utils/cn'
-import { focusRing } from '../../utils/focus'
-import { isInteractiveTarget } from '../../utils/interactive-target'
+import { warnUsage } from '../../utils/deprecate'
+import { focusRing, focusRingCardLink } from '../../utils/focus'
+import { INTERACTIVE_SELECTOR, isInteractiveTarget } from '../../utils/interactive-target'
+import { renderItemAction } from '../../utils/item-action'
+
+// Replaced statically by bundlers; declared here since the lib tsconfig has no node types.
+declare const process: { env: { NODE_ENV?: string } }
 
 export type CardDensity = 'default' | 'compact'
 
@@ -73,7 +78,57 @@ export interface CardFooterProps extends HTMLAttributes<HTMLDivElement> {
   density?: CardDensity
 }
 
+export interface CardLinkProps {
+  /** Destination. With `renderLink`, passed to it; otherwise rendered as `<a href>`. */
+  href?: string
+  /** Without `href`: rendered as a `type="button"` button. With `href` and no `renderLink`: also called on the `<a>`. */
+  onClick?: () => void
+  /**
+   * The library's Navigation convention (`Breadcrumb`, `Steps`, `Timeline`):
+   * called with `{ href, children, className }` (no `active`). Must apply
+   * `className` — it carries `arkite-card-link`, the class the Card finds its
+   * primary action by. A link without it still works on its own, but the
+   * Card no longer forwards clicks to it or draws its focus frame.
+   */
+  renderLink?: (props: {
+    href: string
+    children: ReactNode
+    className?: string
+    active?: boolean
+  }) => ReactNode
+  className?: string
+  children: ReactNode
+}
+
 const CardDensityContext = createContext<CardDensity>('default')
+
+/**
+ * The class `CardLink` puts on its element. Public contract: a Card finds its
+ * primary action by it (`renderLink` must pass `className` through), and its
+ * pointer cursor, hover lift and focus frame are keyed to it with `:has()`.
+ */
+const CARD_LINK_CLASS = 'arkite-card-link'
+
+/**
+ * Click handler of a Card without `onClick`: a plain click on a part of the
+ * card that is not interactive is passed on to its `CardLink` (the first one
+ * in DOM order). Not a plain click — another button, a modifier key, text
+ * being selected — and the Card does nothing: opening the link in a new tab
+ * is done on the link itself, where the browser handles it natively. A click
+ * on the link itself, on another control, or from a portal is left alone.
+ */
+function proxyToCardLink(e: MouseEvent<HTMLDivElement>) {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  const link = e.currentTarget.querySelector<HTMLElement>(`.${CARD_LINK_CLASS}`)
+  if (
+    !link ||
+    isInteractiveTarget(e.target, e.currentTarget) ||
+    window.getSelection()?.toString()
+  ) {
+    return
+  }
+  link.click()
+}
 
 /**
  * Lets descendants know they are inside a Card's surface. `DataTable` uses it
@@ -96,7 +151,22 @@ const shadowStyles = {
   lg: 'shadow-lg',
 }
 
-/** Styled container surface with configurable padding, shadow, and hover effects. */
+/**
+ * Styled container surface with configurable padding, shadow, and hover effects.
+ *
+ * A card that does something when clicked — pick one:
+ *
+ * - **`CardLink`** — the card navigates, or it holds controls of its own (an
+ *   action button, a deep link). Put a `CardLink` around the title text: it
+ *   is the card's one real link or button, a click anywhere else on the card
+ *   that is not on another control is passed on to it, and Cmd/Ctrl-click,
+ *   middle-click and "Open in new tab" work on it as on any link.
+ * - **`onClick`** — the whole card is one action and holds no controls: it
+ *   becomes a `role="button"` with Enter/Space. Buttons or links inside such
+ *   a card are nested interactive content (WCAG 4.1.2), so a dev warning
+ *   points to `CardLink` when the first click finds one. With `onClick`,
+ *   a `CardLink` inside is not forwarded to.
+ */
 export const Card = forwardRef<HTMLDivElement, CardProps>(
   (
     {
@@ -132,13 +202,23 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
             onClick={
               onClick
                 ? (e) => {
+                    if (
+                      process.env.NODE_ENV !== 'production' &&
+                      e.currentTarget.querySelector(INTERACTIVE_SELECTOR)
+                    ) {
+                      warnUsage(
+                        'Card',
+                        'nested-interactive',
+                        '`onClick` makes the card a button, and it contains buttons or links of its own — nested interactive content that screen readers cannot reach (WCAG 4.1.2). Remove `onClick` and wrap the title in `CardLink` instead: the card then forwards clicks to it, and the other controls stay separate.'
+                      )
+                    }
                     // A click meant for a button or link inside the card, or
                     // one bubbling in through a portal opened from it (a
                     // ConfirmDialog's confirm button), is not a card click.
                     if (isInteractiveTarget(e.target, e.currentTarget)) return
                     onClick(e)
                   }
-                : undefined
+                : proxyToCardLink
             }
             onKeyDown={
               isInteractive
@@ -162,6 +242,10 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
               hoverable && 'cursor-pointer transition-shadow hover:shadow-md',
               isInteractive && 'cursor-pointer transition-shadow hover:shadow-md',
               isInteractive && focusRing,
+              // A CardLink inside: pointer, lift and focus frame as for
+              // `onClick`, decided by CSS so the first server render has them.
+              'has-[.arkite-card-link]:cursor-pointer has-[.arkite-card-link]:transition-shadow has-[.arkite-card-link]:hover:shadow-md',
+              focusRingCardLink,
               className
             )}
             {...props}
@@ -175,6 +259,54 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 )
 
 Card.displayName = 'Card'
+
+/**
+ * A Card's primary action: a real link (`href`, or `renderLink` for a router
+ * link) or button (`onClick` alone), usually wrapped around the title text so
+ * the title is its name — `<CardHeader title={<CardLink href="/x">Name</CardLink>} />`,
+ * or inside a heading of your own.
+ *
+ * The Card has no role and is not a tab stop. A plain click — primary button,
+ * no modifier key, no text selected — on a part of the card that is not
+ * another control is passed on to this element; other buttons and links in
+ * the card keep their own clicks. Cmd/Ctrl-click, middle-click and the
+ * context menu work on the link itself. The Card draws the focus frame and
+ * the pointer cursor while it holds one.
+ *
+ * One per card; with more, the first in DOM order receives the card's
+ * clicks. A Card nested inside another Card's surface is not supported. On a
+ * Card with `onClick`, clicks are not forwarded (the `onClick` card stays a
+ * button).
+ */
+export function CardLink({ href, onClick, renderLink, className, children }: CardLinkProps) {
+  const inCard = useContext(CardSurfaceContext)
+  if (!inCard) {
+    warnUsage(
+      'CardLink',
+      'outside-card',
+      'rendered outside a Card. It still works as a link or button, but nothing forwards clicks to it — use it inside a Card, or use a plain link.'
+    )
+  }
+  const action = renderItemAction({
+    href,
+    onClick,
+    renderLink,
+    // Inside a Card, the Card draws the frame around the whole surface a
+    // pointer can click (focusRingCardLink); outside one, the link draws its own.
+    className: cn(CARD_LINK_CLASS, inCard ? 'outline-none' : focusRing, 'rounded-sm', className),
+    children,
+  })
+  if (action == null) {
+    warnUsage(
+      'CardLink',
+      'no-action',
+      'has neither `href` nor `onClick`, so it renders its children as plain content and the Card has no primary action.'
+    )
+  }
+  // A Fragment keeps the return type a JSX element for every supported
+  // `@types/react`, whatever `renderLink` returns.
+  return <>{action ?? children}</>
+}
 
 /** Card header section with title, description, and optional action slots. */
 export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(

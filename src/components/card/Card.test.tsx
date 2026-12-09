@@ -371,3 +371,36 @@ describe('Card click filtering (a11y-naming-click D10)', () => {
     expect(onCard.mock.calls[0][0]).toHaveProperty('type', 'click')
   })
 })
+
+describe('Card without onClick or CardLink keeps its v0.26.0 markup (0.27-structure AC-15)', () => {
+  // Rendered from `e58f2fc` (v0.26.0). Card renders no `useId` output, so
+  // there is nothing to normalise across React versions.
+  const BASELINE =
+    '<div class="bg-card text-card-foreground rounded-lg border"><div class="flex items-start justify-between gap-4 p-4"><div class="space-y-1.5"><h3 class="font-semibold tracking-tight text-lg">Title</h3><p class="text-muted-foreground text-sm">Desc</p></div><div class="flex shrink-0 items-center gap-1"><span>a</span></div></div><div class="p-4 [&amp;:not(:first-child)]:pt-0">Body</div><div class="flex items-center p-4 [&amp;:not(:first-child)]:pt-0">Foot</div></div>'
+
+  /** The classes Design 3.1 adds to every Card: inert until a CardLink is inside. */
+  const ADDED = [
+    'has-[.arkite-card-link]:cursor-pointer',
+    'has-[.arkite-card-link]:transition-shadow',
+    'has-[.arkite-card-link]:hover:shadow-md',
+    'outline-ring',
+    'has-[.arkite-card-link:focus-visible]:outline-ring',
+    'has-[.arkite-card-link:focus-visible]:outline-2',
+    'has-[.arkite-card-link:focus-visible]:outline-offset-2',
+  ]
+
+  it('differs from the baseline only by the CardLink classes on the root', () => {
+    const { container } = render(
+      <Card>
+        <CardHeader title="Title" description="Desc" actions={<span>a</span>} />
+        <CardContent>Body</CardContent>
+        <CardFooter>Foot</CardFooter>
+      </Card>
+    )
+    const root = container.firstElementChild as HTMLElement
+    const classes = root.className.split(' ')
+    expect(classes.filter((token) => ADDED.includes(token)).sort()).toEqual([...ADDED].sort())
+    root.className = classes.filter((token) => !ADDED.includes(token)).join(' ')
+    expect(container.innerHTML).toBe(BASELINE)
+  })
+})

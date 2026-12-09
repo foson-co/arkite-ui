@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Card, CardHeader, CardContent, CardFooter } from '../../components/card'
+import { useState } from 'react'
+import { expect, userEvent, within } from 'storybook/test'
+import { Card, CardHeader, CardContent, CardFooter, CardLink } from '../../components/card'
 import { Button } from '../../components/button'
 
 const meta = {
@@ -142,4 +144,74 @@ export const Interactive: Story = {
       ))}
     </div>
   ),
+}
+
+/** What the batch card's links and buttons did last — the story's stand-in for a router. */
+function LinkCardDemo() {
+  const [last, setLast] = useState('nothing yet')
+  const go = (what: string) => (e: { preventDefault: () => void }) => {
+    e.preventDefault()
+    setLast(what)
+  }
+  return (
+    <div className="w-96 space-y-3">
+      <Card>
+        <CardHeader
+          title={
+            <CardLink
+              href="#batches/12"
+              renderLink={({ href, children, className }) => (
+                <a href={href} className={className} onClick={go('Opened batch 12')}>
+                  {children}
+                </a>
+              )}
+            >
+              Batch 12
+            </CardLink>
+          }
+          description="Due 2026-12-20 · 48 objects"
+          actions={
+            <>
+              <Button size="sm" variant="outline" onClick={() => setLast('Opened conflicts')}>
+                Conflicts 3
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setLast('Marked deliverable')}>
+                Deliverable
+              </Button>
+            </>
+          }
+        />
+        <CardContent>
+          <p className="text-muted-foreground text-sm">
+            Click anywhere on the card to open the batch; Cmd/Ctrl-click the title to open it in a
+            new tab. The buttons and the{' '}
+            <a href="#batches/12/log" className="underline" onClick={go('Opened the log')}>
+              activity log
+            </a>{' '}
+            keep their own clicks.
+          </p>
+        </CardContent>
+      </Card>
+      <p className="text-muted-foreground text-sm" data-testid="last-action">
+        Last action: {last}
+      </p>
+    </div>
+  )
+}
+
+export const LinkCard: Story = {
+  name: 'Link card (CardLink + actions)',
+  render: () => <LinkCardDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const last = canvas.getByTestId('last-action')
+    await userEvent.click(canvas.getByText(/Click anywhere on the card/))
+    await expect(last).toHaveTextContent('Opened batch 12')
+    await userEvent.click(canvas.getByRole('button', { name: 'Conflicts 3' }))
+    await expect(last).toHaveTextContent('Opened conflicts')
+    await userEvent.click(canvas.getByRole('button', { name: 'Deliverable' }))
+    await expect(last).toHaveTextContent('Marked deliverable')
+    await userEvent.click(canvas.getByRole('link', { name: 'activity log' }))
+    await expect(last).toHaveTextContent('Opened the log')
+  },
 }

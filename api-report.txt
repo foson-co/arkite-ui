@@ -286,6 +286,14 @@ type CardHeaderProps {
   title?: ReactNode
 }
 
+type CardLinkProps {
+  children: ReactNode
+  className?: string | undefined
+  href?: string | undefined
+  onClick?: (() => void) | undefined
+  renderLink?: ((props: { href: string; children: ReactNode; className?: string; active?: boolean; }) => ReactNode) | undefined
+}
+
 type CardProps {
   bordered?: boolean | undefined
   density?: CardDensity | undefined
@@ -1734,6 +1742,8 @@ value CardFooter: ForwardRefExoticComponent<CardFooterProps & RefAttributes<HTML
 value CardGrid: ForwardRefExoticComponent<CardGridProps & RefAttributes<HTMLDivElement>>
 
 value CardHeader: ForwardRefExoticComponent<CardHeaderProps & RefAttributes<HTMLDivElement>>
+
+value CardLink: ({ href, onClick, renderLink, className, children }: CardLinkProps) => JSX.Element
 
 value CardSurfaceContext: Context<boolean>
 
