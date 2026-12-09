@@ -1,0 +1,77 @@
+// Verify round-01: how src/__fixtures__/popup-name-portal-ssr-e58f2fc.json was made.
+// Not a test in the suite (kept as .txt so vitest does not pick it up).
+//
+// Procedure (in a clean worktree of the commit under test):
+//   1. git checkout e58f2fc -- src/components/date-picker/DateRangePicker.tsx \
+//        src/components/modal/Modal.tsx src/components/motion/AnimatedModal.tsx \
+//        src/components/motion/AnimatedDrawer.tsx
+//      (the only production files this change touches besides the new
+//      src/utils/use-is-client.ts; DatePicker, Combobox, Drawer, ConfirmDialog,
+//      FormField and the locale are byte-identical to e58f2fc for these renders)
+//   2. copy this file to src/zz-capture.test.tsx
+//   3. CAPTURE_TO=$PWD/src/__fixtures__/popup-name-portal-ssr-e58f2fc.json \
+//        pnpm vitest run --project unit src/zz-capture.test.tsx
+//   4. git checkout HEAD -- <the four files>; rm src/zz-capture.test.tsx
+//
+// Round-01 check: the same capture on 925d483 produced a JSON identical to the
+// e58f2fc one (every range / trigger / behaviour / dialog key equal).
+
+import { cleanup } from '@testing-library/react'
+import { writeFileSync } from 'node:fs'
+import { afterAll, beforeAll, it, vi } from 'vitest'
+import {
+  NOW,
+  calendarBehaviourTrace,
+  dialogScenarios,
+  dialogSnapshot,
+  rangeDomScenarios,
+  renderSnapshot,
+  triggerScenarios,
+  triggerSnapshot,
+} from './__fixtures__/popup-name-portal-ssr.scenarios'
+
+const out: Record<string, unknown> = { range: {}, trigger: {}, behaviour: {}, dialog: {} }
+
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: NOW })
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string) => ({
+      matches: query.includes('reduce'),
+      media: query,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  })
+})
+
+afterAll(() => {
+  vi.useRealTimers()
+  writeFileSync(process.env.CAPTURE_TO!, JSON.stringify(out, null, 2) + '\n')
+})
+
+it('captures', async () => {
+  for (const [k, f] of Object.entries(rangeDomScenarios)) {
+    ;(out.range as Record<string, string>)[k] = renderSnapshot(f())
+    cleanup()
+  }
+  for (const [k, f] of Object.entries(triggerScenarios)) {
+    for (const open of [false, true]) {
+      ;(out.trigger as Record<string, string>)[`${k}, ${open ? 'open' : 'closed'}`] =
+        triggerSnapshot(f(open))
+      cleanup()
+    }
+  }
+  for (const withLabel of [false, true]) {
+    ;(out.behaviour as Record<string, string[]>)[withLabel ? 'label' : 'none'] =
+      await calendarBehaviourTrace(withLabel)
+    cleanup()
+  }
+  for (const [k, f] of Object.entries(dialogScenarios)) {
+    ;(out.dialog as Record<string, string>)[k] = await dialogSnapshot(f())
+    cleanup()
+  }
+})

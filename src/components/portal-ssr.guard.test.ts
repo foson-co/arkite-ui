@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -84,6 +84,18 @@ describe('createPortal is only called by files with an SSR test (AC-25)', () => 
   it('every allowed file still calls createPortal (remove stale entries)', () => {
     const stale = Object.keys(ALLOWED).filter((file) => !portalling.includes(file))
     expect(stale, 'stale ALLOWED entries: the file no longer portals, delete the entry').toEqual([])
+  })
+
+  // popup-name-portal-ssr Verify round-01 (orchestrator decision, Build S2
+  // decision 3): an entry points at a test that exists and runs without a DOM.
+  it('every allowed file names an SSR test that exists and runs under node', () => {
+    const repoRoot = resolve(SRC_DIR, '..')
+    const missing = Object.entries(ALLOWED).filter(([, test]) => !existsSync(join(repoRoot, test)))
+    expect(missing, 'ALLOWED names an SSR test file that does not exist').toEqual([])
+    const notNode = [...new Set(Object.values(ALLOWED))].filter(
+      (test) => !/@vitest-environment node/.test(readFileSync(join(repoRoot, test), 'utf8'))
+    )
+    expect(notNode, 'the SSR test must run without a DOM (// @vitest-environment node)').toEqual([])
   })
 
   describe('the scanner', () => {
