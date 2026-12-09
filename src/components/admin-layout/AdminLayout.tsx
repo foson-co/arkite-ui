@@ -1,4 +1,13 @@
-import { Fragment, cloneElement, isValidElement, type ReactNode } from 'react'
+import {
+  Fragment,
+  cloneElement,
+  isValidElement,
+  useContext,
+  useEffect,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
 import {
   Sidebar,
   SidebarHeader,
@@ -10,6 +19,7 @@ import {
   useSidebar,
 } from '../sidebar/Sidebar'
 import { SidebarItemContent, sidebarItemClassName } from '../sidebar/sidebar-item-parts'
+import { SidebarIdContext } from '../sidebar/sidebar-id-context'
 import { Navbar, NavbarContent, NavbarSpacer } from '../navbar/Navbar'
 import { Avatar } from '../avatar/Avatar'
 import { Badge, type BadgeVariant } from '../badge/Badge'
@@ -164,16 +174,45 @@ export interface AdminLayoutProps {
 
 // --- Internal components ---
 
+/**
+ * Collapsing swaps the expanded header (brand + `SidebarToggle`) for the
+ * collapsed brand button and back, so the button just pressed unmounts. When
+ * it held focus, focus moves to the button that replaced it instead of falling
+ * to `body`. A programmatic `setCollapsed` leaves focus where it is.
+ */
 function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
   const locale = useLocale()
   const { collapsed, setCollapsed } = useSidebar()
+  const sidebarId = useContext(SidebarIdContext)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const expandRef = useRef<HTMLButtonElement>(null)
+  // Lives here, not in either branch: `SidebarBrand` stays mounted, only the
+  // subtree it returns is swapped.
+  const pendingFocus = useRef<'toggle' | 'expand' | null>(null)
+
+  useEffect(() => {
+    const pending = pendingFocus.current
+    pendingFocus.current = null
+    if (pending === 'expand' && collapsed) expandRef.current?.focus()
+    if (pending === 'toggle' && !collapsed) toggleRef.current?.focus()
+  }, [collapsed])
+
+  const isFocused = (event: MouseEvent<HTMLButtonElement>) =>
+    document.activeElement === event.currentTarget
 
   if (collapsed) {
     return (
       <SidebarHeader className="flex items-center justify-center">
         <button
+          ref={expandRef}
           type="button"
-          onClick={() => setCollapsed(false)}
+          onClick={(event) => {
+            if (isFocused(event)) pendingFocus.current = 'toggle'
+            setCollapsed(false)
+          }}
+          aria-label={locale.adminLayout.expandMenu}
+          aria-expanded={false}
+          aria-controls={sidebarId}
           className={cn(
             'bg-primary text-primary-foreground hover:bg-primary-hover flex h-8 w-8 items-center justify-center rounded-md text-sm font-bold transition-colors',
             focusRing
@@ -196,7 +235,14 @@ function SidebarBrand({ brand }: { brand: AdminBrandConfig }) {
         )}
         <span className="font-semibold">{brand.name}</span>
       </div>
-      <SidebarToggle />
+      {/* Capture phase: runs before the toggle's own `onClick` collapses the
+          sidebar, and does not replace it the way an `onClick` prop would. */}
+      <SidebarToggle
+        ref={toggleRef}
+        onClickCapture={(event) => {
+          if (isFocused(event)) pendingFocus.current = 'expand'
+        }}
+      />
     </SidebarHeader>
   )
 }

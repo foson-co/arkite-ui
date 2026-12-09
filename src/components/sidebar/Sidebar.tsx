@@ -2,6 +2,7 @@ import {
   createContext,
   forwardRef,
   useContext,
+  useId,
   useState,
   type HTMLAttributes,
   type MouseEventHandler,
@@ -13,6 +14,7 @@ import { focusRingTight } from '../../utils/focus'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLocale } from '../../locale'
 import { SidebarItemContent, sidebarItemClassName } from './sidebar-item-parts'
+import { SidebarIdContext } from './sidebar-id-context'
 
 // Sidebar Context
 interface SidebarContextValue {
@@ -60,10 +62,13 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(
       collapsedWidth = '64px',
       children,
       style,
+      id,
       ...props
     },
     ref
   ) => {
+    const generatedId = useId()
+    const sidebarId = id ?? generatedId
     const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(defaultCollapsed)
 
     const collapsed = controlledCollapsed ?? uncontrolledCollapsed
@@ -74,18 +79,21 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(
 
     return (
       <SidebarContext.Provider value={{ collapsed, setCollapsed, collapsible }}>
-        <aside
-          ref={ref}
-          className={cn('bg-card flex flex-col border-r transition-all duration-300', className)}
-          style={{
-            width: collapsed ? collapsedWidth : width,
-            minWidth: collapsed ? collapsedWidth : width,
-            ...style,
-          }}
-          {...props}
-        >
-          {children}
-        </aside>
+        <SidebarIdContext.Provider value={sidebarId}>
+          <aside
+            ref={ref}
+            id={sidebarId}
+            className={cn('bg-card flex flex-col border-r transition-all duration-300', className)}
+            style={{
+              width: collapsed ? collapsedWidth : width,
+              minWidth: collapsed ? collapsedWidth : width,
+              ...style,
+            }}
+            {...props}
+          >
+            {children}
+          </aside>
+        </SidebarIdContext.Provider>
       </SidebarContext.Provider>
     )
   }
@@ -240,14 +248,18 @@ export const SidebarToggle = forwardRef<HTMLButtonElement, SidebarToggleProps>(
   ({ className, ...props }, ref) => {
     const locale = useLocale()
     const { collapsed, setCollapsed, collapsible } = useSidebar()
+    const sidebarId = useContext(SidebarIdContext)
 
     if (!collapsible) return null
 
+    // Set before `{...props}` below, so a consumer's own `aria-*` wins.
     return (
       <button
         ref={ref}
         type="button"
         onClick={() => setCollapsed(!collapsed)}
+        aria-expanded={!collapsed}
+        aria-controls={sidebarId}
         className={cn(
           'bg-background text-muted-foreground flex h-8 w-8 items-center justify-center rounded-md border',
           'hover:text-foreground hover:bg-muted',
