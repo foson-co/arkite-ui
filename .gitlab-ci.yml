@@ -254,9 +254,9 @@ test:react19:
       when: never
     - when: on_success
 
-# main only. Shared runners are disabled and every job queues on a runner
-# shared with the rest of the ecosystem, so a second playwright-image job on
-# every MR would cost more wall-clock than it buys: jsdom already re-runs
+# main only. A second playwright-image job on every MR would cost more
+# runner minutes than it buys (`pnpm ci:react19` runs it locally before a
+# release MR): jsdom already re-runs
 # these same specs under React 19 in `test:react19`, and what this adds is
 # real-Chromium focus and key semantics — worth catching on main, not worth
 # doubling MR latency.

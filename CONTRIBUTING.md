@@ -17,19 +17,20 @@ pnpm storybook       # Preview components at http://localhost:6006
 
 ## Scripts
 
-| Command                 | Description                            |
-| ----------------------- | -------------------------------------- |
-| `pnpm dev`              | Watch mode (rebuild on change)         |
-| `pnpm build`            | Production build (tsup)                |
-| `pnpm storybook`        | Launch Storybook                       |
-| `pnpm test`             | Run unit tests (412 tests)             |
-| `pnpm test:watch`       | Tests in watch mode                    |
-| `pnpm test:coverage`    | Tests with coverage report             |
-| `pnpm lint`             | Lint source code (ESLint 9)            |
-| `pnpm typecheck`        | TypeScript type check                  |
-| `pnpm size`             | Check bundle size budget               |
-| `pnpm verify:treeshake` | Build, pack, run the tree-shaking gate |
-| `pnpm changeset`        | Add a changeset for your MR            |
+| Command                 | Description                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`              | Watch mode (rebuild on change)                                                           |
+| `pnpm build`            | Production build (tsup)                                                                  |
+| `pnpm storybook`        | Launch Storybook                                                                         |
+| `pnpm test`             | Run unit tests (412 tests)                                                               |
+| `pnpm test:watch`       | Tests in watch mode                                                                      |
+| `pnpm test:coverage`    | Tests with coverage report                                                               |
+| `pnpm lint`             | Lint source code (ESLint 9)                                                              |
+| `pnpm typecheck`        | TypeScript type check                                                                    |
+| `pnpm size`             | Check bundle size budget                                                                 |
+| `pnpm verify:treeshake` | Build, pack, run the tree-shaking gate                                                   |
+| `pnpm ci:react19`       | Run CI's React 19 jobs (typecheck, unit, keyboard + style browser) in a scratch worktree |
+| `pnpm changeset`        | Add a changeset for your MR                                                              |
 
 ## Adding a New Component
 
@@ -155,6 +156,8 @@ The bar: when someone asks "does Storybook/starter need updating for this releas
 New props/components come from observed consumer pain (grep audits, lint-exemption clusters, feedback docs from consuming projects) — not speculation. Fix the library upstream instead of documenting workarounds downstream. Each release's CHANGELOG notes **which consumer workarounds it retires**, so consumers know what to delete.
 
 ### 3. Cutting a release — two commands
+
+Before opening the release MR, run what CI runs — including the React 19 matrix, which rewrites `package.json` and therefore never runs in your working tree: `pnpm ci:react19` (0.26.0: `test:react19` failed only on GitLab because React 19.2 renders `useId` as `_r_5_`; `keyboard:browser:react19` runs on `main` only, so this is the only pre-merge check of it).
 
 ```bash
 pnpm release:cut      # changeset version → regenerate llms docs → commit → tag → push to GitLab

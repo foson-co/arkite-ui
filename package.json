@@ -104,7 +104,8 @@
     "release:finish": "./scripts/release-finish.sh",
     "prepare": "husky || true",
     "smoke:next": "pnpm build && pnpm --dir smoke/next install && pnpm --dir smoke/next run build && node scripts/smoke-next-e2e.mjs",
-    "verify:treeshake": "pnpm build && node scripts/verify-tree-shaking.mjs"
+    "verify:treeshake": "pnpm build && node scripts/verify-tree-shaking.mjs",
+    "ci:react19": "node scripts/ci-react19.mjs"
   },
   "size-limit": [
     {
