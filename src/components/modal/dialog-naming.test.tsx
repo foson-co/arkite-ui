@@ -497,6 +497,28 @@ describe('SheetSelect naming (AC-14..AC-16)', () => {
     expect(screen.getByRole('listbox', { name })).toBeInTheDocument()
   })
 
+  // round-02: round-01 observation 3 — an empty placeholder (and an empty
+  // consumer aria-label) must still fall through to a non-empty name.
+  it.each([
+    ['en', enUS],
+    ['zh-TW', zhTW],
+  ] as const)(
+    'AC-15 (round-02): empty placeholder and empty aria-label -> %s locale placeholder',
+    (_, locale) => {
+      render(
+        <LocaleProvider locale={locale}>
+          <SheetSelect options={options} defaultOpen placeholder="" aria-label="" />
+        </LocaleProvider>
+      )
+      const name = locale.sheetSelect.placeholder
+      const dialog = screen.getByRole('dialog')
+      const listbox = screen.getByRole('listbox')
+      expect(dialog).toHaveAccessibleName(name)
+      expect(listbox).toHaveAccessibleName(name)
+      expect(dialog.getAttribute('aria-label')).not.toBe('')
+    }
+  )
+
   it('AC-16 (unchanged): trigger attributes, selection and classNames.sheet on the panel', async () => {
     const onChange = vi.fn()
     const onOpenChange = vi.fn()

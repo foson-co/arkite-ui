@@ -1,6 +1,6 @@
 {
-  "verified_commit": "335d9b8",
-  "round": "round-01-fix.md",
+  "verified_commit": "9875023",
+  "round": "round-02-ship.md",
   "criteria": [
     {
       "id": "AC-01",
@@ -75,7 +75,7 @@
     {
       "id": "AC-15",
       "passes": true,
-      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-15 (1)～(4)」（(4) 含 en、zh-TW）；突變 M15 轉紅（round-01）"
+      "evidence": "src/components/modal/dialog-naming.test.tsx「AC-15 (1)～(4)」（(4) 含 en、zh-TW）；突變 M15 轉紅（round-01）；round-02：「AC-15 (round-02): empty placeholder and empty aria-label」en／zh-TW，突變 R2（|| 改回 ??）轉紅"
     },
     {
       "id": "AC-16",
@@ -180,7 +180,7 @@
     {
       "id": "AC-50",
       "passes": true,
-      "evidence": "src/components/sidebar/expand-controls.acceptance.test.tsx「AC-50」兩條（非受控與受控）；突變 M16 轉紅（round-01）"
+      "evidence": "src/components/sidebar/expand-controls.acceptance.test.tsx「AC-50」兩條（非受控與受控）；突變 M16 轉紅（round-01）；round-02：expand-controls.acceptance.test.tsx「AC-50: id=\"\" falls back to a generated, unique id…」，突變 R1（|| 改回 ??）轉紅"
     },
     {
       "id": "AC-51",
@@ -224,8 +224,8 @@
     },
     {
       "id": "AC-62",
-      "passes": false,
-      "evidence": "FAIL：.changeset/a11y-naming-click.md 只寫 #21 的 ref callback workaround 可移除，沒寫 #22 的 workaround（capture phase 攔截、只為了不觸發外層的 stopPropagation）可移除；重現：grep -n -i \"workaround\\|stopPropagation\\|capture\" .changeset/a11y-naming-click.md 只命中第 7 行（#21）。其餘項目齊全，pnpm verify-changesets 通過（round-01）"
+      "passes": true,
+      "evidence": "PASS（round-02）：.changeset/a11y-naming-click.md 第 11 行補上 #22 workaround（capture phase 攔截、只為不觸發 onRowClick 的 stopPropagation）可移除；第 7 行 #21 ref callback；pnpm verify-changesets Passed 6／Failed 0"
     },
     {
       "id": "AC-63",
