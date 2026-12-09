@@ -39,6 +39,26 @@ const iconMap: Record<ToastVariant, typeof Info | null> = {
   info: Info,
 }
 
+/**
+ * Live role per variant, same rule as `Toast`: the urgent ones interrupt
+ * (`alert`), the rest are polite status messages (`status`).
+ */
+const liveRole: Record<ToastVariant, 'alert' | 'status'> = {
+  default: 'status',
+  success: 'status',
+  info: 'status',
+  warning: 'alert',
+  destructive: 'alert',
+  error: 'alert',
+}
+
+/** Same live region as `ToastContainer`: stays on the page while toasts come and go. */
+const toastRegionProps = {
+  'aria-live': 'polite',
+  'aria-relevant': 'additions text',
+  'aria-atomic': false,
+} as const
+
 const positionStyles: Record<ToastPosition, string> = {
   'top-right': 'top-4 right-4',
   'top-left': 'top-4 left-4',
@@ -91,7 +111,7 @@ function AnimatedToastItem({
       animate={{ opacity: 1, x: 0, y: 0 }}
       exit={{ opacity: 0, ...slide }}
       transition={{ duration: animDuration, ease: [0.32, 0.72, 0, 1] }}
-      role="alert"
+      role={liveRole[variant]}
       className={cn(
         'pointer-events-auto flex w-full max-w-sm gap-3 rounded-lg border p-4 shadow-lg',
         variantStyles[variant],
@@ -143,6 +163,7 @@ export function AnimatedToastContainer({
 
   return (
     <div
+      {...toastRegionProps}
       className={cn(
         'pointer-events-none fixed z-50 flex flex-col gap-2',
         positionStyles[position],

@@ -5,6 +5,7 @@ import { Toast, ToastContainer, useToast, useToastStore } from './Toast'
 import { ImperativeToastContainer } from './ToastContainer'
 import { useImperativeToastStore } from './toast-store'
 import { toast } from './toast-api'
+import { LocaleProvider, zhTW } from '../../locale'
 
 describe('useToast', () => {
   beforeEach(() => {
@@ -161,7 +162,7 @@ describe('Toast component variants', () => {
 
   it('accepts a custom className', () => {
     render(<Toast id="t2" title="Styled" className="my-custom" onClose={() => {}} />)
-    expect(screen.getByRole('alert').className).toContain('my-custom')
+    expect(screen.getByRole('status').className).toContain('my-custom')
   })
 
   it('renders a spinner instead of the variant icon when isLoading', () => {
@@ -191,7 +192,7 @@ describe('ToastContainer', () => {
       toast.success('Imperative')
     })
     render(<ToastContainer />)
-    expect(screen.getByRole('alert').textContent).toContain('Imperative')
+    expect(screen.getByRole('status').textContent).toContain('Imperative')
   })
 
   it('renders deprecated error variant with destructive styles', () => {
@@ -219,7 +220,57 @@ describe('ImperativeToastContainer (deprecated alias)', () => {
     })
     const ref = createRef<HTMLDivElement>()
     render(<ImperativeToastContainer ref={ref} />)
-    expect(screen.getByRole('alert').textContent).toContain('Aliased')
+    expect(screen.getByRole('status').textContent).toContain('Aliased')
     expect(ref.current!.className).toContain('top-4 right-4')
+  })
+})
+
+describe('Toast live region', () => {
+  beforeEach(() => {
+    useToastStore.getState().dismissAllToasts()
+  })
+
+  it.each([
+    ['default', 'status'],
+    ['success', 'status'],
+    ['info', 'status'],
+    ['warning', 'alert'],
+    ['destructive', 'alert'],
+    ['error', 'alert'],
+  ] as const)('variant %s renders role=%s', (variant, role) => {
+    render(<Toast id="r" title="Message" variant={variant} duration={0} onClose={() => {}} />)
+    expect(screen.getByRole(role)).toHaveTextContent('Message')
+  })
+
+  it('a loading toast is a status', () => {
+    render(<Toast id="l" title="Saving" isLoading duration={0} onClose={() => {}} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Saving')
+  })
+
+  it('the container is a polite live region that stays the same node', () => {
+    const ref = createRef<HTMLDivElement>()
+    render(<ToastContainer ref={ref} />)
+    const region = ref.current!
+    expect(region).toHaveAttribute('aria-live', 'polite')
+    expect(region).toHaveAttribute('aria-relevant', 'additions text')
+    expect(region).toHaveAttribute('aria-atomic', 'false')
+    expect(region).not.toHaveAttribute('role')
+
+    act(() => {
+      toast.success('Saved', { duration: 0 })
+      toast.error('Failed', { duration: 0 })
+    })
+    expect(ref.current).toBe(region)
+    expect(region).toContainElement(screen.getByRole('status'))
+    expect(region).toContainElement(screen.getByRole('alert'))
+  })
+
+  it('the close button is named by locale.toast.close', () => {
+    render(
+      <LocaleProvider locale={zhTW}>
+        <Toast id="c" title="Message" duration={0} onClose={() => {}} />
+      </LocaleProvider>
+    )
+    expect(screen.getByRole('button', { name: zhTW.toast.close })).toBeInTheDocument()
   })
 })
