@@ -114,15 +114,26 @@ describe('FilterBarGroup naming (AC-52, AC-53)', () => {
           fc.boolean(),
           fc.option(fc.constantFrom('Consumer label', '自訂'), { nil: undefined }),
           fc.boolean(),
-          (stringLabel, consumerLabel, consumerLabelledBy) => {
+          fc.boolean(),
+          (stringLabel, consumerLabel, consumerLabelledBy, explicitUndefined) => {
+            // "Not given" is either an absent key or an explicit undefined, the
+            // way a wrapper forwards an optional prop (round-01 F1)
+            const absent = explicitUndefined ? undefined : null
             const { container } = render(
               <div>
                 <span id="ext-group-name">External name</span>
                 <FilterBarGroup
                   label={stringLabel ? 'Period' : <strong>Node label</strong>}
-                  // "not given" = the key is absent (explicit undefined: see FINDING below)
-                  {...(consumerLabel !== undefined ? { 'aria-label': consumerLabel } : {})}
-                  {...(consumerLabelledBy ? { 'aria-labelledby': 'ext-group-name' } : {})}
+                  {...(consumerLabel !== undefined
+                    ? { 'aria-label': consumerLabel }
+                    : absent === undefined
+                      ? { 'aria-label': undefined }
+                      : {})}
+                  {...(consumerLabelledBy
+                    ? { 'aria-labelledby': 'ext-group-name' }
+                    : absent === undefined
+                      ? { 'aria-labelledby': undefined }
+                      : {})}
                 >
                   <button type="button">x</button>
                 </FilterBarGroup>
