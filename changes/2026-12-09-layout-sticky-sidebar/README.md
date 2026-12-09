@@ -2,7 +2,7 @@
 
 ```yaml
 title: AdminLayout 版面契約（#23 PageHeader sticky 與 main 捲動容器／間距；#24 sidebarHeader slot 與導覽項 description；附帶受控收合、BulkActionBar 避開側欄與 bottomNav、表格黏在頁首下方）
-status: implementing
+status: verifying
 revision: 4
 lifecycle: full
 owner: arkite-ui
