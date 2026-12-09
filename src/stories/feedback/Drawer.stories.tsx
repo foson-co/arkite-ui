@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
 import { Drawer } from '../../components/drawer'
+import { expect, screen, userEvent, waitFor } from 'storybook/test'
 import { Button } from '../../components/button'
+import { Input } from '../../components/input'
 import { openDialog } from '../play-open-dialog'
 
 const meta = {
@@ -125,3 +127,32 @@ const SafeAreaDemo = () => {
 }
 
 export const SafeArea: StoryFn = () => <SafeAreaDemo />
+
+/**
+ * `keepMounted` keeps the drawer mounted (and `hidden`) while closed, so a
+ * half-filled form survives closing and reopening.
+ */
+const KeepMountedDemo = () => {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open Note Drawer</Button>
+      <Drawer open={open} onClose={() => setOpen(false)} title="Draft note" keepMounted>
+        <label className="block space-y-1 text-sm">
+          <span>Note</span>
+          <Input />
+        </label>
+      </Drawer>
+    </>
+  )
+}
+
+export const KeepMounted: StoryFn = () => <KeepMountedDemo />
+KeepMounted.play = async ({ canvasElement }) => {
+  await openDialog({ canvasElement, trigger: 'Open Note Drawer', name: 'Draft note' })
+  await userEvent.type(screen.getByRole('textbox', { name: 'Note' }), 'Call back on Monday')
+  await userEvent.keyboard('{Escape}')
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  await openDialog({ canvasElement, trigger: 'Open Note Drawer', name: 'Draft note' })
+  await expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('Call back on Monday')
+}
