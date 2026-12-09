@@ -14,7 +14,8 @@ import { componentSources, type ComponentSource } from '../theme/__fixtures__/fo
 //   aria-label  aria-label="Close" / aria-label={'Close'} / aria-label={`Close`}
 //   title       title="Close" / title={'Close'}
 //
-// A literal assembled at run time is invisible to it. A line that must keep a
+// Comments (JSDoc examples included) are not scanned. A literal assembled at
+// run time is invisible to it. A line that must keep a
 // literal on purpose carries `// i18n-ignore` (or `{/* i18n-ignore */}`) on
 // the line itself or the line above.
 
@@ -77,13 +78,24 @@ function ignored(lines: string[], line: number) {
   return [lines[line - 1], lines[line - 2]].some((l) => l?.includes('i18n-ignore'))
 }
 
+/**
+ * Blank out block comments and whole-line `//` comments, keeping every newline
+ * so line numbers still match. JSDoc `@example` code is documentation, not a
+ * rendered string — `aria-label="Quick actions"` in an example must not count.
+ */
+function stripComments(text: string): string {
+  const blank = (s: string) => s.replace(/[^\n]/g, ' ')
+  return text.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/^[ \t]*\/\/.*$/gm, blank)
+}
+
 /** Every hard-coded English accessibility string in one component source. */
 function scanLiterals({ file, text }: ComponentSource): LiteralFinding[] {
   const path = `src/components/${file}`
   const lines = text.split('\n')
+  const code = stripComments(text)
   const findings: LiteralFinding[] = []
   for (const { rule, regex } of PATTERNS) {
-    for (const match of text.matchAll(regex)) {
+    for (const match of code.matchAll(regex)) {
       const literal = match.slice(1).find((group) => group !== undefined)
       if (literal === undefined || !isEnglish(literal)) continue
       const line = lineOf(text, match.index)
@@ -159,6 +171,24 @@ describe('i18n literals (a11y-remaining AC-11)', () => {
           ].join('\n')
         )
       ).toEqual([])
+    })
+
+    it('skips comments but keeps line numbers for code after them', () => {
+      expect(
+        scan(
+          [
+            '/**',
+            ' * <PopoverContent aria-label="Quick actions">…</PopoverContent>',
+            ' */',
+            '// <button title="Copy">',
+            '<button aria-label="Remove">',
+            '/* aria-label="Inline" */ <button title="Shown">',
+          ].join('\n')
+        ).map((f) => [f.rule, f.line, f.literal])
+      ).toEqual([
+        ['aria-label', 5, 'Remove'],
+        ['title', 6, 'Shown'],
+      ])
     })
   })
 })
