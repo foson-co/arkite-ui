@@ -19,6 +19,18 @@ export interface AXName {
   role: string
   name: string
   description: string
+  /**
+   * CDP `AXNode.properties` as `name → value` (`level`, `checked`,
+   * `expanded`, `selected`, `focusable`…). Only present when asked for with
+   * `{ properties: true }`: callers comparing the result with `toEqual` keep
+   * the three-field shape (0.27-structure Design 8).
+   */
+  properties?: Record<string, unknown>
+}
+
+export interface AXNameOptions {
+  /** Also return `properties`. */
+  properties?: boolean
 }
 
 interface CdpNode {
@@ -38,6 +50,7 @@ interface CdpAXNode {
   role?: CdpAXValue
   name?: CdpAXValue
   description?: CdpAXValue
+  properties?: Array<{ name: string; value?: CdpAXValue }>
 }
 
 const MARK = 'data-vitest-ax-target'
@@ -68,10 +81,13 @@ const text = (value: CdpAXValue | undefined) =>
  * Role, accessible name and description of the first element matching
  * `selector` in the test's document, as Chromium's accessibility tree has
  * them (CDP `Accessibility.getPartialAXTree`). `null` when nothing matches.
+ * With `{ properties: true }`, also the node's AX properties (states such as
+ * `checked` and `level`).
  */
-export const getAXName: BrowserCommand<[selector: string]> = async (
+export const getAXName: BrowserCommand<[selector: string, options?: AXNameOptions]> = async (
   context,
-  selector
+  selector,
+  options
 ): Promise<AXName | null> => {
   if (context.provider.name !== 'playwright') {
     throw new Error(`getAXName needs the playwright provider, got ${context.provider.name}`)
@@ -98,7 +114,17 @@ export const getAXName: BrowserCommand<[selector: string]> = async (
     })) as { nodes: CdpAXNode[] }
     const node = nodes.find((n) => n.backendDOMNodeId === target.backendNodeId) ?? nodes[0]
     if (!node) return null
-    return { role: text(node.role), name: text(node.name), description: text(node.description) }
+    const result: AXName = {
+      role: text(node.role),
+      name: text(node.name),
+      description: text(node.description),
+    }
+    if (options?.properties) {
+      result.properties = Object.fromEntries(
+        (node.properties ?? []).map((p) => [p.name, p.value?.value])
+      )
+    }
+    return result
   } finally {
     await session.detach().catch(() => {})
     await handle.evaluate((el, attr) => el.removeAttribute(attr), MARK).catch(() => {})
@@ -108,6 +134,6 @@ export const getAXName: BrowserCommand<[selector: string]> = async (
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
-    getAXName: (selector: string) => Promise<AXName | null>
+    getAXName: (selector: string, options?: AXNameOptions) => Promise<AXName | null>
   }
 }

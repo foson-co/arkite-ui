@@ -153,7 +153,6 @@ const FOCUS_RECIPES = [
   'focusRingInGroupTight',
   'focusRingInset',
   'focusRingOnImage',
-  'focusRingOnAccent',
   'activeItemRing',
   'menuItemRing',
   'selectedItemRing',

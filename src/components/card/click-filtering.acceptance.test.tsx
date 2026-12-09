@@ -138,6 +138,11 @@ describe('Card (AC-30..AC-32)', () => {
 })
 
 describe('Tree (AC-33..AC-35)', () => {
+  // 0.27-structure (D9, D10, D12): the check box and the chevron are visual
+  // only (aria-hidden spans, still clickable); the tree item carries
+  // aria-checked; in checkable mode Space on the item checks, Enter selects.
+  const checkboxOf = (treeItem: Element) => treeItem.children[1] as HTMLElement
+  const expanderOf = (treeItem: Element) => treeItem.children[0] as HTMLElement
   const data = [
     {
       key: 'p',
@@ -147,34 +152,49 @@ describe('Tree (AC-33..AC-35)', () => {
     { key: 'd', label: 'Disabled', disabled: true },
   ]
 
-  it.each([
-    ['Enter', '{Enter}'],
-    ['Space', ' '],
-  ])(
-    'AC-33: %s on a focused checkbox toggles it; no onSelect; aria-selected unchanged',
-    async (_, key) => {
-      const user = userEvent.setup()
-      const onSelect = vi.fn()
-      const onSelectionChange = vi.fn()
-      render(
-        <Tree
-          data={[{ key: 'a', label: 'Node A' }]}
-          checkable
-          onSelect={onSelect}
-          onSelectionChange={onSelectionChange}
-        />
-      )
-      const cb = screen.getByRole('checkbox', { name: 'Node A' })
-      cb.focus()
-      await user.keyboard(key)
-      expect(onSelectionChange).toHaveBeenLastCalledWith(['a'])
-      expect(cb).toHaveAttribute('aria-checked', 'true')
-      await user.keyboard(key)
-      expect(onSelectionChange).toHaveBeenLastCalledWith([])
-      expect(onSelect).not.toHaveBeenCalled()
-      expect(screen.getByRole('treeitem')).toHaveAttribute('aria-selected', 'false')
-    }
-  )
+  it('AC-33 (0.27 AC-26): Enter on a focused checkable treeitem selects it; no check', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const onSelectionChange = vi.fn()
+    render(
+      <Tree
+        data={[{ key: 'a', label: 'Node A' }]}
+        checkable
+        onSelect={onSelect}
+        onSelectionChange={onSelectionChange}
+      />
+    )
+    const item = screen.getByRole('treeitem', { name: 'Node A' })
+    item.focus()
+    await user.keyboard('{Enter}')
+    expect(onSelect).toHaveBeenCalledWith('a', expect.objectContaining({ key: 'a' }))
+    expect(onSelectionChange).not.toHaveBeenCalled()
+    expect(item).toHaveAttribute('aria-checked', 'false')
+    expect(item).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('AC-33 (0.27 AC-27): Space on a focused checkable treeitem toggles its check; no onSelect; not selected', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const onSelectionChange = vi.fn()
+    render(
+      <Tree
+        data={[{ key: 'a', label: 'Node A' }]}
+        checkable
+        onSelect={onSelect}
+        onSelectionChange={onSelectionChange}
+      />
+    )
+    const item = screen.getByRole('treeitem', { name: 'Node A' })
+    item.focus()
+    await user.keyboard(' ')
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['a'])
+    expect(item).toHaveAttribute('aria-checked', 'true')
+    await user.keyboard(' ')
+    expect(onSelectionChange).toHaveBeenLastCalledWith([])
+    expect(onSelect).not.toHaveBeenCalled()
+    expect(item).not.toHaveAttribute('aria-selected')
+  })
 
   it('AC-34: link/button inside label: click and Enter reach the control, not onSelect', async () => {
     const user = userEvent.setup()
@@ -215,7 +235,7 @@ describe('Tree (AC-33..AC-35)', () => {
     expect(onSelect).not.toHaveBeenCalled()
   })
 
-  it('AC-35 (unchanged): text click selects, item Enter/Space selects, disabled not, checkbox/expander only themselves', async () => {
+  it('AC-35: text click selects, item Enter selects and Space checks (checkable), disabled not, checkbox/expander only themselves', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
     const onExpandChange = vi.fn()
@@ -237,15 +257,18 @@ describe('Tree (AC-33..AC-35)', () => {
     expect(onSelect).toHaveBeenCalledTimes(2)
     items[0].focus()
     await user.keyboard('{Enter}')
+    expect(onSelect).toHaveBeenCalledTimes(3)
+    // Checkable mode: Space on the item checks it (0.27 AC-27).
     await user.keyboard(' ')
-    expect(onSelect).toHaveBeenCalledTimes(4)
+    expect(onSelect).toHaveBeenCalledTimes(3)
+    expect(onSelectionChange).toHaveBeenCalledTimes(1)
     await user.click(screen.getByText('Disabled'))
-    expect(onSelect).toHaveBeenCalledTimes(4)
-    await user.click(screen.getByRole('checkbox', { name: 'Parent' }))
-    expect(onSelectionChange).toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: /Parent/ }))
+    expect(onSelect).toHaveBeenCalledTimes(3)
+    await user.click(checkboxOf(items[0]))
+    expect(onSelectionChange).toHaveBeenCalledTimes(2)
+    await user.click(expanderOf(items[0]))
     expect(onExpandChange).toHaveBeenCalled()
-    expect(onSelect).toHaveBeenCalledTimes(4)
+    expect(onSelect).toHaveBeenCalledTimes(3)
   })
 })
 

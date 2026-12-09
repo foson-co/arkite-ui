@@ -19,10 +19,10 @@ describe('Keyboard reaches the focused inner control (real browser)', () => {
   const fileInputClicks = () =>
     clickSpy.mock.contexts.filter((el) => (el as HTMLInputElement).type === 'file').length
 
-  it.each([
-    ['Enter', '{Enter}'],
-    ['Space', ' '],
-  ])('AC-33: %s on a focused Tree checkbox toggles it without selecting', async (_, key) => {
+  // 0.27-structure: the Tree check box is no longer focusable (aria-hidden,
+  // D9); the checkable tree item takes the keys — Enter selects, Space checks
+  // (D10, 0.27 AC-26, AC-27).
+  it('AC-33 (0.27 AC-26): Enter on a focused checkable Tree item selects it without checking', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
     const onSelectionChange = vi.fn()
@@ -34,13 +34,34 @@ describe('Keyboard reaches the focused inner control (real browser)', () => {
         onSelectionChange={onSelectionChange}
       />
     )
-    const cb = screen.getByRole('checkbox', { name: 'Node A' })
-    cb.focus()
-    await user.keyboard(key)
-    expect(cb).toHaveAttribute('aria-checked', 'true')
+    const item = screen.getByRole('treeitem', { name: 'Node A' })
+    item.focus()
+    await user.keyboard('{Enter}')
+    expect(item).toHaveAttribute('aria-checked', 'false')
+    expect(onSelectionChange).not.toHaveBeenCalled()
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(item).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('AC-33 (0.27 AC-27): Space on a focused checkable Tree item toggles it without selecting', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const onSelectionChange = vi.fn()
+    render(
+      <Tree
+        data={[{ key: 'a', label: 'Node A' }]}
+        checkable
+        onSelect={onSelect}
+        onSelectionChange={onSelectionChange}
+      />
+    )
+    const item = screen.getByRole('treeitem', { name: 'Node A' })
+    item.focus()
+    await user.keyboard(' ')
+    expect(item).toHaveAttribute('aria-checked', 'true')
     expect(onSelectionChange).toHaveBeenLastCalledWith(['a'])
     expect(onSelect).not.toHaveBeenCalled()
-    expect(screen.getByRole('treeitem')).toHaveAttribute('aria-selected', 'false')
+    expect(item).not.toHaveAttribute('aria-selected')
   })
 
   it('AC-34: Enter on a focused button inside a Tree label clicks it without selecting', async () => {

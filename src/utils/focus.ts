@@ -100,8 +100,8 @@ export const focusRingInGroupTight =
 export const focusRingPeerFocus =
   'outline-ring peer-focus:outline-ring peer-focus:outline-2 peer-focus:outline-offset-2'
 
-// --- contrast-focus (0.25.0): a third geometry, two named exception colors,
-// and frames driven by a highlight state rather than by DOM focus. ---
+// --- contrast-focus (0.25.0): a third geometry, named exception colors (two
+// then, one since 0.27), and frames driven by a highlight state rather than by DOM focus. ---
 //
 //   inset   `outline-offset: -2px`  the frame sits inside the element's edge —
 //                                   full-width rows in a container that clips
@@ -118,20 +118,12 @@ export const focusRingInset =
 /**
  * As `focusRingTight`, in white: a button on the dark scrim over an arbitrary
  * image (ImageUpload), where no theme color can promise 3:1. The scrim is at
- * least 50% black, so white clears 3:1 even over a white image. One of the
- * two places a focus frame is not `ring`.
+ * least 50% black, so white clears 3:1 even over a white image. The one place
+ * a focus frame is not `ring` (0.27 removed `focusRingOnAccent`: the Tree
+ * chevron it framed is no longer focusable).
  */
 export const focusRingOnImage =
   'outline-white focus-visible:outline-white focus-visible:outline-2 focus-visible:outline-offset-0'
-
-/**
- * As `focusRing`, in `accent-foreground`: a button inside a selected row
- * filled with `accent` (Tree), where `ring` falls under 3:1 on every preset.
- * Applied instead of `focusRing` while the row is selected. The other place a
- * focus frame is not `ring`.
- */
-export const focusRingOnAccent =
-  'outline-accent-foreground focus-visible:outline-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2'
 
 /**
  * The tight frame, always on: the active option of a list whose DOM focus
