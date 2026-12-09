@@ -8,7 +8,7 @@ lifecycle: standard
 owner: arkite-ui
 depends_on: []
 related_issues: []
-implementation_commits: [39d25d8, d8ba0a9]
+implementation_commits: [39d25d8, d8ba0a9, 61144bc]
 ```
 
 狀態：**閘門 A 已通過（2026-12-09，使用者全部採用建議值：full 87,000、逐 export 容差 max(1,000 B, 10%)）**。規格分支 `spec/bundle-budget`（base：main `e58f2fc`，v0.26.0）。
@@ -21,12 +21,12 @@ Release：N/A（隨下一個 minor 發佈，不另寫 `05-release.md`）。
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態        | 備註                                                                                               |
-| -------- | ---------------- | ----------- | -------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 1  | 量測（逐 change、逐元件、逐 export）、瘦身清單與估計、方案比較、D1 到 D9、AC-01 到 AC-16、Q1 到 Q4 |
-| Design   | `01-design.md`   | revision 1  | `export-sizes` 情境契約、快照格式、容差函數、不變量 I-1 到 I-6、failure semantics、測試策略        |
-| Plan     | `02-plan.md`     | revision 1  | S1（逐 export 尺寸快照）、S2（full 上限與文件）、readiness check                                   |
-| Build    | `03-build.md`    | S1、S2 完成 | 分支 `build/bundle-budget`（base `717a747`）；baseline、驗證紀錄、收斂比對（AC-12 時間待空閒重量） |
+| 階段     | 文件             | 狀態                  | 備註                                                                                               |
+| -------- | ---------------- | --------------------- | -------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md` | revision 1            | 量測（逐 change、逐元件、逐 export）、瘦身清單與估計、方案比較、D1 到 D9、AC-01 到 AC-16、Q1 到 Q4 |
+| Design   | `01-design.md`   | revision 1            | `export-sizes` 情境契約、快照格式、容差函數、不變量 I-1 到 I-6、failure semantics、測試策略        |
+| Plan     | `02-plan.md`     | revision 1            | S1（逐 export 尺寸快照）、S2（full 上限與文件）、readiness check                                   |
+| Build    | `03-build.md`    | S1、S2 完成；整合重產 | 分支 `build/bundle-budget`（base `717a747`）；baseline、驗證紀錄、收斂比對（AC-12 時間待空閒重量） |
 
 ## 修訂紀錄
 

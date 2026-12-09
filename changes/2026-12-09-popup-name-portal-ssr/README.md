@@ -2,14 +2,14 @@
 
 ```yaml
 title: 0.27 缺陷修正（DateRangePicker calendar variant 彈出層名稱帶欄位標籤；Modal／AnimatedModal／AnimatedDrawer／ConfirmDialog 伺服器端渲染不丟錯；只修缺陷，不新增功能 API）
-status: planned
+status: implementing
 revision: 1
 lifecycle: standard
 owner: arkite-ui
 depends_on:
   ['2026-12-09-a11y-remaining', '2026-12-09-api-extensions', '2026-12-09-a11y-naming-click']
 related_issues: []
-implementation_commits: []
+implementation_commits: [2cbf6a9, e4f9568, 721ee55, f65a8f5, 4eb4984]
 ```
 
 狀態：**閘門 A 已通過（2026-12-09，使用者全部採用建議值）**。base：`e58f2fc`（main，v0.26.0）；規格分支 `spec/0.27-fixes`。
@@ -25,11 +25,12 @@ Standard path 的理由：兩項都是既有缺陷的修正，**不新增、不�
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態       | 備註                                                                                                          |
-| -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| Proposal | `00-proposal.md` | revision 1 | 現況與落差（含查證新發現的 `Modal` open SSR 丟錯）、D1 到 D7、AC-01 到 AC-45（24 條有效）、Q1 到 Q5 待閘門 A  |
-| Design   | `01-design.md`   | revision 1 | 彈出層命名演算法、client 判定 hook、portal 閘門與 effect 相依、不變量 I-1 到 I-8、failure semantics、測試策略 |
-| Plan     | `02-plan.md`     | revision 1 | S1 到 S3 垂直切片（S1、S2 可平行）、readiness check                                                           |
+| 階段     | 文件                                 | 狀態          | 備註                                                                                                                                                                         |
+| -------- | ------------------------------------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proposal | `00-proposal.md`                     | revision 1    | 現況與落差（含查證新發現的 `Modal` open SSR 丟錯）、D1 到 D7、AC-01 到 AC-45（24 條有效）、Q1 到 Q5 待閘門 A                                                                 |
+| Design   | `01-design.md`                       | revision 1    | 彈出層命名演算法、client 判定 hook、portal 閘門與 effect 相依、不變量 I-1 到 I-8、failure semantics、測試策略                                                                |
+| Plan     | `02-plan.md`                         | revision 1    | S1 到 S3 垂直切片（S1、S2 可平行）、readiness check                                                                                                                          |
+| Build    | `03-build-s1.md` 到 `03-build-s3.md` | S1 到 S3 完成 | S1（DateRangePicker 命名）、S2（對話框 SSR）合入 `feat/0.27`；S3 文件、changeset、AC-45 bundle 量測（`DateRangePicker` chunk +261 B gz）。下一步：獨立驗證者撰寫 AC 驗收測試 |
 
 ## 修訂紀錄
 

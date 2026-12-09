@@ -2,13 +2,26 @@
 
 ```yaml
 title: 0.27 結構性無障礙修正（Card 巢狀互動改為主要動作連結、Tree 依 WAI-ARIA APG Tree View 改鍵盤與勾選語意、TabsTrigger badge；路由 tabs 評估）
-status: planned
+status: implementing
 revision: 2
 lifecycle: full
 owner: arkite-ui
 depends_on: ['2026-12-09-a11y-naming-click', '2026-12-09-api-extensions']
 related_issues: []
-implementation_commits: []
+implementation_commits:
+  [
+    b9193c1,
+    e14ee6b,
+    f739392,
+    d239f77,
+    db3380d,
+    6ea72eb,
+    897eb29,
+    61144bc,
+    721ee55,
+    f65a8f5,
+    4eb4984,
+  ]
 ```
 
 狀態：**閘門 A 已通過（2026-12-09，使用者全部採用建議值）**。規格分支 `spec/0.27-structure`（自 main `e58f2fc`，v0.26.0）。
@@ -23,11 +36,12 @@ Full path 的理由：本 change 在 shared package `@arkite-ui/core` 新增公�
 
 ## 階段文件
 
-| 階段     | 文件             | 狀態       | 備註                                                                                                                                                                                             |
-| -------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Proposal | `00-proposal.md` | revision 1 | 現況與落差（含 fleet consumer AST 盤點、Chromium CDP spike、gzip 邊際成本實測）、D1 到 D23、AC-01 到 AC-66（共 52 條，編號依 slice 分段：S1 01–16、S2 20–41、S3 50–56、S4 60–66）、待問 Q1 到 Q9 |
-| Design   | `01-design.md`   | revision 2 | `CardLink` 與 Card 代理點擊契約、`Tree` roving 與按鍵狀態機、勾選與選取語意、`TabsTrigger` 描述契約、不變量 I-1 到 I-10、failure semantics、被否決方案、測試策略與預算方法                       |
-| Plan     | `02-plan.md`     | revision 2 | S1（Card）、S2（Tree）、S3（Tabs badge）可平行 worktree，S4（文件、生成檔、changeset、預算總結）最後；檔案重疊表、每 slice gzip 上限、readiness check                                            |
+| 階段     | 文件                                 | 狀態          | 備註                                                                                                                                                                                             |
+| -------- | ------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Proposal | `00-proposal.md`                     | revision 1    | 現況與落差（含 fleet consumer AST 盤點、Chromium CDP spike、gzip 邊際成本實測）、D1 到 D23、AC-01 到 AC-66（共 52 條，編號依 slice 分段：S1 01–16、S2 20–41、S3 50–56、S4 60–66）、待問 Q1 到 Q9 |
+| Design   | `01-design.md`                       | revision 2    | `CardLink` 與 Card 代理點擊契約、`Tree` roving 與按鍵狀態機、勾選與選取語意、`TabsTrigger` 描述契約、不變量 I-1 到 I-10、failure semantics、被否決方案、測試策略與預算方法                       |
+| Plan     | `02-plan.md`                         | revision 2    | S1（Card）、S2（Tree）、S3（Tabs badge）可平行 worktree，S4（文件、生成檔、changeset、預算總結）最後；檔案重疊表、每 slice gzip 上限、readiness check                                            |
+| Build    | `03-build-s1.md` 到 `03-build-s4.md` | S1 到 S4 完成 | S1（Card）、S2（Tree）、S3（Tabs badge）各自 worktree 後合入 `feat/0.27`；S4 文件、changeset、生成檔、預算總結與整合全套回歸（全綠，`full` 76,439／87,000）。下一步：獨立驗證者撰寫 AC 驗收測試  |
 
 ## 修訂紀錄
 
