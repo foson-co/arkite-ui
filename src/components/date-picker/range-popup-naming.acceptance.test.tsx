@@ -365,7 +365,8 @@ describe('AC-08 (not to change): DOM and behaviour equal the e58f2fc baseline', 
       const expected = (baseline.behaviour as Record<string, string[]>)[key]
       expect(trace).toHaveLength(expected.length)
       trace.forEach((line, i) => expect(line, `step ${i}`).toBe(expected[i]))
-    }
+    },
+    90_000
   )
 
   it('AC-08: with a field name source, only the popup naming differs from the baseline', () => {

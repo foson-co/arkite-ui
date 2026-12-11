@@ -92,7 +92,8 @@ test:
   stage: check
   <<: *node-setup
   script:
-    - pnpm run test
+    # Bound jsdom worker concurrency when check jobs share the same runner.
+    - pnpm run test --maxWorkers=2
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
   artifacts:
     when: always
@@ -256,7 +257,7 @@ test:react19:
       - node_modules/
   <<: *react19-setup
   script:
-    - pnpm run test
+    - pnpm run test --maxWorkers=2
   # No coverage report here — the React 18 `test` job owns that artifact,
   # and two cobertura uploads on one pipeline overwrite each other.
   rules:

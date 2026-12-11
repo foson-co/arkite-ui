@@ -11,8 +11,8 @@ import { LocaleProvider, zhTW } from '../../locale'
 // here come from dom-accessibility-api (jsdom); the real-Chromium AX tree check
 // lives in 04-verify/ax (see round-01).
 
-const PROPERTY_TIMEOUT = 60_000
-const PROPERTY_BUDGET = { interruptAfterTimeLimit: 40_000, markInterruptAsFailure: true }
+const PROPERTY_TIMEOUT = 180_000
+const PROPERTY_BUDGET = { interruptAfterTimeLimit: 150_000, markInterruptAsFailure: true }
 
 const DEC_9 = new Date(2026, 11, 9)
 const thisMonth = () => new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
