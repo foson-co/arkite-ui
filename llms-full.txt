@@ -548,7 +548,7 @@ Use `NumberInput` when the value is a number. When the stored value must preserv
 />
 ```
 
-Use `DateRangePicker variant="single-input"` when users should be able to type or paste an entire range or select its dates from a calendar. Enter and blur commit a valid typed range. The calendar commits after both dates are selected. Use `calendarMonths={1}` in narrow layouts. Enable `allowOpenEnded` for filters that accept either endpoint on its own. The date format and range separator appear in the default placeholder.
+Use `DateRangePicker variant="single-input"` when users should be able to type or paste an entire range or select its dates from a calendar. Enter and blur commit a valid typed range. The calendar commits after both dates are selected. Use `calendarMonths={1}` in narrow layouts. Set `openOnInputClick` to open the calendar when the textbox is clicked while keeping text entry available. Enable `allowOpenEnded` for filters that accept either endpoint on its own. The date format and range separator appear in the default placeholder.
 
 Use `FileUploadButton` for a standalone picker. Use `FileUpload variant="field"` for a compact picker that shows the selected filename or file count. Use `FileUpload variant="button"` for a picker button above the file list. The original `showDropzone={false}` option also selects the button layout.
 
@@ -1134,6 +1134,7 @@ type DateRangePickerProps {
   onOpenChange?: ((open: boolean) => void) | undefined
   onStartChange?: ((date: Date | null) => void) | undefined
   open?: boolean | undefined
+  openOnInputClick?: boolean | undefined
   placeholder?: string | undefined
   size?: DateRangePickerSize | undefined
   startDate?: Date | null | undefined

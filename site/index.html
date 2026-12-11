@@ -59,6 +59,7 @@
         location.replace('./storybook/' + location.search)
       }
     </script>
+    <link rel="stylesheet" href="./site-shell.css" />
     <title>Arkite UI — React components for SaaS admin panels</title>
     <style>
       :root {
@@ -154,57 +155,6 @@
         padding: 0 24px;
       }
 
-      /* ── nav ── */
-      nav {
-        border-bottom: 1px solid var(--line);
-        background: var(--surface);
-        position: sticky;
-        top: 0;
-        z-index: 10;
-      }
-      /* Height/padding/type must mirror the bar injected into Storybook
-     (.storybook/manager-head.html) — the two must read as one header */
-      .nav-in {
-        display: flex;
-        align-items: center;
-        gap: 28px;
-        height: 56px;
-        padding: 0 24px;
-      }
-      .wordmark {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-weight: 650;
-        letter-spacing: -0.01em;
-        font-size: 15px;
-      }
-      .logo {
-        width: 26px;
-        height: 26px;
-        border-radius: 6px;
-        background: var(--brand);
-        color: var(--brand-ink);
-        display: grid;
-        place-items: center;
-        font-weight: 700;
-        font-size: 15px;
-      }
-      .nav-links {
-        display: flex;
-        gap: 22px;
-        margin-left: auto;
-        font-size: 14px;
-        color: var(--muted);
-      }
-      .nav-links a:hover {
-        color: var(--ink);
-      }
-      .nav-links .cta {
-        color: var(--brand);
-        font-weight: 550;
-      }
-
       /* ── hero ── */
       .hero {
         max-width: 880px;
@@ -297,6 +247,78 @@
         background: radial-gradient(closest-side, var(--brand-soft), transparent 70%);
         z-index: -1;
       }
+      .industry-switcher {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .industry-switcher[hidden] {
+        display: none;
+      }
+      .industry-switcher button {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 6px 10px;
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .industry-switcher button[aria-pressed='true'] {
+        background: var(--brand-soft);
+        border-color: var(--brand);
+      }
+      .industry-switcher a {
+        margin-inline-start: auto;
+        font-size: 14px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .vignette[data-industry='finance'] {
+        border-radius: 2px;
+        box-shadow: none;
+      }
+      .vignette[data-industry='finance'] :is(.v-search, .chip, .v-btn) {
+        border-radius: 2px;
+      }
+      .vignette[data-industry='finance'] .v-btn {
+        background: #542985;
+        color: white;
+      }
+      .vignette[data-industry='finance'] td {
+        padding-block: 5px;
+      }
+      .vignette[data-industry='commerce'] {
+        border-radius: 20px;
+      }
+      .vignette[data-industry='commerce'] .v-toolbar {
+        border-radius: 14px;
+        padding: 10px;
+        background: color-mix(in srgb, var(--surface) 88%, #c89729);
+      }
+      .vignette[data-industry='commerce'] .v-search {
+        flex-basis: 100%;
+        background: var(--surface);
+        border-radius: 11px;
+      }
+      .vignette[data-industry='commerce'] td {
+        padding-block: 10px;
+      }
+      .vignette[data-industry='crm'] {
+        border-radius: 6px;
+      }
+      .vignette[data-industry='crm'] .v-titlebar {
+        background: #334a68;
+      }
+      .vignette[data-industry='crm'] thead {
+        background: color-mix(in srgb, var(--surface) 84%, #a1bbd9);
+      }
+      .vignette[data-industry='crm'] tbody tr:nth-child(even) {
+        background: color-mix(in srgb, var(--surface) 88%, #a1bbd9);
+      }
+
       .vignette {
         background: var(--surface);
         border: 1px solid var(--line);
@@ -646,21 +668,6 @@
         color: var(--muted);
         margin-bottom: 24px;
       }
-      footer {
-        border-top: 1px solid var(--line);
-        padding: 26px 0 40px;
-        color: var(--muted);
-        font-size: 13px;
-        display: flex;
-      }
-      footer .wrap {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        width: 100%;
-      }
-
       @media (max-width: 860px) {
         .hero {
           padding-block: 56px 36px;
@@ -672,11 +679,12 @@
     </style>
   </head>
   <body>
-    <nav>
+    <nav class="site-nav" aria-label="Main navigation">
       <div class="nav-in">
         <a class="wordmark" href="#"><span class="logo">A</span>Arkite UI</a>
         <div class="nav-links">
           <a href="./storybook/">Components</a>
+          <a href="./themes/">Theme gallery</a>
           <a href="./storybook/?path=/docs/getting-started--docs">Docs</a>
           <a href="./storybook/?path=/docs/foundation-design-tokens--docs">Tokens</a>
           <a href="https://github.com/foson-co/arkite-ui">GitHub</a>
@@ -710,7 +718,21 @@
     </header>
 
     <div class="stage">
-      <div class="vignette" aria-hidden="true">
+      <div
+        class="industry-switcher"
+        id="industry-switcher"
+        role="group"
+        aria-label="Industry themes"
+        hidden
+      >
+        <button type="button" data-preview-theme="finance" aria-pressed="true">
+          Financial operations
+        </button>
+        <button type="button" data-preview-theme="commerce" aria-pressed="false">E-commerce</button>
+        <button type="button" data-preview-theme="crm" aria-pressed="false">B2B CRM</button>
+        <a id="industry-gallery-link" href="./themes/?theme=finance">Open interactive preview →</a>
+      </div>
+      <div class="vignette" id="industry-preview" aria-hidden="true">
         <div class="v-titlebar">
           <span class="dot"></span><span class="dot"></span><span class="dot"></span>
         </div>
@@ -995,7 +1017,7 @@ npx @arkite-ui/core init
       </div>
     </div>
 
-    <footer>
+    <footer class="site-footer">
       <div class="wrap">
         <span
           >© 2026 Arkite UI — MIT License · an open-source project by
@@ -1009,6 +1031,7 @@ npx @arkite-ui/core init
         >
       </div>
     </footer>
+    <script type="module" src="./landing-themes.js"></script>
     <!-- Cloudflare Web Analytics -->
     <script
       type="module"

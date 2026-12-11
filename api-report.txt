@@ -561,6 +561,7 @@ type DateRangePickerProps {
   onOpenChange?: ((open: boolean) => void) | undefined
   onStartChange?: ((date: Date | null) => void) | undefined
   open?: boolean | undefined
+  openOnInputClick?: boolean | undefined
   placeholder?: string | undefined
   size?: DateRangePickerSize | undefined
   startDate?: Date | null | undefined

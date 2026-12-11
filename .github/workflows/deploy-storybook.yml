@@ -33,7 +33,9 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
 
-      # Site layout: landing page at the root, Storybook under /storybook/.
+      - run: pnpm build
+
+      # Site layout: landing page at the root, gallery under /themes/, Storybook under /storybook/.
       # site/index.html forwards legacy /?path=... links to ./storybook/.
       # __VERSION__ in the landing is stamped from package.json so the
       # displayed version can never go stale.
@@ -42,6 +44,7 @@ jobs:
           cp -r site/. _site/
           sed -i "s/__VERSION__/$(node -p "require('./package.json').version")/g" _site/index.html
           cp -r storybook-static _site/storybook
+          pnpm exec vite build examples/theme-gallery --base=./ --outDir "$PWD/_site/themes"
           # llms.txt convention (llmstxt.org): serve the AI-readable docs at
           # the site root so agents and crawlers can fetch them directly
           cp llms.txt llms-full.txt _site/

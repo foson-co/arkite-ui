@@ -7,6 +7,31 @@ import { DateRangePicker } from './DateRangePicker'
 import { FormControl, FormField, FormMessage } from '../form/Form'
 
 describe('DateRangePicker single input', () => {
+  it.each([true, false])(
+    'opens on textbox click only when enabled (%s)',
+    async (openOnInputClick) => {
+      const user = userEvent.setup()
+      render(
+        <DateRangePicker
+          variant="single-input"
+          openOnInputClick={openOnInputClick}
+          aria-label="Travel dates"
+        />
+      )
+      const input = screen.getByRole('textbox', { name: 'Travel dates' })
+      await user.click(input)
+      expect(input).toHaveFocus()
+      if (openOnInputClick) {
+        expect(screen.getByRole('dialog')).toBeVisible()
+        await user.click(input)
+        expect(screen.getByRole('dialog')).toBeVisible()
+        await user.keyboard('{Escape}')
+        expect(input).toHaveFocus()
+      }
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    }
+  )
+
   it('commits a typed range in the supplied format and clears it from the field', async () => {
     const onChange = vi.fn()
     const onClear = vi.fn()

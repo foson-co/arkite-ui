@@ -139,6 +139,8 @@ export interface DateRangePickerProps extends Omit<
   clearable?: boolean
   /** Months visible in the single input's popup. Defaults to 2. */
   calendarMonths?: 1 | 2
+  /** Open the calendar when the single-input textbox is clicked. Defaults to false. */
+  openOnInputClick?: boolean
 }
 
 const inputSizeStyles: Record<DateRangePickerSize, string> = {
@@ -207,6 +209,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       placeholder,
       clearable = true,
       calendarMonths = 2,
+      openOnInputClick = false,
       ...props
     },
     ref
@@ -660,22 +663,25 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       isDateDisabled: isCalendarDateDisabled,
     })
 
+    const openCalendar = (focusCalendar: boolean) => {
+      if (disabled || calendarOpen) return
+      setCalendarSelectionPhase('start')
+      setCalendarPendingStart(null)
+      setCalendarHoverDate(null)
+      let firstDate = currentStart ?? (singleInput ? currentEnd : null) ?? new Date()
+      if (singleInput) {
+        if (minDate && stripTime(firstDate) < stripTime(minDate)) firstDate = minDate
+        if (maxDate && stripTime(firstDate) > stripTime(maxDate)) firstDate = maxDate
+        if (focusCalendar) focusDay(firstDate)
+      }
+      setCalendarViewDate(firstDate)
+      setCalendarOpen(true)
+    }
+
     const handleCalendarToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
       if (disabled) return
-      if (!calendarOpen) {
-        // Reset selection phase when opening
-        setCalendarSelectionPhase('start')
-        setCalendarPendingStart(null)
-        setCalendarHoverDate(null)
-        let firstDate = currentStart ?? (singleInput ? currentEnd : null) ?? new Date()
-        if (singleInput) {
-          if (minDate && stripTime(firstDate) < stripTime(minDate)) firstDate = minDate
-          if (maxDate && stripTime(firstDate) > stripTime(maxDate)) firstDate = maxDate
-          if (event.detail === 0) focusDay(firstDate)
-        }
-        setCalendarViewDate(firstDate)
-      }
-      setCalendarOpen(!calendarOpen)
+      if (calendarOpen) setCalendarOpen(false)
+      else openCalendar(event.detail === 0)
     }
 
     const handleCalendarDateSelect = (date: Date) => {
@@ -1038,6 +1044,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                   setRangeInvalid(false)
                 }}
                 onBlur={commitRangeInput}
+                onClick={openOnInputClick ? () => openCalendar(false) : undefined}
                 placeholder={placeholder ?? `${format} – ${format}`}
                 disabled={disabled}
                 aria-label={

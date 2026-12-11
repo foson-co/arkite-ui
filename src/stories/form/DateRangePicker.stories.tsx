@@ -206,6 +206,7 @@ function SingleInputDemo() {
       <DateRangePicker
         id="report-period"
         variant="single-input"
+        openOnInputClick
         value={value}
         onChange={setValue}
       />
