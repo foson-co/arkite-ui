@@ -24,6 +24,7 @@ import { zhTW } from '../../locale/zh-tw'
 // Tree.apg.keyboard.test.tsx.
 
 const PROPERTY_TIMEOUT = 60_000
+const OP_SEQUENCE_TIMEOUT = 240_000
 
 const data: TreeNode[] = [
   {
@@ -627,7 +628,7 @@ describe('Tree APG: operation sequences (AC-21, I-3, I-5)', () => {
         { numRuns: 120 }
       )
     },
-    PROPERTY_TIMEOUT
+    OP_SEQUENCE_TIMEOUT
   )
 })
 

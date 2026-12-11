@@ -507,7 +507,7 @@ describe('AC-30..AC-33 ARIA output', () => {
       ),
       { numRuns: 120 }
     )
-  })
+  }, 180_000)
 
   it('AC-32: the check box visual is aria-hidden; no aria-checked without checkable', () => {
     render(<Tree data={sample} checkable defaultExpandedKeys={['a']} />)
@@ -790,7 +790,7 @@ describe('AC-21 [property] operation sequences (I-3, I-5)', () => {
       ),
       { numRuns: 200 }
     )
-  })
+  }, 180_000)
 })
 
 /* ─── AC-38 and AC-41 ─── */

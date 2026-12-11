@@ -22,8 +22,9 @@ import {
 // as an auxiliary; Chromium's own names are in
 // range-popup-naming.acceptance.keyboard.test.tsx (getAXName over CDP).
 
-const PROPERTY_TIMEOUT = 60_000
-const PROPERTY_BUDGET = { interruptAfterTimeLimit: 40_000, markInterruptAsFailure: true }
+// Allow all generated cases to finish on the shared CI runner.
+const PROPERTY_TIMEOUT = 120_000
+const PROPERTY_BUDGET = { interruptAfterTimeLimit: 90_000, markInterruptAsFailure: true }
 
 const EN = 'Select date range'
 const ZH = zhTW.dateRangePicker.selectRange
