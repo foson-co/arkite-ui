@@ -1,0 +1,74 @@
+@import '@arkite-ui/core/styles.css';
+
+.showcase-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.showcase-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  border: 1px solid var(--site-line);
+  border-radius: 12px;
+  padding: clamp(0.875rem, 2vw, 1.25rem);
+  background: var(--site-surface);
+}
+
+.showcase-heading h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.showcase-heading p,
+.showcase-story {
+  font-size: 0.875rem;
+}
+
+.showcase-heading p {
+  color: var(--site-muted);
+}
+
+.showcase-controls,
+.showcase-field,
+.showcase-editor {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  align-content: start;
+  justify-items: start;
+}
+
+.showcase-field {
+  width: 100%;
+  gap: 0.25rem;
+}
+
+.showcase-editor {
+  padding: 1rem;
+}
+
+a.showcase-story {
+  margin-top: auto;
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 720px) and (max-width: 1023px) {
+  .showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .showcase-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .showcase-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

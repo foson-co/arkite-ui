@@ -511,49 +511,6 @@
         font-size: 15px;
         max-width: 44em;
       }
-      .features {
-        display: grid;
-        gap: 14px;
-        grid-template-columns: repeat(2, 1fr);
-      }
-      @media (min-width: 1000px) {
-        .features {
-          grid-template-columns: repeat(4, 1fr);
-        }
-        .feature.lg {
-          grid-column: span 2;
-        }
-      }
-      @media (max-width: 640px) {
-        .features {
-          grid-template-columns: 1fr;
-        }
-      }
-      .feature.lg {
-        background: linear-gradient(160deg, var(--brand-soft), var(--surface) 55%);
-      }
-      .feature {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 20px 22px;
-      }
-      .feature h3 {
-        font-size: 15px;
-        font-weight: 620;
-        margin-bottom: 6px;
-      }
-      .feature p {
-        font-size: 13.5px;
-        color: var(--muted);
-      }
-      .feature code {
-        font-size: 12px;
-        background: var(--line-soft);
-        padding: 1px 5px;
-        border-radius: 4px;
-      }
-
       /* ── quickstart ── */
       .qs {
         max-width: 760px;
@@ -668,6 +625,50 @@
         color: var(--muted);
         margin-bottom: 24px;
       }
+      @media (prefers-reduced-motion: no-preference) {
+        .hero h1,
+        .hero .lede,
+        .hero .cta-row,
+        .hero .stats,
+        .stage {
+          animation: landing-enter 440ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+        .hero .lede {
+          animation-delay: 65ms;
+        }
+        .hero .cta-row,
+        .hero .stats {
+          animation-delay: 120ms;
+        }
+        .stage {
+          animation-delay: 190ms;
+        }
+        .industry-switcher button {
+          transition:
+            background-color 160ms,
+            border-color 160ms;
+        }
+        .btn {
+          transition:
+            transform 140ms ease,
+            background-color 140ms ease;
+        }
+        .btn:active {
+          transform: translateY(1px);
+        }
+      }
+
+      @keyframes landing-enter {
+        from {
+          opacity: 0;
+          transform: translateY(9px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
       @media (max-width: 860px) {
         .hero {
           padding-block: 56px 36px;
@@ -702,7 +703,7 @@
           utilitarian, calm. One versioned package; every product upgrades together.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="./storybook/">Browse components →</a>
+          <a class="btn btn-primary" href="#try-components">Try the components ↓</a>
           <a class="btn btn-ghost" href="https://starter.foson.co">Live starter demo</a>
           <a class="btn btn-ghost" href="./storybook/?path=/docs/getting-started--docs"
             >Getting started</a
@@ -803,78 +804,15 @@
       </div>
     </div>
 
-    <section class="wrap">
+    <section class="wrap" id="try-components">
       <div class="sec-head center">
-        <h2>Built for back-offices, not brochures</h2>
-        <p>
-          General-purpose kits stop at buttons and dialogs. Arkite ships the layer above — the
-          composites every admin panel rebuilds badly.
-        </p>
+        <h2>Try the components together</h2>
+        <p>Filter records, edit a customer, and see how the interface handles an import.</p>
       </div>
-      <div class="features">
-        <div class="feature lg">
-          <h3>Admin composites</h3>
-          <p>
-            <code>AdminLayout</code> with permission-aware nav, <code>TenantSwitcher</code>,
-            <code>DataTable</code>, <code>FilterBar</code>, <code>BulkActionBar</code> — wired to
-            work together.
-          </p>
-        </div>
-        <div class="feature">
-          <h3>Accessible React components</h3>
-          <p>
-            WCAG AA contrast enforced by CI, keyboard navigation tested in real Chromium,
-            screen-reader-friendly forms with proper label association. Accessibility is a test
-            suite here, not a promise.
-          </p>
-        </div>
-        <div class="feature">
-          <h3>Localized to the bone</h3>
-          <p>
-            Placeholders, empty states, calendar names, every aria-label — one
-            <code>LocaleProvider</code> localizes the whole tree. English and Traditional Chinese
-            built in.
-          </p>
-        </div>
-        <div class="feature">
-          <h3>Zero-runtime CSS, automatic dark mode</h3>
-          <p>
-            Tailwind CSS v4 + design tokens — no CSS-in-JS runtime, no style recalculation cost.
-            Dark mode follows <code>prefers-color-scheme</code> out of the box; retheme everything
-            from one <code>--radius</code>.
-          </p>
-        </div>
-        <div class="feature">
-          <h3>Data table with server-side pagination</h3>
-          <p>
-            Server-side pagination, sorting, and column filters with one hook —
-            <code>useServerTable</code> owns the state, you fetch, the table renders. Frozen
-            columns, row selection, and expandable rows included.
-          </p>
-        </div>
-        <div class="feature lg">
-          <h3>AI-ready by design</h3>
-          <p>
-            <code>llms.txt</code> ships in the package — setup, design rules, and the full typed
-            API, machine-readable. Your coding agent imports the right component on the first try.
-          </p>
-        </div>
-        <div class="feature lg">
-          <h3>Upgrades that don't break you</h3>
-          <p>
-            The public API is snapshot-tested — every prop change is deliberate. Breaking changes
-            ship with a codemod: one command migrates your repo.
-          </p>
-        </div>
-        <div class="feature lg">
-          <h3>Mobile back-office, built in</h3>
-          <p>
-            Desktop sidebar, mobile bottom tabs: <code>hideSidebar="mobile"</code> +
-            <code>bottomNav</code> slot with safe-area padding handled. One layout, both form
-            factors.
-          </p>
-        </div>
-      </div>
+      <div id="component-showcase"></div>
+      <noscript
+        ><p><a href="./storybook/">Open component examples in Storybook.</a></p></noscript
+      >
     </section>
 
     <section class="wrap">
@@ -1032,6 +970,7 @@ npx @arkite-ui/core init
       </div>
     </footer>
     <script type="module" src="./landing-themes.js"></script>
+    <script type="module" src="./showcase.jsx"></script>
     <!-- Cloudflare Web Analytics -->
     <script
       type="module"
