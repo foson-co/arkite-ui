@@ -9,6 +9,30 @@ function createFile(name: string, size: number, type: string): File {
 }
 
 describe('FileUpload', () => {
+  it('shows the selected file in the compact field and keeps it locked while disabled', async () => {
+    const file = createFile('quarterly-report.csv', 8, 'text/csv')
+    const onChange = vi.fn()
+    const onFilesSelected = vi.fn()
+    const { container, rerender } = render(
+      <FileUpload variant="field" aria-label="Import report" onFilesSelected={onFilesSelected} />
+    )
+    expect(screen.getByRole('button', { name: 'Import report' })).toHaveAccessibleDescription(
+      'No file selected'
+    )
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!
+    await userEvent.upload(input, file)
+    expect(onFilesSelected).toHaveBeenCalledExactlyOnceWith([file], 'picker')
+    await userEvent.upload(input, file)
+    expect(onFilesSelected).toHaveBeenCalledTimes(2)
+
+    rerender(<FileUpload variant="field" value={[file]} onChange={onChange} disabled />)
+    expect(screen.getByRole('button', { name: 'Replace' })).toHaveAccessibleDescription(file.name)
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeDisabled()
+    rerender(<FileUpload variant="field" value={[file]} onChange={onChange} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(onChange).toHaveBeenCalledExactlyOnceWith([])
+  })
+
   it('renders dropzone area', () => {
     render(<FileUpload />)
     expect(screen.getByText('Drop files here or click to upload')).toBeInTheDocument()

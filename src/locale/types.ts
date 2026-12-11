@@ -30,6 +30,7 @@ export interface ArkiteLocale {
     clearDates: string
     clear: string
     selectRange: string
+    invalidRange?: string
     selectStart: string
     selectEnd: string
   }
@@ -161,6 +162,9 @@ export interface ArkiteLocale {
   fileUpload: {
     uploadFile: string
     uploadFiles: string
+    chooseFiles?: string
+    noFilesSelected?: string
+    selectedFiles?: (count: number) => string
     uploadImage: string
     addImage: string
     upload: string

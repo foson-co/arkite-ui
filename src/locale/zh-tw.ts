@@ -22,6 +22,7 @@ export const zhTW: ArkiteLocale = {
     clearDates: '清除日期',
     clear: '清除',
     selectRange: '選擇日期範圍',
+    invalidRange: '請輸入有效的起訖日期。',
     selectStart: '選擇開始日期',
     selectEnd: '選擇結束日期',
   },
@@ -148,6 +149,9 @@ export const zhTW: ArkiteLocale = {
   fileUpload: {
     uploadFile: '上傳檔案',
     uploadFiles: '上傳檔案',
+    chooseFiles: '選擇檔案',
+    noFilesSelected: '尚未選擇檔案',
+    selectedFiles: (count) => `已選擇 ${count} 個檔案`,
     uploadImage: '上傳圖片',
     addImage: '新增圖片',
     upload: '上傳',

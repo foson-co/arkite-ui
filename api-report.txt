@@ -134,10 +134,10 @@ type ArkiteLocale {
   dataTable: { emptyMessage: string; toggleColumns: string; selectAllRows: string; selectRow: (rowKey: string | number) => string; columns: string; expand: string; expandRow: string; collapseRow: string; sortBy: (header: string) => string; sortColumn: string; filterBy: (header: string) => string; clearFilter: string; loading: string; showing: (count: number, total: number) => string; }
   dateLocale: string
   datePicker: { placeholder: string; openCalendar: string; today: string; clearDate: string; }
-  dateRangePicker: { startLabel: string; endLabel: string; clearDates: string; clear: string; selectRange: string; selectStart: string; selectEnd: string; }
+  dateRangePicker: { startLabel: string; endLabel: string; clearDates: string; clear: string; selectRange: string; invalidRange?: string; selectStart: string; selectEnd: string; }
   drawer: { close: string; }
   emptyState: { noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }
-  fileUpload: { uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }
+  fileUpload: { uploadFile: string; uploadFiles: string; chooseFiles?: string; noFilesSelected?: string; selectedFiles?: (count: number) => string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }
   filterBar: { searchPlaceholder: string; }
   filterSelect: { formatAllLabel?: (label: string, allLabel: string) => string; all: string; }
   label: { optional: string; }
@@ -541,6 +541,9 @@ type DatePickerProps {
 type DatePickerSize = DatePickerSize
 
 type DateRangePickerProps {
+  allowOpenEnded?: boolean | undefined
+  calendarMonths?: 1 | 2 | undefined
+  clearable?: boolean | undefined
   defaultOpen?: boolean | undefined
   defaultValue?: DateRangeValue | undefined
   disabled?: boolean | undefined
@@ -558,6 +561,7 @@ type DateRangePickerProps {
   onOpenChange?: ((open: boolean) => void) | undefined
   onStartChange?: ((date: Date | null) => void) | undefined
   open?: boolean | undefined
+  placeholder?: string | undefined
   size?: DateRangePickerSize | undefined
   startDate?: Date | null | undefined
   startLabel?: string | undefined
@@ -699,6 +703,7 @@ type FileUploadProps {
   showDropzone?: boolean | undefined
   showFileList?: boolean | undefined
   value?: File[] | undefined
+  variant?: "button" | "dropzone" | "field" | undefined
 }
 
 type FilterBarActionsProps {
@@ -973,10 +978,10 @@ type PartialArkiteLocale {
   dataTable?: Partial<{ emptyMessage: string; toggleColumns: string; selectAllRows: string; selectRow: (rowKey: string | number) => string; columns: string; expand: string; expandRow: string; collapseRow: string; sortBy: (header: string) => string; sortColumn: string; filterBy: (header: string) => string; clearFilter: string; loading: string; showing: (count: number, total: number) => string; }> | undefined
   dateLocale?: string | undefined
   datePicker?: Partial<{ placeholder: string; openCalendar: string; today: string; clearDate: string; }> | undefined
-  dateRangePicker?: Partial<{ startLabel: string; endLabel: string; clearDates: string; clear: string; selectRange: string; selectStart: string; selectEnd: string; }> | undefined
+  dateRangePicker?: Partial<{ startLabel: string; endLabel: string; clearDates: string; clear: string; selectRange: string; invalidRange?: string; selectStart: string; selectEnd: string; }> | undefined
   drawer?: Partial<{ close: string; }> | undefined
   emptyState?: Partial<{ noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }> | undefined
-  fileUpload?: Partial<{ uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }> | undefined
+  fileUpload?: Partial<{ uploadFile: string; uploadFiles: string; chooseFiles?: string; noFilesSelected?: string; selectedFiles?: (count: number) => string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }> | undefined
   filterBar?: Partial<{ searchPlaceholder: string; }> | undefined
   filterSelect?: Partial<{ formatAllLabel?: (label: string, allLabel: string) => string; all: string; }> | undefined
   label?: Partial<{ optional: string; }> | undefined

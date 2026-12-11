@@ -351,7 +351,9 @@ Use `NumberInput` when the value is a number. When the stored value must preserv
 />
 ```
 
-Use `FileUploadButton` for a standalone picker. For a picker with the `FileUpload` file list and its built-in validation, set `showDropzone={false}`.
+Use `DateRangePicker variant="single-input"` when users should be able to type or paste an entire range or select its dates from a calendar. Enter and blur commit a valid typed range. The calendar commits after both dates are selected. Use `calendarMonths={1}` in narrow layouts. Enable `allowOpenEnded` for filters that accept either endpoint on its own. The date format and range separator appear in the default placeholder.
+
+Use `FileUploadButton` for a standalone picker. Use `FileUpload variant="field"` for a compact picker that shows the selected filename or file count. Use `FileUpload variant="button"` for a picker button above the file list. The original `showDropzone={false}` option also selects the button layout.
 
 Use `onFilesSelected(files, source)` to handle each batch in the app, including different validation timing for `'picker'` and `'drop'`. In this mode, `accept` still guides the native picker. The app validates the raw batch, supplies accepted files via `value`, and renders any per-file errors alongside the control. `onChange` continues to report removals from the list.
 

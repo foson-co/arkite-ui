@@ -196,6 +196,25 @@ function CalendarRangePresetDemo() {
 
 export const CalendarRangeWithDates: StoryFn = () => <CalendarRangePresetDemo />
 
+function SingleInputDemo() {
+  const [value, setValue] = useState<DateRangeValue>({ start: null, end: null })
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <label htmlFor="report-period" className="text-sm font-medium">
+        Reporting period
+      </label>
+      <DateRangePicker
+        id="report-period"
+        variant="single-input"
+        value={value}
+        onChange={setValue}
+      />
+    </div>
+  )
+}
+
+export const SingleInput: StoryFn = () => <SingleInputDemo />
+
 // ── In a filter bar: labels inside, so the row stays one line ──
 
 /**

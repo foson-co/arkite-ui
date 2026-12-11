@@ -7,6 +7,7 @@ import {
   useContext,
   useId,
   type HTMLAttributes,
+  type KeyboardEvent,
 } from 'react'
 import { cn } from '../../utils/cn'
 import { focusRing, focusRingTight } from '../../utils/focus'
@@ -19,6 +20,7 @@ import { linkText } from '../../utils/link-text'
 import { useLocale } from '../../locale'
 import { warnUsage } from '../../utils/deprecate'
 import { FilterToolbarContext } from '../filter-bar/FilterBar'
+import { toDayKey, useGridKeyboard } from '../calendar/use-grid-keyboard'
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 function getDaysInMonth(year: number, month: number): number {
@@ -63,7 +65,7 @@ function stripTime(date: Date): Date {
 const ACTIVE_FIELD_FRAME = 'outline-ring outline-2 outline-offset-0'
 
 export type DateRangePickerSize = 'sm' | 'md' | 'lg'
-export type DateRangePickerVariant = 'input' | 'calendar'
+export type DateRangePickerVariant = 'input' | 'calendar' | 'single-input'
 
 export interface DateRangeValue {
   start: Date | null
@@ -127,8 +129,16 @@ export interface DateRangePickerProps extends Omit<
   errorMessage?: string
   /** Size variant */
   size?: DateRangePickerSize
-  /** Display variant. 'input' shows two text inputs (default). 'calendar' shows a single trigger button with a dual-month calendar popover. */
+  /** 'input' shows two text inputs (default). 'calendar' shows a trigger button. 'single-input' lets users type a range or select it in the same dual-month calendar used by 'calendar'. */
   variant?: DateRangePickerVariant
+  /** Allow entering just one endpoint in the single input, using the range separator. */
+  allowOpenEnded?: boolean
+  /** Placeholder for the single input. Defaults to the supplied date format twice. */
+  placeholder?: string
+  /** Show an inline clear button in the single input. Defaults to true. */
+  clearable?: boolean
+  /** Months visible in the single input's popup. Defaults to 2. */
+  calendarMonths?: 1 | 2
 }
 
 const inputSizeStyles: Record<DateRangePickerSize, string> = {
@@ -193,11 +203,16 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       errorMessage,
       size = 'md',
       variant = 'input',
+      allowOpenEnded = false,
+      placeholder,
+      clearable = true,
+      calendarMonths = 2,
       ...props
     },
     ref
   ) => {
     const locale = useLocale()
+    const singleInput = variant === 'single-input'
     const fieldId = useId()
     const errorId = `${fieldId}-error`
     // Popup naming and trigger state (a11y-remaining Design 3.6). Both
@@ -214,7 +229,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     // Composition guard: a stacked label makes this control two lines tall, so
     // in a toolbar its inputs sit below the single-line controls beside them.
     const inToolbar = useContext(FilterToolbarContext)
-    if (inToolbar && labelPlacement === 'top') {
+    if (inToolbar && variant === 'input' && labelPlacement === 'top') {
       warnUsage(
         'DateRangePicker',
         'stacked-label-in-toolbar',
@@ -232,9 +247,21 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       value !== undefined ? value.start : startDate !== undefined ? startDate : internalRange.start
     const currentEnd =
       value !== undefined ? value.end : endDate !== undefined ? endDate : internalRange.end
+    const [rangeDraft, setRangeDraft] = useState<string | null>(null)
+    const [rangeInvalid, setRangeInvalid] = useState(false)
+    const rangeInputRef = useRef<HTMLInputElement>(null)
+    const formattedStart = currentStart ? formatDate(currentStart, format) : ''
+    const formattedEnd = currentEnd ? formatDate(currentEnd, format) : ''
+    const rangeText = formattedStart || formattedEnd ? `${formattedStart} – ${formattedEnd}` : ''
+    const showRangeClear = singleInput && clearable && !disabled && !!(rangeDraft ?? rangeText)
+
+    useEffect(() => {
+      setRangeDraft(null)
+      setRangeInvalid(false)
+    }, [rangeText, format])
 
     const [activeField, setActiveFieldRaw] = useState<ActiveField>(
-      defaultOpen && variant !== 'calendar' ? 'start' : null
+      defaultOpen && variant === 'input' ? 'start' : null
     )
     const [startInputValue, setStartInputValue] = useState(
       currentStart ? formatDate(currentStart, format) : ''
@@ -252,8 +279,13 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
 
     // Which field the input-variant dropdown targets; a controlled `open`
     // prop overrides whether the dropdown shows at all.
-    const effectiveActiveField: ActiveField =
-      openProp === undefined ? activeField : openProp ? (activeField ?? 'start') : null
+    const effectiveActiveField: ActiveField = singleInput
+      ? null
+      : openProp === undefined
+        ? activeField
+        : openProp
+          ? (activeField ?? 'start')
+          : null
 
     const setActiveField = useCallback(
       (field: ActiveField) => {
@@ -290,9 +322,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     const calendarAriaLabelledBy = props['aria-labelledby']
     const [calendarLabelText, setCalendarLabelText] = useState('')
     useIsomorphicLayoutEffect(() => {
-      if (variant !== 'calendar' || !calendarOpen) return
+      if (variant === 'input' || !calendarOpen) return
       if (calendarAriaLabelledBy?.trim() || calendarAriaLabel?.trim()) return
-      setCalendarLabelText(labelText(calendarTriggerRef.current))
+      setCalendarLabelText(labelText(rangeInputRef.current ?? calendarTriggerRef.current))
     }, [variant, calendarOpen, calendarAriaLabelledBy, calendarAriaLabel])
 
     // Sync start input value with the current value
@@ -345,6 +377,10 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
         start: next.start !== undefined ? next.start : (currentStart ?? null),
         end: next.end !== undefined ? next.end : (currentEnd ?? null),
       }
+      if (singleInput) {
+        setRangeDraft(null)
+        setRangeInvalid(false)
+      }
       setInternalRange(nextRange)
       if (next.start !== undefined) onStartChange?.(nextRange.start)
       if (next.end !== undefined) onEndChange?.(nextRange.end)
@@ -362,6 +398,61 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       },
       [minDate, maxDate, currentStart]
     )
+
+    const commitRangeInput = () => {
+      if (disabled || rangeDraft === null) return
+      const text = rangeDraft.trim()
+      if (!text) {
+        updateRange({ start: null, end: null })
+        return
+      }
+
+      // Look for the separator at the end of the first date, or at the
+      // beginning for an end-only range. Date literals can contain hyphens.
+      const endOnly = text.match(/^[-–—~]\s+(.+)$/)
+      const startText = endOnly ? '' : text.slice(0, format.length)
+      const separator = text.slice(format.length).match(/^\s*[-–—~]\s*(.*)$/)
+      const endText = endOnly?.[1] ?? separator?.[1] ?? ''
+      const start = startText ? parseDate(startText, format) : null
+      const end = endText ? parseDate(endText, format) : null
+      if (
+        (!endOnly && !separator) ||
+        (!start && !end) ||
+        (!allowOpenEnded && (!start || !end)) ||
+        (startText && (!start || formatDate(start, format) !== startText)) ||
+        (endText && (!end || formatDate(end, format) !== endText)) ||
+        (start && isDateDisabled(start, 'start')) ||
+        (end && isDateDisabled(end, 'start')) ||
+        (start && end && end < start)
+      ) {
+        setRangeInvalid(true)
+        return
+      }
+      updateRange({ start, end })
+      const firstDate = start ?? end
+      if (firstDate) setCalendarViewDate(firstDate)
+      setCalendarSelectionPhase('start')
+      setCalendarPendingStart(null)
+      setCalendarHoverDate(null)
+    }
+
+    const handleRangeKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+      if (event.key === 'Enter' && event.target === rangeInputRef.current && rangeDraft !== null) {
+        event.preventDefault()
+        commitRangeInput()
+      }
+      if (event.key === 'Escape' && (calendarOpen || rangeDraft !== null)) {
+        event.preventDefault()
+        event.stopPropagation()
+        setRangeDraft(null)
+        setRangeInvalid(false)
+        if (calendarOpen) {
+          setCalendarOpen(false)
+          rangeInputRef.current?.focus()
+        }
+      }
+    }
 
     // --- Input variant handlers ---
 
@@ -561,14 +652,28 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       [minDate, maxDate, calendarSelectionPhase, calendarPendingStart]
     )
 
-    const handleCalendarToggle = () => {
+    const { focusDay, handleDayKeyDown } = useGridKeyboard({
+      containerRef,
+      currentMonth: calendarViewDate,
+      onNavigateToMonth: setCalendarViewDate,
+      visibleMonthCount: calendarMonths,
+      isDateDisabled: isCalendarDateDisabled,
+    })
+
+    const handleCalendarToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
       if (disabled) return
       if (!calendarOpen) {
         // Reset selection phase when opening
         setCalendarSelectionPhase('start')
         setCalendarPendingStart(null)
         setCalendarHoverDate(null)
-        setCalendarViewDate(currentStart || new Date())
+        let firstDate = currentStart ?? (singleInput ? currentEnd : null) ?? new Date()
+        if (singleInput) {
+          if (minDate && stripTime(firstDate) < stripTime(minDate)) firstDate = minDate
+          if (maxDate && stripTime(firstDate) > stripTime(maxDate)) firstDate = maxDate
+          if (event.detail === 0) focusDay(firstDate)
+        }
+        setCalendarViewDate(firstDate)
       }
       setCalendarOpen(!calendarOpen)
     }
@@ -580,15 +685,16 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
         setCalendarPendingStart(date)
         // If existing end date is before new start, clear it
         const clearEnd = currentEnd && stripTime(currentEnd) < stripTime(date)
-        updateRange(clearEnd ? { start: date, end: null } : { start: date })
+        if (!singleInput) updateRange(clearEnd ? { start: date, end: null } : { start: date })
         setCalendarSelectionPhase('end')
       } else {
         // End date selection
-        updateRange({ end: date })
+        updateRange(singleInput ? { start: calendarPendingStart, end: date } : { end: date })
         setCalendarPendingStart(null)
         setCalendarHoverDate(null)
         setCalendarSelectionPhase('start')
         setCalendarOpen(false)
+        if (singleInput) rangeInputRef.current?.focus()
       }
     }
 
@@ -644,7 +750,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
         // Determine effective start/end for highlight
         const effectiveStart = calendarPendingStart || currentStart
         const effectiveEnd =
-          calendarSelectionPhase === 'end' && calendarHoverDate ? calendarHoverDate : currentEnd
+          calendarSelectionPhase === 'end' && (calendarHoverDate || singleInput)
+            ? calendarHoverDate
+            : currentEnd
 
         return (
           <div className="w-64 p-3">
@@ -680,8 +788,10 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                 const date = new Date(year, month, day)
                 const dateStr = date.toDateString()
                 const isDisabledDay = isCalendarDateDisabled(date)
-                const isStartSelected = currentStart?.toDateString() === dateStr
-                const isEndSelected = currentEnd?.toDateString() === dateStr
+                const showCommittedRange = !singleInput || !calendarPendingStart
+                const isStartSelected =
+                  showCommittedRange && currentStart?.toDateString() === dateStr
+                const isEndSelected = showCommittedRange && currentEnd?.toDateString() === dateStr
                 const isPendingStart = calendarPendingStart?.toDateString() === dateStr
                 const isSelected = isStartSelected || isEndSelected || isPendingStart
                 const isToday = today.toDateString() === dateStr
@@ -699,8 +809,21 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
                     key={index}
                     type="button"
                     disabled={isDisabledDay}
+                    aria-label={
+                      singleInput
+                        ? date.toLocaleDateString(locale.dateLocale, { dateStyle: 'full' })
+                        : undefined
+                    }
+                    aria-pressed={singleInput ? isSelected : undefined}
+                    data-day={singleInput ? toDayKey(date) : undefined}
                     aria-current={isToday ? 'date' : undefined}
                     onClick={() => handleCalendarDateSelect(date)}
+                    onKeyDown={singleInput ? (event) => handleDayKeyDown(event, date) : undefined}
+                    onFocus={
+                      singleInput && calendarSelectionPhase === 'end'
+                        ? () => setCalendarHoverDate(date)
+                        : undefined
+                    }
                     onMouseEnter={() => {
                       if (calendarSelectionPhase === 'end') {
                         setCalendarHoverDate(date)
@@ -747,7 +870,11 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           role="dialog"
           id={popoverId}
           {...popupName}
-          className="bg-card absolute top-full left-0 z-50 mt-1 min-w-[540px] rounded-lg border shadow-lg"
+          className={
+            singleInput
+              ? 'bg-card absolute top-full left-0 z-50 mt-1 w-max max-w-[calc(100dvw-2rem)] overflow-x-auto rounded-lg border shadow-lg'
+              : 'bg-card absolute top-full left-0 z-50 mt-1 min-w-[540px] rounded-lg border shadow-lg'
+          }
           data-testid="calendar-popover"
         >
           {/* Names carried by title (accname step 2I), not text: text would
@@ -783,10 +910,14 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
           </div>
 
           {/* Two calendars side by side */}
-          <div className="flex">
+          <div className={singleInput ? 'flex min-w-max' : 'flex'}>
             {renderMonthGrid(leftYear, leftMonth)}
-            <div className="bg-border my-3 w-px" />
-            {renderMonthGrid(rightYear, rightMonth)}
+            {(!singleInput || calendarMonths === 2) && (
+              <>
+                <div className="bg-border my-3 w-px" />
+                {renderMonthGrid(rightYear, rightMonth)}
+              </>
+            )}
           </div>
 
           {/* Footer */}
@@ -798,14 +929,16 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             >
               {locale.datePicker.today}
             </button>
-            <button
-              type="button"
-              onClick={handleCalendarClear}
-              className={cn('text-muted-foreground hover:text-foreground text-sm', focusRing)}
-              aria-label={locale.dateRangePicker.clearDates}
-            >
-              {locale.dateRangePicker.clear}
-            </button>
+            {!singleInput && (
+              <button
+                type="button"
+                onClick={handleCalendarClear}
+                className={cn('text-muted-foreground hover:text-foreground text-sm', focusRing)}
+                aria-label={locale.dateRangePicker.clearDates}
+              >
+                {locale.dateRangePicker.clear}
+              </button>
+            )}
           </div>
         </div>
       )
@@ -813,7 +946,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
 
     // --- Calendar variant render ---
 
-    if (variant === 'calendar') {
+    if (variant !== 'input') {
       const triggerText =
         currentStart && currentEnd
           ? `${formatDate(currentStart, format)} ~ ${formatDate(currentEnd, format)}`
@@ -866,6 +999,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             : triggerState
 
       return (
+        // Escape is delegated from the field and calendar controls. The
+        // wrapper itself has no keyboard interaction or tab stop.
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
         <div
           ref={(node) => {
             ;(containerRef as React.MutableRefObject<HTMLDivElement | null>).current = node
@@ -875,44 +1011,123 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               ;(ref as React.MutableRefObject<HTMLDivElement | null>).current = node
             }
           }}
-          className={cn('relative inline-block', className)}
+          className={cn('relative inline-block', singleInput && 'w-72 max-w-full', className)}
           {...rootProps}
+          onKeyDown={
+            singleInput
+              ? (event) => {
+                  rootProps.onKeyDown?.(event)
+                  if (!event.defaultPrevented) handleRangeKeyDown(event)
+                }
+              : rootProps.onKeyDown
+          }
         >
           {/* The trigger is the control the user focuses, so it carries aria-invalid. ARIA 1.2
               makes it global; aria-query follows the 1.3 draft that limits it by role.
               Storybook axe is the arbiter here (a11y-semantics D8). It arrives through the
               triggerNaming spread, which jsx-a11y does not inspect. */}
-          <button
-            ref={calendarTriggerRef}
-            type="button"
-            onClick={handleCalendarToggle}
-            disabled={disabled}
-            data-testid="calendar-trigger"
-            aria-haspopup="dialog"
-            aria-expanded={calendarOpen}
-            aria-controls={calendarOpen ? popoverId : undefined}
-            {...triggerNaming}
-            className={cn(
-              'border-input bg-background inline-flex items-center gap-2 rounded-md border',
-              triggerSizeStyles[size],
-              'ring-offset-background',
-              'focus-visible:border-primary',
-              focusRingTight,
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              error && 'border-destructive focus-visible:border-destructive',
-              calendarOpen && ACTIVE_FIELD_FRAME,
-              !(currentStart && currentEnd) && 'text-muted-foreground'
-            )}
-          >
-            <CalendarIcon className={iconSizeStyles[size]} />
-            <span id={valueId}>{triggerText}</span>
-          </button>
+          {singleInput ? (
+            <div className="relative">
+              <input
+                ref={rangeInputRef}
+                id={idProp}
+                type="text"
+                value={rangeDraft ?? rangeText}
+                onChange={(event) => {
+                  setRangeDraft(event.target.value)
+                  setRangeInvalid(false)
+                }}
+                onBlur={commitRangeInput}
+                placeholder={placeholder ?? `${format} – ${format}`}
+                disabled={disabled}
+                aria-label={
+                  ariaLabelProp ??
+                  (idProp || ariaLabelledByProp ? undefined : locale.dateRangePicker.selectRange)
+                }
+                aria-labelledby={ariaLabelledByProp}
+                title={idProp && !ariaLabelProp ? locale.dateRangePicker.selectRange : undefined}
+                aria-describedby={mergeDescribedBy(
+                  ariaDescribedByProp,
+                  (errorMessage || rangeInvalid) && errorId
+                )}
+                aria-invalid={invalidAttr(error || rangeInvalid, ariaInvalidProp)}
+                className={cn(
+                  'border-input bg-background w-full min-w-0 rounded-md border',
+                  inputSizeStyles[size],
+                  showRangeClear && 'pr-20',
+                  'placeholder:text-muted-foreground focus-visible:border-primary',
+                  focusRingTight,
+                  'disabled:cursor-not-allowed disabled:opacity-50',
+                  (error || rangeInvalid) && 'border-destructive focus-visible:border-destructive'
+                )}
+              />
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={handleCalendarToggle}
+                aria-label={locale.datePicker.openCalendar}
+                aria-haspopup="dialog"
+                aria-expanded={calendarOpen && !disabled}
+                aria-controls={calendarOpen && !disabled ? popoverId : undefined}
+                className={cn(
+                  'text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2',
+                  focusRingTight,
+                  'disabled:cursor-not-allowed disabled:opacity-50'
+                )}
+              >
+                <CalendarIcon className={iconSizeStyles[size]} />
+              </button>
+              {showRangeClear && (
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    handleCalendarClear()
+                    rangeInputRef.current?.focus()
+                  }}
+                  aria-label={locale.dateRangePicker.clearDates}
+                  className={cn(
+                    'text-muted-foreground absolute top-1/2 right-12 -translate-y-1/2',
+                    focusRingTight
+                  )}
+                >
+                  <X className={iconSizeStyles[size]} />
+                </button>
+              )}
+            </div>
+          ) : (
+            <button
+              ref={calendarTriggerRef}
+              type="button"
+              onClick={handleCalendarToggle}
+              disabled={disabled}
+              data-testid="calendar-trigger"
+              aria-haspopup="dialog"
+              aria-expanded={calendarOpen}
+              aria-controls={calendarOpen ? popoverId : undefined}
+              {...triggerNaming}
+              className={cn(
+                'border-input bg-background inline-flex items-center gap-2 rounded-md border',
+                triggerSizeStyles[size],
+                'ring-offset-background',
+                'focus-visible:border-primary',
+                focusRingTight,
+                'disabled:cursor-not-allowed disabled:opacity-50',
+                error && 'border-destructive focus-visible:border-destructive',
+                calendarOpen && ACTIVE_FIELD_FRAME,
+                !(currentStart && currentEnd) && 'text-muted-foreground'
+              )}
+            >
+              <CalendarIcon className={iconSizeStyles[size]} />
+              <span id={valueId}>{triggerText}</span>
+            </button>
+          )}
 
-          {calendarOpen && renderDualMonthCalendar(naming)}
+          {calendarOpen && (!singleInput || !disabled) && renderDualMonthCalendar(naming)}
 
-          {errorMessage && (
+          {(errorMessage || (singleInput && rangeInvalid)) && (
             <p id={errorId} className="text-destructive mt-1.5 text-xs">
-              {errorMessage}
+              {errorMessage ?? locale.dateRangePicker.invalidRange ?? 'Enter a valid date range.'}
             </p>
           )}
         </div>

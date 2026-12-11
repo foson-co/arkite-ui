@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, it, expect } from 'vitest'
 import { DateRangePicker } from './DateRangePicker'
 
@@ -16,6 +17,33 @@ async function getAXName(selector: string) {
 
 const range = { start: new Date(2026, 11, 1), end: new Date(2026, 11, 9) }
 const rangeText = '2026-12-01 ~ 2026-12-09'
+
+describe.skipIf(!realBrowser)('DateRangePicker single input in Chromium', () => {
+  it('uses the visible field label in the accessibility tree and restores focus on Escape', async () => {
+    render(
+      <>
+        <label htmlFor="report-period">Reporting period</label>
+        <DateRangePicker variant="single-input" id="report-period" value={range} />
+      </>
+    )
+    const input = screen.getByRole('textbox', { name: 'Reporting period' })
+    expect(await getAXName('#report-period')).toMatchObject({
+      role: 'textbox',
+      name: 'Reporting period',
+    })
+    await userEvent.tab()
+    expect(input).toHaveFocus()
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('dialog', { name: 'Reporting period Select date range' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Tuesday, December 1, 2026' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(screen.getByRole('button', { name: 'Wednesday, December 2, 2026' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(input).toHaveFocus()
+  })
+})
 
 describe.skipIf(!realBrowser)('DateRangePicker calendar trigger name in Chromium (CDP)', () => {
   it('<label for> + id: "<label> <range>"', async () => {

@@ -85,6 +85,39 @@ export const PickerWithFileList: Story = {
   render: () => <PickerWithFileListDemo />,
 }
 
+export const ImportFileField: Story = {
+  render: () => <ImportFileFieldDemo />,
+}
+
+function ImportFileFieldDemo() {
+  const [files, setFiles] = useState<File[]>([])
+  const [error, setError] = useState('')
+  return (
+    <div className="grid max-w-sm gap-2">
+      <p id="import-title" className="text-sm font-medium">
+        Import spreadsheet
+      </p>
+      <FileUpload
+        variant="field"
+        aria-labelledby="import-title"
+        aria-describedby="import-formats"
+        accept=".csv,.xlsx,.xls"
+        value={files}
+        onChange={setFiles}
+        onError={setError}
+      />
+      <p id="import-formats" className="text-muted-foreground text-xs">
+        CSV, XLSX, or XLS
+      </p>
+      {error && (
+        <p role="alert" className="text-destructive text-sm">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function PickerWithFileListDemo() {
   const [files, setFiles] = useState<File[]>([])
   return (

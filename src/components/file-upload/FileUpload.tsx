@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useId,
   useRef,
   useState,
   type DragEvent,
@@ -11,6 +12,7 @@ import { focusRing, focusRingPeerFocus } from '../../utils/focus'
 import { isInteractiveTarget } from '../../utils/interactive-target'
 import { Upload, X, File, Image, FileText, FileArchive } from 'lucide-react'
 import { useLocale } from '../../locale'
+import { mergeDescribedBy } from '../../utils/field-a11y'
 
 export interface FileUploadProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -34,8 +36,10 @@ export interface FileUploadProps extends Omit<
    * accept remains a hint to the native file picker.
    */
   onFilesSelected?: (files: File[], source: 'picker' | 'drop') => void
-  /** Show the dropzone. Set false to use a picker button instead. Defaults to true. */
+  /** Show the dropzone when variant is omitted. Defaults to true. */
   showDropzone?: boolean
+  /** 'field' renders a picker-only row with the selected filename or file count. */
+  variant?: 'dropzone' | 'button' | 'field'
   /** On error */
   onError?: (error: string) => void
   /** Disabled state */
@@ -92,8 +96,9 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
       onError,
       onFilesSelected,
       showDropzone = true,
+      variant,
       disabled = false,
-      showFileList = true,
+      showFileList = variant !== 'field' || multiple,
       children,
       dropzoneClassName,
       ...props
@@ -101,8 +106,10 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     ref
   ) => {
     const locale = useLocale()
+    const selectionId = useId()
     const inputRef = useRef<HTMLInputElement>(null)
     const [isDragging, setIsDragging] = useState(false)
+    const layout = variant ?? (showDropzone ? 'dropzone' : 'button')
 
     const handleFiles = (fileList: FileList | null, source: 'picker' | 'drop') => {
       if (!fileList || disabled) return
@@ -189,9 +196,14 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     }
 
     const handleRemove = (index: number) => {
+      if (!multiple && inputRef.current) inputRef.current.value = ''
       const newFiles = value.filter((_, i) => i !== index)
       onChange?.(newFiles)
     }
+    const fieldSummary =
+      value.length > 1
+        ? (locale.fileUpload.selectedFiles?.(value.length) ?? `${value.length} files selected`)
+        : (value[0]?.name ?? locale.fileUpload.noFilesSelected ?? 'No file selected')
 
     return (
       <div className={cn('space-y-4', className)}>
@@ -211,11 +223,69 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
           tabIndex={-1}
           aria-hidden="true"
           aria-label={locale.fileUpload.uploadFile}
-          onChange={(e) => handleFiles(e.target.files, 'picker')}
+          onChange={(event) => {
+            const input = event.currentTarget
+            handleFiles(input.files, 'picker')
+            // App-owned uploads may retry the same file. Keep native form
+            // selections intact when a form needs to validate or submit them.
+            if (onFilesSelected && !input.name && !input.required) input.value = ''
+          }}
           {...props}
         />
 
-        {showDropzone ? (
+        {layout === 'field' ? (
+          <div
+            className={cn(
+              'border-input bg-background flex min-w-0 items-center gap-2 rounded-md border p-1.5',
+              focusRingPeerFocus
+            )}
+          >
+            <button
+              type="button"
+              onClick={handleClick}
+              disabled={disabled}
+              aria-label={props['aria-label']}
+              aria-labelledby={props['aria-labelledby']}
+              aria-describedby={mergeDescribedBy(props['aria-describedby'], selectionId)}
+              className={cn(
+                filePickerButtonStyles,
+                'shrink-0 px-2 py-1',
+                focusRing,
+                disabledPickerStyles
+              )}
+            >
+              <File className="size-4" aria-hidden="true" />
+              {value.length > 0 && !multiple
+                ? locale.fileUpload.replace
+                : (locale.fileUpload.chooseFiles ?? locale.fileUpload.uploadFile)}
+            </button>
+            <span
+              id={selectionId}
+              aria-live="polite"
+              className={cn(
+                'min-w-0 flex-1 text-sm wrap-anywhere',
+                !value.length && 'text-muted-foreground'
+              )}
+            >
+              {fieldSummary}
+            </span>
+            {!showFileList && value.length === 1 && onChange && (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => handleRemove(0)}
+                className={cn(
+                  'text-muted-foreground hover:text-foreground shrink-0 rounded-md p-1',
+                  focusRing,
+                  disabledPickerStyles
+                )}
+                aria-label={locale.fileUpload.remove}
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        ) : layout === 'dropzone' ? (
           <div
             role="button"
             aria-label={locale.fileUpload.uploadFiles}
@@ -297,13 +367,15 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
                   </div>
                   <button
                     type="button"
+                    disabled={disabled}
                     onClick={(e) => {
                       e.stopPropagation()
                       handleRemove(index)
                     }}
                     className={cn(
                       'text-muted-foreground hover:text-foreground shrink-0 rounded-md p-1',
-                      focusRing
+                      focusRing,
+                      disabledPickerStyles
                     )}
                   >
                     <X className="h-4 w-4" />
