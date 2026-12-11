@@ -107,7 +107,7 @@ export const zhTW: ArkiteLocale = {
   },
   copyButton: {
     copy: '複製',
-    copied: '已複製！',
+    copied: '已複製',
     copyAria: '複製到剪貼簿',
     copiedAria: '已複製',
     copyValue: '複製內容',
@@ -155,7 +155,7 @@ export const zhTW: ArkiteLocale = {
     replace: '更換',
     removeImage: '移除圖片',
     preview: '預覽',
-    dropzone: '拖放檔案至此，或點擊上傳',
+    dropzone: '拖放檔案至此，或點選上傳',
     anyFileType: '不限檔案格式',
     acceptedTypes: (accept) => `可接受格式：${accept}`,
     maxSizeNote: (size) => `大小上限：${size}`,
@@ -197,6 +197,7 @@ export const zhTW: ArkiteLocale = {
     toggle: '切換',
   },
   filterSelect: {
+    formatAllLabel: (label, allLabel) => `${label}：${allLabel}`,
     all: '全部',
   },
   pageHeader: {

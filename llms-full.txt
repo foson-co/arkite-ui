@@ -305,7 +305,7 @@ Focus, hover, "you are here", links and selection each have one look across the 
 - **`variant="gradient"` is deprecated** (Button, CopyButton): since v0.25.0 it looks and behaves exactly like `primary` — the theme's primary fill, its hover and the AA guarantee — and warns once in development; it is removed in v1.0. Replace it by omitting `variant` or writing `variant="primary"`. The `gradient-primary`, `gradient-accent` and `gradient-mesh` utilities stay: they are brand-fixed decorative backgrounds that do not follow the theme and carry no text-contrast guarantee, and no component uses them. If you need the old violet button, write `className="gradient-primary text-white"` and check the contrast yourself.
 - **The hover direction resolves on `:root`,** like the fill and the foreground. A nested `.dark` does not change it — a theme file's `.dark { --primary-hover-mix: … }` also matches a dark sidebar inside a light page, but the buttons there keep the page's light fill and the page's hover. `--primary-hover-mix` set on a subtree has no effect.
 - **A subtree that needs another direction sets `--color-primary-hover-mix`** (any CSS color). For example, a brand color with a white foreground under a `createTheme()` theme whose mode lightens (`primary-hover-mix: 0 0% 100%`) inherits that lightening; set `--color-primary-hover-mix: black` on the subtree next to its `--color-primary`.
-- **A whole theme on a subtree: `applyTheme(theme, el)` / `applyDarkTheme(theme, el)`.** On an element inside `<body>` (an app's `#root`, a tenant section, an embedded widget) they write the theme's tokens and also `el`'s `--color-primary`, `--color-primary-foreground` and `--color-primary-hover-mix`, as literal colors in its inline style (`hsl(<primary>)`, `hsl(<primary-foreground>)`, and `hsl(<primary-hover-mix>)` or black when the theme has none). Everything inside `el` then paints the theme's primary and hovers in the theme's own direction, whatever the page's theme, a theme file's `.dark` rules or `el`'s own classes say; a theme painting the default ink still lightens. No CSS of your own is needed. Applying another theme to `el` replaces all three; to take the theme off, remove those inline properties (or `el`'s `style` attribute). Only these three change: every other token (`ring`, `input`, `link`, background, borders, `secondary` …) keeps the page's value — links and the current item in navigation (`text-link`) inside `el` keep the page's link color — and portals mounted on `<body>` (Modal, Popover, Toast) are outside `el`'s subtree, so they keep the page's primary and hover. On `<html>` and on `<body>` itself they write the theme's tokens only, as before v0.25.0 — the page's colors resolve on `:root`, and `<body>` is not re-declared by the hover rules, so a fill written there could not get the theme's hover; apply a whole-page theme to `<html>` and a subtree theme to an element inside `<body>`. Without JavaScript (server-rendered CSS), write the same three as literal colors in a rule on the subtree, for example, the violet preset in light mode: `.tenant { --color-primary: hsl(250 100% 65%); --color-primary-foreground: hsl(0 0% 100%); --color-primary-hover-mix: hsl(0 0% 0%); }` — literals, not `hsl(var(--primary))`, so neither the order of the stylesheets nor a `.dark` rule can change them. Before v0.25.0, `applyTheme(theme, el)` changed the raw tokens only and the subtree kept the page's primary.
+- **A whole theme on a subtree: `applyTheme(theme, el)` / `applyDarkTheme(theme, el)`.** On an element inside `<body>` (an app's `#root`, a tenant section, an embedded widget) they write the theme's tokens and also `el`'s `--color-primary`, `--color-primary-foreground` and `--color-primary-hover-mix`, as literal colors in its inline style (`hsl(<primary>)`, `hsl(<primary-foreground>)`, and `hsl(<primary-hover-mix>)` or black when the theme has none). Everything inside `el` then paints the theme's primary and hovers in the theme's own direction, whatever the page's theme, a theme file's `.dark` rules or `el`'s own classes say; a theme painting the default ink still lightens. No CSS of your own is needed. Applying another theme to `el` replaces all three; to take the theme off, remove those inline properties (or `el`'s `style` attribute). Only these three change: every other token (`ring`, `input`, `link`, background, borders, `secondary` …) keeps the page's value — links and the current item in navigation (`text-link`) inside `el` keep the page's link color — and portals mounted on `<body>` (Modal, Popover) are outside `el`'s subtree, so they keep the page's primary and hover. On `<html>` and on `<body>` itself they write the theme's tokens only, as before v0.25.0 — the page's colors resolve on `:root`, and `<body>` is not re-declared by the hover rules, so a fill written there could not get the theme's hover; apply a whole-page theme to `<html>` and a subtree theme to an element inside `<body>`. Without JavaScript (server-rendered CSS), write the same three as literal colors in a rule on the subtree, for example, the violet preset in light mode: `.tenant { --color-primary: hsl(250 100% 65%); --color-primary-foreground: hsl(0 0% 100%); --color-primary-hover-mix: hsl(0 0% 0%); }` — literals, not `hsl(var(--primary))`, so neither the order of the stylesheets nor a `.dark` rule can change them. Before v0.25.0, `applyTheme(theme, el)` changed the raw tokens only and the subtree kept the page's primary.
 
 ### You are here
 
@@ -512,6 +512,44 @@ Every built-in string (placeholders, empty states, pagination, calendar month/we
 2. Per-instance text still goes through props (`placeholder`, `emptyMessage`, …) — props always win over the locale.
 3. Never hardcode UI strings that a component already provides via locale; partial locales (`{ spinner: { loading: '…' } }`) fall back to English per key.
 
+### Forms and feedback inside overlays
+
+Mount `ToastContainer` or `AnimatedToastContainer` in the app shell, outside stacking contexts created by properties such as `transform`, `isolation: isolate` or a positioned ancestor with its own `z-index`. Both containers default to layer 60, above Modal and Drawer at layer 50. If the app shell creates a stacking context, mount the container in a body-level portal so its layer can compete with the dialog portal.
+
+For form errors inside a Modal or Drawer, render the message in the scrollable dialog body beside its field. For app-managed validation, use `noValidate` on the form, set the field error on submit and focus the first invalid input. If you keep native constraints, handle `onInvalid` to show the message inline when the browser blocks submission.
+
+```tsx
+<FormField label="Email" errorMessage={emailError}>
+  <FormControl>
+    <Input name="email" type="email" required />
+  </FormControl>
+  <FormMessage />
+</FormField>
+```
+
+Use a visible explanation for a disabled action. Associate it with the button using `aria-describedby` so the reason is available without hover.
+
+```tsx
+<Button disabled aria-describedby="save-reason">Save</Button>
+<p id="save-reason">Add a recipient to enable saving.</p>
+```
+
+Drawer forwards `style` and `className` to its panel. Override a side drawer's width with a responsive CSS value, for example `<Drawer open={open} onClose={close} position="right" style={{ width: 'min(100%, 42rem)' }} />`.
+
+Use `NumberInput` when the value is a number. When the stored value must preserve the user's exact text, including trailing zeros, keep it as a string and validate it on submit.
+
+```tsx
+<Input
+  aria-label="Amount"
+  type="text"
+  inputMode="decimal"
+  value={amountText}
+  onChange={(event) => setAmountText(event.currentTarget.value)}
+/>
+```
+
+Use `FileUploadButton` when the UI only needs a file picker. Its `onChange` receives the selected files, which the app can validate immediately or submit for server-side validation.
+
 
 ---
 
@@ -658,7 +696,7 @@ type ArkiteLocale {
   emptyState: { noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }
   fileUpload: { uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }
   filterBar: { searchPlaceholder: string; }
-  filterSelect: { all: string; }
+  filterSelect: { formatAllLabel?: (label: string, allLabel: string) => string; all: string; }
   label: { optional: string; }
   modal: { close: string; }
   numberInput: { increment: string; decrement: string; }
@@ -1495,7 +1533,7 @@ type PartialArkiteLocale {
   emptyState?: Partial<{ noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }> | undefined
   fileUpload?: Partial<{ uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }> | undefined
   filterBar?: Partial<{ searchPlaceholder: string; }> | undefined
-  filterSelect?: Partial<{ all: string; }> | undefined
+  filterSelect?: Partial<{ formatAllLabel?: (label: string, allLabel: string) => string; all: string; }> | undefined
   label?: Partial<{ optional: string; }> | undefined
   modal?: Partial<{ close: string; }> | undefined
   numberInput?: Partial<{ increment: string; decrement: string; }> | undefined

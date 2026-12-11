@@ -214,7 +214,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       if (!isOpen) return
 
       const handleEscape = (e: KeyboardEvent) => {
-        if (e.key !== 'Escape') return
+        if (e.key !== 'Escape' || e.isComposing) return
         setOpen(false)
         if (document.activeElement !== inputRef.current) {
           skipOpenOnFocusRef.current = true

@@ -110,7 +110,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
       if (!open || !closeOnEscape) return
 
       const handleEscape = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
+        if (e.key === 'Escape' && !e.isComposing) {
           onClose()
         }
       }

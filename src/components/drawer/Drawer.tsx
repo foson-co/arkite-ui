@@ -179,7 +179,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       if (!open || !closeOnEscape) return
 
       const handleEscape = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
+        if (e.key === 'Escape' && !e.isComposing) {
           onClose()
         }
       }

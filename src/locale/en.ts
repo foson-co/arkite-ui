@@ -202,6 +202,7 @@ export const enUS: ArkiteLocale = {
     toggle: 'Toggle',
   },
   filterSelect: {
+    formatAllLabel: (label, allLabel) => `${label}: ${allLabel}`,
     all: 'All',
   },
   pageHeader: {

@@ -139,7 +139,7 @@ type ArkiteLocale {
   emptyState: { noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }
   fileUpload: { uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }
   filterBar: { searchPlaceholder: string; }
-  filterSelect: { all: string; }
+  filterSelect: { formatAllLabel?: (label: string, allLabel: string) => string; all: string; }
   label: { optional: string; }
   modal: { close: string; }
   numberInput: { increment: string; decrement: string; }
@@ -976,7 +976,7 @@ type PartialArkiteLocale {
   emptyState?: Partial<{ noResultsTitle: string; noResultsDescription: string; noDataTitle: string; noDataDescription: string; errorTitle: string; errorDescription: string; retryLabel: string; unexpectedError: string; }> | undefined
   fileUpload?: Partial<{ uploadFile: string; uploadFiles: string; uploadImage: string; addImage: string; upload: string; remove: string; replace: string; removeImage: string; preview: string; dropzone: string; anyFileType: string; acceptedTypes: (accept: string) => string; maxSizeNote: (size: string) => string; maxSizeHint: (size: string) => string; fileTooLarge: (name: string, size: string) => string; fileNotAccepted: (name: string) => string; tooManyFiles: (max: number) => string; }> | undefined
   filterBar?: Partial<{ searchPlaceholder: string; }> | undefined
-  filterSelect?: Partial<{ all: string; }> | undefined
+  filterSelect?: Partial<{ formatAllLabel?: (label: string, allLabel: string) => string; all: string; }> | undefined
   label?: Partial<{ optional: string; }> | undefined
   modal?: Partial<{ close: string; }> | undefined
   numberInput?: Partial<{ increment: string; decrement: string; }> | undefined

@@ -216,6 +216,7 @@ export interface ArkiteLocale {
     toggle: string
   }
   filterSelect: {
+    formatAllLabel?: (label: string, allLabel: string) => string
     all: string
   }
   pageHeader: {

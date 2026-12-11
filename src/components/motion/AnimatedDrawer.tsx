@@ -165,7 +165,7 @@ export const AnimatedDrawer = forwardRef<HTMLDivElement, AnimatedDrawerProps>(
     useEffect(() => {
       if (!open || !closeOnEscape) return
       const handleEscape = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') onClose()
+        if (e.key === 'Escape' && !e.isComposing) onClose()
       }
       document.addEventListener('keydown', handleEscape)
       return () => document.removeEventListener('keydown', handleEscape)

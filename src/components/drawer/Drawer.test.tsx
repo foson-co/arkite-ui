@@ -62,6 +62,20 @@ describe('Drawer', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('leaves Escape to the IME while composing', () => {
+    const onClose = vi.fn()
+    render(
+      <Drawer open onClose={onClose}>
+        <input aria-label="Name" />
+      </Drawer>
+    )
+    const input = screen.getByRole('textbox', { name: 'Name' })
+    expect(fireEvent.keyDown(input, { key: 'Escape', isComposing: true })).toBe(true)
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it('does not close on escape when closeOnEscape is false', async () => {
     const onClose = vi.fn()
     vi.useFakeTimers({ shouldAdvanceTime: true })

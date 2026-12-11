@@ -165,7 +165,7 @@ export function AnimatedToastContainer({
     <div
       {...toastRegionProps}
       className={cn(
-        'pointer-events-none fixed z-50 flex flex-col gap-2',
+        'pointer-events-none fixed z-[60] flex flex-col gap-2',
         positionStyles[position],
         className
       )}
