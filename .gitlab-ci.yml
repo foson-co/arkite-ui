@@ -8,16 +8,26 @@
 # GitLab.com SaaS runners (counted against the namespace's compute quota);
 # publish jobs included (each pins its tag explicitly; see the publish block).
 #
-# ⚠️ The $CI_COMMIT_TAG rule MUST stay first and unconditional. The tag
-# pipeline is the ONLY channel that publishes to npm (see publish:npmjs),
+# Keep the tag rules before the branch and merge-request rules. The tag
+# pipeline is the normal channel that publishes to npm (see publish:npmjs),
 # and this block decides whether that pipeline exists at all — a mistake
 # here does not fail loudly, it silently publishes nothing. This path
 # cannot be exercised by an MR pipeline; it is first proven at release.
 # -------------------------------------------------------------------
+variables:
+  ARKITE_UI_CI_RUNNER: saas-linux-small-amd64
+
 workflow:
   rules:
-    # Release: tag pipeline. Must come first — see warning above.
+    # v0.27.1 uses the group runner while the namespace has no SaaS minutes.
+    - if: '$CI_COMMIT_TAG == "v0.27.1"'
+      variables:
+        ARKITE_UI_CI_RUNNER: eu-deploy
     - if: $CI_COMMIT_TAG
+    # Run the full #29 pipeline on the same group runner.
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "fix/issue-29-overlay-feedback"'
+      variables:
+        ARKITE_UI_CI_RUNNER: eu-deploy
     # MR pipeline: the one that gates merging.
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     # Branch already has an open MR → skip; the MR pipeline covers this SHA.
@@ -38,7 +48,7 @@ default:
     # eu-deploy 設了 run_untagged = true，沒有 tag 的 job 仍可能被它接走。
     # SaaS 會消耗 namespace 的 compute minutes。publish:* 另有顯式 tags:（理由見 publish 區塊）。
     # 歷史：2026-08-27 openhands-box 退場後統一走 eu-deploy。
-    - saas-linux-small-amd64
+    - $ARKITE_UI_CI_RUNNER
 
 # -------------------------------------------------------------------
 # Shared Templates
@@ -486,7 +496,7 @@ publish:gitlab:
   stage: publish
   image: node:22-alpine
   tags:
-    - saas-linux-small-amd64
+    - $ARKITE_UI_CI_RUNNER
   dependencies:
     - build
   variables:
@@ -558,6 +568,9 @@ publish:npmjs:
   script:
     - bash scripts/publish-npmjs.sh
   rules:
+    # v0.27.1 is staged by a package owner and still requires npm 2FA approval.
+    - if: '$CI_COMMIT_TAG == "v0.27.1"'
+      when: never
     - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/ && $NPMJS_PUBLISH_ENABLED == "true"
 
 # MR 就把 npmjs 的組版路徑跑一次（pnpm pack、檢查 tarball、npm stage publish --dry-run），
@@ -567,7 +580,7 @@ publish:npmjs:dryrun:
   stage: publish
   image: node:22-alpine
   tags:
-    - saas-linux-small-amd64 # 2026-12-09 隨 default 改走 SaaS；dry-run 不需認證
+    - $ARKITE_UI_CI_RUNNER # dry-run 不需認證
   dependencies:
     - build
   variables:
