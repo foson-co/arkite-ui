@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.28.0
+### Minor Changes
+
+- 1ad1a2c: Add an editable single-field DateRangePicker mode and a compact FileUpload field with filename, replacement, and removal. Disabled file upload controls keep the selected files locked.
+
+### Patch Changes
+
+- 44adde2: Keep Escape in the IME during text composition, render toasts above dialog layers, and localize FilterSelect's labeled all option with an optional locale formatter. Update Traditional Chinese feedback copy and document overlay form, sizing and input patterns. Surface native validation messages inside dialogs. FileUpload supports a picker-only layout and a raw selection callback for app-managed validation.
+
 ## 0.27.0
 ### Minor Changes
 
