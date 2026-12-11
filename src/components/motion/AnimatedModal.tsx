@@ -1,3 +1,4 @@
+import { DialogValidationMessage, useDialogValidation } from '../form/dialog-validation'
 import {
   forwardRef,
   useEffect,
@@ -90,6 +91,7 @@ export const AnimatedModal = forwardRef<HTMLDivElement, AnimatedModalProps>(
   ) => {
     const modalRef = useRef<HTMLDivElement>(null)
     const locale = useLocale()
+    const validation = useDialogValidation(open, rest)
     const titleId = useId()
     const descriptionId = useId()
     const prefersReducedMotion = useReducedMotion()
@@ -217,6 +219,7 @@ export const AnimatedModal = forwardRef<HTMLDivElement, AnimatedModalProps>(
             className
           )}
           {...rest}
+          {...validation.panelHandlers}
         >
           {(title || description || showCloseButton) && (
             <div className="flex items-start justify-between gap-4 border-b p-4">
@@ -246,6 +249,7 @@ export const AnimatedModal = forwardRef<HTMLDivElement, AnimatedModalProps>(
               )}
             </div>
           )}
+          <DialogValidationMessage>{validation.message}</DialogValidationMessage>
           <div className="p-4">{children}</div>
           {footer && (
             <div className="flex items-center justify-end gap-2 border-t p-4">{footer}</div>

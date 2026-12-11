@@ -28,6 +28,14 @@ export interface FileUploadProps extends Omit<
   value?: File[]
   /** On files change */
   onChange?: (files: File[]) => void
+  /**
+   * Handle raw files from the picker or dropzone. When provided, the caller
+   * owns validation and updates value. onChange still handles removals.
+   * accept remains a hint to the native file picker.
+   */
+  onFilesSelected?: (files: File[], source: 'picker' | 'drop') => void
+  /** Show the dropzone. Set false to use a picker button instead. Defaults to true. */
+  showDropzone?: boolean
   /** On error */
   onError?: (error: string) => void
   /** Disabled state */
@@ -44,6 +52,12 @@ export interface FileUploadProps extends Omit<
   /** Dropzone class name */
   dropzoneClassName?: string
 }
+
+const filePickerButtonStyles = cn(
+  'bg-background inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors',
+  'hover:bg-muted'
+)
+const disabledPickerStyles = 'disabled:pointer-events-none disabled:opacity-50'
 
 const fileTypeIcons: Record<string, typeof File> = {
   image: Image,
@@ -76,6 +90,8 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
       value = [],
       onChange,
       onError,
+      onFilesSelected,
+      showDropzone = true,
       disabled = false,
       showFileList = true,
       children,
@@ -88,10 +104,15 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     const inputRef = useRef<HTMLInputElement>(null)
     const [isDragging, setIsDragging] = useState(false)
 
-    const handleFiles = (fileList: FileList | null) => {
+    const handleFiles = (fileList: FileList | null, source: 'picker' | 'drop') => {
       if (!fileList || disabled) return
 
       const files = Array.from(fileList)
+      if (onFilesSelected) {
+        if (files.length > 0) onFilesSelected(files, source)
+        return
+      }
+
       let validFiles: File[] = []
       let error: string | null = null
 
@@ -158,7 +179,7 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     const handleDrop = (e: DragEvent) => {
       e.preventDefault()
       setIsDragging(false)
-      handleFiles(e.dataTransfer.files)
+      handleFiles(e.dataTransfer.files, 'drop')
     }
 
     const handleClick = () => {
@@ -174,9 +195,8 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
 
     return (
       <div className={cn('space-y-4', className)}>
-        {/* Hidden input — out of the tab order: the dropzone is the one control. Script can
-            still focus it (ref.focus() from a form library, native required); the dropzone then
-            draws the frame (focusRingPeerFocus). */}
+        {/* Hidden input — out of the tab order. If a form library or native validation
+            focuses it, the visible control draws the frame (focusRingPeerFocus). */}
         <input
           ref={(node) => {
             ;(inputRef as React.MutableRefObject<HTMLInputElement | null>).current = node
@@ -191,56 +211,74 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
           tabIndex={-1}
           aria-hidden="true"
           aria-label={locale.fileUpload.uploadFile}
-          onChange={(e) => handleFiles(e.target.files)}
+          onChange={(e) => handleFiles(e.target.files, 'picker')}
           {...props}
         />
 
-        {/* Dropzone */}
-        <div
-          role="button"
-          aria-label={locale.fileUpload.uploadFiles}
-          tabIndex={disabled ? -1 : 0}
-          aria-disabled={disabled || undefined}
-          onClick={(e) => {
-            // `children` are presentational: a button or link placed there
-            // handles its own click and does not open the file picker.
-            if (isInteractiveTarget(e.target, e.currentTarget)) return
-            handleClick()
-          }}
-          onKeyDown={(e) => {
-            // Only when the drop zone itself is focused — preventDefault on a
-            // focused inner button's Enter/Space would cancel its own click.
-            if (e.target !== e.currentTarget) return
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
+        {showDropzone ? (
+          <div
+            role="button"
+            aria-label={locale.fileUpload.uploadFiles}
+            tabIndex={disabled ? -1 : 0}
+            aria-disabled={disabled || undefined}
+            onClick={(e) => {
+              // `children` are presentational: a button or link placed there
+              // handles its own click and does not open the file picker.
+              if (isInteractiveTarget(e.target, e.currentTarget)) return
               handleClick()
-            }
-          }}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          className={cn(
-            'relative flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 transition-colors',
-            focusRing,
-            focusRingPeerFocus,
-            isDragging
-              ? 'border-primary bg-primary/5'
-              : 'border-muted-foreground/25 hover:border-muted-foreground/50',
-            disabled && 'pointer-events-none cursor-not-allowed',
-            dropzoneClassName
-          )}
-        >
-          {children || (
-            <>
-              <Upload className="text-muted-foreground mb-4 h-10 w-10" />
-              <p className="mb-1 text-sm font-medium">{locale.fileUpload.dropzone}</p>
-              <p className="text-muted-foreground text-xs">
-                {accept ? locale.fileUpload.acceptedTypes(accept) : locale.fileUpload.anyFileType}
-                {maxSize && ` \u2022 ${locale.fileUpload.maxSizeNote(formatFileSize(maxSize))}`}
-              </p>
-            </>
-          )}
-        </div>
+            }}
+            onKeyDown={(e) => {
+              // Only when the drop zone itself is focused — preventDefault on a
+              // focused inner button's Enter/Space would cancel its own click.
+              if (e.target !== e.currentTarget) return
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                handleClick()
+              }
+            }}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={cn(
+              'relative flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 transition-colors',
+              focusRing,
+              focusRingPeerFocus,
+              isDragging
+                ? 'border-primary bg-primary/5'
+                : 'border-muted-foreground/25 hover:border-muted-foreground/50',
+              disabled && 'pointer-events-none cursor-not-allowed',
+              dropzoneClassName
+            )}
+          >
+            {children || (
+              <>
+                <Upload className="text-muted-foreground mb-4 h-10 w-10" />
+                <p className="mb-1 text-sm font-medium">{locale.fileUpload.dropzone}</p>
+                <p className="text-muted-foreground text-xs">
+                  {accept ? locale.fileUpload.acceptedTypes(accept) : locale.fileUpload.anyFileType}
+                  {maxSize &&
+                    !onFilesSelected &&
+                    ` \u2022 ${locale.fileUpload.maxSizeNote(formatFileSize(maxSize))}`}
+                </p>
+              </>
+            )}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleClick}
+            disabled={disabled}
+            className={cn(
+              filePickerButtonStyles,
+              focusRing,
+              focusRingPeerFocus,
+              disabledPickerStyles
+            )}
+          >
+            <Upload className="h-4 w-4" />
+            {locale.fileUpload.uploadFile}
+          </button>
+        )}
 
         {/* File list */}
         {showFileList && value.length > 0 && (
@@ -334,13 +372,7 @@ export const FileUploadButton = forwardRef<HTMLButtonElement, FileUploadButtonPr
           type="button"
           onClick={handleClick}
           disabled={disabled}
-          className={cn(
-            'bg-background inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors',
-            'hover:bg-muted',
-            focusRing,
-            'disabled:pointer-events-none disabled:opacity-50',
-            className
-          )}
+          className={cn(filePickerButtonStyles, focusRing, disabledPickerStyles, className)}
           {...props}
         >
           <Upload className="h-4 w-4" />

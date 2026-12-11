@@ -695,6 +695,8 @@ type FileUploadProps {
   multiple?: boolean | undefined
   onChange?: ((files: File[]) => void) | undefined
   onError?: ((error: string) => void) | undefined
+  onFilesSelected?: ((files: File[], source: "picker" | "drop") => void) | undefined
+  showDropzone?: boolean | undefined
   showFileList?: boolean | undefined
   value?: File[] | undefined
 }

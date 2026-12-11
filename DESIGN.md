@@ -88,7 +88,7 @@ Focus, hover, "you are here", links and selection each have one look across the 
 - **Errors.** The frame stays in the `ring` color on a field with `error`; the error is the `destructive` border, which stays red while the field is focused.
 - **Contrast.** In the five built-in presets, light and dark, the outline measures at least 3:1 against `background`, `card`, `muted` and `secondary`, checked in a real browser on every merge request. A theme from `createTheme()` gets the same guarantee: its `ring` is deepened where the brand color would fall below 3:1 (see [Contrast](#contrast-wcag-aa)). A `--ring` you set yourself is yours to check.
 - **Your own components.** Write `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` (`focus-visible:outline-offset-0` for inputs and packed items). Add a bare `outline-ring` as well when the element has `transition-colors`, so the frame does not fade in, and do not put `transition-all` on it. Never write `outline-none` without a replacement, never `ring-ring/40` or any translucent ring, never draw focus as a `ring-*` box-shadow.
-- **Hidden native inputs.** A control drawn over a hidden native input keeps that input out of the tab order, so one control is one tab stop. `FileUpload` has a single stop, its drop zone, which draws the outset frame; when script focuses the hidden file input instead (`ref.focus()` from a form library on a validation error, or the browser's `required` check), the frame is drawn on the drop zone. `FileUploadButton` and `ImageUpload` likewise stop only on their visible buttons.
+- **Hidden native inputs.** A control drawn over a hidden native input keeps that input out of the tab order, so one control is one tab stop. `FileUpload` stops on its drop zone or picker button. When script or native validation focuses the hidden input, the visible control draws the focus frame. `FileUploadButton` and `ImageUpload` likewise stop only on their visible buttons.
 - **Clipping.** An outset frame needs 4px of room. Inside your own `overflow: hidden` container, give the container 2px or more of padding, or pass `focus-visible:outline-offset-0` in the component's `className`.
 - **Menus.** The highlighted item of `DropdownMenu`, the active option of `Combobox` and the selected item of `CommandPalette` — the item Enter runs — draw the tight frame in `ring` on top of their `bg-secondary` fill, whether the arrow keys or the pointer put it there (browsers do not reliably tell the two apart for menus that move focus on pointer move).
 - **No browser outlines.** Every focusable element the library renders draws this frame (or, for a hidden native input, the control it belongs to does); a source scan in the test suite fails on a new one that does not.
@@ -319,7 +319,7 @@ Every built-in string (placeholders, empty states, pagination, calendar month/we
 
 Mount `ToastContainer` or `AnimatedToastContainer` in the app shell, outside stacking contexts created by properties such as `transform`, `isolation: isolate` or a positioned ancestor with its own `z-index`. Both containers default to layer 60, above Modal and Drawer at layer 50. If the app shell creates a stacking context, mount the container in a body-level portal so its layer can compete with the dialog portal.
 
-For form errors inside a Modal or Drawer, render the message in the scrollable dialog body beside its field. For app-managed validation, use `noValidate` on the form, set the field error on submit and focus the first invalid input. If you keep native constraints, handle `onInvalid` to show the message inline when the browser blocks submission.
+For form errors inside a Modal or Drawer, render the message in the scrollable dialog body beside its field. For app-managed validation, use `noValidate` on the form, set the field error on submit and focus the first invalid input. When native constraints block submission, Modal, Drawer and their animated variants also show the browser’s first validation message inside the panel above the scrollable content. The browser still blocks submission and focuses the invalid control. If you already render your own message, call `preventDefault()` in that field’s `onInvalid` handler to suppress both the browser bubble and the panel message.
 
 ```tsx
 <FormField label="Email" errorMessage={emailError}>
@@ -351,4 +351,18 @@ Use `NumberInput` when the value is a number. When the stored value must preserv
 />
 ```
 
-Use `FileUploadButton` when the UI only needs a file picker. Its `onChange` receives the selected files, which the app can validate immediately or submit for server-side validation.
+Use `FileUploadButton` for a standalone picker. For a picker with the `FileUpload` file list and its built-in validation, set `showDropzone={false}`.
+
+Use `onFilesSelected(files, source)` to handle each batch in the app, including different validation timing for `'picker'` and `'drop'`. In this mode, `accept` still guides the native picker. The app validates the raw batch, supplies accepted files via `value`, and renders any per-file errors alongside the control. `onChange` continues to report removals from the list.
+
+```tsx
+<FileUpload
+  multiple
+  value={acceptedFiles}
+  onChange={setAcceptedFiles}
+  onFilesSelected={(files, source) => {
+    if (source === 'drop') queueFilesForReview(files)
+    else validatePickedFiles(files)
+  }}
+/>
+```

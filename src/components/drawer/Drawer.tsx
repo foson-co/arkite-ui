@@ -1,3 +1,4 @@
+import { DialogValidationMessage, useDialogValidation } from '../form/dialog-validation'
 import {
   forwardRef,
   useEffect,
@@ -144,6 +145,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
   ) => {
     const drawerRef = useRef<HTMLDivElement>(null)
     const locale = useLocale()
+    const validation = useDialogValidation(open, props)
     const titleId = useId()
     const descriptionId = useId()
     const [isVisible, setIsVisible] = useState(false)
@@ -283,6 +285,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
           )}
           onTransitionEnd={handleTransitionEnd}
           {...props}
+          {...validation.panelHandlers}
         >
           {/* Header */}
           {(title || description || showCloseButton) && (
@@ -315,6 +318,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
           )}
 
           {/* Body */}
+          <DialogValidationMessage>{validation.message}</DialogValidationMessage>
           <div className="flex-1 overflow-auto p-4">{children}</div>
 
           {/* Footer */}

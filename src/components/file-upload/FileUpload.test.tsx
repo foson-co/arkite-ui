@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
 import { FileUpload, FileUploadButton } from './FileUpload'
@@ -25,6 +25,64 @@ describe('FileUpload', () => {
     await userEvent.upload(input, file)
 
     expect(onChange).toHaveBeenCalledWith([file])
+  })
+
+  it('uses a picker-only button while keeping the file list and validation', async () => {
+    const onChange = vi.fn()
+    const existing = createFile('existing.txt', 5, 'text/plain')
+    const next = createFile('next.txt', 5, 'text/plain')
+    const { container } = render(
+      <FileUpload showDropzone={false} multiple value={[existing]} onChange={onChange} />
+    )
+
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!
+    const picker = screen.getByRole('button', { name: 'Upload file' })
+    const openPicker = vi.spyOn(input, 'click')
+    await userEvent.click(picker)
+    expect(openPicker).toHaveBeenCalledOnce()
+    expect(screen.getByText(existing.name)).toBeVisible()
+    expect(screen.queryByText('Drop files here or click to upload')).not.toBeInTheDocument()
+
+    fireEvent.drop(picker, { dataTransfer: { files: [next] } })
+    expect(onChange).not.toHaveBeenCalled()
+    await userEvent.upload(input, next)
+    expect(onChange).toHaveBeenCalledWith([existing, next])
+  })
+
+  it('hands raw files and their source to the caller and keeps removal controlled', async () => {
+    const onFilesSelected = vi.fn()
+    const onChange = vi.fn()
+    const onError = vi.fn()
+    const existing = createFile('existing.pdf', 1, 'application/pdf')
+    const picked = createFile('large.pdf', 10, 'application/pdf')
+    const dropped = createFile('notes.txt', 10, 'text/plain')
+    const { container } = render(
+      <FileUpload
+        accept=".pdf"
+        maxSize={1}
+        maxFiles={1}
+        value={[existing]}
+        onFilesSelected={onFilesSelected}
+        onChange={onChange}
+        onError={onError}
+      />
+    )
+
+    await userEvent.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, picked)
+    fireEvent.drop(screen.getByRole('button', { name: 'Upload files' }), {
+      dataTransfer: { files: [dropped] },
+    })
+
+    expect(onFilesSelected.mock.calls).toEqual([
+      [[picked], 'picker'],
+      [[dropped], 'drop'],
+    ])
+    expect(onChange).not.toHaveBeenCalled()
+    expect(onError).not.toHaveBeenCalled()
+    expect(screen.queryByText(dropped.name)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(onChange).toHaveBeenCalledWith([])
   })
 
   it('rejects files exceeding maxSize', async () => {

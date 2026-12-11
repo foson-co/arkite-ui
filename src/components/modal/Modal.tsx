@@ -1,3 +1,4 @@
+import { DialogValidationMessage, useDialogValidation } from '../form/dialog-validation'
 import {
   forwardRef,
   useEffect,
@@ -98,6 +99,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
   ) => {
     const modalRef = useRef<HTMLDivElement>(null)
     const locale = useLocale()
+    const validation = useDialogValidation(open, props)
     const titleId = useId()
     const descriptionId = useId()
     const hasMounted = useHasMounted()
@@ -216,6 +218,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
             className
           )}
           {...props}
+          {...validation.panelHandlers}
         >
           <PanelLayout onSubmit={onSubmit}>
             {/* Header */}
@@ -249,6 +252,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
             )}
 
             {/* Body — scrolls when the panel hits its height cap */}
+            <DialogValidationMessage>{validation.message}</DialogValidationMessage>
             <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
 
             {/* Footer */}
