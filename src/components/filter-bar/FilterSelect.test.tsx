@@ -33,6 +33,24 @@ describe('FilterSelect', () => {
     expect(screen.getByText('Status: All')).toBeInTheDocument()
   })
 
+  it('formats the labeled all option in Traditional Chinese', () => {
+    render(
+      <LocaleProvider locale={zhTW}>
+        <FilterSelect label="模式" />
+      </LocaleProvider>
+    )
+    expect(screen.getByRole('option', { name: '模式：全部' })).toBeInTheDocument()
+  })
+
+  it('keeps the default format for an existing partial locale', () => {
+    render(
+      <LocaleProvider locale={{ filterSelect: { all: 'Tous' } }}>
+        <FilterSelect label="Mode" />
+      </LocaleProvider>
+    )
+    expect(screen.getByRole('option', { name: 'Mode: Tous' })).toBeInTheDocument()
+  })
+
   it('supports custom allLabel', () => {
     render(<FilterSelect allLabel="全部" options={statusOptions} />)
     expect(screen.getByText('全部')).toBeInTheDocument()

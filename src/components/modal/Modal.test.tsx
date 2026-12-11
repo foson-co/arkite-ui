@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
 import { Modal } from './Modal'
@@ -40,6 +40,20 @@ describe('Modal', () => {
       </Modal>
     )
     await userEvent.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('leaves Escape to the IME while composing', () => {
+    const onClose = vi.fn()
+    render(
+      <Modal open onClose={onClose}>
+        <input aria-label="Name" />
+      </Modal>
+    )
+    const input = screen.getByRole('textbox', { name: 'Name' })
+    expect(fireEvent.keyDown(input, { key: 'Escape', isComposing: true })).toBe(true)
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.keyDown(input, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledOnce()
   })
 

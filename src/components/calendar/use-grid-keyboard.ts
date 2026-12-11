@@ -29,6 +29,10 @@ export interface UseGridKeyboardOptions {
   onNavigateToMonth: (month: Date) => void
   /** First day of week (0=Sun, 1=Mon). */
   weekStartsOn?: 0 | 1
+  /** Number of consecutive rendered months. */
+  visibleMonthCount?: 1 | 2
+  /** Prevent movement to a disabled day. */
+  isDateDisabled?: (date: Date) => boolean
 }
 
 /**
@@ -44,6 +48,8 @@ export function useGridKeyboard({
   currentMonth,
   onNavigateToMonth,
   weekStartsOn = 0,
+  visibleMonthCount = 1,
+  isDateDisabled,
 }: UseGridKeyboardOptions) {
   const [focusTarget, setFocusTarget] = useState<Date | null>(null)
 
@@ -55,7 +61,11 @@ export function useGridKeyboard({
   }, [focusTarget, containerRef])
 
   const focusDay = (target: Date) => {
-    if (!isSameMonth(target, currentMonth)) {
+    const secondMonth =
+      visibleMonthCount === 2
+        ? new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1)
+        : null
+    if (!isSameMonth(target, currentMonth) && !(secondMonth && isSameMonth(target, secondMonth))) {
       onNavigateToMonth(new Date(target.getFullYear(), target.getMonth(), 1))
     }
     // Clone so repeated requests for the same Date instance still re-trigger
@@ -94,7 +104,7 @@ export function useGridKeyboard({
         return
     }
     event.preventDefault()
-    focusDay(target)
+    if (!isDateDisabled?.(target)) focusDay(target)
   }
 
   return { focusDay, handleDayKeyDown }

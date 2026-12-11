@@ -296,7 +296,7 @@ export const TenantSwitcher = forwardRef<HTMLDivElement, TenantSwitcherProps>(
     // Escape is scoped to the panel (not document) so it only fires while
     // focus is inside, and stops there so an enclosing Modal stays open.
     const handlePanelKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-      if (e.key !== 'Escape') return
+      if (e.key !== 'Escape' || e.nativeEvent.isComposing) return
       e.stopPropagation()
       setIsOpen(false)
       setSearch('')

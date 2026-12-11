@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryFn } from '@storybook/react-vite'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { Modal } from '../../components/modal'
 import { Button } from '../../components/button'
 import { openDialog } from '../play-open-dialog'
@@ -78,7 +79,7 @@ const FormDialogDemo = () => {
         open={open}
         onClose={() => setOpen(false)}
         title="Create list"
-        description="onSubmit wraps the dialog in a real <form> — the footer submit button just works."
+        description="Enter a name for the new list."
         onSubmit={(e) => {
           e.preventDefault()
           setSaved(new FormData(e.currentTarget).get('name') as string)
@@ -107,6 +108,15 @@ const FormDialogDemo = () => {
 }
 
 export const FormDialog: StoryFn = () => <FormDialogDemo />
+FormDialog.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement)
+  const page = within(canvasElement.ownerDocument.body)
+  await userEvent.click(canvas.getByRole('button', { name: 'New list…' }))
+  const dialog = within(await page.findByRole('dialog', { name: 'Create list' }))
+  await userEvent.click(dialog.getByRole('button', { name: 'Create' }))
+  const alert = await dialog.findByRole('alert')
+  await waitFor(() => expect(alert).toBeVisible())
+}
 
 const LongContentDemo = () => {
   const [open, setOpen] = useState(false)

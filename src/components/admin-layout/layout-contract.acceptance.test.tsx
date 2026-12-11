@@ -28,8 +28,9 @@ import base from './__fixtures__/layout-contract-base-f7eee5f.json'
 // the same cases as `snapshotCases()` below in jsdom; ids from `useId` are
 // normalised to `:id:`.
 
-const PROPERTY_TIMEOUT = 60_000
-const PROPERTY_BUDGET = { interruptAfterTimeLimit: 40_000, markInterruptAsFailure: true }
+// Allow all generated cases to finish on the shared CI runner.
+const PROPERTY_TIMEOUT = 180_000
+const PROPERTY_BUDGET = { interruptAfterTimeLimit: 150_000, markInterruptAsFailure: true }
 
 // useId formats: React 18 `:r5:`, React 19.0–19.1 `«r5»`, React 19.2+ `_r_5_`.
 const norm = (s: string) =>

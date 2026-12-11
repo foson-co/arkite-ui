@@ -828,7 +828,7 @@ export function DataTable<T>({
             ref={columnToggleRef}
             className="relative"
             onKeyDown={(e) => {
-              if (e.key === 'Escape') setColumnToggleOpen(false)
+              if (e.key === 'Escape' && !e.nativeEvent.isComposing) setColumnToggleOpen(false)
             }}
           >
             <Button
@@ -965,7 +965,8 @@ export function DataTable<T>({
                           }}
                           className="relative inline-block"
                           onKeyDown={(e) => {
-                            if (e.key === 'Escape') setOpenFilterKey(null)
+                            if (e.key === 'Escape' && !e.nativeEvent.isComposing)
+                              setOpenFilterKey(null)
                           }}
                         >
                           <button

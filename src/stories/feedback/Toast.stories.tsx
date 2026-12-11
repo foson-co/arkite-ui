@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { toast, ToastContainer, useToast } from '../../components/toast'
 import { Button } from '../../components/button'
+import { Input } from '../../components/input'
+import { Modal } from '../../components/modal'
 
 const meta = {
   title: 'Feedback/Toast',
@@ -96,4 +99,43 @@ const FromErrorDemo = () => (
 
 export const FromError: Story = {
   render: () => <FromErrorDemo />,
+}
+
+const WhileEditingDemo = () => {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Edit list</Button>
+      <ToastContainer />
+      <Modal
+        open={open}
+        title="Edit list"
+        onClose={() => setOpen(false)}
+        onSubmit={(event) => {
+          event.preventDefault()
+          toast.success('Draft saved')
+        }}
+        footer={<Button type="submit">Save draft</Button>}
+      >
+        <label className="flex flex-col gap-1">
+          List name
+          <Input name="name" defaultValue="Weekly shopping" required />
+        </label>
+      </Modal>
+    </>
+  )
+}
+
+export const WhileEditing: Story = {
+  render: () => <WhileEditingDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const page = within(canvasElement.ownerDocument.body)
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit list' }))
+    const dialog = await page.findByRole('dialog', { name: 'Edit list' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save draft' }))
+    await expect(await canvas.findByRole('status')).toHaveTextContent('Draft saved')
+    await expect(dialog).toBeVisible()
+  },
 }

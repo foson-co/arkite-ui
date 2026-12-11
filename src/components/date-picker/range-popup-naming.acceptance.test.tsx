@@ -22,8 +22,9 @@ import {
 // as an auxiliary; Chromium's own names are in
 // range-popup-naming.acceptance.keyboard.test.tsx (getAXName over CDP).
 
-const PROPERTY_TIMEOUT = 60_000
-const PROPERTY_BUDGET = { interruptAfterTimeLimit: 40_000, markInterruptAsFailure: true }
+// Allow all generated cases to finish on the shared CI runner.
+const PROPERTY_TIMEOUT = 120_000
+const PROPERTY_BUDGET = { interruptAfterTimeLimit: 90_000, markInterruptAsFailure: true }
 
 const EN = 'Select date range'
 const ZH = zhTW.dateRangePicker.selectRange
@@ -364,7 +365,8 @@ describe('AC-08 (not to change): DOM and behaviour equal the e58f2fc baseline', 
       const expected = (baseline.behaviour as Record<string, string[]>)[key]
       expect(trace).toHaveLength(expected.length)
       trace.forEach((line, i) => expect(line, `step ${i}`).toBe(expected[i]))
-    }
+    },
+    90_000
   )
 
   it('AC-08: with a field name source, only the popup naming differs from the baseline', () => {

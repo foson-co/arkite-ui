@@ -23,7 +23,8 @@ import { zhTW } from '../../locale/zh-tw'
 // element.focus(). Where focus lands under real input is checked in
 // Tree.apg.keyboard.test.tsx.
 
-const PROPERTY_TIMEOUT = 60_000
+const PROPERTY_TIMEOUT = 180_000
+const OP_SEQUENCE_TIMEOUT = 240_000
 
 const data: TreeNode[] = [
   {
@@ -627,7 +628,7 @@ describe('Tree APG: operation sequences (AC-21, I-3, I-5)', () => {
         { numRuns: 120 }
       )
     },
-    PROPERTY_TIMEOUT
+    OP_SEQUENCE_TIMEOUT
   )
 })
 

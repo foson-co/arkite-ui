@@ -1,10 +1,102 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import fc from 'fast-check'
 import { createRef } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { DateRangePicker } from './DateRangePicker'
 import { FormControl, FormField, FormMessage } from '../form/Form'
+
+describe('DateRangePicker single input', () => {
+  it('commits a typed range in the supplied format and clears it from the field', async () => {
+    const onChange = vi.fn()
+    const onClear = vi.fn()
+    render(
+      <DateRangePicker
+        variant="single-input"
+        format="dd/MM/yyyy"
+        aria-label="Travel dates"
+        onChange={onChange}
+        onClear={onClear}
+      />
+    )
+    const input = screen.getByRole('textbox', { name: 'Travel dates' })
+    fireEvent.change(input, { target: { value: '18/02/2024 - 29/02/2024' } })
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      start: new Date(2024, 1, 18),
+      end: new Date(2024, 1, 29),
+    })
+    expect(input).toHaveValue('18/02/2024 – 29/02/2024')
+    await userEvent.click(screen.getByRole('button', { name: 'Clear dates' }))
+    expect(input).toHaveValue('')
+    expect(input).toHaveFocus()
+    expect(onClear).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    '2025-02-29 – 2025-03-07',
+    '2025-03-07 – 2025-03-06',
+    '2025-02-28 – 2025-03-07',
+    '2025-03-07 – 2025-04-01',
+    '2025-03-07 –',
+  ])('rejects invalid, incomplete or out-of-bounds drafts (%s)', (draft) => {
+    const onChange = vi.fn()
+    render(
+      <DateRangePicker
+        variant="single-input"
+        minDate={new Date(2025, 2, 1)}
+        maxDate={new Date(2025, 2, 31)}
+        onChange={onChange}
+      />
+    )
+    const input = screen.getByRole('textbox')
+    fireEvent.change(input, { target: { value: draft } })
+    fireEvent.blur(input)
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveAccessibleDescription('Enter a valid date range.')
+    expect(input).toHaveValue(draft)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('accepts an end-only range when enabled', () => {
+    const onChange = vi.fn()
+    render(<DateRangePicker variant="single-input" allowOpenEnded onChange={onChange} />)
+    const input = screen.getByRole('textbox')
+    fireEvent.change(input, { target: { value: '– 2025-03-07' } })
+    fireEvent.blur(input)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ start: null, end: new Date(2025, 2, 7) })
+  })
+
+  it('publishes a calendar range only after the second date and restores focus', async () => {
+    const onChange = vi.fn()
+    render(
+      <>
+        <label htmlFor="stay">Stay</label>
+        <DateRangePicker
+          id="stay"
+          variant="single-input"
+          calendarMonths={1}
+          defaultValue={{ start: new Date(2025, 2, 1), end: null }}
+          onChange={onChange}
+        />
+      </>
+    )
+    const input = screen.getByRole('textbox', { name: 'Stay' })
+    await userEvent.click(screen.getByRole('button', { name: 'Open calendar' }))
+    const popup = screen.getByRole('dialog', { name: 'Stay Select date range' })
+    await userEvent.click(within(popup).getByRole('button', { name: 'Friday, March 7, 2025' }))
+    expect(onChange).not.toHaveBeenCalled()
+    await userEvent.click(within(popup).getByRole('button', { name: 'Sunday, March 9, 2025' }))
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      start: new Date(2025, 2, 7),
+      end: new Date(2025, 2, 9),
+    })
+    expect(input).toHaveValue('2025-03-07 – 2025-03-09')
+    expect(input).toHaveFocus()
+    expect(popup).not.toBeInTheDocument()
+  })
+})
 
 describe('DateRangePicker', () => {
   it('renders both labels with defaults', () => {

@@ -88,7 +88,7 @@ Focus, hover, "you are here", links and selection each have one look across the 
 - **Errors.** The frame stays in the `ring` color on a field with `error`; the error is the `destructive` border, which stays red while the field is focused.
 - **Contrast.** In the five built-in presets, light and dark, the outline measures at least 3:1 against `background`, `card`, `muted` and `secondary`, checked in a real browser on every merge request. A theme from `createTheme()` gets the same guarantee: its `ring` is deepened where the brand color would fall below 3:1 (see [Contrast](#contrast-wcag-aa)). A `--ring` you set yourself is yours to check.
 - **Your own components.** Write `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` (`focus-visible:outline-offset-0` for inputs and packed items). Add a bare `outline-ring` as well when the element has `transition-colors`, so the frame does not fade in, and do not put `transition-all` on it. Never write `outline-none` without a replacement, never `ring-ring/40` or any translucent ring, never draw focus as a `ring-*` box-shadow.
-- **Hidden native inputs.** A control drawn over a hidden native input keeps that input out of the tab order, so one control is one tab stop. `FileUpload` has a single stop, its drop zone, which draws the outset frame; when script focuses the hidden file input instead (`ref.focus()` from a form library on a validation error, or the browser's `required` check), the frame is drawn on the drop zone. `FileUploadButton` and `ImageUpload` likewise stop only on their visible buttons.
+- **Hidden native inputs.** A control drawn over a hidden native input keeps that input out of the tab order, so one control is one tab stop. `FileUpload` stops on its drop zone or picker button. When script or native validation focuses the hidden input, the visible control draws the focus frame. `FileUploadButton` and `ImageUpload` likewise stop only on their visible buttons.
 - **Clipping.** An outset frame needs 4px of room. Inside your own `overflow: hidden` container, give the container 2px or more of padding, or pass `focus-visible:outline-offset-0` in the component's `className`.
 - **Menus.** The highlighted item of `DropdownMenu`, the active option of `Combobox` and the selected item of `CommandPalette` — the item Enter runs — draw the tight frame in `ring` on top of their `bg-secondary` fill, whether the arrow keys or the pointer put it there (browsers do not reliably tell the two apart for menus that move focus on pointer move).
 - **No browser outlines.** Every focusable element the library renders draws this frame (or, for a hidden native input, the control it belongs to does); a source scan in the test suite fails on a new one that does not.
@@ -108,7 +108,7 @@ Focus, hover, "you are here", links and selection each have one look across the 
 - **`variant="gradient"` is deprecated** (Button, CopyButton): since v0.25.0 it looks and behaves exactly like `primary` — the theme's primary fill, its hover and the AA guarantee — and warns once in development; it is removed in v1.0. Replace it by omitting `variant` or writing `variant="primary"`. The `gradient-primary`, `gradient-accent` and `gradient-mesh` utilities stay: they are brand-fixed decorative backgrounds that do not follow the theme and carry no text-contrast guarantee, and no component uses them. If you need the old violet button, write `className="gradient-primary text-white"` and check the contrast yourself.
 - **The hover direction resolves on `:root`,** like the fill and the foreground. A nested `.dark` does not change it — a theme file's `.dark { --primary-hover-mix: … }` also matches a dark sidebar inside a light page, but the buttons there keep the page's light fill and the page's hover. `--primary-hover-mix` set on a subtree has no effect.
 - **A subtree that needs another direction sets `--color-primary-hover-mix`** (any CSS color). For example, a brand color with a white foreground under a `createTheme()` theme whose mode lightens (`primary-hover-mix: 0 0% 100%`) inherits that lightening; set `--color-primary-hover-mix: black` on the subtree next to its `--color-primary`.
-- **A whole theme on a subtree: `applyTheme(theme, el)` / `applyDarkTheme(theme, el)`.** On an element inside `<body>` (an app's `#root`, a tenant section, an embedded widget) they write the theme's tokens and also `el`'s `--color-primary`, `--color-primary-foreground` and `--color-primary-hover-mix`, as literal colors in its inline style (`hsl(<primary>)`, `hsl(<primary-foreground>)`, and `hsl(<primary-hover-mix>)` or black when the theme has none). Everything inside `el` then paints the theme's primary and hovers in the theme's own direction, whatever the page's theme, a theme file's `.dark` rules or `el`'s own classes say; a theme painting the default ink still lightens. No CSS of your own is needed. Applying another theme to `el` replaces all three; to take the theme off, remove those inline properties (or `el`'s `style` attribute). Only these three change: every other token (`ring`, `input`, `link`, background, borders, `secondary` …) keeps the page's value — links and the current item in navigation (`text-link`) inside `el` keep the page's link color — and portals mounted on `<body>` (Modal, Popover, Toast) are outside `el`'s subtree, so they keep the page's primary and hover. On `<html>` and on `<body>` itself they write the theme's tokens only, as before v0.25.0 — the page's colors resolve on `:root`, and `<body>` is not re-declared by the hover rules, so a fill written there could not get the theme's hover; apply a whole-page theme to `<html>` and a subtree theme to an element inside `<body>`. Without JavaScript (server-rendered CSS), write the same three as literal colors in a rule on the subtree, for example, the violet preset in light mode: `.tenant { --color-primary: hsl(250 100% 65%); --color-primary-foreground: hsl(0 0% 100%); --color-primary-hover-mix: hsl(0 0% 0%); }` — literals, not `hsl(var(--primary))`, so neither the order of the stylesheets nor a `.dark` rule can change them. Before v0.25.0, `applyTheme(theme, el)` changed the raw tokens only and the subtree kept the page's primary.
+- **A whole theme on a subtree: `applyTheme(theme, el)` / `applyDarkTheme(theme, el)`.** On an element inside `<body>` (an app's `#root`, a tenant section, an embedded widget) they write the theme's tokens and also `el`'s `--color-primary`, `--color-primary-foreground` and `--color-primary-hover-mix`, as literal colors in its inline style (`hsl(<primary>)`, `hsl(<primary-foreground>)`, and `hsl(<primary-hover-mix>)` or black when the theme has none). Everything inside `el` then paints the theme's primary and hovers in the theme's own direction, whatever the page's theme, a theme file's `.dark` rules or `el`'s own classes say; a theme painting the default ink still lightens. No CSS of your own is needed. Applying another theme to `el` replaces all three; to take the theme off, remove those inline properties (or `el`'s `style` attribute). Only these three change: every other token (`ring`, `input`, `link`, background, borders, `secondary` …) keeps the page's value — links and the current item in navigation (`text-link`) inside `el` keep the page's link color — and portals mounted on `<body>` (Modal, Popover) are outside `el`'s subtree, so they keep the page's primary and hover. On `<html>` and on `<body>` itself they write the theme's tokens only, as before v0.25.0 — the page's colors resolve on `:root`, and `<body>` is not re-declared by the hover rules, so a fill written there could not get the theme's hover; apply a whole-page theme to `<html>` and a subtree theme to an element inside `<body>`. Without JavaScript (server-rendered CSS), write the same three as literal colors in a rule on the subtree, for example, the violet preset in light mode: `.tenant { --color-primary: hsl(250 100% 65%); --color-primary-foreground: hsl(0 0% 100%); --color-primary-hover-mix: hsl(0 0% 0%); }` — literals, not `hsl(var(--primary))`, so neither the order of the stylesheets nor a `.dark` rule can change them. Before v0.25.0, `applyTheme(theme, el)` changed the raw tokens only and the subtree kept the page's primary.
 
 ### You are here
 
@@ -314,3 +314,57 @@ Every built-in string (placeholders, empty states, pagination, calendar month/we
 1. **Chinese apps must mount `<LocaleProvider locale={zhTW}>` at the root** — without it, screen readers announce English aria-labels inside a Chinese UI.
 2. Per-instance text still goes through props (`placeholder`, `emptyMessage`, …) — props always win over the locale.
 3. Never hardcode UI strings that a component already provides via locale; partial locales (`{ spinner: { loading: '…' } }`) fall back to English per key.
+
+### Forms and feedback inside overlays
+
+Mount `ToastContainer` or `AnimatedToastContainer` in the app shell, outside stacking contexts created by properties such as `transform`, `isolation: isolate` or a positioned ancestor with its own `z-index`. Both containers default to layer 60, above Modal and Drawer at layer 50. If the app shell creates a stacking context, mount the container in a body-level portal so its layer can compete with the dialog portal.
+
+For form errors inside a Modal or Drawer, render the message in the scrollable dialog body beside its field. For app-managed validation, use `noValidate` on the form, set the field error on submit and focus the first invalid input. When native constraints block submission, Modal, Drawer and their animated variants also show the browser’s first validation message inside the panel above the scrollable content. The browser still blocks submission and focuses the invalid control. If you already render your own message, call `preventDefault()` in that field’s `onInvalid` handler to suppress both the browser bubble and the panel message.
+
+```tsx
+<FormField label="Email" errorMessage={emailError}>
+  <FormControl>
+    <Input name="email" type="email" required />
+  </FormControl>
+  <FormMessage />
+</FormField>
+```
+
+Use a visible explanation for a disabled action. Associate it with the button using `aria-describedby` so the reason is available without hover.
+
+```tsx
+<Button disabled aria-describedby="save-reason">Save</Button>
+<p id="save-reason">Add a recipient to enable saving.</p>
+```
+
+Drawer forwards `style` and `className` to its panel. Override a side drawer's width with a responsive CSS value, for example `<Drawer open={open} onClose={close} position="right" style={{ width: 'min(100%, 42rem)' }} />`.
+
+Use `NumberInput` when the value is a number. When the stored value must preserve the user's exact text, including trailing zeros, keep it as a string and validate it on submit.
+
+```tsx
+<Input
+  aria-label="Amount"
+  type="text"
+  inputMode="decimal"
+  value={amountText}
+  onChange={(event) => setAmountText(event.currentTarget.value)}
+/>
+```
+
+Use `DateRangePicker variant="single-input"` when users should be able to type or paste an entire range or select its dates from a calendar. Enter and blur commit a valid typed range. The calendar commits after both dates are selected. Use `calendarMonths={1}` in narrow layouts. Enable `allowOpenEnded` for filters that accept either endpoint on its own. The date format and range separator appear in the default placeholder.
+
+Use `FileUploadButton` for a standalone picker. Use `FileUpload variant="field"` for a compact picker that shows the selected filename or file count. Use `FileUpload variant="button"` for a picker button above the file list. The original `showDropzone={false}` option also selects the button layout.
+
+Use `onFilesSelected(files, source)` to handle each batch in the app, including different validation timing for `'picker'` and `'drop'`. In this mode, `accept` still guides the native picker. The app validates the raw batch, supplies accepted files via `value`, and renders any per-file errors alongside the control. `onChange` continues to report removals from the list.
+
+```tsx
+<FileUpload
+  multiple
+  value={acceptedFiles}
+  onChange={setAcceptedFiles}
+  onFilesSelected={(files, source) => {
+    if (source === 'drop') queueFilesForReview(files)
+    else validatePickedFiles(files)
+  }}
+/>
+```

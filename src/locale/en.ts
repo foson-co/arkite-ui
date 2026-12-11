@@ -26,6 +26,7 @@ export const enUS: ArkiteLocale = {
     clearDates: 'Clear dates',
     clear: 'Clear',
     selectRange: 'Select date range',
+    invalidRange: 'Enter a valid date range.',
     selectStart: 'Select start date',
     selectEnd: 'Select end date',
   },
@@ -153,6 +154,9 @@ export const enUS: ArkiteLocale = {
   fileUpload: {
     uploadFile: 'Upload file',
     uploadFiles: 'Upload files',
+    chooseFiles: 'Choose files',
+    noFilesSelected: 'No file selected',
+    selectedFiles: (count) => `${count} files selected`,
     uploadImage: 'Upload image',
     addImage: 'Add image',
     upload: 'Upload',
@@ -202,6 +206,7 @@ export const enUS: ArkiteLocale = {
     toggle: 'Toggle',
   },
   filterSelect: {
+    formatAllLabel: (label, allLabel) => `${label}: ${allLabel}`,
     all: 'All',
   },
   pageHeader: {

@@ -231,7 +231,7 @@ export const CommandDialog = forwardRef<HTMLDivElement, CommandDialogProps>(
     useEffect(() => {
       if (!open || !closeOnEscape) return
       const handler = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
+        if (e.key === 'Escape' && !e.isComposing) {
           requestClose()
         }
       }

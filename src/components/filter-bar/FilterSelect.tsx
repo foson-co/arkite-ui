@@ -32,7 +32,10 @@ export const FilterSelect = forwardRef<HTMLSelectElement, FilterSelectProps>(
       if (allLabel === false) return options
 
       const resolvedAllLabel = allLabel ?? locale.filterSelect.all
-      const allText = label ? `${label}: ${resolvedAllLabel}` : resolvedAllLabel
+      const allText = label
+        ? (locale.filterSelect.formatAllLabel?.(label, resolvedAllLabel) ??
+          `${label}: ${resolvedAllLabel}`)
+        : resolvedAllLabel
       const allOption: SelectOption = { value: '', label: allText }
       return [allOption, ...options]
     }, [options, allLabel, label, locale])
