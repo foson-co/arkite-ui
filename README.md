@@ -1,111 +1,75 @@
 # Arkite UI
 
-Production-ready React components for SaaS admin panels. Built with Tailwind CSS v4.
-An open-source project by **[Foson](https://foson.co)**.
+React components for SaaS admin panels, built with TypeScript and Tailwind CSS v4 by [Foson](https://foson.co/).
 
 [![npm version](https://img.shields.io/npm/v/%40arkite-ui%2Fcore)](https://www.npmjs.com/package/@arkite-ui/core)
-[![bundle size](https://img.shields.io/bundlephobia/minzip/%40arkite-ui%2Fcore)](https://bundlephobia.com/package/@arkite-ui/core)
-[![Storybook](https://img.shields.io/badge/Storybook-Live%20Demo-ff4785?logo=storybook)](https://ui.foson.co/storybook/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-**[Website](https://ui.foson.co/)** · **[Storybook](https://ui.foson.co/storybook/)** · **[Getting Started](https://ui.foson.co/storybook/?path=/docs/getting-started--docs)** · **[llms.txt](https://ui.foson.co/llms.txt)** (for AI agents)
+**[Website](https://ui.foson.co/)** · **[Storybook](https://ui.foson.co/storybook/)** · **[Live Starter](https://starter.foson.co/)** · **[Themes](https://ui.foson.co/themes/)** · **[Pricing](https://ui.foson.co/pricing/)**
 
-Arkite UI is not another generic component library. It focuses on the components you actually need to build multi-tenant SaaS admin panels — tenant switchers, data tables, stat dashboards, filter bars, and more.
+[![Arkite UI Community preview with an interactive revenue chart and links to Users and Reports](.github/images/community.png)](https://ui.foson.co/)
 
-> **Design Principle:** Pure UI only. No business logic, no auth, no stores. Domain-specific logic belongs in your project (e.g. `@ark-crm/auth`).
+[Installation](#installation) · [Component reference](#component-reference) · [Usage examples](#usage-examples) · [Theming](#theming) · [AI documentation](#documentation-for-coding-agents)
 
-**Links:**
+## Choose a starting point
 
-- [Website](https://ui.foson.co/) — Landing page & live demo
-- [Storybook (Component Docs)](https://ui.foson.co/storybook/) — Every component, every state
-- [GitHub Repository](https://github.com/foson-co/arkite-ui) — Source code
-- [Issue Tracker](https://github.com/foson-co/arkite-ui/issues) — Bug reports & feature requests
-- [CONTRIBUTING.md](./CONTRIBUTING.md) — Development guide
-- [CHANGELOG.md](./CHANGELOG.md) — Release history
+- **Building an app?** [Install Core](#installation) from npm. The examples below target the public 0.28.0 release and work with React 18 or 19.
+- **Starting a Next.js project?** Use the [Admin Starter template](https://github.com/foson-co/arkite-admin-starter). Its README explains how the template differs from the hosted demo.
+- **Exploring Community 1.0?** Try the [dashboard](https://starter.foson.co/), change the revenue period, then open [Users](https://starter.foson.co/users/) and resize the window. The live demo uses sample data and a preview build.
 
-> Maintained first for the nine production SaaS products that run on it — issues are welcome and read; PRs are reviewed on a best-effort basis.
+## Community 1.0 preview
 
-## Features
+The preview organizes the library into eight packages. Use these links to explore the design in Storybook. The public 0.28.0 release still uses `@arkite-ui/core` for components such as `DataTable`.
 
-- **SaaS-First** — AdminLayout, TenantSwitcher, FilterBar, BulkActionBar
-- **Tailwind CSS v4** — CSS-first configuration with `@theme`, `@custom-variant`, `@utility`
-- **TypeScript** — Full type safety with exported types and JSDoc on all components
-- **Accessible** — Focus traps, ARIA attributes, keyboard navigation, a11y-tested
-- **Framer Motion** — Optional animation system for Modal, Drawer, Toast
-- **Theme System** — 5 built-in presets + `createTheme()` utility with CSS Variables
-- **Density System** — Consistent `sm/md/lg` sizing across all interactive components
-- **Tested** — 1,200+ unit tests with Vitest + Testing Library, plus real-Chromium keyboard specs and a Next.js RSC smoke test in CI
-- **Tree-shakeable** — one ESM module per component: importing `Button` ships `Button`, and a lazy route keeps its Radix in its own chunk (Vite/Rollup and webpack). Enforced in CI against the packed tarball (Button-only entry ≤ 15 kB gzip, whole library ≤ 87 kB gzip)
+| Package                    | Try it in Storybook                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `@arkite-ui/core`          | [Buttons and component states](https://ui.foson.co/storybook/?path=/docs/primitives-button--docs)                     |
+| `@arkite-ui/hooks`         | [Shared React interaction and state hooks](https://ui.foson.co/storybook/?path=/docs/hooks-overview--docs)            |
+| `@arkite-ui/motion`        | [Transitions and animated interactions](https://ui.foson.co/storybook/?path=/docs/extensions-motion-playground--docs) |
+| `@arkite-ui/form`          | [Form state and validation](https://ui.foson.co/storybook/?path=/docs/forms-form-state--docs)                         |
+| `@arkite-ui/dates`         | [Date and time controls](https://ui.foson.co/storybook/?path=/docs/forms-dates--docs)                                 |
+| `@arkite-ui/charts`        | [Interactive charts and data views](https://ui.foson.co/storybook/?path=/docs/extensions-charts--docs)                |
+| `@arkite-ui/datagrid`      | [Responsive tables, cards and lists](https://ui.foson.co/storybook/?path=/docs/extensions-grid-layouts--docs)         |
+| `@arkite-ui/notifications` | [Notification inbox and unread counts](https://ui.foson.co/storybook/?path=/docs/extensions-notifications--docs)      |
 
-## AI-Ready
-
-Most component libraries make coding agents guess. Arkite ships its documentation in machine-readable form, following the [llms.txt](https://llmstxt.org/) convention:
-
-| File                                                 | Contents                                                                      | Where                              |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------- |
-| [`llms.txt`](https://ui.foson.co/llms.txt)           | Setup, design rules, core patterns, full export inventory                     | Site root + inside the npm package |
-| [`llms-full.txt`](https://ui.foson.co/llms-full.txt) | The above + complete design spec + the typed public API of every export       | Site root + inside the npm package |
-| `DESIGN.md`                                          | Machine-readable design system spec (tokens, hard rules, component selection) | Inside the npm package             |
-| `registry.json`                                      | Index of whole-page recipes: what each is, when to reach for it, when not     | Inside the npm package             |
-
-Point your agent at `node_modules/@arkite-ui/core/llms-full.txt` (or the hosted URL) and it imports the right component with the right props on the first try. Both files are regenerated from the type-checked API snapshot on every build, so they can't drift from the code.
-
-Picking a component was never the hard part — knowing which ones go together is. For whole pages there is a stronger move than generating one: install a tested composition and edit it.
-
-```bash
-npx arkite-ui add                 # list the recipes, with when / when not
-npx arkite-ui add crud-list-page  # → src/pages/CrudListPage.tsx, yours to edit
-```
-
-## CLI
-
-```bash
-npx arkite-ui init                    # install deps, write theme CSS + setup helper
-npx arkite-ui add                     # list whole-page recipes (with when / when not)
-npx arkite-ui add crud-list-page      # copy one into src/pages/ — yours to edit
-npx arkite-ui theme apply             # arkite.theme.json → CSS variables
-```
-
-A new project usually runs all three in order: `init` to wire the package up, `theme apply` once the brand is decided, `add` per page.
-
-**`arkite.theme.json`** is how a project's brand stays reviewable — four values (`name`, `primary`, `accent`, `radius`) committed to the repo, everything else derived:
-
-```json
-{ "name": "acme", "primary": "#6a4dff", "accent": "#00b4d8", "radius": "0.5rem" }
-```
-
-Author it interactively in **Foundation → Theme Playground** (live preview, WCAG readouts), then `theme apply` to generate the CSS. Hand-copied CSS variables drift between projects; four values in a file diff.
-
-The hex values above are an example brand, not the library's default. A project with no theme file gets the default theme; `init` no longer writes a brand color into new projects.
+Community is [MIT licensed](./LICENSE) and requires no license key. Pro is planned. See the [plan comparison](https://ui.foson.co/pricing/) for the proposed scope.
 
 ## Installation
 
-```bash
-pnpm add @arkite-ui/core
-```
-
-### Peer Dependencies
+In a React 18 or 19 project with Tailwind CSS v4, install Core and its required runtime peers.
 
 ```bash
-pnpm add react react-dom tailwindcss zustand lucide-react
+pnpm add @arkite-ui/core@0.28.0 zustand@5 lucide-react@0.468.0
 ```
 
-### Optional
+Import the styles once in your global CSS file, after Tailwind.
+
+```css
+@import 'tailwindcss';
+@import '@arkite-ui/core/styles.css';
+```
+
+Add a component to a page.
+
+```tsx
+import { Button } from '@arkite-ui/core'
+
+export function SaveButton() {
+  return <Button type="submit">Save changes</Button>
+}
+```
+
+The application owns authentication, API calls and permissions. For a working example, see the [Starter source](https://github.com/foson-co/arkite-admin-starter/tree/main/app).
+
+### Optional motion support
 
 ```bash
 pnpm add framer-motion    # For AnimatedModal, AnimatedDrawer, AnimatedToast
 ```
 
-### Tested React versions
+## Documentation for coding agents
 
-The peer range permits `^18 || ^19`, and both are exercised in CI — not just permitted:
-
-|                                               | React 18    | React 19     |
-| --------------------------------------------- | ----------- | ------------ |
-| Unit suite (jsdom, ~1400 cases)               | ✅ every MR | ✅ every MR  |
-| `tsc --noEmit`                                | ✅ every MR | ✅ every MR  |
-| Keyboard/APG specs (real Chromium)            | ✅ every MR | ✅ on `main` |
-| Next 15 App Router — RSC boundary + hydration | —           | ✅ every MR  |
+Start with the [component index](https://ui.foson.co/llms.txt) or the [full API reference](https://ui.foson.co/llms-full.txt). For an existing project, use `node_modules/@arkite-ui/core/llms-full.txt` and the installed TypeScript declarations to match the version in your lockfile.
 
 ### How React's types are resolved
 
@@ -123,44 +87,30 @@ The practical effect: in a monorepo, different workspaces may sit on different R
 >
 > The `bigint` line is the tell — React 19 added it to `ReactNode`, so seeing it means two different `@types/react` are in play. Upgrading to ≥ 0.22.0 fixes it; on 0.21.1 the workaround is to put every workspace in the repo on the same React major.
 
-## Quick Start
+## CLI
 
-### 1. Import Styles
+Run the local CLI after installing Core.
 
-```tsx
-// main.tsx or app.tsx
-import '@arkite-ui/core/styles.css'
+```bash
+pnpm exec arkite-ui init                    # install deps, write theme CSS + setup helper
+pnpm exec arkite-ui add                     # list whole-page recipes (with when / when not)
+pnpm exec arkite-ui add crud-list-page      # copy one into src/pages/ — yours to edit
+pnpm exec arkite-ui theme apply             # arkite.theme.json → CSS variables
 ```
 
-### 2. Tailwind Configuration (v4)
+A new project usually runs all three in order: `init` to wire the package up, `theme apply` once the brand is decided, `add` per page.
 
-With Tailwind CSS v4, import the preset in your CSS:
+**`arkite.theme.json`** is how a project's brand stays reviewable — four values (`name`, `primary`, `accent`, `radius`) committed to the repo, everything else derived:
 
-```css
-/* app.css */
-@import 'tailwindcss';
-@import '@arkite-ui/core/styles.css';
-
-/* Only needed on @arkite-ui/core <= 0.14.2 — newer versions ship this
-   themselves. Tailwind v4 skips node_modules, so point it at the library: */
-@source '../node_modules/@arkite-ui/core/dist';
+```json
+{ "name": "acme", "primary": "#6a4dff", "accent": "#00b4d8", "radius": "0.5rem" }
 ```
 
-The JS preset is **deprecated** — use `styles.css` as above. It is kept only for configs that still go through `@config`:
+Author it interactively in **Foundation → Theme Playground** (live preview, WCAG readouts), then `theme apply` to generate the CSS. Hand-copied CSS variables drift between projects; four values in a file diff.
 
-```css
-@config '@arkite-ui/core/tailwind';
-```
+The hex values above are an example brand, not the library's default. A project with no theme file gets the default theme; `init` no longer writes a brand color into new projects.
 
-The preset maps utilities to theme values — most of them CSS variables (`rounded-lg` → `var(--radius)`, `bg-primary` → `hsl(var(--primary))`, …), a few fixed values such as shadows and durations. It does not define the variables: without `styles.css` you have to declare `--radius`, the colors and every other token yourself. It also does not generate every utility the components use — for example `hover:bg-primary-hover` (`Button`) and `shadow-sticky-right` (`Table`) exist only with `styles.css`, so on the preset alone primary buttons do not change color on hover. And on the preset alone, overriding `--radius` on a nested element changes `rounded-lg` / `md` / `sm` inside it, while with `styles.css` it does not (see Radius in [DESIGN.md](./DESIGN.md#spacing-radius-elevation)).
-
-### 3. Use Components
-
-```tsx
-import { AdminLayout, DataTable, Button, Badge } from '@arkite-ui/core'
-```
-
-## Components (70)
+## Component reference
 
 ### UI Primitives
 
@@ -492,37 +442,9 @@ pnpm size                # Check bundle size budget
 pnpm clean               # Clean dist/
 ```
 
-## CI/CD Pipeline
-
-Every push triggers **lint**, **typecheck**, **test**, **keyboard:browser**, **smoke:next**, and **size** checks, plus the React 19 matrix (**typecheck:react19**, **test:react19**). On merge requests, **changeset:check** verifies a changeset is present. On `main`, **keyboard:browser:react19** re-runs the APG keyboard specs under React 19 in real Chromium, and **types:mixed-major** packs the tarball into a two-app fixture on different React majors to verify consumer-side type resolution.
-
-On version tags (`vX.Y.Z`):
-
-1. **Publishes** to the GitLab Package Registry (automatic, `CI_JOB_TOKEN`)
-2. **Stages** the release on the public npm registry (`publish:npmjs`, npm Trusted Publishing / OIDC — no npm token anywhere). Nothing is live until an `arkite-ui` org owner approves it with 2FA.
-
-(The Storybook and landing site are deployed from the public GitHub mirror by GitHub Actions.)
-
-Every merge request runs `publish:npmjs:dryrun`, which packs the tarball, checks it and runs `npm stage publish --dry-run`, so the release path is exercised before a tag exists.
-
-### Release Process (Changesets)
-
-```bash
-# 1. Add a changeset for your changes (in your MR)
-pnpm changeset
-
-# 2. When ready to release, on an up-to-date main:
-pnpm release:cut      # verify changesets → test → build → version → commit → tag → push to GitLab
-
-# 3. After the tag pipeline stages the version on npm:
-pnpm release:finish   # approve (2FA) → confirm installable → GitHub mirror → starter canary → verify sites
-```
-
-The tag pipeline only **stages** `@arkite-ui/core` on npm; nothing is public until an `arkite-ui` org owner approves it with 2FA inside `release:finish`. The GitHub mirror (ui.foson.co) and the starter canary (starter.foson.co) are updated by `release:finish` only after npm confirms the version is installable. To discard a bad staged build: `pnpm release:finish --reject`. See CONTRIBUTING.md §Release & Sync Process.
-
-There is deliberately **no local publish path** and no token to set up: do not create a personal access token for publishing and never `export` one from a shell profile. The previous `pnpm publish-package` script (which asked for an `api`-scope PAT exported from `~/.zshrc`) has been removed.
-
 ## Contributing
+
+Check the [release history](https://github.com/foson-co/arkite-ui/blob/main/CHANGELOG.md) or [report a bug](https://github.com/foson-co/arkite-ui/issues).
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for development setup, code style, and PR process.
 
