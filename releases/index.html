@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Releases · Arkite UI Community</title>
+    <meta
+      name="description"
+      content="Choose a stable Arkite UI release, explore the Community 1.0 demo and prepare for the public preview."
+    />
+    <link rel="canonical" href="https://ui.foson.co/releases/" />
+    <link rel="stylesheet" href="../shared.css" />
+    <link rel="stylesheet" href="./releases.css" />
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <div class="nav-in">
+        <a class="wordmark" href="../"><span class="logo">A</span>Arkite UI</a>
+        <div class="nav-links">
+          <a href="../storybook/">Docs</a><a href="../pricing/">Pricing</a
+          ><a class="cta" href="https://starter.foson.co/">Live demo ↗</a>
+        </div>
+      </div>
+    </nav>
+    <main>
+      <header class="hero">
+        <p class="eyebrow">Community releases</p>
+        <h1>Which version should I use?</h1>
+        <p class="lede">
+          Use stable Core in your app today. Explore Community 1.0 in the browser while we prepare
+          the first public preview.
+        </p>
+      </header>
+      <div class="channels">
+        <section>
+          <p class="status">Available on npm</p>
+          <h2>Core 0.28.0</h2>
+          <p>
+            For React 18 or 19 projects using Tailwind CSS v4. The current stable package includes
+            DataTable and the shared hooks.
+          </p>
+          <pre
+            tabindex="0"
+            aria-label="Install stable Core"
+          ><code>npm install @arkite-ui/core@0.28.0</code></pre>
+          <a href="https://github.com/foson-co/arkite-ui#installation"
+            >Read the installation guide →</a
+          >
+        </section>
+        <section class="candidate">
+          <p class="status">Browser demo only</p>
+          <h2>Community 1.0</h2>
+          <p>
+            The first public candidate targets <code>1.0.0-rc.2</code>. It is not yet on npm. The
+            earlier <code>rc.1</code> build is for internal testing.
+          </p>
+          <p>
+            Try the <a href="https://starter.foson.co/users/">responsive directory</a> and
+            <a href="https://starter.foson.co/reports/">reports</a> with sample data.
+          </p>
+          <a href="../#packages">Explore the eight packages →</a>
+        </section>
+      </div>
+      <article>
+        <h2>Moving from 0.x to 1.0</h2>
+        <p>
+          In the preview, <code>Table</code> stays in Core. <code>DataTable</code>,
+          <code>Column</code> and <code>DataTableProps</code> move to
+          <code>@arkite-ui/datagrid</code>. Load the grid stylesheet after Core. Keep your current
+          imports while using 0.x.
+        </p>
+        <h2>When the preview opens</h2>
+        <p>
+          Look for the <code>rc</code> tag and the exact version on this page. The
+          <code>latest</code> tag is for stable releases. Test the candidate on a branch, pin
+          matching package versions and keep your previous lockfile so you can roll back. Preview
+          APIs may change before 1.0.0.
+        </p>
+        <p>
+          Arkite Frontend follows a separate release schedule. You can try Arkite UI without
+          migrating your API client or authentication layer.
+        </p>
+        <h2>Share feedback</h2>
+        <p>
+          <a href="https://github.com/foson-co/arkite-ui/issues">Report an issue</a> with your
+          browser, React version, package versions or demo URL, and steps to reproduce the problem.
+          Use sample data and remove private details.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>
