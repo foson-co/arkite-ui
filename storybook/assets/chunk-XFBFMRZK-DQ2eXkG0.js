@@ -1,0 +1,1 @@
+import{r as o}from"./iframe-Bp0uo_EZ.js";function n(e,u){o.useEffect(()=>{if(!e)return;const t=u?.current??document.activeElement;return()=>{t?.isConnected&&"focus"in t&&typeof t.focus=="function"&&t.focus()}},[e,u])}export{n as u};

@@ -1,0 +1,1 @@
+function a(n){const e=n?.labels;if(!e)return"";const r=[];for(const l of Array.from(e)){const t=l.cloneNode(!0);for(const s of Array.from(t.querySelectorAll('[aria-hidden="true"]')))s.remove();const o=(t.textContent??"").replace(/\s+/g," ").trim();o&&r.push(o)}return r.join(" ")}export{a as l};

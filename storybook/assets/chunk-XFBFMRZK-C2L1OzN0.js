@@ -1,0 +1,1 @@
+import{r as o}from"./iframe-DIm8VxNC.js";function n(e,u){o.useEffect(()=>{if(!e)return;const t=u?.current??document.activeElement;return()=>{t?.isConnected&&"focus"in t&&typeof t.focus=="function"&&t.focus()}},[e,u])}export{n as u};

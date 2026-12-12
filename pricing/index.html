@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pricing · Community and Pro | Arkite UI</title>
+    <meta
+      name="description"
+      content="Start with MIT-licensed Arkite UI Community. Compare available React components with the proposed Pro features for DataGrid and Charts."
+    />
+    <link rel="canonical" href="https://ui.foson.co/pricing/" />
+    <link rel="stylesheet" href="../shared.css" />
+    <link rel="stylesheet" href="./pricing.css" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236a4dff'/%3E%3Cpath d='M16 8l7.5 17h-3.7l-1.6-3.8h-8.7L7.9 25H4.5L12 8h4zm-2.1 4L11 18.6h6.2L14.1 12z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#plans">Skip to plans</a>
+    <nav>
+      <div class="nav-in">
+        <a class="wordmark" href="../"><span class="logo">A</span>Arkite UI</a>
+        <div class="nav-links">
+          <a href="../#packages">Products</a>
+          <details>
+            <summary>Docs ▾</summary>
+            <div>
+              <a href="../storybook/?path=/docs/getting-started--docs">Getting started</a
+              ><a href="../storybook/?path=/docs/primitives-button--docs">Components</a
+              ><a href="../storybook/?path=/docs/foundation-design-tokens--docs">Design Tokens</a
+              ><a href="../storybook/?path=/docs/recipes-overview--docs">Recipes</a
+              ><a href="../llms.txt">AI documentation</a>
+            </div>
+          </details>
+          <a href="../pricing/" aria-current="page">Pricing</a>
+          <a href="https://github.com/foson-co/arkite-ui">GitHub</a>
+          <a class="cta" href="https://starter.foson.co">Live demo →</a>
+        </div>
+      </div>
+    </nav>
+    <script type="module">
+      const dropdown = document.querySelector('.nav-links details')
+      document.addEventListener('click', (event) => {
+        if (!dropdown.contains(event.target) || event.target.closest('a')) dropdown.open = false
+      })
+      document.addEventListener('focusin', (event) => {
+        if (!dropdown.contains(event.target)) dropdown.open = false
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && dropdown.open) {
+          dropdown.open = false
+          dropdown.querySelector('summary').focus()
+        }
+      })
+    </script>
+    <main id="plans">
+      <header class="hero">
+        <p class="eyebrow">Plans &amp; pricing</p>
+        <h1>Start with <span>Community.</span></h1>
+        <p class="lede">
+          Build your admin panel for free. See what’s available today and what we’re exploring for
+          teams that need advanced reporting.
+        </p>
+      </header>
+      <section class="plans" aria-label="Plans">
+        <article>
+          <div class="title">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#9584ff" d="M3 20 24 9l21 11v8L24 39 3 28Z" />
+              <path fill="#6044d9" d="M24 31 45 20v8L24 39Z" />
+              <path fill="#d2caff" d="m3 20 21-11 21 11-21 11Z" />
+              <path fill="none" stroke="#fff" stroke-width="2" d="m13 20 11-6 11 6-11 6Z" />
+            </svg>
+            <h2>Community</h2>
+            <span class="status live">Available</span>
+          </div>
+          <p>For teams building dashboards, forms and customer workspaces in React.</p>
+          <div class="price">Free</div>
+          <p class="terms">MIT license · No key required</p>
+          <a class="btn btn-primary" href="../storybook/?path=/docs/getting-started--docs"
+            >Get started <span aria-hidden="true">→</span></a
+          >
+          <ul>
+            <li>Admin layouts and tenant switching</li>
+            <li>Data tables with filtering and pagination</li>
+            <li>Forms, date pickers and toast messages</li>
+            <li>Light and dark themes, English and 繁中</li>
+          </ul>
+        </article>
+        <article class="pro">
+          <div class="title">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#5c3bd8" d="M3 26 24 15l21 11v7L24 44 3 33Z" />
+              <path fill="#a491ff" d="m3 26 21-11 21 11-21 11Z" />
+              <path fill="#7457ee" d="M3 13 24 2l21 11v8L24 32 3 21Z" />
+              <path fill="#593ac4" d="M24 24 45 13v8L24 32Z" />
+              <path fill="#c4baff" d="M3 13 24 2l21 11-21 11Z" />
+              <path stroke="white" stroke-width="2" d="M14 13h20M24 8v10" />
+            </svg>
+            <h2>Pro</h2>
+            <span class="status">Coming soon</span>
+          </div>
+          <p>
+            For teams exploring spreadsheet workflows and interactive reports across large datasets.
+          </p>
+          <div class="price">Price to be announced</div>
+          <p class="terms">Proposed annual license per developer</p>
+          <a class="btn btn-ghost" href="#compare" id="roadmap"
+            >View Pro roadmap <span aria-hidden="true">↓</span></a
+          >
+          <ul>
+            <li>Everything in Community</li>
+            <li>Excel export and multidimensional pivot tables</li>
+            <li>Range selection, paste and batch editing</li>
+            <li>JSON reports and streaming time series</li>
+          </ul>
+        </article>
+      </section>
+      <section id="compare">
+        <h2>Compare features</h2>
+        <p>
+          Available features ship in Core. Preview features are being tested for Community. The Pro
+          scope may change before release.
+        </p>
+        <div class="filters" role="group" aria-label="Filter features" hidden>
+          <button type="button" aria-pressed="true" data-show="all">All features</button>
+          <button type="button" aria-pressed="false" data-show="core">Core</button>
+          <button type="button" aria-pressed="false" data-show="grid">DataGrid</button>
+          <button type="button" aria-pressed="false" data-show="charts">Charts</button>
+          <button type="button" aria-pressed="false" data-show="pro">Pro only</button>
+        </div>
+        <table aria-label="Community and proposed Pro features">
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">Community</th>
+              <th scope="col">Pro</th>
+            </tr>
+          </thead>
+          <tbody data-product="core">
+            <tr>
+              <th colspan="3" scope="rowgroup">Core</th>
+            </tr>
+            <tr>
+              <th scope="row">Layouts, navigation and tenant switching</th>
+              <td><span class="available">Available</span></td>
+              <td>Planned</td>
+            </tr>
+            <tr>
+              <th scope="row">Forms, date pickers and toast messages</th>
+              <td><span class="available">Available</span></td>
+              <td>Planned</td>
+            </tr>
+            <tr>
+              <th scope="row">Theme presets and localization</th>
+              <td><span class="available">Available</span></td>
+              <td>Planned</td>
+            </tr>
+            <tr>
+              <th scope="row">Keyboard navigation and reduced motion</th>
+              <td><span class="available">Available</span></td>
+              <td>Planned</td>
+            </tr>
+          </tbody>
+          <tbody data-product="grid">
+            <tr>
+              <th colspan="3" scope="rowgroup">DataGrid</th>
+            </tr>
+            <tr>
+              <th scope="row">Sorting, filters, pagination and row selection</th>
+              <td><span class="available">Available</span></td>
+              <td>Planned</td>
+            </tr>
+            <tr>
+              <th scope="row">Mobile cards and compact lists</th>
+              <td>Preview</td>
+              <td>Planned</td>
+            </tr>
+            <tr>
+              <th scope="row">Virtual rows and columns</th>
+              <td>Preview</td>
+              <td>Planned</td>
+            </tr>
+            <tr>
+              <th scope="row">CSV export</th>
+              <td>Preview</td>
+              <td>Planned</td>
+            </tr>
+            <tr data-pro>
+              <th scope="row">Excel workbook export</th>
+              <td><span aria-label="Excluded" role="img">—</span></td>
+              <td>Planned</td>
+            </tr>
+            <tr data-pro>
+              <th scope="row">Pivot analysis and lazy tree loading</th>
+              <td><span aria-label="Excluded" role="img">—</span></td>
+              <td>Planned</td>
+            </tr>
+            <tr data-pro>
+              <th scope="row">Range editing, fill down and undo</th>
+              <td><span aria-label="Excluded" role="img">—</span></td>
+              <td>Planned</td>
+            </tr>
+          </tbody>
+          <tbody data-product="charts">
+            <tr>
+              <th colspan="3" scope="rowgroup">Charts</th>
+            </tr>
+            <tr>
+              <th scope="row">Sparkline trends</th>
+              <td><span class="available">Available</span></td>
+              <td>Planned</td>
+            </tr>
+            <tr>
+              <th scope="row">Line, bar, pie, heatmap and Sankey charts</th>
+              <td>Preview</td>
+              <td>Planned</td>
+            </tr>
+            <tr>
+              <th scope="row">Zoom, pan and linked tooltips</th>
+              <td>Preview</td>
+              <td>Planned</td>
+            </tr>
+            <tr>
+              <th scope="row">PNG, SVG and CSV export</th>
+              <td>Preview</td>
+              <td>Planned</td>
+            </tr>
+            <tr data-pro>
+              <th scope="row">Dynamic JSON reports and custom registry</th>
+              <td><span aria-label="Excluded" role="img">—</span></td>
+              <td>Planned</td>
+            </tr>
+            <tr data-pro>
+              <th scope="row">Streaming time series and worker processing</th>
+              <td><span aria-label="Excluded" role="img">—</span></td>
+              <td>Planned</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="license-preview" hidden>
+        <p class="eyebrow">Pro · Design preview</p>
+        <h2>How a license notice could look</h2>
+        <p>
+          Switch between example keys, then select a transaction. The notice leaves the table usable
+          in every state. This demo uses sample data and performs no license checks.
+        </p>
+        <fieldset>
+          <legend>Example license</legend>
+          <label><input type="radio" name="license" value="valid" checked />Valid</label>
+          <label><input type="radio" name="license" value="missing" />Missing</label>
+          <label><input type="radio" name="license" value="expired" />Trial expired</label>
+        </fieldset>
+        <div class="sample">
+          <div class="sample-header">
+            <h3>Transactions</h3>
+            <span class="status live" role="status">Valid license</span>
+          </div>
+          <table aria-label="Sample transactions">
+            <thead>
+              <tr>
+                <th scope="col">Transaction</th>
+                <th scope="col">Status</th>
+                <th scope="col">USD</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <label><input type="checkbox" />TX-2081</label>
+                </th>
+                <td>Paid</td>
+                <td>$1,280</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <label><input type="checkbox" />TX-2082</label>
+                </th>
+                <td>Pending</td>
+                <td>$640</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <label><input type="checkbox" />TX-2083</label>
+                </th>
+                <td>Paid</td>
+                <td>$320</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sample-footer">
+            <output>0 selected</output
+            ><span class="watermark" hidden>Arkite UI Pro · Unlicensed</span>
+          </div>
+        </div>
+      </section>
+      <section id="faq">
+        <h2>Licensing questions</h2>
+        <details>
+          <summary>Can I use Community in a commercial product?</summary>
+          <p>
+            Yes. The
+            <a href="https://github.com/foson-co/arkite-ui/blob/main/LICENSE">MIT license</a> allows
+            commercial use. Keep the copyright and permission notices with copies or substantial
+            portions of the software.
+          </p>
+        </details>
+        <details>
+          <summary>Which package can I install today?</summary>
+          <p>
+            Start with <a href="https://www.npmjs.com/package/@arkite-ui/core">@arkite-ui/core</a>.
+            The grid and chart previews show work in progress. Check the
+            <a href="../storybook/?path=/docs/getting-started--docs">setup guide</a> before
+            selecting a package.
+          </p>
+        </details>
+        <details>
+          <summary>Do I need a license key for Community?</summary>
+          <p>
+            No. You can use the published Community components without an account or an activation
+            step.
+          </p>
+        </details>
+        <details>
+          <summary>Who would need a Pro seat?</summary>
+          <p>
+            We’re considering annual seats for developers working on the frontend that uses Pro. For
+            example, three developers building an app for 2,000 customers would need three seats.
+            The exact terms are still under review.
+          </p>
+        </details>
+        <details>
+          <summary>Can I buy or try Pro yet?</summary>
+          <p>
+            Purchases and trial keys are not available yet. We’ll publish prices, seat requirements
+            and update terms here when they’re confirmed.
+          </p>
+        </details>
+        <details>
+          <summary>Will Pro change the license on my existing copy?</summary>
+          <p>
+            Your MIT-licensed copy keeps its existing terms. The proposed commercial license would
+            cover separately distributed Pro packages.
+          </p>
+        </details>
+      </section>
+    </main>
+    <script>
+      const filters = document.querySelector('.filters')
+      const buttons = filters.querySelectorAll('button')
+      const groups = document.querySelectorAll('tbody[data-product]')
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          for (const item of buttons) item.setAttribute('aria-pressed', String(item === button))
+          const product = button.dataset.show
+          for (const group of groups) {
+            const proOnly = product === 'pro'
+            group.hidden = proOnly
+              ? !group.querySelector('[data-pro]')
+              : product !== 'all' && group.dataset.product !== product
+            for (const row of group.querySelectorAll('tr:not(:first-child)')) {
+              row.hidden = proOnly && !row.hasAttribute('data-pro')
+            }
+          }
+        })
+      }
+      filters.hidden = false
+      document.querySelector('#roadmap').addEventListener('click', () => {
+        filters.querySelector('[data-show="pro"]').click()
+      })
+
+      const sample = document.querySelector('#license-preview')
+      const badge = sample.querySelector('[role="status"]')
+      const mark = sample.querySelector('.watermark')
+      function updateSample() {
+        const state = sample.querySelector('input[type=radio]:checked').value
+        const valid = state === 'valid'
+        badge.classList.toggle('live', valid)
+        badge.textContent = {
+          valid: 'Valid license',
+          missing: 'Key missing',
+          expired: 'Trial expired',
+        }[state]
+        mark.hidden = valid
+        mark.textContent =
+          state === 'expired' ? 'Arkite UI Pro · Trial expired' : 'Arkite UI Pro · Unlicensed'
+        sample.querySelector('output').value =
+          sample.querySelectorAll('input[type=checkbox]:checked').length + ' selected'
+      }
+      sample.addEventListener('change', updateSample)
+      updateSample()
+      sample.hidden = false
+    </script>
+    <footer>
+      <div class="wrap">
+        <span
+          >© 2026 Arkite UI · Community under MIT · by <a href="https://foson.co">Foson</a></span
+        >
+        <span
+          ><a href="../storybook/">Storybook</a> ·
+          <a href="https://starter.foson.co">Starter demo</a> · <a href="../pricing/">Pricing</a> ·
+          <a href="https://github.com/foson-co/arkite-ui">GitHub</a> ·
+          <a href="https://www.npmjs.com/package/@arkite-ui/core">npm</a></span
+        >
+      </div>
+    </footer>
+  </body>
+</html>

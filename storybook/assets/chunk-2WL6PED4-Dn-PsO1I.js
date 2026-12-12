@@ -1,0 +1,1 @@
+import{r as s}from"./iframe-Bp0uo_EZ.js";function p(...n){return s.useMemo(()=>{const e=new Map;return r=>{n.forEach((t,u)=>{if(!t)return;if(typeof t!="function"){t.current=r;return}const o=e.get(u);if(o&&(e.delete(u),o(),r===null))return;const c=t(r);typeof c=="function"&&e.set(u,c)})}},n)}export{p as u};

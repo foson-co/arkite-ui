@@ -1,0 +1,1 @@
+import{r}from"./iframe-DIm8VxNC.js";function f(e,t=250){const[i,s]=r.useState(!1);return r.useEffect(()=>{if(!e){s(!1);return}const u=setTimeout(()=>s(!0),t);return()=>clearTimeout(u)},[e,t]),e&&(t<=0||i)}export{f as u};

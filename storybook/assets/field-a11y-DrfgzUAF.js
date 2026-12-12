@@ -1,0 +1,1 @@
+function e(...n){const t=[];for(const o of n)if(o)for(const i of o.split(/\s+/))i&&!t.includes(i)&&t.push(i);return t.length>0?t.join(" "):void 0}function r(n,t){return t!==void 0?t:n?!0:void 0}export{r as i,e as m};
