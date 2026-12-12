@@ -15,7 +15,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Only this preview push uses the reviewed static snapshot. A manual
+  # dispatch or a regular main push builds the public source as before.
+  preview:
+    if: startsWith(github.event.head_commit.message, 'deploy Community preview 3192d7916d66')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3192d7916d660fc4b8dff2b095fa4e4f1e3706a7
+          persist-credentials: false
+          path: snapshot
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: snapshot
   build:
+    if: ${{ !startsWith(github.event.head_commit.message, 'deploy Community preview 3192d7916d66') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -55,7 +70,8 @@ jobs:
           path: _site
 
   deploy:
-    needs: build
+    needs: [build, preview]
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.preview.result == 'success') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
