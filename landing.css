@@ -1147,3 +1147,13 @@ h1 em {
     color: CanvasText;
   }
 }
+
+.preview-links {
+  padding-block: 3rem;
+}
+.preview-links .packages a {
+  display: block;
+}
+.preview-links strong {
+  line-height: 1.4;
+}

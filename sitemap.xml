@@ -15,6 +15,12 @@
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
-  <url><loc>https://ui.foson.co/themes/</loc></url>
-  <url><loc>https://ui.foson.co/releases/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url>
+    <loc>https://ui.foson.co/releases/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url><loc>https://ui.foson.co/themes/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://ui.foson.co/components/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://ui.foson.co/guides/</loc><changefreq>weekly</changefreq></url>
 </urlset>

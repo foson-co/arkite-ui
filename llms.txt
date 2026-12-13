@@ -39,14 +39,12 @@ inside this package — also embedded in llms-full.txt.
 
 ## Imports and load budget
 
-Choose Core for ready-made UI, Hooks for React-only interaction logic and Extensions for specialized dependencies. Existing applications can keep the optional Core motion subpath. The separate Motion package is a local build until release. The charts and advanced table guides use third-party packages. Check the installed export map before generating imports. Patterns explain interaction decisions. Blocks and recipes supply editable source.
-
 The ESM build ships one module per component, so a consumer's bundler drops every component a page does not import and puts a lazy route's components in that route's chunk. Nothing has to be configured for this — but it is easy to switch off by accident. Rules:
 
 1. **Always use named imports from `@arkite-ui/core`** — `import { Button, Modal } from '@arkite-ui/core'`. There are no per-component subpaths and none are needed: an entry that imports only `Button` ships `Button`, `cn` and `tailwind-merge`, not the library.
 2. **Split by route with `React.lazy` or a dynamic `import()`.** A component imported only by a lazily loaded route — together with the Radix and floating-ui code behind it — lands in that route's chunk, not in the entry. Import heavy overlays (`Popover`, `DropdownMenu`, `Tooltip`, `Combobox`, the `Command` family) in the route module that renders them, never in a module the entry imports statically. This is verified with Rollup (Vite) and webpack (Next.js); esbuild's own bundler tree-shakes unused components just the same, but in our measurement its code splitting kept a lazy route's Radix in the entry.
 3. **Never override this package's `sideEffects`, and never `import * as X from '@arkite-ui/core'`.** The package declares all of its JavaScript side-effect free (`"sideEffects": ["*.css"]`); that declaration is what allows unused modules to be dropped. A bundler setting that ignores or overrides it for `node_modules` (Rollup/Vite `treeshake.moduleSideEffects`, a webpack rule with `sideEffects: true`) makes any import load the whole library again, silently. A namespace import defeats the same analysis whenever the namespace object escapes.
-4. **Never import from inside `dist/`** — `@arkite-ui/core/dist/…`, `@arkite-ui/core/components/…`. Those paths are not in `exports` (Node and bundlers reject them with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and the chunk file names are content hashes that change with every release. The public entry points are `@arkite-ui/core`, `/motion`, `/extension` (for extension authors), `/theme`, `/tokens`, `/tailwind`, `/styles.css`, `/eslint-config` and `/prettier-config`.
+4. **Never import from inside `dist/`** — `@arkite-ui/core/dist/…`, `@arkite-ui/core/components/…`. Those paths are not in `exports` (Node and bundlers reject them with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and the chunk file names are content hashes that change with every release. The public entry points are `@arkite-ui/core`, `/motion`, `/theme`, `/tokens`, `/tailwind`, `/styles.css`, `/eslint-config` and `/prettier-config`.
 5. **Know which exports bring an optional peer with them.** Every export not listed here pulls in none of these packages:
 
 | Optional peer                   | Pulled in by                                                                               |
@@ -62,75 +60,6 @@ The table says what a chunk will contain, not what may be left uninstalled: anyt
 
 The library holds itself to this in CI, measured by bundling the packed tarball with Vite (gzip, React excluded): an entry importing only `Button` stays under 15 kB and contains no Radix, floating-ui, cmdk, TanStack, framer-motion or zustand module; adding a `React.lazy` route that uses `Popover`, `DropdownMenu`, `Tooltip`, `Modal` and `Tabs` keeps the entry under 16 kB; the whole library stays under 87 kB and `@arkite-ui/core/motion` under 16.6 kB.
 
-## Shared interaction hooks
-
-For web applications with only React, import these hooks from `@arkite-ui/hooks`. Existing `@arkite-ui/core` applications can import the same hooks from Core. Use one source per application to avoid duplicate code. Call hooks in client components. Prefer a ready-made component when it covers the interaction.
-
-### UI and DOM
-
-Prefer CSS for layout alone. Use a component’s built-in dismissal or copy behavior when it fits.
-
-- `useNetwork()` returns { online } from browser connectivity events. The server snapshot is undefined. Treat this as an advisory hint and handle request failures separately.
-- `useMergedRef(...refs)` combines object and callback refs for a single node. Keep the number and order of slots fixed and pass null to disable a slot. Detaching clears objects and invokes each callback's cleanup or passes null.
-- `useClickOutside(refOrRefs, handler, options)` accepts one HTML element ref or an array of refs in the same document. Include both trigger and portalled panel. Set enabled only while open. The default event is pointerdown. Use mousedown for mouse-only integrations.
-- `useHotkey(key, handler, options)` matches KeyboardEvent.key case-insensitively with exact ctrl, alt, shift and meta flags. It skips editable targets, composition, repeat and handled events. Set enabled only while the action is available. Pass a scope ref to restrict the shortcut to events inside its DOM subtree. With mod enabled, press exactly one of Ctrl and Meta. Leave explicit ctrl and meta unset in this mode. Request preventDefault explicitly. Always provide a visible keyboard-operable alternative.
-- `useMediaQuery(query, fallback = false)` uses fallback for server rendering and the first client render. Prefer CSS for purely visual changes.
-- `useElementSize()` returns a callback ref, width and height in CSS pixels. Observe one content box by default. Pass `{box: 'border-box'}` for physical width and height including padding and borders. A border box can contain fractional pixels. Use clientWidth directly when the exact padding box is required. Both dimensions start at zero and stay there without ResizeObserver. Measure the container, avoiding a resize loop on the element itself.
-- `useClipboard(feedbackDuration = 2000)` returns copy(text), copied, error and reset(). Call copy inside a user gesture. It resolves to a success boolean. Show a manual fallback on failure. The latest request owns feedback. Reset clears feedback without cancelling the browser write.
-
-- `useFocusReturn(open, trigger?)` restores a connected trigger on close or unmount. Call it before the effect that moves focus. Pass an explicit ref for autofocus. Modal, Drawer and the command dialog handle this internally. Focus trapping remains with the surface.
-- `useFocusWithin()` returns `{ ref, focused }` for a composite control. Moving between children preserves focus within that DOM subtree. Prefer CSS focus-within for styling alone.
-- `useScrollIntoView(options)` returns `{ ref, scrollIntoView }`. Bind the ref or call `scrollIntoView(element)` for a dynamic row. Defaults to nearest alignment and respects reduced motion. Scrolling leaves focus unchanged. Call from a wrapper such as `onClick={() => scrollIntoView()}`.
-- `useInViewport({ root, rootMargin, threshold, fallback })` returns `{ ref, inViewport }`. Use a threshold from zero to one. The default root is the viewport. The initial value is false. Set fallback to true to reveal content without IntersectionObserver.
-- `useWindowScroll()` returns window offsets `{ x, y }`. Use the container's scroll event for a nested list.
-- `useViewportSize()` returns layout viewport `{ width, height }` in CSS pixels. Prefer useElementSize for a container and useMediaQuery for a breakpoint. Both window hooks start at zero during SSR and batch browser events by animation frame.
-
-- `useReducedMotion()` reads the operating system motion preference and follows changes. It returns false on the server or without matchMedia. Use it with CSS or custom transitions without installing an animation engine.
-
-- `useCollapse({ expanded, axis, duration, keepMounted })` returns `mounted` and `collapseProps`. When mounted, spread the props on an unpadded div around the content. Use horizontal for width changes and vertical for height. Keep the trigger outside and bind aria-expanded to expanded.
-
-### State and feedback
-
-Use local React state for a single toggle. Choose a shared hook when multiple controls coordinate or an interaction needs timing or confirmation.
-
-- `useUncontrolled({ value, defaultValue, onChange })` returns `[current, setValue, controlled]`. Supply an initial default. Only undefined selects local state. A controlled setter requests a change and waits for the parent. Pass the next value directly, including for function-valued state.
-- `useDisclosure(initial = false)` returns `opened`, `open`, `close`, `toggle` and `setOpened`. Supply the boolean to a dialog's open prop. Keep focus management and Escape handling in the dialog. Use `{opened, onChange}` for a parent-owned value or `{defaultOpened, onChange}` for local state. Choose one owner for the lifetime of the control.
-- `useDebouncedValue(value, delay = 300)` returns the initial value immediately. Bind input to live text and use the settled value for expensive work. Prefer stable primitive values. For text queries this fills the same role as an existing frontend `useDebounce`. Choose one delay per query. With `SearchInput`, use `debounce` and `onDebouncedChange` for the query and keep `onChange` immediate. With `Combobox`, set `debounce` to delay `onSearch` after typing. Closing cancels pending delivery. Omit the delay when the host already handles it.
-- `useConfirm<T>()` saves the target passed to request(target). Pass an immutable ID or a snapshot of selected keys. Call confirm(action) from the confirmation button. It blocks duplicate submissions while pending, resolves true on success and returns false on failure or an ignored action. A thrown or rejected action keeps its target for retry. Display a safe message and use cancel() to dismiss. Remount when the tenant or record scope changes.
-- `useDiscardChanges({open, dirty, busy, onClose})` returns surfaceProps for a Drawer or Modal and confirmationProps for ConfirmDialog. Wire Cancel to requestClose. A busy surface ignores dismissal requests. Keep editing preserves the draft. Discard calls the supplied onClose. Reset drafts in the host.
-- `useDelayedVisibility(active, delay = 250)` shows feedback only after continuous activity, then hides immediately. Keep disabled, aria-busy and submit guards bound to the actual operation.
-
-- `useThrottledCallback(callback, interval = 300, { trailing = false })` runs immediately and suppresses calls during the interval. Enable trailing to replay the latest arguments. Call `.cancel()` to drop queued work and reset the interval. Unmount and timing changes cancel automatically. The host owns in-flight requests. Use useDebouncedValue for search after typing stops.
-
-### Lists and pagination
-
-Use Pagination for standard navigation. For a custom pager connected to server data, let the table own the current page.
-
-- `usePagination({ totalPages, currentPage, defaultPage, onPageChange, siblingCount })` provides one-based navigation and a `range` of page numbers and 'ellipsis' markers. Use `defaultPage` for local navigation or pair `currentPage` with `onPageChange`. The displayed page is clamped without firing a change during render. With zero pages, the range is empty and navigation is disabled. Fetching stays with the application.
-- `useRowSelection<K>()` accepts string or numeric key types. Use setSelected(key, checked) for incremental events. pageState(eligibleKeys) reports none, some or all and ignores off-page keys. The default key union supports DataTable's whole-set onSelectionChange. For a narrower K, use onRowSelect with a typed row key.
-- `useServerTable({ initialPage, initialPageSize })` exposes `query`, a stable serialized `queryKey` and controlled table `props`. Sorting, filtering and changing the page size reset the page to one. Fetch and cancel requests in the application. For a custom pager, pass the table's page and setter to `usePagination`.
-
-### Core and motion integrations
-
-Import these from `@arkite-ui/core` when working with its components.
-
-- **Navigation** — `useSidebar` reads the enclosing sidebar. `useAdminLayout` reads the layout or returns null outside it. `useCommandPalette` manages command palette visibility.
-- **Forms** — `useFormContext` and `useFormFieldContext` read the enclosing form and field.
-- **Notifications** — `useToast` sends notifications. Mount a toast container once. Reserve `useToastStore` for direct store subscriptions.
-- **Language** — `useLocale` reads the current UI translations.
-
-For animation preferences alone, use the shared hook above. The separate `@arkite-ui/motion` build and the compatible `@arkite-ui/core/motion` entry both export `useReducedMotion`, `useAnimatedToast`, `AnimatedModal`, `AnimatedDrawer` and `AnimatedToastContainer`. The independent package also offers AnimatedList, AnimatedReorder and AnimatedPage. Choose one motion entry per app. Both use Core's locale and toast state and require `framer-motion`. Use matching local Core, Hooks and Motion tarballs for the separate build until publication.
-
-### Responsibility boundaries
-
-| Owner              | Scope                                                                                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| UI library         | Visibility, local interaction state, timing of visual feedback, selection, measurements, keyboard behavior and accessible presentation.               |
-| Frontend utilities | Requests, cancellation, cache, persistence and shared data transformations. Existing debounce utilities can remain in place. Use one delay per input. |
-| Product            | Routes, navigation guards, authorization, tenant boundaries, draft comparison, mutation side effects and localized messages.                          |
-
-For an unsaved route transition, the host owns the destination and browser navigation. The UI guard handles requests to close the current surface. Check permissions again when committing a destructive action. A client-side lock only covers that hook instance.
-
 ## Core patterns
 
 ### Server-paginated table
@@ -139,7 +68,7 @@ For an unsaved route transition, the host owns the destination and browser navig
 `data` + `totalRows` and fetch on `queryKey`:
 
 ```tsx
-import { DataTable, useServerTable, type Column } from '@arkite-ui/datagrid'
+import { DataTable, useServerTable, type Column } from '@arkite-ui/core'
 
 const table = useServerTable({ initialPageSize: 20 })
 const [page, setPage] = useState({ items: [], total: 0 })
@@ -211,7 +140,7 @@ Install one with `npx arkite-ui add <name>` — do not retype it.
 Search + filters over a sortable, selectable, paginated table, with bulk actions and a guarded destructive path.
 - Use when: A list page whose rows are already in memory and the page needs filtering, sorting, multi-select, bulk actions, or a delete confirmation.
 - Not when: The server does the filtering/sorting/slicing — use `server-side-table`. A read-only handful of rows with no interaction — use `Table` directly, no recipe needed.
-- Composes: Badge, BulkActionBar, Button, DeleteConfirmDialog, FilterBar, FilterBarActions, FilterBarFilters, FilterBarSearch, FilterSelect, PageHeader, ToastContainer, toast, useConfirm, useRowSelection, DataTable from @arkite-ui/datagrid
+- Composes: Badge, BulkActionBar, Button, DataTable, DeleteConfirmDialog, FilterBar, FilterBarActions, FilterBarFilters, FilterBarSearch, FilterSelect, PageHeader, ToastContainer, toast
 - Source (ships in the package, copy it): src/stories/recipes/CrudListPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-crud-list-page--docs
 
 ### server-side-table — Server-Side Table
@@ -219,7 +148,7 @@ Search + filters over a sortable, selectable, paginated table, with bulk actions
 A table whose sorting and pagination round-trip to the server: the page owns the query state, the API returns one slice plus a total.
 - Use when: The API returns one pre-sorted page plus a total count, so the table can never know the full ordering — sorting and pagination must be controlled.
 - Not when: All rows fit in memory — leave the table uncontrolled and use `crud-list-page`.
-- Composes: Badge, PageHeader, useDelayedVisibility, useServerTable, DataTable from @arkite-ui/datagrid
+- Composes: Badge, DataTable, PageHeader, useServerTable
 - Source (ships in the package, copy it): src/stories/recipes/ServerSideTable.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-server-side-table--docs
 
 ### dashboard-page — Dashboard
@@ -227,7 +156,7 @@ A table whose sorting and pagination round-trip to the server: the page owns the
 A KPI row over compact widget cards — sparkline trends and a recent-activity table in one responsive grid.
 - Use when: An overview page that answers 'is everything okay?' at a glance and links out for detail.
 - Not when: The page IS the detail view, or the numbers need drill-down in place — build a list or detail page instead. Full charting belongs in a dedicated chart library, not `Sparkline`.
-- Composes: Badge, Card, CardContent, CardHeader, PageHeader, Sparkline, StatCard, StatGroup, DataTable from @arkite-ui/datagrid
+- Composes: Badge, Card, CardContent, CardHeader, DataTable, PageHeader, Sparkline, StatCard, StatGroup
 - Source (ships in the package, copy it): src/stories/recipes/DashboardPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-dashboard--docs
 
 ### detail-drawer-page — Detail + Drawer Edit
@@ -235,7 +164,7 @@ A KPI row over compact widget cards — sparkline trends and a recent-activity t
 A record's read view with an edit drawer, a dirty-close guard, and a confirmed destructive action.
 - Use when: Editing a record while the user still needs the record on screen for reference.
 - Not when: The edit should interrupt and take over (short one-shot forms, confirmations) — use `Modal`. A full create/edit page with many sections — use `form-page`.
-- Composes: Badge, Button, Card, ConfirmDialog, DescriptionItem, DescriptionList, Drawer, Form, FormActions, FormControl, FormField, FormLabel, FormMessage, Input, PageHeader, Textarea, ToastContainer, toast, useDiscardChanges
+- Composes: Badge, Button, Card, ConfirmDialog, DescriptionItem, DescriptionList, Drawer, Form, FormActions, FormControl, FormField, FormLabel, FormMessage, Input, PageHeader, Textarea, ToastContainer, toast
 - Source (ships in the package, copy it): src/stories/recipes/DetailDrawerPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-detail-drawer-edit--docs
 
 ### form-page — Form Page
@@ -254,55 +183,11 @@ The app frame: localized AdminLayout with permission-aware navigation, the signe
 - Composes: AdminLayout, Card, CardContent, CardHeader, DescriptionItem, DescriptionList, LocaleProvider, SegmentedControl, TenantSwitcher, toast, zhTW
 - Source (ships in the package, copy it): src/stories/recipes/TenantAdminShell.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-tenant-admin-shell--docs
 
-## Blocks — editable sections
-
-Run `npx @arkite-ui/core add <name>` to write one block under src/components.
-
-### selectable-list — Selectable List
-
-Search projects, recover from empty results and select rows with stable keys.
-- Use when: Embed a small searchable picker in an existing view.
-- Not when: For server pagination start with server-side-table.
-- Composes: Button, EmptyState, SearchInput, useRowSelection, DataTable from @arkite-ui/datagrid
-- Source (ships in the package, copy it): src/stories/blocks/SelectableList.demo.tsx — docs: https://ui.foson.co/?path=/docs/blocks-selectable-list--docs
-
-### trend-summary — Trend Summary
-
-Compare three seven-day metrics using signed text and sparklines.
-- Use when: Add compact trends to a detail view or dashboard.
-- Not when: Use a chart integration for axes or an interactive legend.
-- Composes: Card, Sparkline
-- Source (ships in the package, copy it): src/stories/blocks/TrendSummary.demo.tsx — docs: https://ui.foson.co/?path=/docs/blocks-trend-summary--docs
-
-## Admin interaction patterns
-
-- Use Button pending to keep keyboard focus and block repeated activation during async work. Use loading when native disabled behavior is required. Guard form submission independently.
-
-Choose a hook to own interaction state, a component for a control, a block for an editable section, or a recipe for a page. The host owns requests, permissions, storage, routing and business decisions. Use stable IDs across sorts and pages.
-
-| Situation                  | Interaction and recovery                                                                                                                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First load                 | Reserve space with `SkeletonTable` or `Skeleton`. Announce loading once in a status region.                                                                                                                                  |
-| Background refresh         | Keep rows, query and focus in place. Mark the region busy, discard stale responses and announce completion. Scope retained rows to the same authorised tenant.                                                               |
-| First use                  | Use `EmptyState` with an allowed first action. Avoid a blank table or a retry loop.                                                                                                                                          |
-| Search and filters         | Keep input immediate. Debounce remote requests and return to page one. Show a matching-results count and a clear action. On no matches, preserve filters until cleared and return focus to search.                           |
-| Error                      | Use `ErrorState` with retry for a failed read. Keep edits on failed saves and show the error near the action. Never display raw server details.                                                                              |
-| Permissions                | The application checks access. Withhold restricted rows and actions. Explain access requirements only when disclosure is allowed.                                                                                            |
-| Selection and bulk actions | Bind `useRowSelection` to `selectedRows` and `onSelectionChange`. Pass eligible stable keys to `setPage`. State whether the action affects a page or all selected rows. Clear selection on a scope change and after success. |
-| Destructive actions        | Show the count and consequence before confirmation. Block repeat submissions, keep failed items available for retry and restore focus to a surviving control.                                                                |
-| Editing                    | Inline for one field, Modal for a short task, Drawer to retain list context, a form page for large edits and Steps for ordered stages.                                                                                       |
-| Form validation            | Keep labels visible. Link field errors to inputs, focus the first invalid field on submit and preserve valid entries.                                                                                                        |
-| Unsaved changes            | If dirty, offer to keep editing or discard before closing. Give Escape and the close button the same policy. The host guards route changes.                                                                                  |
-| Feedback                   | Use a toast for brief outcomes, an inline alert for actionable failures and a persistent banner for a workspace issue.                                                                                                       |
-| Narrow layouts             | Wrap actions, keep identity and primary controls visible, and give wide tables a named keyboard-scrollable region. Test at 320 CSS pixels and with zoom.                                                                     |
-
-Use `useServerTable` for query state and `useRowSelection` for membership. The host fetches data. Treat the returned Set as read-only. Reset or remount when switching tenants. Prefer `Sparkline` with a signed text alternative for small trends. Keep chart engines and advanced grids in optional integrations. Import animation from `@arkite-ui/core/motion` only where needed.
-
 ## Export inventory
 
-Components: ActionButtons, AdminLayout, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbItemComponent, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbRoot, BreadcrumbSeparator, BulkActionBar, Button, Calendar, Card, CardContent, CardField, CardFooter, CardGrid, CardHeader, CardLink, CardSurfaceContext, Checkbox, CheckboxCard, CircularProgress, Collapse, CollapsibleSection, ColorPicker, Combobox, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ConfirmDialog, Container, CopyButton, CopyInput, DatePicker, DateRangePicker, DeleteConfirmDialog, DescriptionItem, DescriptionList, Divider, Drawer, DrawerBody, DrawerFooter, DrawerHeader, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, ErrorBoundary, ErrorState, FileTrigger, FileUpload, FileUploadButton, FilterBar, FilterBarActions, FilterBarFilters, FilterBarGroup, FilterBarSearch, FilterSelect, FilterToolbarContext, FloatingIndicator, Form, FormActions, FormControl, FormDescription, FormField, FormLabel, FormMessage, FormSection, HStack, ImageUpload, ImperativeToastContainer, InfiniteScroll, InlineCode, Input, Kbd, Label, LoadingOverlay, LocaleProvider, Modal, ModalBody, ModalFooter, ModalHeader, Navbar, NavbarBrand, NavbarContent, NavbarDivider, NavbarItem, NavbarLink, NavbarSpacer, NoData, NoResults, NumberInput, PageHeader, Pagination, PasswordInput, PinInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, Radio, RadioGroup, RollingNumber, ScrollFade, SearchInput, SegmentedControl, Select, SheetSelect, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarToggle, SimpleTooltip, Skeleton, SkeletonAvatar, SkeletonCard, SkeletonTable, SkeletonText, Sparkline, Spinner, Spoiler, Stack, Stat, StatCard, StatGroup, StatusDot, Steps, Switch, Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableLoading, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, TagInput, TenantSwitcher, Textarea, ThemeFileError, Timeline, Toast, ToastContainer, Toggle, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, Transition, Tree, VStack, ViewToggle, VirtualList
+Components: ActionButtons, AdminLayout, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbItemComponent, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbRoot, BreadcrumbSeparator, BulkActionBar, Button, Calendar, Card, CardContent, CardField, CardFooter, CardGrid, CardHeader, CardLink, CardSurfaceContext, Checkbox, CheckboxCard, CircularProgress, CollapsibleSection, ColorPicker, Combobox, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ConfirmDialog, Container, CopyButton, CopyInput, DataTable, DatePicker, DateRangePicker, DeleteConfirmDialog, DescriptionItem, DescriptionList, Divider, Drawer, DrawerBody, DrawerFooter, DrawerHeader, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, ErrorBoundary, ErrorState, FileTrigger, FileUpload, FileUploadButton, FilterBar, FilterBarActions, FilterBarFilters, FilterBarGroup, FilterBarSearch, FilterSelect, FilterToolbarContext, Form, FormActions, FormControl, FormDescription, FormField, FormLabel, FormMessage, FormSection, HStack, ImageUpload, ImperativeToastContainer, InfiniteScroll, InlineCode, Input, Kbd, Label, LoadingOverlay, LocaleProvider, Modal, ModalBody, ModalFooter, ModalHeader, Navbar, NavbarBrand, NavbarContent, NavbarDivider, NavbarItem, NavbarLink, NavbarSpacer, NoData, NoResults, NumberInput, PageHeader, Pagination, PasswordInput, PinInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, Radio, RadioGroup, ScrollFade, SearchInput, SegmentedControl, Select, SheetSelect, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarToggle, SimpleTooltip, Skeleton, SkeletonAvatar, SkeletonCard, SkeletonTable, SkeletonText, Sparkline, Spinner, Stack, Stat, StatCard, StatGroup, StatusDot, Steps, Switch, Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableLoading, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, TagInput, TenantSwitcher, Textarea, ThemeFileError, Timeline, Toast, ToastContainer, Toggle, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, Tree, VStack, ViewToggle, VirtualList
 
-Hooks: useAdminLayout, useClickOutside, useClipboard, useCollapse, useCommandPalette, useConfirm, useDebouncedValue, useDelayedVisibility, useDiscardChanges, useDisclosure, useElementSize, useFocusReturn, useFocusWithin, useFormContext, useFormFieldContext, useHotkey, useInViewport, useLocale, useMediaQuery, useMergedRef, useNetwork, usePagination, useReducedMotion, useRowSelection, useScrollIntoView, useServerTable, useSidebar, useThrottledCallback, useToast, useToastStore, useUncontrolled, useViewportSize, useWindowScroll
+Hooks: useAdminLayout, useCommandPalette, useFormContext, useFormFieldContext, useLocale, useServerTable, useSidebar, useToast, useToastStore
 
 Utilities: applyDarkTheme, applyTheme, chartColorList, chartColors, cn, createTheme, defaultTheme, enUS, forestTheme, neutralTheme, oceanTheme, parseThemeFile, themeFileToCSS, themePresets, themeToCSS, toast, violetTheme, zhTW
 

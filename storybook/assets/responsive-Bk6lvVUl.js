@@ -1,0 +1,1 @@
+const m=["base","sm","md","lg","xl","2xl"];function a(t,e,c){const i=typeof t=="object"?t:{base:t};return m.map((n,o)=>{const s=i[n]??(o===0?e:void 0);if(s===void 0||!o&&s===!1)return;const r=c[String(s)];return o?n+":"+r:r})}export{a as r};

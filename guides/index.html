@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Developer guides · Arkite UI</title>
+    <link rel="stylesheet" href="../shared.css" />
+    <link rel="stylesheet" href="./guides.css" />
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <div class="nav-in">
+        <a class="wordmark" href="../"><span class="logo">A</span>Arkite UI</a>
+        <div class="nav-links">
+          <a href="../releases/">Releases</a><a class="cta" href="../storybook/">Storybook ↗</a>
+        </div>
+      </div>
+    </nav>
+    <main>
+      <header>
+        <small>DEVELOPER GUIDES</small>
+        <h1>Build with Arkite UI</h1>
+        <p>
+          Match the imports to your installation. Choose a guide before copying code into your
+          application.
+        </p>
+      </header>
+      <div class="switch">
+        <a href="#stable">0.28.0 · Stable</a><a href="#preview">1.0 · Workspace preview</a>
+      </div>
+      <section id="preview">
+        <small>WORKSPACE PREVIEW</small>
+        <h2>Component playground</h2>
+        <p>
+          Choose a component and edit its props. Try opening a dialog, selecting a date or sorting a
+          grid. Reset restarts an interactive example. Load Core styles once in your app.
+        </p>
+        <iframe
+          title="Interactive TSX playground"
+          loading="lazy"
+          allow="clipboard-write"
+          src="../storybook/iframe.html?id=foundation-playground--studio&amp;viewMode=story"
+        ></iframe>
+        <p>
+          <a href="../storybook/?path=/story/foundation-playground--studio">Open in Storybook ↗</a>
+        </p>
+        <div class="check-heading">
+          <h3>Component checks</h3>
+          <a href="./checks.json">JSON for AI ↗</a>
+        </div>
+        <p id="evidence">No verified report for this build.</p>
+        <div id="catalog" hidden>
+          <p>
+            Each listed import loaded in ESM and CommonJS and has a TypeScript declaration. Unit
+            results cover same-named test files in the same package. Other test files may also
+            exercise the component. Playground checks cover preview controls, layout and generated
+            code. Other behavior and accessibility need separate checks.
+          </p>
+          <div class="check-filters">
+            <label
+              >Find a component<input id="find" type="search" placeholder="Name, package or prop"
+            /></label>
+            <label
+              >Package<select id="pkg">
+                <option value="">All packages</option>
+              </select></label
+            >
+            <label
+              >Unit suite<select id="unit">
+                <option value="">All results</option>
+                <option value="passed">Passed</option>
+                <option value="unverified">Unverified</option>
+              </select></label
+            >
+            <label
+              >Playground<select id="coverage">
+                <option value="">All results</option>
+                <option value="passed">Passed</option>
+                <option value="unverified">Unverified</option>
+              </select></label
+            >
+          </div>
+          <p id="result-count" role="status"></p>
+          <ul id="checks" class="checks"></ul>
+          <div class="pager">
+            <button type="button" id="prev">Previous</button>
+            <span id="page"></span>
+            <button type="button" id="next">Next</button>
+          </div>
+        </div>
+        <h3>Preview reference</h3>
+        <p>
+          <a href="./preview/llms.txt">AI guide</a> ·
+          <a href="./preview/llms-full.txt">Full API reference</a>
+        </p>
+        <p>
+          Search the installed preview from your project. For a local MCP client, set the command to
+          <code>pnpm</code> and pass each word after it as a separate argument. The server only
+          reads the two bundled guides.
+        </p>
+        <pre><code>pnpm exec arkite-ui docs Button
+pnpm exec arkite-ui mcp</code></pre>
+        <h2>Scoped themes and density</h2>
+        <p>
+          Use the same preview build for each package. Load the Core stylesheet once, then load the
+          DataGrid stylesheet if you use tables. Keep these imports separate from stable projects.
+        </p>
+        <pre><code>import '@arkite-ui/core/styles.css'
+import '@arkite-ui/datagrid/styles.css'
+import { DataTable } from '@arkite-ui/datagrid'</code></pre>
+        <h3>Recipe · A compact editing panel</h3>
+        <pre><code>import { ThemeProvider, Button, createTheme } from '@arkite-ui/core'
+
+const brand = createTheme({ primary: '#2563eb' })
+
+export function Panel() {
+  return (
+    &lt;ThemeProvider theme={brand} density="compact" controls={{ button: 36 }}&gt;
+      &lt;Button&gt;Save changes&lt;/Button&gt;
+    &lt;/ThemeProvider&gt;
+  )
+}</code></pre>
+        <p>
+          <a href="../storybook/?path=/story/foundation-design-editor--studio"
+            >Open the editor and generate code ↗</a
+          >
+        </p>
+        <h3>How density works</h3>
+        <p>
+          Medium controls measure 40px. Compact uses 32px and comfortable uses 48px. The editor
+          exposes 15 sizing tokens. Set controls.button for text buttons and controls.buttonIcon for
+          icon buttons. Table and Card inherit compact density unless explicitly overridden.
+          AdvancedDataGrid honors rowHeight before controls.tableRow. Nested providers and built-in
+          dialog and menu portals preserve local settings.
+        </p>
+        <h3>Style the slots</h3>
+        <pre><code>&lt;Input aria-label="Email" leftAddon="@"
+  classNames={{ leading: 'font-semibold' }}
+  styles={{ root: { maxWidth: 320 } }}
+/&gt;</code></pre>
+        <h3>Design handoff</h3>
+        <pre><code>import { exportFigmaMode, importFigmaMode, importDesignTokens } from '@arkite-ui/core/figma'</code></pre>
+        <p>
+          Save Arkite settings to preserve inheritance. Use the resolved Tokens Studio set for both
+          modes or export a separate Figma JSON file per mode.
+        </p>
+        <ol>
+          <li>Export light, switch the preview to dark and export dark.</li>
+          <li>
+            In Figma Design, import each file into a separate
+            <a href="https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables/"
+              >variable mode</a
+            >
+            in a test collection.
+          </li>
+          <li>
+            To bring changes back, export the resolved mode from Figma. Choose the matching mode in
+            the editor, then select the file.
+          </li>
+        </ol>
+        <p>
+          Keep the brand, semantic and controls groups. Use resolved opaque sRGB values and numeric
+          sizes. Aliases and independent edits to the generated swatches are unsupported. Brand and
+          density settings apply across modes.
+        </p>
+      </section>
+      <section id="stable">
+        <small>STABLE · 0.28.0</small>
+        <h2>Start with Core</h2>
+        <p>
+          <a href="./0.28.0/llms.txt">AI guide</a> ·
+          <a href="./0.28.0/llms-full.txt">Full API reference</a>
+        </p>
+        <pre><code>pnpm add @arkite-ui/core@0.28.0 zustand@5 lucide-react@0.468.0</code></pre>
+        <pre><code>import '@arkite-ui/core/styles.css'
+import { Button, DataTable } from '@arkite-ui/core'</code></pre>
+        <p>
+          In this release DataTable ships with Core. Use createTheme and applyTheme for branding.
+          The scoped editor requires the workspace preview.
+        </p>
+      </section>
+      <article>
+        <h2>Framework setup</h2>
+        <h3>Vite</h3>
+        <p>
+          Install Tailwind CSS v4 and the Vite plugin, register tailwindcss() in the plugins array,
+          then import the global stylesheet in main.tsx. Render your providers above the application
+          routes.
+        </p>
+        <h3>Next.js App Router</h3>
+        <p>
+          Load global styles from the root layout and use the Tailwind v4 PostCSS plugin. Keep
+          interactive providers inside a client component. Pass serializable theme settings from the
+          layout. Read browser storage after hydration.
+        </p>
+        <h3>React Router</h3>
+        <p>
+          Keep routing in the app. Render a shared layout above nested pages and use a link for
+          navigation. This example assumes the layout is already inside a router.
+        </p>
+        <pre><code>import { Link, Outlet } from 'react-router-dom'
+
+export function Layout() {
+  return (
+    &lt;&gt;
+      &lt;nav aria-label="Sections"&gt;
+        &lt;Link to="/reports"&gt;Reports&lt;/Link&gt;
+      &lt;/nav&gt;
+      &lt;Outlet /&gt;
+    &lt;/&gt;
+  )
+}</code></pre>
+        <h3>Template · Filter a list</h3>
+        <p>
+          Download a self-contained React page for either version. Filtering stays local, and
+          clearing the search restores the full list.
+        </p>
+        <p>
+          <a href="./FilterPage.tsx" download>Download FilterPage.tsx ↓</a> ·
+          <a href="https://starter.foson.co/">Explore Admin Starter ↗</a>
+        </p>
+        <h3>Check your integration</h3>
+        <p>
+          Verify keyboard focus, text wrapping, overlays and long labels in each theme. Check the
+          same form at phone width and with browser zoom. Swatch contrast labels apply only to the
+          foreground shown on each swatch.
+        </p>
+      </article>
+    </main>
+    <script src="./checks.js" defer></script>
+  </body>
+</html>

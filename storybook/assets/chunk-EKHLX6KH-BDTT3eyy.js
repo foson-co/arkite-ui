@@ -1,0 +1,1 @@
+import{r as s}from"./iframe-DctACU0w.js";function i(e,r=!1){const[n,c]=s.useState();return s.useEffect(()=>{if(typeof window.matchMedia!="function")return;const t=window.matchMedia(e),a=()=>c({query:e,matches:t.matches});return a(),t.addEventListener("change",a),()=>t.removeEventListener("change",a)},[e]),n?.query===e?n.matches:r}export{i as u};

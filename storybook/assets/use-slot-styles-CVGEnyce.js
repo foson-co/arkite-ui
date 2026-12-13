@@ -1,0 +1,1 @@
+import{u as i}from"./theme-scope-Du1xxXKd.js";import{c as n}from"./cn-C8nBGPD0.js";function l(c,s){const e=i();return(o,u,p,t)=>{const r=s?.[o];return{"data-ark-slot":e?o:void 0,className:c?.[o]||p?n(u,c?.[o],p):u,style:r&&t?{...r,...t}:t??r}}}export{l as u};

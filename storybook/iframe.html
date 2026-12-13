@@ -546,6 +546,11 @@
     console.warn('unable to connect to top frame for connecting dev tools');
   }
 </script>
+<script>
+  const viewport = document.querySelector('meta[name="viewport"]')
+  if (viewport && !viewport.content.includes('viewport-fit'))
+    viewport.content += ', viewport-fit=cover'
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
@@ -553,6 +558,40 @@
   rel="stylesheet"
 />
 <style>
+  .sb-show-main:is(.sb-main-padded, .sb-main-centered) {
+    padding-top: max(var(--story-padding, 0px), env(safe-area-inset-top));
+    padding-right: max(var(--story-padding, 0px), env(safe-area-inset-right));
+    padding-bottom: max(var(--story-padding, 0px), env(safe-area-inset-bottom));
+    padding-left: max(var(--story-padding, 0px), env(safe-area-inset-left));
+  }
+  .sb-main-padded {
+    --story-padding: 1rem;
+  }
+
+  /* Centered canvases must let their flex item shrink on narrow screens. */
+  .sb-show-main.sb-main-centered #storybook-root {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Scroll the props reference locally, keeping the native table semantics. */
+  .sbdocs-content :has(> table.docblock-argstable) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Let API names and file paths wrap without changing live component canvases. */
+  .sbdocs-content {
+    min-width: 0;
+  }
+  .sbdocs-content :is(th, td, p, li, a, code):not(.docs-story *, pre *) {
+    overflow-wrap: anywhere;
+  }
+  .sbdocs-content code:not(.docs-story *, pre *) {
+    white-space: normal;
+  }
+
   /* Docs-page polish (light theme; docs container is always light) */
   .sbdocs-title {
     letter-spacing: -0.02em;
@@ -602,9 +641,9 @@
   }
 </style>
 
-    <script type="module" crossorigin src="./assets/iframe-DIm8VxNC.js"></script>
+    <script type="module" crossorigin src="./assets/iframe-DctACU0w.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
-    <link rel="stylesheet" crossorigin href="./assets/iframe-BOtLF__q.css">
+    <link rel="stylesheet" crossorigin href="./assets/iframe-CQEP8y6G.css">
   </head>
 
   <body>

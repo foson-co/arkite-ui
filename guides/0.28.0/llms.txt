@@ -1,0 +1,194 @@
+# @arkite-ui/core v0.28.0
+
+> React components for multi-tenant SaaS admin panels. Tailwind CSS v4 +
+> Radix UI + TypeScript. Pure UI only: no business logic, auth, stores, or
+> routing — data comes in via props, events go out via callbacks.
+>
+> Arkite UI is an open-source project by Foson (https://foson.co), a Taiwan-based
+> software company. Docs: https://ui.foson.co · Repo: https://github.com/foson-co/arkite-ui
+> Not affiliated with Arkite NV (arkite.com, industrial operator guidance).
+
+## Setup
+
+```bash
+pnpm add @arkite-ui/core
+# peer deps: react react-dom tailwindcss zustand lucide-react
+# optional:  framer-motion (Animated* variants); more under "Imports and load budget"
+```
+
+```css
+/* app.css — Tailwind v4, tokens included */
+@import "tailwindcss";
+@import "@arkite-ui/core/styles.css";
+```
+
+## Rules for generated code
+
+1. Import UI from `@arkite-ui/core` — never rebuild primitives that exist (see inventory below).
+2. Use semantic token utilities only (`bg-card`, `text-muted-foreground`, `border-border`) — never raw palette classes (`bg-red-50`), never `dark:` color overrides (tokens handle dark mode), never arbitrary values (`text-[13px]`).
+3. Components follow the controlled/uncontrolled React convention: `value`+`onChange` controls, `defaultValue` doesn't.
+4. Keep API calls, routes, and business models in the app layer.
+5. Building a whole page? Match it against the recipes below **before** assembling one
+   from scratch, then **install it instead of writing it**: `npx arkite-ui add <recipe>`
+   writes the tested composition into the project (`--out`, `--name`, `--force`), leaving
+   you only the sample data and API calls to replace. Generating the wiring by hand is
+   the step that introduces bugs the recipe already solved.
+
+Full design rules (color/spacing/typography/layout recipes): DESIGN.md, shipped
+inside this package — also embedded in llms-full.txt.
+
+## Imports and load budget
+
+The ESM build ships one module per component, so a consumer's bundler drops every component a page does not import and puts a lazy route's components in that route's chunk. Nothing has to be configured for this — but it is easy to switch off by accident. Rules:
+
+1. **Always use named imports from `@arkite-ui/core`** — `import { Button, Modal } from '@arkite-ui/core'`. There are no per-component subpaths and none are needed: an entry that imports only `Button` ships `Button`, `cn` and `tailwind-merge`, not the library.
+2. **Split by route with `React.lazy` or a dynamic `import()`.** A component imported only by a lazily loaded route — together with the Radix and floating-ui code behind it — lands in that route's chunk, not in the entry. Import heavy overlays (`Popover`, `DropdownMenu`, `Tooltip`, `Combobox`, the `Command` family) in the route module that renders them, never in a module the entry imports statically. This is verified with Rollup (Vite) and webpack (Next.js); esbuild's own bundler tree-shakes unused components just the same, but in our measurement its code splitting kept a lazy route's Radix in the entry.
+3. **Never override this package's `sideEffects`, and never `import * as X from '@arkite-ui/core'`.** The package declares all of its JavaScript side-effect free (`"sideEffects": ["*.css"]`); that declaration is what allows unused modules to be dropped. A bundler setting that ignores or overrides it for `node_modules` (Rollup/Vite `treeshake.moduleSideEffects`, a webpack rule with `sideEffects: true`) makes any import load the whole library again, silently. A namespace import defeats the same analysis whenever the namespace object escapes.
+4. **Never import from inside `dist/`** — `@arkite-ui/core/dist/…`, `@arkite-ui/core/components/…`. Those paths are not in `exports` (Node and bundlers reject them with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and the chunk file names are content hashes that change with every release. The public entry points are `@arkite-ui/core`, `/motion`, `/theme`, `/tokens`, `/tailwind`, `/styles.css`, `/eslint-config` and `/prettier-config`.
+5. **Know which exports bring an optional peer with them.** Every export not listed here pulls in none of these packages:
+
+| Optional peer                   | Pulled in by                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `@radix-ui/react-popover`       | `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverClose`, `Combobox` |
+| `@radix-ui/react-dropdown-menu` | `DropdownMenu` and every `DropdownMenu*` part, `ActionButtons`                             |
+| `@radix-ui/react-tooltip`       | `Tooltip`, `TooltipTrigger`, `TooltipContent`, `TooltipProvider`, `SimpleTooltip`          |
+| `cmdk`                          | `Command` and every `Command*` part, `useCommandPalette`                                   |
+| `@tanstack/react-virtual`       | `VirtualList`, `InfiniteScroll`                                                            |
+| `framer-motion`                 | everything exported from `@arkite-ui/core/motion`                                          |
+
+The table says what a chunk will contain, not what may be left uninstalled: anything that loads the package without a bundler (plain Node ESM, some test runners) still resolves every module, so keep the peers installed.
+
+The library holds itself to this in CI, measured by bundling the packed tarball with Vite (gzip, React excluded): an entry importing only `Button` stays under 15 kB and contains no Radix, floating-ui, cmdk, TanStack, framer-motion or zustand module; adding a `React.lazy` route that uses `Popover`, `DropdownMenu`, `Tooltip`, `Modal` and `Tabs` keeps the entry under 16 kB; the whole library stays under 87 kB and `@arkite-ui/core/motion` under 16.6 kB.
+
+## Core patterns
+
+### Server-paginated table
+
+`useServerTable` owns the six controlled props server mode needs; you supply
+`data` + `totalRows` and fetch on `queryKey`:
+
+```tsx
+import { DataTable, useServerTable, type Column } from '@arkite-ui/core'
+
+const table = useServerTable({ initialPageSize: 20 })
+const [page, setPage] = useState({ items: [], total: 0 })
+useEffect(() => {
+  fetchUsers(table.query).then(setPage) // query = { page, pageSize, sort, filters }
+}, [table.queryKey])
+
+<DataTable columns={columns} data={page.items} totalRows={page.total}
+  getRowKey={(r) => r.id} {...table.props} />
+```
+
+Client-side tables need none of that: pass `data` and the table filters,
+sorts, and paginates itself.
+
+### Toasts
+
+```tsx
+import { useToast, ToastContainer } from '@arkite-ui/core'
+
+// once, near the app root:
+<ToastContainer position="bottom-right" />
+
+const toast = useToast()
+toast.success('Saved', { description: 'Changes are live.' })
+
+// error handling in catch blocks — wire the app's parser once at startup:
+toast.configure({ formatError: getErrorMessage })
+// then every call site is one line (title = prefix, description = parsed message):
+catch (err) { toast.fromError(err, { prefix: 'Failed to save' }) }
+```
+
+### Theming
+
+The default theme needs no code: importing `@arkite-ui/core/styles.css` gives an
+ink-colored `primary` on white, warm-grey neutrals, an ochre focus ring, a 2px
+radius, and cards separated by a border (no shadow unless `shadow` is passed).
+The previous (violet) default is one import away, placed after the library styles:
+
+```css
+@import "@arkite-ui/core/styles.css";
+@import "@arkite-ui/core/themes/violet.css";
+```
+
+For a brand color:
+
+```tsx
+import { createTheme, applyTheme } from '@arkite-ui/core'
+applyTheme(createTheme({ primary: '#7c3aed' })) // HSL tokens from one hex
+```
+
+`createTheme` builds on the violet preset's cool-grey neutrals (not the default
+theme's), with `radius` defaulting to `0.5rem` and `ring` equal to `primary`.
+
+A project's brand belongs in a committed `arkite.theme.json`
+(`{ name, primary, accent, radius }`) rather than hand-copied CSS variables.
+Generate the CSS from it with `npx arkite-ui theme apply`, or in-process via
+`themeFileToCSS(parseThemeFile(json))` from `@arkite-ui/core/theme` — a server-safe
+entry that loads no components. `parseThemeFile` rejects malformed hex and
+unknown keys, which `createTheme` alone would pass through as `NaN` tokens.
+
+## Recipes — page-level compositions
+
+Whole pages assembled from the library, each one rendered and tested in CI.
+Machine-readable index: registry.json (ships in the package).
+Install one with `npx arkite-ui add <name>` — do not retype it.
+
+### crud-list-page — CRUD List Page
+
+Search + filters over a sortable, selectable, paginated table, with bulk actions and a guarded destructive path.
+- Use when: A list page whose rows are already in memory and the page needs filtering, sorting, multi-select, bulk actions, or a delete confirmation.
+- Not when: The server does the filtering/sorting/slicing — use `server-side-table`. A read-only handful of rows with no interaction — use `Table` directly, no recipe needed.
+- Composes: Badge, BulkActionBar, Button, DataTable, DeleteConfirmDialog, FilterBar, FilterBarActions, FilterBarFilters, FilterBarSearch, FilterSelect, PageHeader, ToastContainer, toast
+- Source (ships in the package, copy it): src/stories/recipes/CrudListPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-crud-list-page--docs
+
+### server-side-table — Server-Side Table
+
+A table whose sorting and pagination round-trip to the server: the page owns the query state, the API returns one slice plus a total.
+- Use when: The API returns one pre-sorted page plus a total count, so the table can never know the full ordering — sorting and pagination must be controlled.
+- Not when: All rows fit in memory — leave the table uncontrolled and use `crud-list-page`.
+- Composes: Badge, DataTable, PageHeader, useServerTable
+- Source (ships in the package, copy it): src/stories/recipes/ServerSideTable.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-server-side-table--docs
+
+### dashboard-page — Dashboard
+
+A KPI row over compact widget cards — sparkline trends and a recent-activity table in one responsive grid.
+- Use when: An overview page that answers 'is everything okay?' at a glance and links out for detail.
+- Not when: The page IS the detail view, or the numbers need drill-down in place — build a list or detail page instead. Full charting belongs in a dedicated chart library, not `Sparkline`.
+- Composes: Badge, Card, CardContent, CardHeader, DataTable, PageHeader, Sparkline, StatCard, StatGroup
+- Source (ships in the package, copy it): src/stories/recipes/DashboardPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-dashboard--docs
+
+### detail-drawer-page — Detail + Drawer Edit
+
+A record's read view with an edit drawer, a dirty-close guard, and a confirmed destructive action.
+- Use when: Editing a record while the user still needs the record on screen for reference.
+- Not when: The edit should interrupt and take over (short one-shot forms, confirmations) — use `Modal`. A full create/edit page with many sections — use `form-page`.
+- Composes: Badge, Button, Card, ConfirmDialog, DescriptionItem, DescriptionList, Drawer, Form, FormActions, FormControl, FormField, FormLabel, FormMessage, Input, PageHeader, Textarea, ToastContainer, toast
+- Source (ships in the package, copy it): src/stories/recipes/DetailDrawerPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-detail-drawer-edit--docs
+
+### form-page — Form Page
+
+A sectioned create/edit page: grouped fields, mixed control types, submit-time validation, and a guarded submit.
+- Use when: A create or edit page big enough to need sections, help text, and inline validation messages.
+- Not when: The form is short enough to live in a drawer next to a read view — use `detail-drawer-page`.
+- Composes: Button, Form, FormActions, FormControl, FormDescription, FormField, FormLabel, FormMessage, FormSection, Input, PageHeader, Select, Switch, Textarea, ToastContainer, toast
+- Source (ships in the package, copy it): src/stories/recipes/FormPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-form-page--docs
+
+### tenant-admin-shell — Tenant Admin Shell
+
+The app frame: localized AdminLayout with permission-aware navigation, the signed-in user, and a tenant switcher.
+- Use when: Starting a multi-tenant admin app — this is the outermost shell every page renders inside.
+- Not when: A single-tenant app with no tenant scope — use `AdminLayout` without `TenantSwitcher`.
+- Composes: AdminLayout, Card, CardContent, CardHeader, DescriptionItem, DescriptionList, LocaleProvider, SegmentedControl, TenantSwitcher, toast, zhTW
+- Source (ships in the package, copy it): src/stories/recipes/TenantAdminShell.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-tenant-admin-shell--docs
+
+## Export inventory
+
+Components: ActionButtons, AdminLayout, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbItemComponent, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbRoot, BreadcrumbSeparator, BulkActionBar, Button, Calendar, Card, CardContent, CardField, CardFooter, CardGrid, CardHeader, CardLink, CardSurfaceContext, Checkbox, CheckboxCard, CircularProgress, CollapsibleSection, ColorPicker, Combobox, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ConfirmDialog, Container, CopyButton, CopyInput, DataTable, DatePicker, DateRangePicker, DeleteConfirmDialog, DescriptionItem, DescriptionList, Divider, Drawer, DrawerBody, DrawerFooter, DrawerHeader, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, ErrorBoundary, ErrorState, FileTrigger, FileUpload, FileUploadButton, FilterBar, FilterBarActions, FilterBarFilters, FilterBarGroup, FilterBarSearch, FilterSelect, FilterToolbarContext, Form, FormActions, FormControl, FormDescription, FormField, FormLabel, FormMessage, FormSection, HStack, ImageUpload, ImperativeToastContainer, InfiniteScroll, InlineCode, Input, Kbd, Label, LoadingOverlay, LocaleProvider, Modal, ModalBody, ModalFooter, ModalHeader, Navbar, NavbarBrand, NavbarContent, NavbarDivider, NavbarItem, NavbarLink, NavbarSpacer, NoData, NoResults, NumberInput, PageHeader, Pagination, PasswordInput, PinInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, Radio, RadioGroup, ScrollFade, SearchInput, SegmentedControl, Select, SheetSelect, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarToggle, SimpleTooltip, Skeleton, SkeletonAvatar, SkeletonCard, SkeletonTable, SkeletonText, Sparkline, Spinner, Stack, Stat, StatCard, StatGroup, StatusDot, Steps, Switch, Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableLoading, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, TagInput, TenantSwitcher, Textarea, ThemeFileError, Timeline, Toast, ToastContainer, Toggle, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, Tree, VStack, ViewToggle, VirtualList
+
+Hooks: useAdminLayout, useCommandPalette, useFormContext, useFormFieldContext, useLocale, useServerTable, useSidebar, useToast, useToastStore
+
+Utilities: applyDarkTheme, applyTheme, chartColorList, chartColors, cn, createTheme, defaultTheme, enUS, forestTheme, neutralTheme, oceanTheme, parseThemeFile, themeFileToCSS, themePresets, themeToCSS, toast, violetTheme, zhTW
+
+Full typed signatures for every export: llms-full.txt (or api-report.txt in the repo).

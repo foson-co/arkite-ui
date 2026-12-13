@@ -1,1 +1,0 @@
-import{r}from"./iframe-bkjjx13o.js";function i({value:t,defaultValue:e,onChange:s}){const[l,a]=r.useState(()=>e),o=t!==void 0,n=r.useCallback(c=>{o||a(()=>c),s?.(c)},[o,s]);return[o?t:l,n,o]}export{i as u};

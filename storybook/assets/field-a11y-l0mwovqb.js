@@ -1,0 +1,1 @@
+function i(...n){return[...new Set(n.filter(Boolean).join(" ").match(/\S+/g))].join(" ")||void 0}function r(n,e){return e!==void 0?e:n?!0:void 0}function t(n){if(n.readOnly)return{"aria-readonly":!0,onChange:void 0,onClick(e){e.preventDefault(),n.onClick?.(e)}}}export{r as i,i as m,t as r};

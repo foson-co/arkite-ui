@@ -1,0 +1,1 @@
+import{r as e}from"./iframe-DctACU0w.js";const o=e.createContext(null);function u(){return e.useContext(o)?.density??"standard"}const s=e.createContext(null);function a(n){const t=e.useContext(s);return t?{...t,style:{...t.style,...n}}:{style:n}}function c(){return e.useContext(s)!==null}export{s as P,o as T,a,u as b,c as u};

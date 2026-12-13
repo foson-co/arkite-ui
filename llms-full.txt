@@ -39,14 +39,12 @@ inside this package — also embedded in llms-full.txt.
 
 ## Imports and load budget
 
-Choose Core for ready-made UI, Hooks for React-only interaction logic and Extensions for specialized dependencies. Existing applications can keep the optional Core motion subpath. The separate Motion package is a local build until release. The charts and advanced table guides use third-party packages. Check the installed export map before generating imports. Patterns explain interaction decisions. Blocks and recipes supply editable source.
-
 The ESM build ships one module per component, so a consumer's bundler drops every component a page does not import and puts a lazy route's components in that route's chunk. Nothing has to be configured for this — but it is easy to switch off by accident. Rules:
 
 1. **Always use named imports from `@arkite-ui/core`** — `import { Button, Modal } from '@arkite-ui/core'`. There are no per-component subpaths and none are needed: an entry that imports only `Button` ships `Button`, `cn` and `tailwind-merge`, not the library.
 2. **Split by route with `React.lazy` or a dynamic `import()`.** A component imported only by a lazily loaded route — together with the Radix and floating-ui code behind it — lands in that route's chunk, not in the entry. Import heavy overlays (`Popover`, `DropdownMenu`, `Tooltip`, `Combobox`, the `Command` family) in the route module that renders them, never in a module the entry imports statically. This is verified with Rollup (Vite) and webpack (Next.js); esbuild's own bundler tree-shakes unused components just the same, but in our measurement its code splitting kept a lazy route's Radix in the entry.
 3. **Never override this package's `sideEffects`, and never `import * as X from '@arkite-ui/core'`.** The package declares all of its JavaScript side-effect free (`"sideEffects": ["*.css"]`); that declaration is what allows unused modules to be dropped. A bundler setting that ignores or overrides it for `node_modules` (Rollup/Vite `treeshake.moduleSideEffects`, a webpack rule with `sideEffects: true`) makes any import load the whole library again, silently. A namespace import defeats the same analysis whenever the namespace object escapes.
-4. **Never import from inside `dist/`** — `@arkite-ui/core/dist/…`, `@arkite-ui/core/components/…`. Those paths are not in `exports` (Node and bundlers reject them with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and the chunk file names are content hashes that change with every release. The public entry points are `@arkite-ui/core`, `/motion`, `/extension` (for extension authors), `/theme`, `/tokens`, `/tailwind`, `/styles.css`, `/eslint-config` and `/prettier-config`.
+4. **Never import from inside `dist/`** — `@arkite-ui/core/dist/…`, `@arkite-ui/core/components/…`. Those paths are not in `exports` (Node and bundlers reject them with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and the chunk file names are content hashes that change with every release. The public entry points are `@arkite-ui/core`, `/motion`, `/theme`, `/tokens`, `/tailwind`, `/styles.css`, `/eslint-config` and `/prettier-config`.
 5. **Know which exports bring an optional peer with them.** Every export not listed here pulls in none of these packages:
 
 | Optional peer                   | Pulled in by                                                                               |
@@ -62,75 +60,6 @@ The table says what a chunk will contain, not what may be left uninstalled: anyt
 
 The library holds itself to this in CI, measured by bundling the packed tarball with Vite (gzip, React excluded): an entry importing only `Button` stays under 15 kB and contains no Radix, floating-ui, cmdk, TanStack, framer-motion or zustand module; adding a `React.lazy` route that uses `Popover`, `DropdownMenu`, `Tooltip`, `Modal` and `Tabs` keeps the entry under 16 kB; the whole library stays under 87 kB and `@arkite-ui/core/motion` under 16.6 kB.
 
-## Shared interaction hooks
-
-For web applications with only React, import these hooks from `@arkite-ui/hooks`. Existing `@arkite-ui/core` applications can import the same hooks from Core. Use one source per application to avoid duplicate code. Call hooks in client components. Prefer a ready-made component when it covers the interaction.
-
-### UI and DOM
-
-Prefer CSS for layout alone. Use a component’s built-in dismissal or copy behavior when it fits.
-
-- `useNetwork()` returns { online } from browser connectivity events. The server snapshot is undefined. Treat this as an advisory hint and handle request failures separately.
-- `useMergedRef(...refs)` combines object and callback refs for a single node. Keep the number and order of slots fixed and pass null to disable a slot. Detaching clears objects and invokes each callback's cleanup or passes null.
-- `useClickOutside(refOrRefs, handler, options)` accepts one HTML element ref or an array of refs in the same document. Include both trigger and portalled panel. Set enabled only while open. The default event is pointerdown. Use mousedown for mouse-only integrations.
-- `useHotkey(key, handler, options)` matches KeyboardEvent.key case-insensitively with exact ctrl, alt, shift and meta flags. It skips editable targets, composition, repeat and handled events. Set enabled only while the action is available. Pass a scope ref to restrict the shortcut to events inside its DOM subtree. With mod enabled, press exactly one of Ctrl and Meta. Leave explicit ctrl and meta unset in this mode. Request preventDefault explicitly. Always provide a visible keyboard-operable alternative.
-- `useMediaQuery(query, fallback = false)` uses fallback for server rendering and the first client render. Prefer CSS for purely visual changes.
-- `useElementSize()` returns a callback ref, width and height in CSS pixels. Observe one content box by default. Pass `{box: 'border-box'}` for physical width and height including padding and borders. A border box can contain fractional pixels. Use clientWidth directly when the exact padding box is required. Both dimensions start at zero and stay there without ResizeObserver. Measure the container, avoiding a resize loop on the element itself.
-- `useClipboard(feedbackDuration = 2000)` returns copy(text), copied, error and reset(). Call copy inside a user gesture. It resolves to a success boolean. Show a manual fallback on failure. The latest request owns feedback. Reset clears feedback without cancelling the browser write.
-
-- `useFocusReturn(open, trigger?)` restores a connected trigger on close or unmount. Call it before the effect that moves focus. Pass an explicit ref for autofocus. Modal, Drawer and the command dialog handle this internally. Focus trapping remains with the surface.
-- `useFocusWithin()` returns `{ ref, focused }` for a composite control. Moving between children preserves focus within that DOM subtree. Prefer CSS focus-within for styling alone.
-- `useScrollIntoView(options)` returns `{ ref, scrollIntoView }`. Bind the ref or call `scrollIntoView(element)` for a dynamic row. Defaults to nearest alignment and respects reduced motion. Scrolling leaves focus unchanged. Call from a wrapper such as `onClick={() => scrollIntoView()}`.
-- `useInViewport({ root, rootMargin, threshold, fallback })` returns `{ ref, inViewport }`. Use a threshold from zero to one. The default root is the viewport. The initial value is false. Set fallback to true to reveal content without IntersectionObserver.
-- `useWindowScroll()` returns window offsets `{ x, y }`. Use the container's scroll event for a nested list.
-- `useViewportSize()` returns layout viewport `{ width, height }` in CSS pixels. Prefer useElementSize for a container and useMediaQuery for a breakpoint. Both window hooks start at zero during SSR and batch browser events by animation frame.
-
-- `useReducedMotion()` reads the operating system motion preference and follows changes. It returns false on the server or without matchMedia. Use it with CSS or custom transitions without installing an animation engine.
-
-- `useCollapse({ expanded, axis, duration, keepMounted })` returns `mounted` and `collapseProps`. When mounted, spread the props on an unpadded div around the content. Use horizontal for width changes and vertical for height. Keep the trigger outside and bind aria-expanded to expanded.
-
-### State and feedback
-
-Use local React state for a single toggle. Choose a shared hook when multiple controls coordinate or an interaction needs timing or confirmation.
-
-- `useUncontrolled({ value, defaultValue, onChange })` returns `[current, setValue, controlled]`. Supply an initial default. Only undefined selects local state. A controlled setter requests a change and waits for the parent. Pass the next value directly, including for function-valued state.
-- `useDisclosure(initial = false)` returns `opened`, `open`, `close`, `toggle` and `setOpened`. Supply the boolean to a dialog's open prop. Keep focus management and Escape handling in the dialog. Use `{opened, onChange}` for a parent-owned value or `{defaultOpened, onChange}` for local state. Choose one owner for the lifetime of the control.
-- `useDebouncedValue(value, delay = 300)` returns the initial value immediately. Bind input to live text and use the settled value for expensive work. Prefer stable primitive values. For text queries this fills the same role as an existing frontend `useDebounce`. Choose one delay per query. With `SearchInput`, use `debounce` and `onDebouncedChange` for the query and keep `onChange` immediate. With `Combobox`, set `debounce` to delay `onSearch` after typing. Closing cancels pending delivery. Omit the delay when the host already handles it.
-- `useConfirm<T>()` saves the target passed to request(target). Pass an immutable ID or a snapshot of selected keys. Call confirm(action) from the confirmation button. It blocks duplicate submissions while pending, resolves true on success and returns false on failure or an ignored action. A thrown or rejected action keeps its target for retry. Display a safe message and use cancel() to dismiss. Remount when the tenant or record scope changes.
-- `useDiscardChanges({open, dirty, busy, onClose})` returns surfaceProps for a Drawer or Modal and confirmationProps for ConfirmDialog. Wire Cancel to requestClose. A busy surface ignores dismissal requests. Keep editing preserves the draft. Discard calls the supplied onClose. Reset drafts in the host.
-- `useDelayedVisibility(active, delay = 250)` shows feedback only after continuous activity, then hides immediately. Keep disabled, aria-busy and submit guards bound to the actual operation.
-
-- `useThrottledCallback(callback, interval = 300, { trailing = false })` runs immediately and suppresses calls during the interval. Enable trailing to replay the latest arguments. Call `.cancel()` to drop queued work and reset the interval. Unmount and timing changes cancel automatically. The host owns in-flight requests. Use useDebouncedValue for search after typing stops.
-
-### Lists and pagination
-
-Use Pagination for standard navigation. For a custom pager connected to server data, let the table own the current page.
-
-- `usePagination({ totalPages, currentPage, defaultPage, onPageChange, siblingCount })` provides one-based navigation and a `range` of page numbers and 'ellipsis' markers. Use `defaultPage` for local navigation or pair `currentPage` with `onPageChange`. The displayed page is clamped without firing a change during render. With zero pages, the range is empty and navigation is disabled. Fetching stays with the application.
-- `useRowSelection<K>()` accepts string or numeric key types. Use setSelected(key, checked) for incremental events. pageState(eligibleKeys) reports none, some or all and ignores off-page keys. The default key union supports DataTable's whole-set onSelectionChange. For a narrower K, use onRowSelect with a typed row key.
-- `useServerTable({ initialPage, initialPageSize })` exposes `query`, a stable serialized `queryKey` and controlled table `props`. Sorting, filtering and changing the page size reset the page to one. Fetch and cancel requests in the application. For a custom pager, pass the table's page and setter to `usePagination`.
-
-### Core and motion integrations
-
-Import these from `@arkite-ui/core` when working with its components.
-
-- **Navigation** — `useSidebar` reads the enclosing sidebar. `useAdminLayout` reads the layout or returns null outside it. `useCommandPalette` manages command palette visibility.
-- **Forms** — `useFormContext` and `useFormFieldContext` read the enclosing form and field.
-- **Notifications** — `useToast` sends notifications. Mount a toast container once. Reserve `useToastStore` for direct store subscriptions.
-- **Language** — `useLocale` reads the current UI translations.
-
-For animation preferences alone, use the shared hook above. The separate `@arkite-ui/motion` build and the compatible `@arkite-ui/core/motion` entry both export `useReducedMotion`, `useAnimatedToast`, `AnimatedModal`, `AnimatedDrawer` and `AnimatedToastContainer`. The independent package also offers AnimatedList, AnimatedReorder and AnimatedPage. Choose one motion entry per app. Both use Core's locale and toast state and require `framer-motion`. Use matching local Core, Hooks and Motion tarballs for the separate build until publication.
-
-### Responsibility boundaries
-
-| Owner              | Scope                                                                                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| UI library         | Visibility, local interaction state, timing of visual feedback, selection, measurements, keyboard behavior and accessible presentation.               |
-| Frontend utilities | Requests, cancellation, cache, persistence and shared data transformations. Existing debounce utilities can remain in place. Use one delay per input. |
-| Product            | Routes, navigation guards, authorization, tenant boundaries, draft comparison, mutation side effects and localized messages.                          |
-
-For an unsaved route transition, the host owns the destination and browser navigation. The UI guard handles requests to close the current surface. Check permissions again when committing a destructive action. A client-side lock only covers that hook instance.
-
 ## Core patterns
 
 ### Server-paginated table
@@ -139,7 +68,7 @@ For an unsaved route transition, the host owns the destination and browser navig
 `data` + `totalRows` and fetch on `queryKey`:
 
 ```tsx
-import { DataTable, useServerTable, type Column } from '@arkite-ui/datagrid'
+import { DataTable, useServerTable, type Column } from '@arkite-ui/core'
 
 const table = useServerTable({ initialPageSize: 20 })
 const [page, setPage] = useState({ items: [], total: 0 })
@@ -211,7 +140,7 @@ Install one with `npx arkite-ui add <name>` — do not retype it.
 Search + filters over a sortable, selectable, paginated table, with bulk actions and a guarded destructive path.
 - Use when: A list page whose rows are already in memory and the page needs filtering, sorting, multi-select, bulk actions, or a delete confirmation.
 - Not when: The server does the filtering/sorting/slicing — use `server-side-table`. A read-only handful of rows with no interaction — use `Table` directly, no recipe needed.
-- Composes: Badge, BulkActionBar, Button, DeleteConfirmDialog, FilterBar, FilterBarActions, FilterBarFilters, FilterBarSearch, FilterSelect, PageHeader, ToastContainer, toast, useConfirm, useRowSelection, DataTable from @arkite-ui/datagrid
+- Composes: Badge, BulkActionBar, Button, DataTable, DeleteConfirmDialog, FilterBar, FilterBarActions, FilterBarFilters, FilterBarSearch, FilterSelect, PageHeader, ToastContainer, toast
 - Source (ships in the package, copy it): src/stories/recipes/CrudListPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-crud-list-page--docs
 
 ### server-side-table — Server-Side Table
@@ -219,7 +148,7 @@ Search + filters over a sortable, selectable, paginated table, with bulk actions
 A table whose sorting and pagination round-trip to the server: the page owns the query state, the API returns one slice plus a total.
 - Use when: The API returns one pre-sorted page plus a total count, so the table can never know the full ordering — sorting and pagination must be controlled.
 - Not when: All rows fit in memory — leave the table uncontrolled and use `crud-list-page`.
-- Composes: Badge, PageHeader, useDelayedVisibility, useServerTable, DataTable from @arkite-ui/datagrid
+- Composes: Badge, DataTable, PageHeader, useServerTable
 - Source (ships in the package, copy it): src/stories/recipes/ServerSideTable.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-server-side-table--docs
 
 ### dashboard-page — Dashboard
@@ -227,7 +156,7 @@ A table whose sorting and pagination round-trip to the server: the page owns the
 A KPI row over compact widget cards — sparkline trends and a recent-activity table in one responsive grid.
 - Use when: An overview page that answers 'is everything okay?' at a glance and links out for detail.
 - Not when: The page IS the detail view, or the numbers need drill-down in place — build a list or detail page instead. Full charting belongs in a dedicated chart library, not `Sparkline`.
-- Composes: Badge, Card, CardContent, CardHeader, PageHeader, Sparkline, StatCard, StatGroup, DataTable from @arkite-ui/datagrid
+- Composes: Badge, Card, CardContent, CardHeader, DataTable, PageHeader, Sparkline, StatCard, StatGroup
 - Source (ships in the package, copy it): src/stories/recipes/DashboardPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-dashboard--docs
 
 ### detail-drawer-page — Detail + Drawer Edit
@@ -235,7 +164,7 @@ A KPI row over compact widget cards — sparkline trends and a recent-activity t
 A record's read view with an edit drawer, a dirty-close guard, and a confirmed destructive action.
 - Use when: Editing a record while the user still needs the record on screen for reference.
 - Not when: The edit should interrupt and take over (short one-shot forms, confirmations) — use `Modal`. A full create/edit page with many sections — use `form-page`.
-- Composes: Badge, Button, Card, ConfirmDialog, DescriptionItem, DescriptionList, Drawer, Form, FormActions, FormControl, FormField, FormLabel, FormMessage, Input, PageHeader, Textarea, ToastContainer, toast, useDiscardChanges
+- Composes: Badge, Button, Card, ConfirmDialog, DescriptionItem, DescriptionList, Drawer, Form, FormActions, FormControl, FormField, FormLabel, FormMessage, Input, PageHeader, Textarea, ToastContainer, toast
 - Source (ships in the package, copy it): src/stories/recipes/DetailDrawerPage.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-detail-drawer-edit--docs
 
 ### form-page — Form Page
@@ -254,55 +183,11 @@ The app frame: localized AdminLayout with permission-aware navigation, the signe
 - Composes: AdminLayout, Card, CardContent, CardHeader, DescriptionItem, DescriptionList, LocaleProvider, SegmentedControl, TenantSwitcher, toast, zhTW
 - Source (ships in the package, copy it): src/stories/recipes/TenantAdminShell.demo.tsx — docs: https://ui.foson.co/?path=/docs/recipes-tenant-admin-shell--docs
 
-## Blocks — editable sections
-
-Run `npx @arkite-ui/core add <name>` to write one block under src/components.
-
-### selectable-list — Selectable List
-
-Search projects, recover from empty results and select rows with stable keys.
-- Use when: Embed a small searchable picker in an existing view.
-- Not when: For server pagination start with server-side-table.
-- Composes: Button, EmptyState, SearchInput, useRowSelection, DataTable from @arkite-ui/datagrid
-- Source (ships in the package, copy it): src/stories/blocks/SelectableList.demo.tsx — docs: https://ui.foson.co/?path=/docs/blocks-selectable-list--docs
-
-### trend-summary — Trend Summary
-
-Compare three seven-day metrics using signed text and sparklines.
-- Use when: Add compact trends to a detail view or dashboard.
-- Not when: Use a chart integration for axes or an interactive legend.
-- Composes: Card, Sparkline
-- Source (ships in the package, copy it): src/stories/blocks/TrendSummary.demo.tsx — docs: https://ui.foson.co/?path=/docs/blocks-trend-summary--docs
-
-## Admin interaction patterns
-
-- Use Button pending to keep keyboard focus and block repeated activation during async work. Use loading when native disabled behavior is required. Guard form submission independently.
-
-Choose a hook to own interaction state, a component for a control, a block for an editable section, or a recipe for a page. The host owns requests, permissions, storage, routing and business decisions. Use stable IDs across sorts and pages.
-
-| Situation                  | Interaction and recovery                                                                                                                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First load                 | Reserve space with `SkeletonTable` or `Skeleton`. Announce loading once in a status region.                                                                                                                                  |
-| Background refresh         | Keep rows, query and focus in place. Mark the region busy, discard stale responses and announce completion. Scope retained rows to the same authorised tenant.                                                               |
-| First use                  | Use `EmptyState` with an allowed first action. Avoid a blank table or a retry loop.                                                                                                                                          |
-| Search and filters         | Keep input immediate. Debounce remote requests and return to page one. Show a matching-results count and a clear action. On no matches, preserve filters until cleared and return focus to search.                           |
-| Error                      | Use `ErrorState` with retry for a failed read. Keep edits on failed saves and show the error near the action. Never display raw server details.                                                                              |
-| Permissions                | The application checks access. Withhold restricted rows and actions. Explain access requirements only when disclosure is allowed.                                                                                            |
-| Selection and bulk actions | Bind `useRowSelection` to `selectedRows` and `onSelectionChange`. Pass eligible stable keys to `setPage`. State whether the action affects a page or all selected rows. Clear selection on a scope change and after success. |
-| Destructive actions        | Show the count and consequence before confirmation. Block repeat submissions, keep failed items available for retry and restore focus to a surviving control.                                                                |
-| Editing                    | Inline for one field, Modal for a short task, Drawer to retain list context, a form page for large edits and Steps for ordered stages.                                                                                       |
-| Form validation            | Keep labels visible. Link field errors to inputs, focus the first invalid field on submit and preserve valid entries.                                                                                                        |
-| Unsaved changes            | If dirty, offer to keep editing or discard before closing. Give Escape and the close button the same policy. The host guards route changes.                                                                                  |
-| Feedback                   | Use a toast for brief outcomes, an inline alert for actionable failures and a persistent banner for a workspace issue.                                                                                                       |
-| Narrow layouts             | Wrap actions, keep identity and primary controls visible, and give wide tables a named keyboard-scrollable region. Test at 320 CSS pixels and with zoom.                                                                     |
-
-Use `useServerTable` for query state and `useRowSelection` for membership. The host fetches data. Treat the returned Set as read-only. Reset or remount when switching tenants. Prefer `Sparkline` with a signed text alternative for small trends. Keep chart engines and advanced grids in optional integrations. Import animation from `@arkite-ui/core/motion` only where needed.
-
 ## Export inventory
 
-Components: ActionButtons, AdminLayout, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbItemComponent, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbRoot, BreadcrumbSeparator, BulkActionBar, Button, Calendar, Card, CardContent, CardField, CardFooter, CardGrid, CardHeader, CardLink, CardSurfaceContext, Checkbox, CheckboxCard, CircularProgress, Collapse, CollapsibleSection, ColorPicker, Combobox, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ConfirmDialog, Container, CopyButton, CopyInput, DatePicker, DateRangePicker, DeleteConfirmDialog, DescriptionItem, DescriptionList, Divider, Drawer, DrawerBody, DrawerFooter, DrawerHeader, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, ErrorBoundary, ErrorState, FileTrigger, FileUpload, FileUploadButton, FilterBar, FilterBarActions, FilterBarFilters, FilterBarGroup, FilterBarSearch, FilterSelect, FilterToolbarContext, FloatingIndicator, Form, FormActions, FormControl, FormDescription, FormField, FormLabel, FormMessage, FormSection, HStack, ImageUpload, ImperativeToastContainer, InfiniteScroll, InlineCode, Input, Kbd, Label, LoadingOverlay, LocaleProvider, Modal, ModalBody, ModalFooter, ModalHeader, Navbar, NavbarBrand, NavbarContent, NavbarDivider, NavbarItem, NavbarLink, NavbarSpacer, NoData, NoResults, NumberInput, PageHeader, Pagination, PasswordInput, PinInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, Radio, RadioGroup, RollingNumber, ScrollFade, SearchInput, SegmentedControl, Select, SheetSelect, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarToggle, SimpleTooltip, Skeleton, SkeletonAvatar, SkeletonCard, SkeletonTable, SkeletonText, Sparkline, Spinner, Spoiler, Stack, Stat, StatCard, StatGroup, StatusDot, Steps, Switch, Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableLoading, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, TagInput, TenantSwitcher, Textarea, ThemeFileError, Timeline, Toast, ToastContainer, Toggle, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, Transition, Tree, VStack, ViewToggle, VirtualList
+Components: ActionButtons, AdminLayout, Alert, Avatar, AvatarGroup, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbItemComponent, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbRoot, BreadcrumbSeparator, BulkActionBar, Button, Calendar, Card, CardContent, CardField, CardFooter, CardGrid, CardHeader, CardLink, CardSurfaceContext, Checkbox, CheckboxCard, CircularProgress, CollapsibleSection, ColorPicker, Combobox, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ConfirmDialog, Container, CopyButton, CopyInput, DataTable, DatePicker, DateRangePicker, DeleteConfirmDialog, DescriptionItem, DescriptionList, Divider, Drawer, DrawerBody, DrawerFooter, DrawerHeader, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, ErrorBoundary, ErrorState, FileTrigger, FileUpload, FileUploadButton, FilterBar, FilterBarActions, FilterBarFilters, FilterBarGroup, FilterBarSearch, FilterSelect, FilterToolbarContext, Form, FormActions, FormControl, FormDescription, FormField, FormLabel, FormMessage, FormSection, HStack, ImageUpload, ImperativeToastContainer, InfiniteScroll, InlineCode, Input, Kbd, Label, LoadingOverlay, LocaleProvider, Modal, ModalBody, ModalFooter, ModalHeader, Navbar, NavbarBrand, NavbarContent, NavbarDivider, NavbarItem, NavbarLink, NavbarSpacer, NoData, NoResults, NumberInput, PageHeader, Pagination, PasswordInput, PinInput, Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, Progress, Radio, RadioGroup, ScrollFade, SearchInput, SegmentedControl, Select, SheetSelect, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarToggle, SimpleTooltip, Skeleton, SkeletonAvatar, SkeletonCard, SkeletonTable, SkeletonText, Sparkline, Spinner, Stack, Stat, StatCard, StatGroup, StatusDot, Steps, Switch, Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableLoading, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, TagInput, TenantSwitcher, Textarea, ThemeFileError, Timeline, Toast, ToastContainer, Toggle, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, Tree, VStack, ViewToggle, VirtualList
 
-Hooks: useAdminLayout, useClickOutside, useClipboard, useCollapse, useCommandPalette, useConfirm, useDebouncedValue, useDelayedVisibility, useDiscardChanges, useDisclosure, useElementSize, useFocusReturn, useFocusWithin, useFormContext, useFormFieldContext, useHotkey, useInViewport, useLocale, useMediaQuery, useMergedRef, useNetwork, usePagination, useReducedMotion, useRowSelection, useScrollIntoView, useServerTable, useSidebar, useThrottledCallback, useToast, useToastStore, useUncontrolled, useViewportSize, useWindowScroll
+Hooks: useAdminLayout, useCommandPalette, useFormContext, useFormFieldContext, useLocale, useServerTable, useSidebar, useToast, useToastStore
 
 Utilities: applyDarkTheme, applyTheme, chartColorList, chartColors, cn, createTheme, defaultTheme, enUS, forestTheme, neutralTheme, oceanTheme, parseThemeFile, themeFileToCSS, themePresets, themeToCSS, toast, violetTheme, zhTW
 
@@ -481,7 +366,7 @@ Focus, hover, "you are here", links and selection each have one look across the 
 | Confirmation                                                      | `ConfirmDialog` / `DeleteConfirmDialog`                                                                                                                                                                                                                                                                                                             | window.confirm, custom modals                                                                                                                                                            |
 | Overlay panels                                                    | `Modal` (centered; height-capped with scrolling body) / `Drawer` (side/bottom) / `Popover` (anchored). `PopoverContent` is a `role="dialog"`: name it with `aria-labelledby` pointing at a heading inside it (`<PopoverContent aria-labelledby="filters-title"><h3 id="filters-title">Filters</h3>…`), or `aria-label` when it has no heading       | Fixed-position divs; hand-rolled backdrop + focus trap                                                                                                                                   |
 | Form dialog (fields in body, submit in footer)                    | `Modal onSubmit` — wraps the dialog in a real `<form>`, footer `type="submit"` button just works                                                                                                                                                                                                                                                    | `form="<id>"` attribute plumbing; re-implementing the dialog to get a form inside                                                                                                        |
-| Notifications                                                     | `toast.success/error/…` + `ToastContainer` (or `useToast` + `ToastContainer`)                                                                                                                                                                                                                                                                       | Custom snackbars                                                                                                                                                                         |
+| Notifications                                                     | `toast.success/error/…` + `ImperativeToastContainer` (or `useToast` + `ToastContainer`)                                                                                                                                                                                                                                                             | Custom snackbars                                                                                                                                                                         |
 | Error in a `catch` block                                          | `toast.fromError(err, { prefix: '儲存失敗' })` — wire the app's parser ONCE at startup: `toast.configure({ formatError: getErrorMessage })`                                                                                                                                                                                                         | ``toast.error(`失敗：${getErrorMessage(err)}`)`` boilerplate at every call site                                                                                                          |
 | Inline callout                                                    | `Alert` (`variant`, `dismissible onClose`). `info`/`success` are a polite `role="status"`, `warning`/`destructive` a `role="alert"`; a success message that appears after load and must be read out right away gets `role="alert"` (your `role` wins) or goes in a live region already on the page (the `toast` container is one)                   | Colored divs                                                                                                                                                                             |
 | Empty / error / loading                                           | `EmptyState` / `ErrorState` / `Skeleton` family / `Spinner` / `LoadingOverlay` (`fullscreen`)                                                                                                                                                                                                                                                       | Blank screens                                                                                                                                                                            |
@@ -579,14 +464,12 @@ Warnings are dev-only (stripped in production), fire once per rule, and read Rea
 
 ## Imports and load budget
 
-Choose Core for ready-made UI, Hooks for React-only interaction logic and Extensions for specialized dependencies. Existing applications can keep the optional Core motion subpath. The separate Motion package is a local build until release. The charts and advanced table guides use third-party packages. Check the installed export map before generating imports. Patterns explain interaction decisions. Blocks and recipes supply editable source.
-
 The ESM build ships one module per component, so a consumer's bundler drops every component a page does not import and puts a lazy route's components in that route's chunk. Nothing has to be configured for this — but it is easy to switch off by accident. Rules:
 
 1. **Always use named imports from `@arkite-ui/core`** — `import { Button, Modal } from '@arkite-ui/core'`. There are no per-component subpaths and none are needed: an entry that imports only `Button` ships `Button`, `cn` and `tailwind-merge`, not the library.
 2. **Split by route with `React.lazy` or a dynamic `import()`.** A component imported only by a lazily loaded route — together with the Radix and floating-ui code behind it — lands in that route's chunk, not in the entry. Import heavy overlays (`Popover`, `DropdownMenu`, `Tooltip`, `Combobox`, the `Command` family) in the route module that renders them, never in a module the entry imports statically. This is verified with Rollup (Vite) and webpack (Next.js); esbuild's own bundler tree-shakes unused components just the same, but in our measurement its code splitting kept a lazy route's Radix in the entry.
 3. **Never override this package's `sideEffects`, and never `import * as X from '@arkite-ui/core'`.** The package declares all of its JavaScript side-effect free (`"sideEffects": ["*.css"]`); that declaration is what allows unused modules to be dropped. A bundler setting that ignores or overrides it for `node_modules` (Rollup/Vite `treeshake.moduleSideEffects`, a webpack rule with `sideEffects: true`) makes any import load the whole library again, silently. A namespace import defeats the same analysis whenever the namespace object escapes.
-4. **Never import from inside `dist/`** — `@arkite-ui/core/dist/…`, `@arkite-ui/core/components/…`. Those paths are not in `exports` (Node and bundlers reject them with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and the chunk file names are content hashes that change with every release. The public entry points are `@arkite-ui/core`, `/motion`, `/extension` (for extension authors), `/theme`, `/tokens`, `/tailwind`, `/styles.css`, `/eslint-config` and `/prettier-config`.
+4. **Never import from inside `dist/`** — `@arkite-ui/core/dist/…`, `@arkite-ui/core/components/…`. Those paths are not in `exports` (Node and bundlers reject them with `ERR_PACKAGE_PATH_NOT_EXPORTED`) and the chunk file names are content hashes that change with every release. The public entry points are `@arkite-ui/core`, `/motion`, `/theme`, `/tokens`, `/tailwind`, `/styles.css`, `/eslint-config` and `/prettier-config`.
 5. **Know which exports bring an optional peer with them.** Every export not listed here pulls in none of these packages:
 
 | Optional peer                   | Pulled in by                                                                               |
@@ -682,204 +565,6 @@ Use `onFilesSelected(files, source)` to handle each batch in the app, including 
   }}
 />
 ```
-
-## Admin interaction patterns
-
-- Use Button pending to keep keyboard focus and block repeated activation during async work. Use loading when native disabled behavior is required. Guard form submission independently.
-
-Choose a hook to own interaction state, a component for a control, a block for an editable section, or a recipe for a page. The host owns requests, permissions, storage, routing and business decisions. Use stable IDs across sorts and pages.
-
-| Situation                  | Interaction and recovery                                                                                                                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First load                 | Reserve space with `SkeletonTable` or `Skeleton`. Announce loading once in a status region.                                                                                                                                  |
-| Background refresh         | Keep rows, query and focus in place. Mark the region busy, discard stale responses and announce completion. Scope retained rows to the same authorised tenant.                                                               |
-| First use                  | Use `EmptyState` with an allowed first action. Avoid a blank table or a retry loop.                                                                                                                                          |
-| Search and filters         | Keep input immediate. Debounce remote requests and return to page one. Show a matching-results count and a clear action. On no matches, preserve filters until cleared and return focus to search.                           |
-| Error                      | Use `ErrorState` with retry for a failed read. Keep edits on failed saves and show the error near the action. Never display raw server details.                                                                              |
-| Permissions                | The application checks access. Withhold restricted rows and actions. Explain access requirements only when disclosure is allowed.                                                                                            |
-| Selection and bulk actions | Bind `useRowSelection` to `selectedRows` and `onSelectionChange`. Pass eligible stable keys to `setPage`. State whether the action affects a page or all selected rows. Clear selection on a scope change and after success. |
-| Destructive actions        | Show the count and consequence before confirmation. Block repeat submissions, keep failed items available for retry and restore focus to a surviving control.                                                                |
-| Editing                    | Inline for one field, Modal for a short task, Drawer to retain list context, a form page for large edits and Steps for ordered stages.                                                                                       |
-| Form validation            | Keep labels visible. Link field errors to inputs, focus the first invalid field on submit and preserve valid entries.                                                                                                        |
-| Unsaved changes            | If dirty, offer to keep editing or discard before closing. Give Escape and the close button the same policy. The host guards route changes.                                                                                  |
-| Feedback                   | Use a toast for brief outcomes, an inline alert for actionable failures and a persistent banner for a workspace issue.                                                                                                       |
-| Narrow layouts             | Wrap actions, keep identity and primary controls visible, and give wide tables a named keyboard-scrollable region. Test at 320 CSS pixels and with zoom.                                                                     |
-
-Use `useServerTable` for query state and `useRowSelection` for membership. The host fetches data. Treat the returned Set as read-only. Reset or remount when switching tenants. Prefer `Sparkline` with a signed text alternative for small trends. Keep chart engines and advanced grids in optional integrations. Import animation from `@arkite-ui/core/motion` only where needed.
-
-## Shared interaction hooks
-
-For web applications with only React, import these hooks from `@arkite-ui/hooks`. Existing `@arkite-ui/core` applications can import the same hooks from Core. Use one source per application to avoid duplicate code. Call hooks in client components. Prefer a ready-made component when it covers the interaction.
-
-### UI and DOM
-
-Prefer CSS for layout alone. Use a component’s built-in dismissal or copy behavior when it fits.
-
-- `useNetwork()` returns { online } from browser connectivity events. The server snapshot is undefined. Treat this as an advisory hint and handle request failures separately.
-- `useMergedRef(...refs)` combines object and callback refs for a single node. Keep the number and order of slots fixed and pass null to disable a slot. Detaching clears objects and invokes each callback's cleanup or passes null.
-- `useClickOutside(refOrRefs, handler, options)` accepts one HTML element ref or an array of refs in the same document. Include both trigger and portalled panel. Set enabled only while open. The default event is pointerdown. Use mousedown for mouse-only integrations.
-- `useHotkey(key, handler, options)` matches KeyboardEvent.key case-insensitively with exact ctrl, alt, shift and meta flags. It skips editable targets, composition, repeat and handled events. Set enabled only while the action is available. Pass a scope ref to restrict the shortcut to events inside its DOM subtree. With mod enabled, press exactly one of Ctrl and Meta. Leave explicit ctrl and meta unset in this mode. Request preventDefault explicitly. Always provide a visible keyboard-operable alternative.
-- `useMediaQuery(query, fallback = false)` uses fallback for server rendering and the first client render. Prefer CSS for purely visual changes.
-- `useElementSize()` returns a callback ref, width and height in CSS pixels. Observe one content box by default. Pass `{box: 'border-box'}` for physical width and height including padding and borders. A border box can contain fractional pixels. Use clientWidth directly when the exact padding box is required. Both dimensions start at zero and stay there without ResizeObserver. Measure the container, avoiding a resize loop on the element itself.
-- `useClipboard(feedbackDuration = 2000)` returns copy(text), copied, error and reset(). Call copy inside a user gesture. It resolves to a success boolean. Show a manual fallback on failure. The latest request owns feedback. Reset clears feedback without cancelling the browser write.
-
-- `useFocusReturn(open, trigger?)` restores a connected trigger on close or unmount. Call it before the effect that moves focus. Pass an explicit ref for autofocus. Modal, Drawer and the command dialog handle this internally. Focus trapping remains with the surface.
-- `useFocusWithin()` returns `{ ref, focused }` for a composite control. Moving between children preserves focus within that DOM subtree. Prefer CSS focus-within for styling alone.
-- `useScrollIntoView(options)` returns `{ ref, scrollIntoView }`. Bind the ref or call `scrollIntoView(element)` for a dynamic row. Defaults to nearest alignment and respects reduced motion. Scrolling leaves focus unchanged. Call from a wrapper such as `onClick={() => scrollIntoView()}`.
-- `useInViewport({ root, rootMargin, threshold, fallback })` returns `{ ref, inViewport }`. Use a threshold from zero to one. The default root is the viewport. The initial value is false. Set fallback to true to reveal content without IntersectionObserver.
-- `useWindowScroll()` returns window offsets `{ x, y }`. Use the container's scroll event for a nested list.
-- `useViewportSize()` returns layout viewport `{ width, height }` in CSS pixels. Prefer useElementSize for a container and useMediaQuery for a breakpoint. Both window hooks start at zero during SSR and batch browser events by animation frame.
-
-- `useReducedMotion()` reads the operating system motion preference and follows changes. It returns false on the server or without matchMedia. Use it with CSS or custom transitions without installing an animation engine.
-
-- `useCollapse({ expanded, axis, duration, keepMounted })` returns `mounted` and `collapseProps`. When mounted, spread the props on an unpadded div around the content. Use horizontal for width changes and vertical for height. Keep the trigger outside and bind aria-expanded to expanded.
-
-### State and feedback
-
-Use local React state for a single toggle. Choose a shared hook when multiple controls coordinate or an interaction needs timing or confirmation.
-
-- `useUncontrolled({ value, defaultValue, onChange })` returns `[current, setValue, controlled]`. Supply an initial default. Only undefined selects local state. A controlled setter requests a change and waits for the parent. Pass the next value directly, including for function-valued state.
-- `useDisclosure(initial = false)` returns `opened`, `open`, `close`, `toggle` and `setOpened`. Supply the boolean to a dialog's open prop. Keep focus management and Escape handling in the dialog. Use `{opened, onChange}` for a parent-owned value or `{defaultOpened, onChange}` for local state. Choose one owner for the lifetime of the control.
-- `useDebouncedValue(value, delay = 300)` returns the initial value immediately. Bind input to live text and use the settled value for expensive work. Prefer stable primitive values. For text queries this fills the same role as an existing frontend `useDebounce`. Choose one delay per query. With `SearchInput`, use `debounce` and `onDebouncedChange` for the query and keep `onChange` immediate. With `Combobox`, set `debounce` to delay `onSearch` after typing. Closing cancels pending delivery. Omit the delay when the host already handles it.
-- `useConfirm<T>()` saves the target passed to request(target). Pass an immutable ID or a snapshot of selected keys. Call confirm(action) from the confirmation button. It blocks duplicate submissions while pending, resolves true on success and returns false on failure or an ignored action. A thrown or rejected action keeps its target for retry. Display a safe message and use cancel() to dismiss. Remount when the tenant or record scope changes.
-- `useDiscardChanges({open, dirty, busy, onClose})` returns surfaceProps for a Drawer or Modal and confirmationProps for ConfirmDialog. Wire Cancel to requestClose. A busy surface ignores dismissal requests. Keep editing preserves the draft. Discard calls the supplied onClose. Reset drafts in the host.
-- `useDelayedVisibility(active, delay = 250)` shows feedback only after continuous activity, then hides immediately. Keep disabled, aria-busy and submit guards bound to the actual operation.
-
-- `useThrottledCallback(callback, interval = 300, { trailing = false })` runs immediately and suppresses calls during the interval. Enable trailing to replay the latest arguments. Call `.cancel()` to drop queued work and reset the interval. Unmount and timing changes cancel automatically. The host owns in-flight requests. Use useDebouncedValue for search after typing stops.
-
-### Lists and pagination
-
-Use Pagination for standard navigation. For a custom pager connected to server data, let the table own the current page.
-
-- `usePagination({ totalPages, currentPage, defaultPage, onPageChange, siblingCount })` provides one-based navigation and a `range` of page numbers and 'ellipsis' markers. Use `defaultPage` for local navigation or pair `currentPage` with `onPageChange`. The displayed page is clamped without firing a change during render. With zero pages, the range is empty and navigation is disabled. Fetching stays with the application.
-- `useRowSelection<K>()` accepts string or numeric key types. Use setSelected(key, checked) for incremental events. pageState(eligibleKeys) reports none, some or all and ignores off-page keys. The default key union supports DataTable's whole-set onSelectionChange. For a narrower K, use onRowSelect with a typed row key.
-- `useServerTable({ initialPage, initialPageSize })` exposes `query`, a stable serialized `queryKey` and controlled table `props`. Sorting, filtering and changing the page size reset the page to one. Fetch and cancel requests in the application. For a custom pager, pass the table's page and setter to `usePagination`.
-
-### Core and motion integrations
-
-Import these from `@arkite-ui/core` when working with its components.
-
-- **Navigation** — `useSidebar` reads the enclosing sidebar. `useAdminLayout` reads the layout or returns null outside it. `useCommandPalette` manages command palette visibility.
-- **Forms** — `useFormContext` and `useFormFieldContext` read the enclosing form and field.
-- **Notifications** — `useToast` sends notifications. Mount a toast container once. Reserve `useToastStore` for direct store subscriptions.
-- **Language** — `useLocale` reads the current UI translations.
-
-For animation preferences alone, use the shared hook above. The separate `@arkite-ui/motion` build and the compatible `@arkite-ui/core/motion` entry both export `useReducedMotion`, `useAnimatedToast`, `AnimatedModal`, `AnimatedDrawer` and `AnimatedToastContainer`. The independent package also offers AnimatedList, AnimatedReorder and AnimatedPage. Choose one motion entry per app. Both use Core's locale and toast state and require `framer-motion`. Use matching local Core, Hooks and Motion tarballs for the separate build until publication.
-
-### Responsibility boundaries
-
-| Owner              | Scope                                                                                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| UI library         | Visibility, local interaction state, timing of visual feedback, selection, measurements, keyboard behavior and accessible presentation.               |
-| Frontend utilities | Requests, cancellation, cache, persistence and shared data transformations. Existing debounce utilities can remain in place. Use one delay per input. |
-| Product            | Routes, navigation guards, authorization, tenant boundaries, draft comparison, mutation side effects and localized messages.                          |
-
-For an unsaved route transition, the host owns the destination and browser navigation. The UI guard handles requests to close the current surface. Check permissions again when committing a destructive action. A client-side lock only covers that hook instance.
-
-## Motion and transitions
-
-- AnimatedList onExitComplete runs after all exiting rows finish. Use stable keys and keep the list mounted during exits.
-
-Use `motionTokens` from `@arkite-ui/core/tokens` for millisecond durations and `motionTiming` for CSS easing. Respect the system motion preference. Zero duration skips motion and delays. Keep controls usable without animation.
-
-- Use `Transition` for a floating surface. Apply the render function's style to a single element. Keep focus management in the owning dialog or menu. The initially mounted child is visible during SSR.
-- Use `Collapse` for in-flow content. Put padding inside its wrapper. Keep the toggle outside, bind aria-expanded, and restore focus before closing a region containing focus. Use `keepMounted` for form state.
-- Use `FloatingIndicator` inside a positioned parent with a target in the same container. The indicator is decorative. Keep aria-pressed or the tab selection state on the controls.
-- Use `RollingNumber` for occasional KPI updates. Screen readers receive the formatted value once. Use `Spoiler` for non-interactive prose with explicit show and hide labels.
-- In the optional Motion package, use stable item keys for `AnimatedList` and `AnimatedReorder`. Supply localized move labels and a status message for sorting. Keep navigation and focus placement in the host when using `AnimatedPage`. Key it by view identity to reset the outgoing view.
-- Set `motionOptions={{ duration: 200, easing: 'enter' }}` on Motion components to customize the effect. Toast lifetime is a separate duration.
-
-## Optional form state
-
-- Use form.getTransformedValues() for a preview of the live draft, or pass a separate draft. This calls transformValues without validation, submission or state changes. Keep transforms pure.
-
-Use `useForm` from the local preview of `@arkite-ui/form` for controlled or uncontrolled React forms. React is its only required peer. Core keeps its layout and accessibility components. Existing React Hook Form and local state integrations can stay in place.
-
-- Initialize every field and parent in `initialValues`. Use dot paths such as `members.0.email` for nested fields. Keep field names free of dots. Typed paths cover six segments.
-- Bind Input, Select and Textarea with `getInputProps(path)`, native checkboxes and Switch with `getCheckboxProps(path)`, and controls receiving values directly with `getFieldProps(path)`. Pass `errors[path]` to FormField's `errorMessage` and render FormControl and FormMessage.
-- Return a map of paths to messages from `validate(values, signal)`, synchronously or asynchronously. An empty map means success. Validation runs on submit by default. Enable whole-form checks on blur or change for screens that need earlier feedback.
-- Use `noValidate` for application-managed validation. Attach `onSubmit(save)` to the form. Return field errors from save and handle transport failures in the host. Never display unknown server fields as HTML. Show unmatched messages in a form-level summary. Pass the signal to cancellable work.
-- `setValues` replaces the draft. `reset(record)` loads a new clean baseline and cancels outstanding work. Use `reset()` to discard changes. Read `isDirty()` before leaving. Editing or blurring marks fields touched.
-- Use `insertListItem`, `removeListItem` and `reorderListItem` for arrays. Errors, touched flags and field comparison values move with surviving rows. List order counts toward dirty state. Give rendered rows stable IDs, including inside Motion's optional AnimatedList.
-- Controlled mode is the default. For large native forms set `mode: 'uncontrolled'`, render each native input with `key={form.key(path)}` and read live data with `getValues()`. Plain typing updates the draft without rendering the owner. Validation and programmatic changes can render it. Direct-value controls remain controlled.
-- For a single input use `useField({ initialValue, validate })`. For nested components pass the instance to `<FormProvider form={form}>` and read it with `useFormContext<Values>()`. Subscribe to one value with `useFieldValue(form, path)`. For side effects register `form.watch(path, ({ value, previousValue }) => ...)` in an effect and return its unsubscribe function.
-- Pass a map of dot paths to rules `(value, values, signal) => message | null` for independent validation. Use `validateField(path)` and `isValidating(path)`. A whole-form validator still evaluates the entire draft during a single-field check, applying only the requested message. Set `validateDebounce` in milliseconds for automatic change or blur checks. Explicit validation and submit run immediately.
-- `schemaResolver(schema)` accepts Standard Schema v1. Display `errors.$form` in an accessible summary for root issues. The resolver maps errors only. Use `transformValues` to convert validated inputs for the save callback without changing the draft.
-- `initialize(signal => load(signal))` applies the first successful record. Later edits or reset cancel pending loads. Use `reset(record)` when switching records. Use `setTouched(path, boolean)`, `resetTouched(path?)` and `resetDirty(path?)` to update interaction and comparison state separately from reset values.
-
-## Notification center
-
-- Use notifications.show({ id, title }) with a stable, nonempty ID to ignore repeats while that toast is visible. Call notifications.update(id, changes) to edit it. Dismissal frees the ID.
-
-- Use Core toast for short-lived outcomes. Mount exactly one ToastContainer, Notifications or AnimatedToastContainer per app shell. All three read the same five-entry Core queue. The optional @arkite-ui/notifications package adds notifications.show, update, hide, clean and promise. Invoke them from client events.
-- For an inbox mount NotificationsProvider around NotificationBell or NotificationCenter. The bell opens a Core Drawer. Pass defaultItems for local state or items and onItemsChange for controlled data. Use unique stable string IDs, newest first. Repeated upserts preserve omitted read and archived flags. Toast events never silently enter history.
-- Use useNotifications under the provider. Use useNotificationCenter from @arkite-ui/notifications/headless to build a custom interface with React alone. Search and filters cover loaded rows. markAllRead affects all loaded unarchived records, including hidden matches. Pass unreadCount for an authoritative server count and handle onLoadMore in the app.
-- Supply createdAt as Unix milliseconds. Display uses UTC unless timeZone is supplied. The Core locale sets English or Traditional Chinese defaults. Customize labels on the provider. Import @arkite-ui/notifications/styles.css after Core styles for Tailwind v4.
-- Applications own subscription lifetimes, delivery deduplication across sessions, storage, navigation, authorization and retries. Keep providers scoped to the active account. Never send toasts during server rendering.
-
-## Community DataGrid
-
-- Both grids resolve layout from their container with useGridLayout, available from @arkite-ui/datagrid/headless. Auto uses cards below 768px. Set narrowLayout="list" for dense records and compactBreakpoint={1024} for an optional compact table between 768 and 1024. A forced layout also controls SSR. Default SSR uses a desktop view.
-- Mark the heading with card="title", sort the other fields with higher cardPriority first and provide renderCard or renderListItem for custom content. Use renderRowActions and renderBatchActions for product operations. Keep an explicit button path for every gesture. Long press toggles selection and a horizontal swipe opens the action drawer.
-- For DataGrid with explicit cards or list set mobileControls to enable drawers. AdvancedDataGrid uses them by default. Filterable fields in AdvancedDataGrid use text containment in the mobile panel alongside the controlled filter tree. For incremental DataGrid records, append data with pagination={false}, hasMore and onLoadMore. Use infinite with a stable dataSource for AdvancedDataGrid.
-
-- Choose AdvancedDataGrid from @arkite-ui/datagrid/advanced for virtualized two-axis grids, query-wide selection, cursor navigation, loaded tree rows or single-row edits. Use stable dataset and getRowKey identifiers. Change dataset when the underlying collection or visibility boundary changes. Keep the dataSource object stable. Never persist secrets in views.
-- GridViewState version 1 stores page (one-based), pageSize, cursor, search, filter, ordered sort rules and column layout. Use viewState and onViewStateChange together. Date ranges compare inclusive UTC calendar days. The host supplies filter controls and persists views.
-- GridDataSource.getRows receives query and signal. Return rows, total or nextCursor (null at the end), and optional aggregates. Include only authorized rows. Give onExport the same query scope as getRows. An exclude selection means all eligible matches except ids. Validate scope, versions, eligibility and authorization on the server. A loaded subset cannot establish the full selection count.
-- Use Shift-click for secondary sorts, arrow keys, Home, End, PageUp, PageDown and Ctrl+Home or Ctrl+End for navigation. Space selects a row. F2 or Enter opens an editor. Save commits one row at a time. Validate writes in onCommit and return a Map of rejected IDs to messages. Loaded-row printing is limited to 50,000 cells.
-
-- Use gridCsv or downloadGridCsv from @arkite-ui/datagrid/export with gridExportRows and an explicit column allowlist. Strings that resemble formulas are prefixed with an apostrophe. CSV uses a UTF-8 BOM by default. Set bom to false or choose a semicolon or tab delimiter when needed.
-
-- Use Core Table for custom markup, @arkite-ui/datagrid DataTable for sortable records and DataGrid for keyboard editing, quick search, column sizing or automatic cards. Import @arkite-ui/datagrid/styles.css after Core styles. Use stable getRowKey values.
-- DataGrid switches from a table to a single list below 768 CSS pixels of container width. Set cardBreakpoint to adjust. Mark a card title and action columns explicitly. Use layout="table" with minWidth for comparisons or layout="cards" to emit list markup on the server. Only one layout mounts at once.
-- Use useDataGrid from @arkite-ui/datagrid/headless for shared sorting, filtering, paging, selection, expansion and drafts keyed by row and column ID. Pass the model to DataGridView. Choose layout="list" for compact records and renderCard or renderListItem for custom content. Import getGridRowModel from @arkite-ui/datagrid/utils for pure computation. The host owns data fetching and persistence. Use totalRows with controlled server pagination. Match search and onSearchChange to the server query.
-- Supply editor.apply to return a new row and onCellCommit to persist it. F2 or Enter starts editing. Enter saves and Escape cancels. Reject a failed save to retain the draft. Provide labels for localized controls.
-
-- Use GroupedGrid from @arkite-ui/datagrid/analytics for nested groups. Feed grid.sortedData to aggregate across filtered pages. For pure computation choose aggregateGridRows or groupGridRows from /utils.
-
-## Reporting charts
-
-- ScatterChart, LineChart and Heatmap default to SVG. Set renderer="auto" for Canvas above 2,000 scatter points or heatmap cells and above 500 plotted line observations. Override canvasThreshold when profiling justifies it. Use renderer="webgl" for explicit WebGL2 scatter rendering with Canvas fallback and automatic context recovery. Advanced line styling and labels can retain SVG. Client bitmap plots keep the server-rendered data table and share selection, tooltips and zoom. PNG captures the bitmap. Use SVG mode when true vector output is required.
-- Custom renderers can import paintScatter, paintLines and paintHeatmap from @arkite-ui/charts/canvas or createWebGLScatter from @arkite-ui/charts/webgl. Keep these optional renderer imports in the reporting route.
-
-- Use performanceMode="auto" for dense Cartesian charts. The point budget accounts for visible series and suppresses labels, dots and gradients above the budget. Bars and mixed charts require explicit grouping to reduce rows. Crosshair accepts true or a visible metric name. Supply annotations with a stable row key and label.
-- Use zoomId on charts under one ChartProvider to share proportional windows over aligned domains. Explicit range takes precedence. Use syncId independently for shared hover by key.
-
-- Set pngScale for built-in PNG exports. Values above zero through four are supported, with a default of two. Custom onExport handlers own their rendering.
-
-- Choose SankeyChart for weighted acyclic flows. For line and area plots use adaptive sampling or grouping with mean, min, max or sum over ordered visible observations. Zoom to inspect source records. Use isOHLCSeries from /utils before sending ordered Unix-second observations to an external financial engine.
-- Enable CSV with withToolbar and exportFormats. Choose filtered, range or all via exportScope and select permitted columns. An async onExport replaces the local action. Import chartCsv and downloadCsv from @arkite-ui/charts/export. Keep sensitive fields out of client datasets.
-
-- Scope shared formatting, palette and interaction groups to ChartProvider. Use CompositeChart for mixed units with separate axes. Keep currency and percentage labels explicit. Use reference marks to explain goals, intervals and events.
-- Match rows by stable keys for syncId and filterId. Selection filters peers. Keep route navigation in onDrillDown. Preserve keyboard access, a tabular alternative and explicit reset controls. Export captures the visible SVG plot.
-- Use the advanced entry for scatter, bubble, radar, radial bar, funnel, waterfall, heatmap and gauge views. Load the reporting route dynamically. Dense trend plots sample for display and retain the full filtered table.
-
-- Keep Sparkline and chartColors in Core for compact trends. Choose the local @arkite-ui/charts preview for labelled axes, series comparison, rankings and proportions. Import @arkite-ui/charts/styles.css after Core styles in Tailwind v4. Load Recharts only on chart routes.
-- BarChart, LineChart and AreaChart accept a title, rows in data, a category dataKey and numeric series with unique names. Use orientation="horizontal" for ranked bars and stacked for additive bars or areas. Missing points stay gaps in lines by default. Pass categoryFormatter for axis and table labels and valueFormatter for units. A series formatter overrides value text in tooltips and the table.
-- Use PieChart or DonutChart with uniquely named nonnegative slices. Prefer five or fewer categories. Include a description of the takeaway and a unit in text. Provide labels for localized table, category, value, empty and loading states. The legend toggles visibility. The expandable table retains all valid observations, including hidden series.
-- Use @arkite-ui/charts/utils for the shared palette and prepareChartData on the server. Keep queries, aggregation, time zone choices, data retention and authorization in the host. The chart plot measures its container after mount. Its caption and table are server rendered.
-
-## Dates and local time
-
-- Use formatRangeInTimezone(start, end, zone, options, locale) from @arkite-ui/dates/utils for two ordered absolute instants. Both endpoints use the same display zone.
-
-The optional `@arkite-ui/dates` preview uses the matching Core package and its styles. Keep existing Calendar, DatePicker and DateRangePicker imports from Core or import them from Dates with the same props and locale provider.
-
-- Use DatePicker for a single local calendar day, Calendar for an inline month and DateRangePicker for an inclusive interval. Use `labelPlacement="inside"` in a single-line toolbar.
-- Bind TimePicker and DateTimePicker with a local string and `onChange(value)` or Form's `getFieldProps(path)`. Clear with an empty string. Native controls use browser language and time conventions. Set `withSeconds` or a numeric step in seconds. Supply a visible label.
-- Import `parseLocalDate`, `formatLocalDate` and `getDateRange` from `@arkite-ui/dates/utils` in server code. Use yyyy-MM-dd for local dates. Parsing requires a valid complete day. Presets take an explicit reference Date and return inclusive local dates. Select the same calendar day on server and client when rendering across zones.
-- Configure DatePicker and DateRangePicker text through DatesProvider settings or field props. The valueFormatter callback receives a copy of the day. The dateParser callback returns a Date or null for partial or invalid input. A field format or nested dateFormat resets inherited text callbacks. Explicit callbacks at that level take priority. Use yyyy-MM-dd or YYYY-MM-DD tokens and separate custom range endpoints with an en dash, tilde, em dash or spaced hyphen.
-- CalendarDay describes a local day represented by Date. LocalTimeValue and LocalDateTimeValue are strings without zone conversion. DateInstant represents a Date or epoch milliseconds. TimezoneId represents a named zone. These aliases preserve existing TypeScript assignments. Validate external input at runtime.
-- A local date and time has no offset. The host chooses the business timezone and handles daylight-saving gaps or overlaps before submitting a timestamp.
-- Calendar, DatePicker and DateRangePicker share `weekStartsOn` (0 Sunday through 6 Saturday), `consistentWeeks` for a six-row grid, and `excludeDate(day)` to disable days. In a range this rule applies to the endpoints. A valid interval can span excluded days.
-- Import `@arkite-ui/dates/styles.css` after Core styles in the Tailwind v4 stylesheet so the build scans the extension. Use DatesProvider with a settings object to share calendar preferences. Per-component props override the nearest provider. Use Core LocaleProvider for translated labels. Pass the same local calendar reference via `today` during server rendering and hydration.
-- Use MonthPicker or YearPicker for inline selection. MonthPickerInput and YearPickerInput open a dialog, return focus on Escape and emit YYYY-MM or YYYY strings. Use quickNavigation on the day pickers for direct month and year jumps.
-- Use MultiDatePicker with a Date array for nonconsecutive days. MiniCalendar pages through 1–31 consecutive days. Pass weekendDays and workdaysOnly to reflect local schedules. Use excludeDate for holidays, renderDay for noninteractive content and dayMarker for a dot with an accessible event description.
-- Supply labeled presets to DatePicker and DateRangePicker. Each value must obey the same date limits and exclusion rules as manual selection. Range endpoints are inclusive.
-- TimeInput always uses a native time control. TimePicker defaults to native and accepts format="12h" or "24h" for text entry with optional seconds and preset suggestions. TimeGrid renders discrete choices with keyboard movement and unavailable slots. Values are 24-hour strings. Validate step and availability in your application before saving.
-- DateTimeRangePicker accepts a pair of local start and end strings. Use isDateTimeRangeValid in Form validation and display field errors on the group. It compares civil dates and times. A host must still resolve IANA zones, daylight-saving gaps and repeated times for scheduling. Keep user and business timezone preferences separate.
-- Use TimezoneSelect for a searchable IANA identifier and TimezoneDisplay for an absolute instant. Both inherit the Core locale. Pass timezones to restrict options and favorites to pin allowed IDs. Pass instant for offsets at an event date. Input text is temporary and only selection commits a zone. Bind Form with getFieldProps and validate the selected ID against product policy.
-- Use useTimezone(preferred) for a display preference with UTC during SSR and device detection after hydration. useTimezoneOptions provides filtered choices. Import getLocalTimezone, getTimezones, isValidTimezone, getTimezoneOffset and formatInTimezone from @arkite-ui/dates/utils on the server. Offsets are signed minutes east of UTC. Keep preference persistence and scheduling rules in the host.
 
 
 ---
@@ -1013,7 +698,7 @@ type ArkiteLocale {
   alert: { dismiss: string; }
   breadcrumb: { label: string; }
   bulkActionBar: { selected: (count: number) => string; deselectAll: string; }
-  calendar: { month?: string; year?: string; previousYear?: string; nextYear?: string; previousPeriod?: string; nextPeriod?: string; hours?: string; minutes?: string; seconds?: string; period?: string; invalidTime?: string; invalidInterval?: string; previousMonth: string; nextMonth: string; weekdays: [string, string, string, string, string, string, string]; weekdaysShort: [string, string, string, string, string, string, string]; }
+  calendar: { previousMonth: string; nextMonth: string; weekdays: [string, string, string, string, string, string, string]; weekdaysShort: [string, string, string, string, string, string, string]; }
   colorPicker: { pickColor: string; hexValue: string; presetColors: string; selectColor: (color: string) => string; }
   combobox: { placeholder: string; searchPlaceholder: string; emptyMessage: string; loading: string; }
   commandPalette: { label: string; }
@@ -1122,7 +807,6 @@ type ButtonProps {
   fullWidth?: boolean | undefined
   leftIcon?: ReactNode
   loading?: boolean | undefined
-  pending?: boolean | undefined
   rightIcon?: ReactNode
   size?: ButtonSize | undefined
   variant?: ButtonVariant | undefined
@@ -1133,25 +817,17 @@ type ButtonSize = ButtonSize
 type ButtonVariant = ButtonVariant
 
 type CalendarProps {
-  consistentWeeks?: boolean | undefined
-  dayMarker?: ((day: Date) => string | undefined) | undefined
   defaultMonth?: Date | undefined
   defaultValue?: Date | undefined
   disabledDates?: Date[] | undefined
-  excludeDate?: ((day: Date) => boolean) | undefined
   highlightedDates?: Date[] | undefined
   maxDate?: Date | undefined
   minDate?: Date | undefined
   month?: Date | undefined
   onMonthChange?: ((month: Date) => void) | undefined
   onSelect?: ((date: Date) => void) | undefined
-  quickNavigation?: boolean | undefined
-  renderDay?: ((day: Date) => ReactNode) | undefined
-  selectedDates?: readonly Date[] | undefined
   value?: Date | null | undefined
-  weekStartsOn?: WeekStart | undefined
-  weekendDays?: readonly WeekStart[] | undefined
-  workdaysOnly?: boolean | undefined
+  weekStartsOn?: 0 | 1 | undefined
 }
 
 type CardContentProps {
@@ -1231,15 +907,6 @@ type CircularProgressProps {
   variant?: ProgressVariant | undefined
 }
 
-type CollapseProps {
-  axis?: "horizontal" | "vertical" | undefined
-  duration?: number | undefined
-  expanded: boolean
-  keepMounted?: boolean | undefined
-  onTransitionEnd?: ((expanded: boolean) => void) | undefined
-  timingFunction?: string | undefined
-}
-
 type CollapsibleSectionProps {
   children: ReactNode
   defaultOpen?: boolean | undefined
@@ -1267,6 +934,24 @@ type ColorPickerProps {
 
 type ColorPickerSize = ColorPickerSize
 
+type Column {
+  align?: "center" | "left" | "right" | undefined
+  cell?: ((row: T, index: number) => ReactNode) | undefined
+  cellClassName?: ((row: T, index: number) => string) | string | undefined
+  cellStyle?: ((row: T, index: number) => CSSProperties) | CSSProperties | undefined
+  filterFn?: ((row: T, filterValue: string) => boolean) | undefined
+  filterOptions?: string[] | undefined
+  filterable?: boolean | undefined
+  header: ReactNode
+  headerClassName?: string | undefined
+  headerStyle?: CSSProperties | undefined
+  hidden?: "desktop" | "mobile" | boolean | undefined
+  key: string
+  pinned?: "left" | "right" | undefined
+  sortable?: boolean | undefined
+  width?: number | string | undefined
+}
+
 type ComboboxOption {
   description?: string | undefined
   disabled?: boolean | undefined
@@ -1281,7 +966,6 @@ type ComboboxProps {
   aria-label?: string | undefined
   aria-labelledby?: string | undefined
   className?: string | undefined
-  debounce?: number | undefined
   defaultOpen?: boolean | undefined
   defaultValue?: string | string[] | undefined
   disabled?: boolean | undefined
@@ -1365,32 +1049,66 @@ type CreateThemeOptions {
 
 type DataAttributes = DataAttributes
 
+type DataTableProps {
+  bordered?: boolean | undefined
+  className?: string | undefined
+  columnToggle?: boolean | undefined
+  columns: Column<NoInfer<T>>[]
+  compact?: boolean | undefined
+  data: T[]
+  defaultExpandedRows?: Set<string | number> | undefined
+  defaultPageSize?: number | undefined
+  defaultSelectedRows?: Set<string | number> | undefined
+  emptyContent?: ReactNode
+  expandOnRowClick?: boolean | undefined
+  expandable?: ((row: T, index: number) => ReactNode) | boolean | undefined
+  expandedRows?: Set<string | number> | undefined
+  fillHeight?: boolean | undefined
+  filters?: Record<string, string[]> | undefined
+  getRowKey?: ((row: T, index: number) => string | number) | undefined
+  hoverable?: boolean | undefined
+  isRowSelectable?: ((row: T, index: number) => boolean) | undefined
+  keepMounted?: boolean | undefined
+  loading?: boolean | undefined
+  maxHeight?: number | string | undefined
+  minWidth?: number | string | undefined
+  onExpandChange?: ((expanded: Set<string | number>) => void) | undefined
+  onFilterChange?: ((filters: Record<string, string[]>) => void) | undefined
+  onPageChange?: ((page: number) => void) | undefined
+  onPageSizeChange?: ((pageSize: number) => void) | undefined
+  onRowClick?: ((row: T, index: number) => void) | undefined
+  onRowSelect?: ((row: T, selected: boolean) => void) | undefined
+  onSelectionChange?: ((selected: Set<string | number>) => void) | undefined
+  onSortChange?: ((sort: SortState | null) => void) | undefined
+  page?: number | undefined
+  pageSizeOptions?: number[] | undefined
+  pagination?: boolean | undefined
+  renderExpandedRow?: ((row: T, index: number) => ReactNode) | undefined
+  rowClassName?: ((row: T, index: number) => string) | string | undefined
+  scrollFade?: boolean | undefined
+  selectable?: boolean | undefined
+  selectedRows?: Set<string | number> | undefined
+  sortState?: SortState | null | undefined
+  stickyHeader?: "page" | boolean | undefined
+  totalRows?: number | undefined
+  wrapperProps?: (HTMLAttributes<HTMLDivElement> & DataAttributes) | undefined
+}
+
 type DatePickerProps {
   clearable?: boolean | undefined
-  consistentWeeks?: boolean | undefined
-  dateParser?: ((text: string) => Date | null) | undefined
-  dayMarker?: ((day: Date) => string | undefined) | undefined
   defaultOpen?: boolean | undefined
   defaultValue?: Date | undefined
   disabledDates?: Date[] | undefined
   error?: boolean | undefined
   errorMessage?: string | undefined
-  excludeDate?: ((day: Date) => boolean) | undefined
   format?: string | undefined
   maxDate?: Date | undefined
   minDate?: Date | undefined
   onChange?: ((date: Date | null) => void) | undefined
   onOpenChange?: ((open: boolean) => void) | undefined
   open?: boolean | undefined
-  presets?: readonly { label: string; value: Date; }[] | undefined
-  quickNavigation?: boolean | undefined
-  renderDay?: ((day: Date) => ReactNode) | undefined
   size?: DatePickerSize | undefined
   value?: Date | null | undefined
-  valueFormatter?: ((date: Date) => string) | undefined
-  weekStartsOn?: WeekStart | undefined
-  weekendDays?: readonly WeekStart[] | undefined
-  workdaysOnly?: boolean | undefined
 }
 
 type DatePickerSize = DatePickerSize
@@ -1399,9 +1117,6 @@ type DateRangePickerProps {
   allowOpenEnded?: boolean | undefined
   calendarMonths?: 1 | 2 | undefined
   clearable?: boolean | undefined
-  consistentWeeks?: boolean | undefined
-  dateParser?: ((text: string) => Date | null) | undefined
-  dayMarker?: ((day: Date) => string | undefined) | undefined
   defaultOpen?: boolean | undefined
   defaultValue?: DateRangeValue | undefined
   disabled?: boolean | undefined
@@ -1409,7 +1124,6 @@ type DateRangePickerProps {
   endLabel?: string | undefined
   error?: boolean | undefined
   errorMessage?: string | undefined
-  excludeDate?: ((day: Date) => boolean) | undefined
   format?: string | undefined
   labelPlacement?: "inside" | "none" | "top" | undefined
   maxDate?: Date | undefined
@@ -1421,18 +1135,11 @@ type DateRangePickerProps {
   onStartChange?: ((date: Date | null) => void) | undefined
   open?: boolean | undefined
   placeholder?: string | undefined
-  presets?: readonly { label: string; value: { start: Date; end: Date; }; }[] | undefined
-  quickNavigation?: boolean | undefined
-  renderDay?: ((day: Date) => ReactNode) | undefined
   size?: DateRangePickerSize | undefined
   startDate?: Date | null | undefined
   startLabel?: string | undefined
   value?: DateRangeValue | undefined
-  valueFormatter?: ((date: Date) => string) | undefined
   variant?: DateRangePickerVariant | undefined
-  weekStartsOn?: WeekStart | undefined
-  weekendDays?: readonly WeekStart[] | undefined
-  workdaysOnly?: boolean | undefined
 }
 
 type DateRangePickerSize = DateRangePickerSize
@@ -1442,11 +1149,6 @@ type DateRangePickerVariant = DateRangePickerVariant
 type DateRangeValue {
   end: Date | null
   start: Date | null
-}
-
-type DateTextOptions {
-  dateParser?: ((text: string) => Date | null) | undefined
-  valueFormatter?: ((date: Date) => string) | undefined
 }
 
 type DeleteConfirmDialogProps {
@@ -1606,14 +1308,6 @@ type FilterSelectProps {
   onChange?: ((value: string) => void) | undefined
   options?: readonly SelectOption[] | undefined
   size?: SelectSize | undefined
-}
-
-type FloatingIndicatorProps {
-  className?: string | undefined
-  duration?: number | undefined
-  parent: HTMLElement | null
-  style?: CSSProperties | undefined
-  target: HTMLElement | null
 }
 
 type FormActionsProps {
@@ -1837,13 +1531,18 @@ type PaginationProps {
   variant?: "compact" | "full" | undefined
 }
 
+type PaginationState {
+  pageIndex: number
+  pageSize: number
+}
+
 type PartialArkiteLocale {
   actionButtons?: Partial<{ label: string; }> | undefined
   adminLayout?: Partial<{ primaryNavigation: string; logout: string; expandMenu: string; bottomNavigation: string; }> | undefined
   alert?: Partial<{ dismiss: string; }> | undefined
   breadcrumb?: Partial<{ label: string; }> | undefined
   bulkActionBar?: Partial<{ selected: (count: number) => string; deselectAll: string; }> | undefined
-  calendar?: Partial<{ month?: string; year?: string; previousYear?: string; nextYear?: string; previousPeriod?: string; nextPeriod?: string; hours?: string; minutes?: string; seconds?: string; period?: string; invalidTime?: string; invalidInterval?: string; previousMonth: string; nextMonth: string; weekdays: [string, string, string, string, string, string, string]; weekdaysShort: [string, string, string, string, string, string, string]; }> | undefined
+  calendar?: Partial<{ previousMonth: string; nextMonth: string; weekdays: [string, string, string, string, string, string, string]; weekdaysShort: [string, string, string, string, string, string, string]; }> | undefined
   colorPicker?: Partial<{ pickColor: string; hexValue: string; presetColors: string; selectColor: (color: string) => string; }> | undefined
   combobox?: Partial<{ placeholder: string; searchPlaceholder: string; emptyMessage: string; loading: string; }> | undefined
   commandPalette?: Partial<{ label: string; }> | undefined
@@ -1952,17 +1651,6 @@ type RadioProps {
 }
 
 type RadioSize = RadioSize
-
-type RollingNumberProps {
-  className?: string | undefined
-  decimalScale?: number | undefined
-  duration?: number | undefined
-  prefix?: string | undefined
-  style?: CSSProperties | undefined
-  suffix?: string | undefined
-  thousandSeparator?: string | undefined
-  value: number
-}
 
 type ScrollFadeProps {
   children: ReactNode
@@ -2143,18 +1831,6 @@ type SpinnerProps {
 }
 
 type SpinnerSize = SpinnerSize
-
-type SpoilerProps {
-  children: ReactNode
-  className?: string | undefined
-  defaultExpanded?: boolean | undefined
-  duration?: number | undefined
-  expanded?: boolean | undefined
-  hideLabel: string
-  maxHeight?: number | undefined
-  onExpandedChange?: ((expanded: boolean) => void) | undefined
-  showLabel: string
-}
 
 type StackAlign = StackAlign
 
@@ -2532,24 +2208,6 @@ type TooltipProps {
   children: ReactNode
 }
 
-type TransitionPreset = "fade-up" | "fade" | "pop" | "scale" | "slide-down" | "slide-left" | "slide-right" | "slide-up"
-
-type TransitionProps {
-  children: (style: CSSProperties) => ReactNode
-  duration?: number | undefined
-  enterDelay?: number | undefined
-  exitDelay?: number | undefined
-  exitDuration?: number | undefined
-  keepMounted?: boolean | undefined
-  mounted: boolean
-  onEnter?: (() => void) | undefined
-  onEntered?: (() => void) | undefined
-  onExit?: (() => void) | undefined
-  onExited?: (() => void) | undefined
-  timingFunction?: string | undefined
-  transition?: "fade-up" | "fade" | "pop" | "scale" | "slide-down" | "slide-left" | "slide-right" | "slide-up" | undefined
-}
-
 type TreeNode {
   children?: TreeNode[] | undefined
   disabled?: boolean | undefined
@@ -2575,63 +2233,6 @@ type TreeProps {
   showLines?: boolean | undefined
 }
 
-type UseClickOutsideOptions {
-  enabled?: boolean | undefined
-  event?: "mousedown" | "pointerdown" | undefined
-}
-
-type UseCollapseOptions {
-  axis?: "horizontal" | "vertical" | undefined
-  duration?: number | undefined
-  expanded: boolean
-  keepMounted?: boolean | undefined
-  onTransitionEnd?: ((expanded: boolean) => void) | undefined
-  timingFunction?: string | undefined
-}
-
-type UseDiscardChangesOptions {
-  busy?: boolean | undefined
-  dirty: boolean
-  onClose: () => void
-  open?: boolean | undefined
-}
-
-type UseDisclosureOptions {
-  defaultOpened?: boolean | undefined
-  onChange?: ((opened: boolean) => void) | undefined
-  opened?: boolean | undefined
-}
-
-type UseElementSizeOptions {
-  box?: "border-box" | "content-box" | undefined
-}
-
-type UseHotkeyOptions {
-  alt?: boolean | undefined
-  ctrl?: boolean | undefined
-  enabled?: boolean | undefined
-  meta?: boolean | undefined
-  mod?: boolean | undefined
-  preventDefault?: boolean | undefined
-  scope?: RefObject<HTMLElement | null> | undefined
-  shift?: boolean | undefined
-}
-
-type UseInViewportOptions {
-  fallback?: boolean | undefined
-  root?: Document | Element | null | undefined
-  rootMargin?: string | undefined
-  threshold?: number | undefined
-}
-
-type UsePaginationOptions {
-  currentPage?: number | undefined
-  defaultPage?: number | undefined
-  onPageChange?: ((page: number) => void) | undefined
-  siblingCount?: number | undefined
-  totalPages: number
-}
-
 type UseServerTableOptions {
   initialFilters?: Record<string, string[]> | undefined
   initialPage?: number | undefined
@@ -2648,12 +2249,6 @@ type UseServerTableResult {
   setPage: (page: number) => void
   setPageSize: (pageSize: number) => void
   setSort: (sort: SortState | null) => void
-}
-
-type UseUncontrolledOptions {
-  defaultValue: T
-  onChange?: ((next: T) => void) | undefined
-  value?: T | undefined
 }
 
 type ViewMode = ViewMode
@@ -2740,8 +2335,6 @@ value CheckboxCard: ForwardRefExoticComponent<CheckboxCardProps & RefAttributes<
 
 value CircularProgress: ForwardRefExoticComponent<CircularProgressProps & RefAttributes<HTMLDivElement>>
 
-value Collapse: ({ expanded, keepMounted, axis, duration, timingFunction, onTransitionEnd, ...props }: CollapseProps) => JSX.Element | null
-
 value CollapsibleSection: ForwardRefExoticComponent<CollapsibleSectionProps & RefAttributes<HTMLDivElement>>
 
 value ColorPicker: ForwardRefExoticComponent<ColorPickerProps & RefAttributes<HTMLDivElement>>
@@ -2758,7 +2351,7 @@ value CommandGroup: ForwardRefExoticComponent<Omit<Children & Omit<Pick<Pick<Det
 
 value CommandInput: ForwardRefExoticComponent<Omit<Omit<Pick<Pick<DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, keyof InputHTMLAttributes<HTMLInputElement> | "key"> & { ref?: Ref<HTMLInputElement>; } & { asChild?: boolean; }, keyof InputHTMLAttributes<HTMLInputElement> | "key" | "asChild">, "onChange" | "value" | "type"> & { value?: string; onValueChange?: (search: string) => void; } & RefAttributes<HTMLInputElement>, "ref"> & RefAttributes<HTMLInputElement>>
 
-value CommandItem: ForwardRefExoticComponent<Omit<Children & Omit<Pick<Pick<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, keyof HTMLAttributes<HTMLDivElement> | "key"> & { ref?: Ref<HTMLDivElement>; } & { asChild?: boolean; }, keyof HTMLAttributes<HTMLDivElement> | "key" | "asChild">, "value" | "onSelect" | "disabled"> & { disabled?: boolean; onSelect?: (value: string) => void; value?: string; keywords?: string[]; forceMount?: boolean; } & RefAttributes<HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>>
+value CommandItem: ForwardRefExoticComponent<Omit<Children & Omit<Pick<Pick<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, keyof HTMLAttributes<HTMLDivElement> | "key"> & { ref?: Ref<HTMLDivElement>; } & { asChild?: boolean; }, keyof HTMLAttributes<HTMLDivElement> | "key" | "asChild">, "onSelect" | "value" | "disabled"> & { disabled?: boolean; onSelect?: (value: string) => void; value?: string; keywords?: string[]; forceMount?: boolean; } & RefAttributes<HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>>
 
 value CommandList: ForwardRefExoticComponent<Omit<Children & Pick<Pick<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, keyof HTMLAttributes<HTMLDivElement> | "key"> & { ref?: Ref<HTMLDivElement>; } & { asChild?: boolean; }, keyof HTMLAttributes<HTMLDivElement> | "key" | "asChild"> & { label?: string; } & RefAttributes<HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>>
 
@@ -2773,6 +2366,8 @@ value Container: ForwardRefExoticComponent<ContainerProps & RefAttributes<HTMLDi
 value CopyButton: ForwardRefExoticComponent<CopyButtonProps & RefAttributes<HTMLButtonElement>>
 
 value CopyInput: ForwardRefExoticComponent<CopyInputProps & RefAttributes<HTMLInputElement>>
+
+value DataTable: <T>({ data, columns, pagination, compact, pageSizeOptions, defaultPageSize, getRowKey, loading, emptyContent, onRowClick, rowClassName, selectable, hoverable, onRowSelect, isRowSelectable, selectedRows, defaultSelectedRows, onSelectionChange, expandable, renderExpandedRow, expandedRows, defaultExpandedRows, onExpandChange, expandOnRowClick, keepMounted, wrapperProps, columnToggle, stickyHeader, maxHeight, minWidth, scrollFade, bordered, fillHeight, sortState: controlledSortState, onSortChange, filters: controlledFilters, onFilterChange, page: controlledPage, onPageChange, onPageSizeChange, totalRows, className, }: DataTableProps<T>) => JSX.Element
 
 value DatePicker: ForwardRefExoticComponent<DatePickerProps & RefAttributes<HTMLInputElement>>
 
@@ -2849,8 +2444,6 @@ value FilterBarSearch: ForwardRefExoticComponent<FilterBarSearchProps & RefAttri
 value FilterSelect: ForwardRefExoticComponent<FilterSelectProps & RefAttributes<HTMLSelectElement>>
 
 value FilterToolbarContext: Context<boolean>
-
-value FloatingIndicator: ({ parent, target, className, style, duration, }: FloatingIndicatorProps) => JSX.Element | null
 
 value Form: ForwardRefExoticComponent<FormProps & RefAttributes<HTMLFormElement>>
 
@@ -2940,8 +2533,6 @@ value Radio: ForwardRefExoticComponent<RadioProps & RefAttributes<HTMLInputEleme
 
 value RadioGroup: ForwardRefExoticComponent<RadioGroupProps & RefAttributes<HTMLDivElement>>
 
-value RollingNumber: ({ value, prefix, suffix, thousandSeparator, decimalScale, duration, className, style, }: RollingNumberProps) => JSX.Element
-
 value ScrollFade: ForwardRefExoticComponent<ScrollFadeProps & RefAttributes<HTMLDivElement>>
 
 value SearchInput: ForwardRefExoticComponent<SearchInputProps & RefAttributes<HTMLInputElement>>
@@ -2981,8 +2572,6 @@ value SkeletonText: ForwardRefExoticComponent<SkeletonTextProps & RefAttributes<
 value Sparkline: ForwardRefExoticComponent<SparklineProps & RefAttributes<SVGSVGElement>>
 
 value Spinner: ForwardRefExoticComponent<SpinnerProps & RefAttributes<HTMLDivElement>>
-
-value Spoiler: ({ children, showLabel, hideLabel, maxHeight, expanded, defaultExpanded, onExpandedChange, duration, className, }: SpoilerProps) => JSX.Element
 
 value Stack: ForwardRefExoticComponent<StackProps & RefAttributes<HTMLDivElement>>
 
@@ -3050,8 +2639,6 @@ value TooltipProvider: FC<TooltipPrimitive.TooltipProviderProps>
 
 value TooltipTrigger: ForwardRefExoticComponent<TooltipPrimitive.TooltipTriggerProps & RefAttributes<HTMLButtonElement>>
 
-value Transition: ({ mounted, transition, duration, exitDuration, enterDelay, exitDelay, timingFunction, keepMounted, children, ...events }: TransitionProps) => JSX.Element | null
-
 value Tree: ForwardRefExoticComponent<TreeProps & RefAttributes<HTMLDivElement>>
 
 value VStack: ForwardRefExoticComponent<Omit<StackProps, "direction"> & RefAttributes<HTMLDivElement>>
@@ -3094,69 +2681,21 @@ value toast: { show: (title: ReactNode, options?: Partial<Omit<ToastData, "id" |
 
 value useAdminLayout: () => AdminLayoutState | null
 
-value useClickOutside: (region: Region | readonly Region[], handler: (event: MouseEvent) => void, { enabled, event }?: UseClickOutsideOptions) => void
-
-value useClipboard: (feedbackDuration?: number) => { copy: (text: string) => Promise<boolean>; copied: boolean; error: Error | null; reset: () => void; }
-
-value useCollapse: ({ expanded, duration, timingFunction, axis, keepMounted, onTransitionEnd, }: UseCollapseOptions) => { mounted: boolean; collapseProps: { ref: (node: HTMLDivElement | null) => void; hidden: boolean; 'aria-hidden': true | undefined; }; }
-
 value useCommandPalette: () => { open: boolean; setOpen: Dispatch<SetStateAction<boolean>>; }
-
-value useConfirm: <T>() => { opened: boolean; target: T | null; loading: boolean; error: Error | null; request: (target: T) => void; cancel: () => void; confirm: (action: (target: T) => void | Promise<void>) => Promise<boolean>; }
-
-value useDebouncedValue: <T>(value: T, delay?: number) => T
-
-value useDelayedVisibility: (active: boolean, delay?: number) => boolean
-
-value useDiscardChanges: ({ open, dirty, busy, onClose, }: UseDiscardChangesOptions) => { requestClose: () => void; surfaceProps: { open: boolean; onClose: () => void; closeOnEscape: boolean; closeOnBackdropClick: boolean; showCloseButton: boolean; }; confirmationProps: { open: boolean; loading: boolean; onClose: () => void; onConfirm: () => void; closeOnBackdropClick: boolean; }; }
-
-value useDisclosure: (initial?: boolean | UseDisclosureOptions) => { opened: boolean; open: () => void; close: () => void; toggle: () => void; setOpened: (action: SetStateAction<boolean>) => void; }
-
-value useElementSize: ({ box }?: UseElementSizeOptions) => { width: number; height: number; ref: (node: Element | null) => void; }
-
-value useFocusReturn: (open: boolean, trigger?: RefObject<HTMLElement | null>) => void
-
-value useFocusWithin: () => { ref: (node: HTMLElement | null) => void; focused: boolean; }
 
 value useFormContext: () => FormContextValue
 
 value useFormFieldContext: () => FormFieldContextValue
 
-value useHotkey: (key: string, handler: (event: KeyboardEvent) => void, { enabled, mod, scope, ctrl, meta, alt, shift, preventDefault, }?: UseHotkeyOptions) => void
-
-value useInViewport: ({ root, rootMargin, threshold, fallback, }?: UseInViewportOptions) => { ref: (node: Element | null) => void; inViewport: boolean; }
-
 value useLocale: () => ArkiteLocale
-
-value useMediaQuery: (query: string, fallback?: boolean) => boolean
-
-value useMergedRef: <T>(...refs: (Ref<T> | undefined)[]) => RefCallback<T>
-
-value useNetwork: () => { online: boolean | undefined; }
-
-value usePagination: ({ totalPages, currentPage, defaultPage, siblingCount, onPageChange, }: UsePaginationOptions) => { currentPage: number; totalPages: number; range: (number | "ellipsis")[]; setPage: (next: number) => void; canPrevious: boolean; canNext: boolean; first: () => void; last: () => void; previous: () => void; next: () => void; }
-
-value useReducedMotion: () => boolean
-
-value useRowSelection: <K extends RowKey = RowKey>(initialKeys?: Iterable<NoInfer<K>>) => { selectedRows: Set<K>; onSelectionChange: (keys: Set<K>) => void; clear: () => void; toggle: (key: K) => void; setSelected: (key: K, checked: boolean) => void; setPage: (keys: Iterable<K>, checked: boolean) => void; pageState: (keys: Iterable<K>) => "none" | "some" | "all"; }
-
-value useScrollIntoView: ({ behavior, block, inline, }?: ScrollIntoViewOptions) => { ref: (node: Element | null) => void; scrollIntoView: (node?: Element | null) => void; }
 
 value useServerTable: (options?: UseServerTableOptions) => UseServerTableResult
 
 value useSidebar: () => SidebarContextValue
 
-value useThrottledCallback: <Args extends unknown[]>(callback: (...args: Args) => void, interval?: number, { trailing }?: { trailing?: boolean; }) => ((...args: Args) => void) & { cancel: () => void; }
-
 value useToast: () => ((options: Omit<ToastData, "id">) => string) & { show: (title: ReactNode, options?: ShorthandOptions) => string; success: (title: ReactNode, options?: ShorthandOptions) => string; error: (title: ReactNode, options?: ShorthandOptions) => string; warning: (title: ReactNode, options?: ShorthandOptions) => string; info: (title: ReactNode, options?: ShorthandOptions) => string; loading: (title: ReactNode, options?: ToastOptions) => string; fromError: (err: unknown, options?: ToastFromErrorOptions) => string; dismiss: (id: string) => void; dismissAll: () => void; clear: () => void; }
 
 value useToastStore: UseBoundStore<StoreApi<ToastStoreState>>
-
-value useUncontrolled: <T>({ value, defaultValue, onChange }: UseUncontrolledOptions<T>) => readonly [T, (next: T) => void, boolean]
-
-value useViewportSize: () => { width: number; height: number; }
-
-value useWindowScroll: () => { x: number; y: number; }
 
 value violetTheme: ThemePreset
 

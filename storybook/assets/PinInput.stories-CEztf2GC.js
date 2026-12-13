@@ -1,0 +1,15 @@
+import{j as e}from"./jsx-runtime-DSKd13jk.js";import{r as m}from"./iframe-DctACU0w.js";import{P as s}from"./PinInput-Cq3Veh29.js";import"./preload-helper-PPVm8Dsz.js";import"./use-form-reset-BeXFcDU7.js";import"./chunk-2WL6PED4-DwTdhkWR.js";import"./theme-scope-Du1xxXKd.js";import"./cn-C8nBGPD0.js";import"./focus-CTs3iFPq.js";import"./field-a11y-l0mwovqb.js";import"./LocaleProvider-DH0RxYug.js";const z={title:"Form/PinInput",component:s,parameters:{layout:"centered"}},t=()=>{const[c,i]=m.useState(""),[p,d]=m.useState(null);return e.jsxs("div",{className:"flex flex-col items-center gap-2",children:[e.jsx(s,{value:c,onChange:i,onComplete:d,autoFocus:!0}),e.jsx("p",{className:"text-muted-foreground text-xs",children:p?`Completed: ${p}`:`Value: ${c||"(empty)"}`})]})},r=()=>e.jsx(s,{length:4}),a=()=>e.jsx(s,{type:"alphanumeric",length:5}),o=()=>e.jsx(s,{masked:!0}),n=()=>e.jsxs("div",{className:"flex flex-col items-center gap-4",children:[e.jsx(s,{size:"sm",length:4}),e.jsx(s,{size:"md",length:4}),e.jsx(s,{size:"lg",length:4})]}),u=()=>e.jsx(s,{error:!0,defaultValue:"123456"}),l=()=>e.jsx(s,{disabled:!0,defaultValue:"42"});t.parameters={...t.parameters,docs:{...t.parameters?.docs,source:{originalSource:`() => {
+  const [value, setValue] = useState('');
+  const [done, setDone] = useState<string | null>(null);
+  return <div className="flex flex-col items-center gap-2">
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- story 的作用就是示範 autoFocus prop */}
+      <PinInput value={value} onChange={setValue} onComplete={setDone} autoFocus />
+      <p className="text-muted-foreground text-xs">
+        {done ? \`Completed: \${done}\` : \`Value: \${value || '(empty)'}\`}
+      </p>
+    </div>;
+}`,...t.parameters?.docs?.source}}};r.parameters={...r.parameters,docs:{...r.parameters?.docs,source:{originalSource:"() => <PinInput length={4} />",...r.parameters?.docs?.source}}};a.parameters={...a.parameters,docs:{...a.parameters?.docs,source:{originalSource:'() => <PinInput type="alphanumeric" length={5} />',...a.parameters?.docs?.source}}};o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:"() => <PinInput masked />",...o.parameters?.docs?.source}}};n.parameters={...n.parameters,docs:{...n.parameters?.docs,source:{originalSource:`() => <div className="flex flex-col items-center gap-4">
+    <PinInput size="sm" length={4} />
+    <PinInput size="md" length={4} />
+    <PinInput size="lg" length={4} />
+  </div>`,...n.parameters?.docs?.source}}};u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:'() => <PinInput error defaultValue="123456" />',...u.parameters?.docs?.source}}};l.parameters={...l.parameters,docs:{...l.parameters?.docs,source:{originalSource:'() => <PinInput disabled defaultValue="42" />',...l.parameters?.docs?.source}}};const y=["Default","FourDigits","Alphanumeric","Masked","Sizes","ErrorState","Disabled"];export{a as Alphanumeric,t as Default,l as Disabled,u as ErrorState,r as FourDigits,o as Masked,n as Sizes,y as __namedExportsOrder,z as default};
