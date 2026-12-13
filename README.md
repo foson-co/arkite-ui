@@ -34,6 +34,10 @@ The preview organizes the library into eight packages. Use these links to explor
 
 Community is [MIT licensed](./LICENSE) and requires no license key. Pro is planned. See the [plan comparison](https://ui.foson.co/pricing/) for the proposed scope.
 
+## Explore the Community preview
+
+Try [interactive components](https://ui.foson.co/components/), [industry themes](https://ui.foson.co/themes/) and the [report review workflow](https://ui.foson.co/storybook/?path=/story/foundation-surface-slots--report-review). The [version guides](https://ui.foson.co/guides/) separate stable imports from the eight-package preview and list the component checks. Preview examples run in the browser while the public npm release remains on 0.x.
+
 ## Installation
 
 In a React 18 or 19 project with Tailwind CSS v4, install Core and its required runtime peers.
